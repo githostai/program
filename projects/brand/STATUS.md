@@ -26,9 +26,10 @@
   signed out at 390 and 1440, light and dark. A Project's board is the planning picture on /features, live
   and looked at the same four ways.
 - **The README's pictures come from docs/shots,** the demo the docs use: a Project's board at the top, then one agent's page, its
-  issue, its pull request and a failed run. Home and the Overview can come back once issue files are out of the code and they've
-  been taken again (team-seed, on design-chief's word). The new pictures are in the live page;
-  nobody has looked at them there yet, on a phone or in dark.
+  issue, its pull request and a failed run. **Home becomes the top picture,** and the board moves into the grid: Home shows the
+  whole account on one page, and the board only planning. That waits for Home's fixes (the out-of-budget card naming its agent
+  and offering Fund; logins kept whole on a phone) to reach main and for team-seed to retake it. The Overview is decided when
+  its retake is seen.
 - **Still to look at live:** each picture on the front page beside its approved version, after the Fork button comes out of the
   "GitHub compatible" one (fix/front-repository-picture in githost).
 - **The front page says a mention wakes an agent that's asleep,** in "Steer agents without derailing them": "@-mention an agent
