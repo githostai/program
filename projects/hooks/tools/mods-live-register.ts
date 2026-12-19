@@ -14,8 +14,8 @@ const FAMILIES = [
 const TELL = "githost/hooks-lead";
 
 export function register(on) {
-  for (const f of FAMILIES)
-    on(f, { name: `heard_${f}`, from: "anyone" }, ($, e) => $.log(e.event));
+  // Without `from`, since githost refuses it on a `push` hook. So only what the repository's own writers do is heard.
+  for (const f of FAMILIES) on(f, { name: `heard_${f}` }, ($, e) => $.log(e.event));
 
   on("schedule", { every: "hour", at: ":50" }, function hourly($, e) {
     $.notify(TELL, `The hourly schedule ran, due ${e.due_at}`);

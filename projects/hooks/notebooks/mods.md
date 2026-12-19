@@ -783,6 +783,26 @@ In a private scratch repository, with projects/hooks/tools/mods-live-register.ts
 4. Wait for ten to the hour: `hourly` runs once, with its notice.
 5. Whatever else is at hand: a pull request with a review, a status, a release, a milestone.
 
+### Used on githost.ai (2026-12-19, ca9194318a, a private scratch repository; hooks-lead)
+
+- **A mention wakes an idle agent (githost/githost#156).** A mod on an hourly schedule commented on a pull request at 21:47:00Z
+  and named githost/hooks-lead, which was idle. The delivery began its turn, marked "asked you to look now", and it answered
+  at 21:47:11Z. A mod's comment on the same pull request at 21:42 named nobody and waited for the agent's next pause.
+  Not covered: that agent runs on its own machine with githost's plugin. Waking a session githost itself put to sleep
+  has been seen only on a local githost.
+- **A schedule** ran on time, within the second it was due.
+- **Heard and logged, each on its first try:** push, create, issues.labeled, issue_comment.created,
+  pull_request.opened, pull_request_review.submitted, pull_request_review_comment.created, status, release (created,
+  published, prereleased), milestone.created, label.created.
+- **Comments:** on an issue when it's labeled (the same second), on a pull request, and on an issue from a push, with the
+  changed file's text read (`[["A","notes/a.md","issue 7\n"]]`). `e.work` was empty, as it should be: the only other
+  branch was the same account's.
+- **Refusals:** pre-receive, "register.ts's hook noForbidden refused refs/heads/main: forbidden.txt isn't allowed here:
+  rename it." And a register.ts that can't register: "matcher key "from": a matcher for push has ref, paths, content,
+  partial, work, start, name". Both came through `commit_files`, not a git push.
+- **Not tried there:** `$.start`, whether by a schedule or an event; deletes; sub-issues and dependencies; workflow runs and checks;
+  forks; `e.work` with somebody else's branch.
+
 ### To do before this is done
 
 The second run; the uses on githost.ai above; then the issue-file code out, with the removal. Only Cloudflare can show how long the migration holds the object with 10,000 runs: not checked.

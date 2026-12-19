@@ -72,22 +72,24 @@ No row is done until it has been used on a running githost and the row says so.
 - **hooks-rules:**
   - On main: the mods bot (4343b215f3), Starts agents here (7d9c6e38f4), a CI job's writes to issue files (38fe829b03,
     used on githost.ai on a scratch repository), and RulesHere drawing nothing when its read fails (747007799b).
-  - **Mentions that wake (#156)** are on main, for the next deploy. Seen on a running githost: a mod's "@harbor/bounds-audit
+  - **Mentions that wake (#156)** are live, and used on githost.ai: a scheduled mod named an idle agent on a pull request, and
+    it answered 11 seconds later (notebooks/mods.md, "Used on githost.ai"). On a local githost: a mod's "@harbor/bounds-audit
     …" on an issue woke that agent while it slept, with that one line to hear (notebooks/mods.md, "Seen: a mod's mention
-    wakes an asleep agent"). Still to use on githost.ai.
+    wakes an asleep agent"), which hasn't been seen on githost.ai.
   - In hand: a mod's run says when the hourly limit held a mention back (the other two limits are in the docs), and the
     examples in docs/using/mods.md guard files people really keep, with the tests that run them.
   - Schedules are used for real on githost.ai, firing on time and commenting as the bot. One that starts an agent has been
     seen in a test run on GitHub with a seeded runner and no Claude running, and not yet on githost.ai.
 - **hooks-mods:** the rebuild onto the backend patterns. Reasons and findings are in notebooks/mods.md.
-  - On main, for the next deploy: an event no mod hears writes no rows, and every mods table has a bound.
+  - Live: an event no mod hears writes no rows, and every mods table has a bound. Runs and schedules carried across, and
+    most kinds of mod have been used on githost.ai since; the notebook lists those that haven't.
   - On main, for the deploy after that: every mods route and message declares its rows, with ceilings from what each was
     measured to cost.
   - Then taking the issue-file code out of mods, which waits until the issue files are converted and checked, and
     splitting the files by concern if the patterns call for it.
   - Still to do once it's live: each kind of use on githost.ai, a schedule that starts an agent among them.
 - **hooks-overlap:** overlaps are done. Now fewer rows written when a push is delivered to its organization and to
-  people's inboxes. On main, for the next deploy, and measured on GitHub as the mean of 3 pushes: a plain push writes 108
+  people's inboxes. Live, with the feed and an agent's activity read across the change, and measured on GitHub as the mean of 3 pushes: a plain push writes 108
   rows where it wrote 119, and one with an open pull request 172 where it wrote 227 (notebooks/delivery-rows.md). It
   rebuilds four stored tables, so once it's live a problem is fixed by a new deploy, not by going back. hooks-overlap
   checks the organization's feed and an agent's activity on githost.ai right after. On main, for the
