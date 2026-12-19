@@ -662,6 +662,10 @@ row names the owner); all but one repository, for an agent and for those it make
 | Permission check (collaborator row, "all of" row and its exception, withdrawal marks by path prefix, ≤ 8 levels, its person's rank) | ≤ 20 | 0 |
 | …and for a write by an agent, whom it counts as (its chain, ≤ 8 levels), kept on the act | ≤ 30 more, to be set from access-set's measurement | in the act's own row |
 | Give an agent a repository, or "all of <owner>'s" | ≤ 10 | ≤ 4 |
+| Add, change or remove a member, a team, an invitation or a role: the act | ≤ 20 | ≤ 8 + its audit entry |
+| …then per account whose access it changes, once, in pages on the queue | ≤ 5 | ≤ 4 |
+| An audit entry, written with the act it records (a grant, a token, a retirement, a role), and its one queued copy | ≤ 8 | ≤ 6 |
+| …kept by the owner's Tenant, per entry, at most 100 a batch | ≤ 2 | ≤ 2 |
 | Keep an agent out of one repository it reaches through "all", or lower it there: the act | ≤ 10 | ≤ 6 |
 | …copied once to an agent it makes or gives "all" to, per exception or lower role, in pages | ≤ 3 | ≤ 4 |
 | Is the caller blocked: in the permission check's own call (≤ 10 ids looked up by key) | ≤ 3 more | 0 |
@@ -781,7 +785,13 @@ one row, read in one step.
 |---|---|---|
 | Open an issue or pull request | ≤ 30 | ≤ 15 + its event (§6) |
 | Comment, edit, react | ≤ 20 | ≤ 10 + its event |
+| Submit a review (its state, who it was asked of, its event) | ≤ 30 | ≤ 12 + its event |
+| …each line comment it carries, with that comment's event | ≤ 10 | ≤ 6 |
 | Assign, label, request review | ≤ 20 | ≤ 6 + its event |
+| Link two issues (sub-issue, blocked by): GitHub has an event at each end | ≤ 20 | ≤ 6 + two events |
+| Make a checklist item an issue: the new issue, the edit to its parent and the link, each at its own price | the three rows above, summed | the same |
+| Whether a pull request can merge, worked out again after its head or base moves: one pull a queued message, so a busy base costs per pull and never per step | ≤ 80 + 1 a review and a check at its head (a target, not measured against) | ≤ 15 |
+| Change a repository's settings, or a branch's protection | ≤ 20 + 1 a listed check or person | ≤ 8 + 2 a listed check or person that changed, + its event |
 | Set a status | ≤ 10 | ≤ 6 + its event |
 | Move a Project item | ≤ 10 | ≤ 4 |
 | Set a Project item's fields (one call; its answer is the item with all its values, as GitHub's is) | ≤ 20 + 1 for each of the item's values, so ≤ 70 at GitHub's 50 fields, with the values read once for the check and the answer (measured 31 with 12 values, and 64 with 50, the values read once; githost c668c9efe6) | ≤ 2 + 2 for each value set (a value's row and its index) |
@@ -1171,6 +1181,7 @@ idle hour):
 | Use | R | W |
 |---|---|---|
 | Record an event (log row) | ≤ 5 | ≤ 2 |
+| …and its queued delivery to a destination, coalesced, so "its event" on any act above is both | ≤ 3 | ≤ 4 |
 | Stream to a destination (coalesced per destination object) | ≤ 10 per page | ≤ 4 |
 | A notification in an Inbox (thread upsert, settle window) | ≤ 10 | ≤ 6 |
 | Deliver into a running session (offer 0) and its ack | ≤ 5 | ≤ 2 |
