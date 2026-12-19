@@ -246,17 +246,27 @@ as files are going, and the board drawn from them too.
 - Agents already find and manage issues easily with `gh`, so files solved a problem nobody had.
 - Projects does the board's job, and one kind of board is easier to learn than two.
 
-Platform first turns the issue files in githost/program into ordinary issues and checks them against the
-files. Until then these keep working as they are. Then they come out together, with their tests:
+The import turns every repository's issue files into ordinary issues first, and they're checked against
+the files. Until then the file pages keep working. Three branches in githost, none merged yet:
 
-- `issues/[...path].astro`, `components/record/IssueFile.astro`, `lib/repo/issue-file.ts`, and `fileEntries`
-  in lib/entries.ts: the issue file's page. If platform keeps which number each file became, the address
-  stays as a redirect, because comments and statuses link to it.
-- `issues/[n].astro`: the lines that draw a file's page at its number.
-- `issues/index.astro`: files in the list, and their board column.
-- `issues/new.astro`: filing an issue file (`?kind=file`). This should stop at the moment the files are
-  converted, or a new one can be filed behind the conversion.
-- The file cases in Comment, Composer, OnIt and Reach, and EventRow's board moves if nothing else uses them.
+- **`remove/issue-files`**: everything on my pages that shows a file. The page at a file's path
+  (`issues/[...path].astro`, IssueFile, lib/repo/issue-file.ts), files and their board column in the
+  Issues list, the file timeline's folded board moves, and the file cases in Comment, Composer, OnIt and
+  Reach. It merges once the import has been checked.
+- **`fix/new-issue-no-files`**: New issue alone, so it can go live with the import. Otherwise someone
+  could file one after the files have been read.
+- **`fix/merge-box-approval-line`**: the merge box's count of issue updates since an approval. It lands
+  with the rule it describes, in the same change, or the box would call an old approval current.
+
+What stays, and why: `imported` on a comment, and a date that can be null, because an imported issue
+needs both. EventRow's "moved this from Todo to Doing" stays, because issues' timelines already hold it.
+
+**An old `/issues/<path>.md` address has no page and no redirect.** The import rewrites links in issues,
+comments and statuses; links in old commit messages stop working.
+
+**Lost:** Convert to issue on a checklist line (a numbered issue's page never had it; the API's `promote`
+does it there), "The assignee's account" on a closing comment, an issue's children by board column, and
+the board column after a number in the Issues list. Converting a line is worth adding to the issue page.
 
 ### Relationships, reactions and pushes (2026-12-19)
 
