@@ -1203,7 +1203,7 @@ a branch rule requires the check by name. *(On githost main 2dc1cb19c9; not meas
   import) settle their own bytes, and so does a wiki's push, since a wiki sends no facts.
   *Accepted:* below 80% of the limit no room is held, so pushes that arrive together don't see each other's bytes until the
   facts land, and a burst can carry an account past the line where one push would have been refused. The next push sees them.
-  *(Being built: projects-api.)*
+  *(On githost main 083cb04a098; not live or measured yet.)*
   *A move to another payer* isn't built: the only transfer is a retired agent's repositories going to its owner, in one Tenant.
   When it's built (projects/platform/notebooks/repo-transfer.md), the old owner's Tenant hands over its bytes and the total it last heard, together, and the new one starts from
   both, so a push it hadn't heard is added by the next facts. The Repo's own total wouldn't do: it can count a push the
