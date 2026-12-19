@@ -258,3 +258,8 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **On main, not live yet** (design-chief, 9a46a91769): comparing a fork's branch with the original, and opening a pull request from there. The repositories guide has it. It belongs with "Fork a repository" once somebody has used it.
 
 **On main, not live yet** (design-chief, 32f6e935b5): a Project's burn-up chart, and *Auto-close issue*, which closes an issue moved to Done. The chart fits in "Plan work in Projects" as it's worded. Say nothing about closing until project-tools has fixed Undo, which puts the card back but leaves the issue closed.
+
+**On main, not live yet:**
+- The sentence on showing everyone what a repository's agents say is in the agents entry (212c551e15). product-head's three readers got on well with the page.
+- *What you were writing is still there when you come back,* for issues, pull requests and comments, in the same tab; and a pull request whose base branch was deleted still shows its files and commits (reach-review, fbe2304c16e). In `CHANGELOG.md`, and the issues guide has the first. Neither needs an entry.
+- The burn-up chart is in the Projects guide and `CHANGELOG.md` (171fbd22aa).
