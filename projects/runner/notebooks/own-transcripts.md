@@ -406,3 +406,23 @@ several live runs, which changes what "the live session" means in some 20 places
   native id. Listening alone doesn't, or two open windows would pass the agent back and forth.
 - Listening per run can go first. If it touches `unheard` or the "hasn't taken its messages" notice,
   agent-life reads the branch.
+
+**Settled since (December 19), still nothing built:**
+- **product-head's rule** (requirements.md section 7, project/product): one agent works in one place at
+  a time, and the live window is the one its person last typed in. With nobody typing, it's where it
+  last started. The window it left keeps working, stops receiving, and says once: "builder-7 is in
+  another window now. Type here to bring it back." This replaces the assumption above.
+- **What counts as typing:** Claude Code's types say each prompt carries an `origin` no plugin can
+  set. Only `composer` (the terminal) and `bridge` (Remote Control) should count. `byThePerson` also
+  takes `sdk`, which may be a script's `claude -p`, so it's too wide for this. **Read, not tried:**
+  first log what a typed prompt, a /loop, a plugin's prompt and a `claude -p` really carry.
+- **How a window hears (proposed to hooks-lead):** it names its session with each `take_delivery`. If
+  that run isn't the live one, the answer is `moved` with no deliveries, and the listening counts for
+  nothing. The window then stops taking, and its Stop hook stops asking `turn_end` and `turn_rest`,
+  or a left window would be nudged to go on and spend the agent's budget. An older plugin names no
+  session and is answered as today.
+- **Going back reopens the same run,** by its native id, only where it ended as `moved`:
+  - A stop still wins. Suspended, stopped or out of budget since, it's refused as a new start would
+    be, with why.
+  - Reopening clears the end its transcript's days are counted from.
+  - Its transcript deleted or expired, it doesn't reopen onto half a conversation: a new run begins.
