@@ -819,7 +819,7 @@ In a private scratch repository, with projects/hooks/tools/mods-live-register.ts
   said nothing; the third passed with "didn't wake githost/hooks-watch, … : a hook wakes agents at most 10 times an hour". So a
   stopped agent's name still resolves, and counts.
 - **Also heard there (cfa28abc0c):** delete, and branch_protection_rule created, edited and deleted.
-- **Not tried there:** `$.start`, whether by a schedule or an event; deletes; sub-issues and dependencies; workflow runs and checks;
+- **Not tried there:** `$.start`, whether by a schedule or an event; sub-issues and dependencies; workflow runs and checks;
   forks; `e.work` with somebody else's branch.
 
 ### To do before this is done
