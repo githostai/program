@@ -92,3 +92,7 @@ lead decided that nothing public should advertise a feature that's going, even f
 - No list in the guides names decisions as something githost keeps. The ordinary word stays, such as the decisions in a plan.
 - hooks-rules has both examples in `docs/using/mods.md` and the tests that run them. `docs/api` goes with the code.
 - Checked: links between docs pages, and `docs-shots.ts --check`. The web tests weren't run.
+
+### The removal is on githost main, December 19
+
+It merged at 64f1f534d0. The API page is called "Issues API", and the guides kept their new words through the merge. `docs/api/statuses.md` and `v3.md` still say a status or a spend can name a file's path, which is true until unlanded-pages' part. Once live-ops says it's live, check the docs menu, and see a few imported issues on githost.ai.
