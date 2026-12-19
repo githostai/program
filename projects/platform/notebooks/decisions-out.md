@@ -106,5 +106,37 @@ nobody heard (docs/api/decisions.md said its first admin or writer did, which wa
 - **The held-run notice** is live. Nobody has seen it ring on githost.ai, since setting one off would ring a real person.
 - **"lee passed their review to kim"** replaces two rows on a pull request's timeline (`foldPassed`,
   apps/web/src/lib/entries.ts). inbox-page has the waiting run in Notifications and on Home.
-- **Next: merge/compute,** 27 rows written on each push to a branch with an open pull request, to be a step in
-  backup-proof's one message after a push. MECHANISMS.md has a reason for 6 or fewer.
+- **merge/compute** (perf/merge-compute, read by platform-head, not yet on main): no `overlaps` check run for a head with
+  nothing to say, and a compute stops before the engine when its answer stands. Below.
+
+## merge/compute's rows (2026-12-19)
+
+The message's own statements after a push to a pull request's branch, in a test against a stand-in engine, on
+real Durable Object SQL. Queueing the message and deleting it aren't counted.
+
+| | Before | After |
+|---|--:|--:|
+| Nothing overlaps | 23 W / 98 R | 7 W / 47 R |
+| One other branch overlaps | 23 W / 100 R | 22 W / 101 R |
+
+- The 7: the overlap row 3, the entry for the owner's lists 2, the stored check 1, the pull request's facts 1.
+- With an overlap nearly all of it is the check run on each new head: suite, check, indexes, event, and the lists again.
+- A head that moves away and back keeps its stored mergeability but loses its size, so "computed" must look at
+  both. A test found it.
+
+## Next: the walk when a base moves (designed, not built)
+
+The rules are MECHANISMS.md §5, "When a base moves". How I mean to build it:
+- **One row per base holds the whole walk:** the tip covered, the tip being walked to, the last pull request done,
+  and whether every one must be checked (a force-push, or a push not known to be a fast-forward). The message
+  only wakes it, so two walks of one base can't run over each other, and a push during a walk is the next walk.
+- **A walk that decides to check a pull request deletes its stored check.** So a check that exists, for the pull request's
+  head, stands once the walk has reached the base's tip. One read gives that answer to the gate, the page and the code owners.
+- **Opening, reopening or changing the base deletes the stored check too.** It was made for another base, or for one
+  that moved while nobody walked the pull request.
+- **A pull request with auto-merge on is always checked.** An attempt made during the walk finds "checking", and the compute
+  is what tries it again.
+- **Assumed, not checked:** 100 merge bases fit in one engine call. A head the engine has no answer for, such as a
+  fork's not stored here, is checked as now.
+
+Then githost/githost#318: pull requests into a base branch that's deleted.
