@@ -269,3 +269,5 @@ On githost `feat/442-wiki-text-replication`, waiting for access-set's read (its 
   above. Left: the D1 facts and text index, `has_wiki` in the Tenant directory, the read route, the API route and MCP.
 - branch test/442-wiki-text-whole-path (local) has one failing test, "go in their repository's stream, and all of them
   again to a new payer"; not looked into yet. The other 15 in that file pass.
+- The Wikis tab reads through a typed client, not apps/web's lib/api.ts, which is being removed: the read half adds its
+  function to ReadsClient (@githost/repo/reads), and `/api/v3/search/wikis` calls the same one (agreed with wiki-pages).
