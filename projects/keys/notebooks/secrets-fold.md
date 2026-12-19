@@ -16,8 +16,8 @@ commit, because dropped data can't be brought back.
 
 | What | Replaced by | State |
 |---|---|---|
-| Old login store: auth's ClaudeLogin and ClaudeLoginBoot, the one-time carry in api, repo and engine | The person's REMOTE_CONTROL_CREDENTIALS_JSON user Codespaces secret, on main | `proposal/secrets-fold/2`, its tests and local walk pass. Lands once nothing uses what's in ClaudeLogin, as below, since a deploy drops the table |
-| ClaudeKey: auth's table, `/api/v3/{user,orgs}/claude-key`, the runners page's section, the start form's key, CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS | CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY as a Codespaces secret, what a model call prefers, and with `proposal/secrets-fold/3` what a start goes by | Built on `proposal/secrets-fold/4`, stacked on /2, to be rebased on main. The start, the form and the pages are on main (784e4355e3). Lands once they've been used on githost.ai, and once no account depends on its old key alone, checked again just before. Its migration `claude/0005-no-key` drops ClaudeKey, and nothing moves a key: only the engine could open one, so an account sets its secret first |
+| Old login store: auth's ClaudeLogin and ClaudeLoginBoot, the one-time carry in api, repo and engine | The person's REMOTE_CONTROL_CREDENTIALS_JSON user Codespaces secret, on main | `remove/old-login-store`, on `fix/login-holder`. Lands right after it, since the agent's page reads who holds the login from its new place there |
+| ClaudeKey: auth's table, `/api/v3/{user,orgs}/claude-key`, the runners page's section, the start form's key, CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS | CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY as a Codespaces secret, which starts, the form and the pages on main go by | `remove/claude-key`, on /2, with main merged in; not typechecked or tested yet. Lands once an agent has started on a saved secret in a machine, and once no account depends on its old key alone, checked again just before. Its migration `claude/0005-no-key` drops ClaudeKey, and nothing moves a key: only the engine could open one, so an account sets its secret first |
 | The lease on REMOTE_CONTROL_CREDENTIALS_JSON | Refresh at the egress (secrets-held) | Stays until then |
 
 Settings › Mirror stays.
@@ -55,9 +55,6 @@ in githost's container. It now asks the owner's keys object.
 - **Refusals name ANTHROPIC_API_KEY**, since only a site administrator may set CLAUDE_CODE_OAUTH_TOKEN.
 - **Deploy order is unchanged:** KeysDomain lives in repo, which auth already binds, so repo goes first.
 
-The start form (`StartForm.astro`, `start.ts`) still judges by the old key and asks for one. `fix/start-form-secret`
-changes it.
-
 ## ClaudeKey's removal (/4)
 
 - **auth** keeps no key: the claude aspect's routes `/claude-key` go, `claude/0005-no-key` drops the table, and
@@ -77,10 +74,12 @@ changes it.
   would otherwise be in its agents' environments, where the old key never was. One set before that stays readable by its
   agents until someone sets `held_back` on it.
 - **Saved keys' refusal of api.anthropic.com** points to the Codespaces secret, since the Claude key's page goes.
-- **Not yet:** rebasing onto main, squashing its commits into one, and moving the notice that an agent
-  can't use its Claude login (auth's `session-ops.ts` CLAUDE_LOGIN_PAGE): it opens `/settings/runners#claude`, the section
-  this removes, so it goes to the person's Codespaces
-  secrets, or for an organization's agent, to the organization's.
+- **The notice that an agent can't use its Claude login** opens where that's put right. Under Remote Control it's the
+  person's own Codespaces secrets, since the login is theirs whoever the agent belongs to. Otherwise it's Where agents
+  run, the person's or the organization's: the same notice comes from a computer that isn't signed in to Claude, and that
+  page has both the computers and a link to the secret's form.
+- **The row measurement** (`tests/system/rows-held.ts`) sets its key as the ANTHROPIC_API_KEY secret, sealed, as every
+  secret on main has to be.
 - **What an operator takes off:**
   - The engine's secret CLAUDE_KEYS, only once both /2 and /4 are deployed and have held. It opens what's sealed in both old
     stores: ClaudeKey's keys, and ClaudeLogin's logins (the engine's `agent-login.ts` on main). Deleting it can't be undone,
@@ -183,16 +182,15 @@ that works elsewhere.
 
 - The API refused `"runner": "githost"` on a start and a renewal, though `docs/api/runners.md` documents it and the
   account object takes it. `fix/start-on-githost` accepts it.
-- On main the agent page's start form knows only the old Claude key, so it asks someone whose credential is the secret to
-  paste an API key. `fix/start-form-secret` (on /3) has the form ask auth what the start asks (`GET /claude?agent=`) and
-  take no key itself. It came out of /4 because /4 waits for /3's walk, and people start agents from that page. Its links
-  go to secrets-pages/1's pages, so that lands first. Not typechecked or tested yet.
-
 - CLAUDE_LOGIN has no reader in main's code. If gh-engine still has it as a Worker secret, it can be deleted.
 - `claude/0004-no-login` is destructive: the rollback floor moves to its commit once it has held.
-- Nothing shows which agent holds the login's lease, or takes it back. The agent page's line for it read the old store,
-  which is empty once a login is in the secret. The lease has no read route: it's `codespaces_login.holder_agent` and
-  `lease_until`, in the person's keys object. agent-page has what it offers.
+- `fix/login-holder` shows a person, on an agent's page, that it holds their Claude login, read from the lease in their
+  own keys object (`POST /codespaces/claude/login/holder`, through auth's `GET /claude-login`). It's asked for the viewer,
+  since the login is a person's even for an organization's agent. Its walk is `secrets-walk/login-holder.ts`.
+- An agent asleep with Remote Control on holds no lease, so its page has no line, and its next start is given the login.
+  To do, after the removals: the page says so to that person, with a way to turn it off.
+- Two changes can merge cleanly and still be wrong together: main began refusing a secret's value in clear while /4's row
+  measurement sent one. After a merge, read main's log for what the branch calls, not only its conflicts.
 - `CodespacesSql.insertCarried` has no caller after /2. It's in a file secrets-held is changing, so it's theirs to drop.
 - serve:system runs no agent containers, so an agent's session on the secret, and Remote Control, can only be seen on
   githost.ai.
