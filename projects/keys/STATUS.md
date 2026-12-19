@@ -18,6 +18,9 @@ subject is in [notebooks/](notebooks/).*
 - Stricter rules for who sets a held-back secret and where it goes; a new model login starts held back at every level; a
   repeat use of a saved key writes one row; a repository's Codespaces secrets in its export, sealed, back only in a site
   administrator's restore (secrets-held, 048f3521e7). Live on githost.ai, not yet used there.
+- Actions and Codespaces secrets are set only sealed, as GitHub's API takes them; a value in clear answers 422 and says how
+  to seal it. A saved key still takes a value in clear, since agents save them through githost's own API (1d2a0f5105).
+  Not yet deployed.
 - Push protection for githost's own tokens, as GitHub's: a push holding one is refused with GH013, naming where; its
   pusher alone may allow it on the unblock page or by REST, for 3 hours; `security_and_analysis` turns it off, and a token
   let through is still revoked before the push lands (294a138482, githost/githost#196). Walked on a running githost on
@@ -40,7 +43,6 @@ In the order they go in. "Read" means keys-lead read the code and agreed.
 
 | Branch | What | Needs |
 |---|---|---|
-| secrets-held/sealed-put | GitHub's sealed PUT only | its checks on GitHub |
 | fix/login-holder (secrets-fold) | the agent page shows its person that the agent holds their Claude login, and Revoke there takes it back | read; its checks and a browser walk |
 | secrets-fold/2 | auth's old login store goes | fix/login-holder on main, and nothing using the store |
 | secrets-fold/4 | auth's Claude key goes | after /2, since their migration numbers run in order. An agent seen starting on a saved secret in a machine on a served githost, and the check below |
