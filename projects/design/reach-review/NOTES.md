@@ -125,8 +125,8 @@
 - The change gate doesn't run tests/web. away.ts now runs the web checks for the pages a change reaches; before
   that, Hide whitespace landed with a stranger's POST form and an unrequested route that only the web suite saw.
 - Vary the data, not only the widths: split view's first walk had only changed lines that paired up, and passed with
-  the page broken for any added line. It now has an added file, a deleted one and a rename (branch
-  `walk/split-files`, 14 checks).
+  the page broken for any added line. It now has an added file, a deleted one and a rename (was branch
+  `walk/split-files`, 14 checks; deleted Dec 19, its tip 06fb88fb1e is under refs/archive).
 - Look at whether main touched your files before the push, not in the same command as it.
 - A filtered web run can fail on a setup another check makes (gate-green fixes those as they're named).
 - Read a picture for whether the page agrees with itself, not only whether the new line is there: "Woken by mara
