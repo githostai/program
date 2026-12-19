@@ -17,18 +17,24 @@ On githost main since the settings batch (a819db3ea5) and the model-choice fixes
 - d483715fc8: in an agent's browser, Tokens offers no Generate new token and says to make one with the
   token itself, from the API. Seen live by agent-life.
 
-In flight:
+In flight, both committed and neither on main:
 - **feat/308-members-by-role** (#308): Members ordered by role, highest first, people before agents, each
   group with its own Show more; one Tenant call (GET /reach/people/by-role) whatever the count. access-set
-  has approved it. Landing with land.ts after a merge of main.
+  approved it. Agents are told from people by the directory's AGENT_IDS, with a test for an agent of each id
+  range. On GitHub before its last merge of main, the web suite failed only on a page that wasn't this
+  change's. Since that merge only apps/repo's types have been checked, so its checks need to run again.
 - **fix/org-made-not-restored**: the audit log said an organization an administrator made with no owner was
   "restored from a backup", because both went through the restore route. The route now takes why, and
-  backup.ts says restore: true. Its apps/api test (legacy-accounts) fails on GitHub; being read. Tell
-  unlanded-gateway when it's merged (parity-audit's branches.md row 29).
+  backup.ts says restore: true. The web suite passed on GitHub. One older api test expected the body
+  without why; it's corrected, and not run since. The last commit is only in settings-pages' `audit` clone.
+  Once merged, tell unlanded-gateway (parity-audit's branches.md row 29).
+
+Making or renaming a team adds no audit entry, on purpose: the log records who can reach what, and neither
+changes that. Deleting a team is recorded, as the access it takes away.
 
 Next:
-1. Look at #295's confirmation and a removed-computer row in a browser, 390 and 1440, light and dark, then
-   close #295 and tell whats-new and parity-audit.
+1. First: look at #295's confirmation in a browser, and a removed-computer row, 390 and 1440, light and dark.
+   #295 isn't done until then (design-chief). Then close #295 and tell whats-new and parity-audit.
 2. The administrators' pages: at 390 the settings menu labels an Instance page "Your settings:", and the
    organization page calls Runners what your own settings call "Where agents run".
 3. The grant form at an agent's settings, read by access-set before it merges.
