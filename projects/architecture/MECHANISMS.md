@@ -937,10 +937,10 @@ repository stays what it is: plans, statuses and project folders are files, read
   nothing written in the meantime is lost: per issue and per comment, what opening one and commenting
   cost, without their events' deliveries.
 - **What pointed at the file points at the issue:** goals, "Spent on this", notifications and Project items that name
-  its path are moved to its number by the same import. The path isn't kept as a second name afterwards. One line
-  at the start of the issue's timeline says which file it came from and the commit it was read at, so a search for the old
-  path finds the issue and its earlier versions in git can be reached. Each issue is dated, and sorted, by when it was written.
-  Links to issue files in the repository's own Markdown change in the commit that removes the files.
+  its path are moved to its number. So are links to it, wherever people follow one: in issues, comments, statuses and the
+  repository's own Markdown. The path isn't kept as a second name and the issue doesn't say it was a file: nothing points at the
+  path by then, and git keeps every file. The table that matches paths to numbers goes once the links and closing times have
+  been moved and checked. Each issue is dated, and sorted, by when it was written.
 - **Nothing is deleted until it's checked.** The import ends with a comparison of every file with its issue: text,
   state, comments, authors, dates. Only then does someone remove the files, as an ordinary commit, so git still has them.
 
