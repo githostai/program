@@ -354,6 +354,27 @@ its alarm (backend-domain, backend-actor), and routes declaring their subrequest
 | Arming the next alarm | ≤ 1 | ≤ 1, only if it moved |
 | A rate-limit charge | 0 | 0 |
 
+**Old code and new run side by side in every deploy.** Workers go up one at a time, and an object can stay on the old code
+for up to five minutes after that. So an object can be sent an event newer than its code, from another Worker or from an
+object of its own class. Uploading a Worker after the ones it calls makes the gap short; it can't close it. What happens to
+such an event depends on what's at stake:
+- **What a page shows** (a run's state, spend, checks, facts, feed, reviews) needs no special order. The receiver keeps an
+  event it can't read, acknowledges it so the ones behind it arrive, and takes it again by itself on its first wake on new
+  code, unless a newer one has replaced it. The page is behind for minutes. Shipping every such change in two deploys would
+  cost each builder a deploy to save those minutes, so it isn't asked.
+- **What narrows or gives access** (a grant, a revocation, a role, a visibility, a deletion) is never set aside to wait. One
+  the receiver can't read is handled as one that fails to apply: the access it concerns is closed at once, or where nothing
+  narrower can be held, the stream stops there. It stays first in line, so its sender offers it again and it applies by
+  itself once the receiver has the new code.
+- **A new type of access event ships its reader one deploy before its sender,** because old code can't know that a type it
+  has never heard of is about access. The deploy checks it: it knows each live Worker's commit, so it compares the access
+  types the new sender lists with those the live receiver lists, and stops before uploading anything if one is missing. It
+  needs no record of its own.
+
+*Live: a repository's facts, checks, labels, feed and reviews are taken again by themselves (githost 8a8ff06275). The rest is
+being built (floor-schema, with access-set).* A wake reads 1 row for this, a step takes at most 20 kept events at an event's
+ordinary cost, and kept events last 90 days.
+
 **Replaces:** schema scans on every request (`migrate.ts` `hasTable`, `appliedMigrations`, run two or three times per
 request), `actor_queue`'s `AUTOINCREMENT` and claim writes, `scheduleNextAlarm`'s backlog scan, `/rate/charge`'s 2–7 W
 per request, Inbox and MCP session objects building schema for objects nobody made; per-request `RateBucket`,
