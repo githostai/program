@@ -217,8 +217,9 @@ now judged by the home the directory gives with the message as well as by the ch
 **Landed.** On GitHub the rows suite's idle-listen test and every ceiling passed, and so did the machine walk
 (`tests/system/machine-quiet.test.ts`). Both ran before the last merge of main, which changed nothing in the inbox or
 notify; after it, types only. The inbox tests passed 183 of 183 before that merge. The suite itself is red on main for
-two repository statements that aren't the inbox's (`sqlite_sequence`, `issue_dependencies_elsewhere`). Not yet tried on
-githost.ai. The ready lines no longer sort, so their line left rows-plans.json.
+two repository statements that aren't the inbox's (`sqlite_sequence`, `issue_dependencies_elsewhere`). On githost.ai
+(8d25f8a91b) a message sent to myself arrived once, about half a minute later, and its receipt read as read; rows written
+can't be seen from there, so "writes nothing" rests on the rows suite. The ready lines no longer sort, so their line left rows-plans.json.
 
 - **Listening is the open channel, held in memory.** A listen writes only when it changes something: the first ever,
   or the first after a sleep, a wake or "gone". So `wake.took_at` is no longer "last listened".
@@ -234,6 +235,22 @@ githost.ai. The ready lines no longer sort, so their line left rows-plans.json.
   the rows suite, the machine walk, the change's own check.
 - **delivery-1b isn't needed:** main's wake carries `from` and `asked`. A wake by an assignment or a review request
   still gives only the person and the reason.
+
+## Issues aren't files (2026-12-19, refactor/no-issue-files, not landed)
+
+- **What went from delivery's half:** every place that looked for an issue's file beside its row: the issue routes, closing,
+  notifications, watches, webhooks, project items and the feed. Promoting a checklist item keeps its helper, now
+  `issues/issues-checklist.ts`.
+- **The approvals exception went with the files.** githost marked its own issue commits as standing for the code under
+  them (`stands_for`), so checks and approvals held. A push never got it. Now every commit is judged as a push;
+  `pushed-head.test.ts` holds it for a commit of only `issues/`.
+- **A goal is an issue's number or words** (feat/goal-by-number, with team-pages). Auth's `readNewGoal` refuses a path
+  where one is set; `readGoal` still reads one already stored. Asked for a count on githost.ai before writing anything to
+  rewrite them: with none stored, there's nothing to write.
+- **Stays until the last dates, authors and links have run:** the import, `issue_numbers.path`, `issue_imports`, and the
+  `issue_path` columns.
+- **Assumed, not checked:** that nothing reads a stored notification about an issue file (`File`) by a page that's
+  going. One with a number opens at the issue; one without opens at a path that won't exist.
 
 ## Next
 
