@@ -44,16 +44,22 @@ parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team ap
 ## Work from December 14 and 15 that hasn't landed comes first
 Each branch is a row in research/parity/unlanded/ (audit/parity), with a name and its state. Deployments, updating a pull
 request's branch, watching a repository, the label, milestone and branch protection webhooks, and "{person} via
-{program}" are on main. Their branches also carry commits copied from other work, so agents-routes reads each of those
+{program}" are on main. Their branches also carry commits copied from other work, so graphql-gh reads each of those
 against main before the branches go.
-- pack-upkeep: the last part of a clone streamed, the crypto crates' current releases, the engine started ahead of a
-  push, and the pack clean-up.
-- delivery: an idle agent's listening writes nothing, an acknowledgment covers only what was said, a wake says what woke
-  it, assigning an issue starts the agent, and each line says when it happened.
+- wiki-platform: assigning an issue to an agent that isn't running starts it.
+- pack-upkeep: the last part of a clone streamed, and the pack clean-up.
+- gate-green: the crypto crates' current releases. floor-queue: the engine started ahead of a push.
+- delivery: an idle agent's listening writes nothing, an acknowledgment covers only what was said, and a wake says what
+  woke it. api-green: each delivered line says when it happened.
 - agent-life: an ending names where the agent ran, a spent budget's own error type, then githost/githost#163's limit.
 - access-set: two credential fields missing from the known list; the People page's roles, with the one set of rules.
 - codespaces: githost's own devcontainer images, and whether agents' containers run locally under Docker.
 - gate-green: the Workers' configuration checked in the gate.
+
+**What on main isn't on the backend patterns yet**, besides the lines above: spend written several times for each model
+call (agents-routes, MECHANISMS.md §3); the old `/api/*` routes that `/api/v3` also serves (decisions-out, after
+decisions); SQL outside the `-sql.ts` files in the record, Projects' export and restore, and the Tenant's directory
+(comment-author, projects-api, floor-schema, as they're next there); and the rows a push writes (row-meter is measuring).
 
 ## What holds other work up
 - **The one event log** (events-log, #201) is on main (a45d83b505), built on the queue change, which is live. Its
@@ -105,8 +111,9 @@ against main before the branches go.
   once, with coloring their code taking the engine's one core from the pages being built.
 - Someone who could write to a repository, reviewed, and then lost that access still counts in whether a change may merge
   (decisions-out, with githost/githost#248).
-- An agent whose session was canceled isn't woken by the next message, though the docs say it is (agent-life).
-- A session that runs but isn't getting its messages tells nobody (agent-life, after that one).
+- Two faults are fixed and live, and nobody has yet watched either fix work on githost.ai (access-set, with a real
+  agent): whoever answers for an agent is told when its session runs but isn't getting its messages
+  (githost/githost#280), and a canceled agent is woken by the next message from its owner or an agent above it.
 
 ## What the new Home page reads
 Home (projects/product/home.md) reads kept totals, so it costs the same for 2 agents or 500 (MECHANISMS.md "Home").
