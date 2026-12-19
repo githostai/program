@@ -20,11 +20,11 @@ the live walk between two repositories waits on comment-author's file issues, wi
 **On main at `8b4d32fce8`:** GraphQL `activeLockReason`, `lockLockable`, `unlockLockable` (`gh issue lock`/`unlock`).
 Not yet run with gh; unlanded-platform reruns exercise/lock-reason.ts.
 **On main:** links across on the timeline and in webhooks (`72a9a94f88`), and through MCP (`5a62880512`).
-**Landing, not on main yet:** branch `fix/collab-fixture-away` (the MCP change gave an issue's dependencies `away` and
-left the issue-page fixture without it, so collab-http.test.ts is red on main); branch `fix/projects-reviewer-values`
-(a Project item's Reviewers and Linked pull requests in GraphQL, parity-audit's P15).
-**Written, not landing yet:** branch `fix/gh-enterprise-paths`. See "gh from a branch, and on an Enterprise host".
-**Next:** GraphQL reads across (`blockedBy`/`blocking`/`subIssues`/`parent`), to architect's note below.
+**On main:** gh from a branch and on an Enterprise host; `gh issue list --search`, `gh issue status`, `gh workflow run`
+(`04aa32fe21`) and `gh pr view --json commits,files` (`f1293493e6`). parity-audit ran all 25 reading commands with real gh
+2.107 on githost.ai after the deploy: every one answers (2026-12-19).
+**Built, waiting to land:** GraphQL reads across and the timeline's omission, branch `feat/graphql-links-across`. See
+"GraphQL reads across: as built".
 **Still open, smaller:** row ceilings for the dependency routes (the loop walk reads up to ~200×50 rows; they're in
 test/rows-undeclared.json); GraphQL `commits` on a list of pulls answers the head only; the gh walk doesn't run
 `--json commits`.
@@ -567,7 +567,7 @@ organization_projects:write, and an agent can't own a Project. lead has the comm
 
 Settled: lead closed it on the local evidence with real gh (2026-12-19).
 
-## Timeline: an event whose other end the reader can't open (decided with access-set, 2026-12-19; not built)
+## Timeline: an event whose other end the reader can't open (decided with access-set, 2026-12-19; built with the reads across)
 
 REST and GraphQL timelines **leave the event out** when the reader can't open the other issue's repository (all four
 kinds of link). A null other end then means only "not looked up", past the 4 repositories read per page. A page can be
@@ -590,3 +590,32 @@ What made a branch safe to delete, and what misled:
 Each deletion names the tip it expects (`git push --force-with-lease=refs/heads/X:<tip> origin :refs/heads/X`), so a
 branch that moved is refused. githost.ai refuses an agent deleting `ended/*`, which is left to a person; the lead
 decided those with the owner's authority.
+
+The program repository went the same way. Every finished project's files were on its main, so its old branches held
+nothing more.
+
+## gh's version check, and three lessons from its faults (2026-12-19)
+
+- **`/api/v3/meta` says `installed_version: 3.20.0`.** gh 2.107 reads it in four places only: classic projects (off either
+  way), advanced issue search (from 3.18), `gh workflow run`'s run details (from 3.21, which githost doesn't serve, so the
+  number stops at 3.20) and expiring tokens in `gh auth login` (from 3.23). With no number the last three fail with
+  "malformed version". Raise it only with what the next number promises. gh caches /meta, so an old failure can outlive a deploy.
+- **The catalog is replayed.** apps/api/test/graphql.test.ts runs every query in tests/gh/catalog.json against fakes, so
+  a new catalog entry needs that file run before it lands. I landed four without it and turned main red.
+- **An Enterprise host can be tried locally:** unlanded-gateway's research/parity/exercise/gh-enterprise.ts (audit/parity)
+  puts https in front of a local githost; gh accepts its certificate through SSL_CERT_FILE, on macOS too.
+
+## GraphQL reads across: as built (2026-12-19)
+
+`Issue.parent`, `subIssues`, `blockedBy` and `blocking` show issues in other repositories. graphql-data.ts `elsewhere`
+gathers the links a level names, once every family read on its way has answered, and reads them together.
+
+- **The route's bound went from 11 to 20.** The agreed cost of 9 didn't fit beside a request's own reads, which none of us
+  had checked: `gh issue view` with links would have been refused. Two accounts' statuses in one query fit now too.
+- **No separate open per repository.** Each read (the list by numbers, or `sub-issue-of` for a parent) is that Repo's own,
+  on the caller's seal, and its 404 or 403 leaves the issue out. One `readable` call gives the repositories' facts.
+- **Parents are read first,** then lists, while calls and repositories (4) last. A new batch with a new repository costs 2 more.
+- **The repository the request opened doesn't count** toward the 4: a parent elsewhere often lists issues here.
+- **Counts:** a blocker the reader can't open stays in `totalCount`; a sub-issue doesn't, as `subIssuesSummary` already
+  leaves out those elsewhere.
+- **An issue's links under a list of issues** are still refused, as a read per issue. That's what keeps this bounded.
