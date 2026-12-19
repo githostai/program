@@ -10,7 +10,11 @@ subject is in [notebooks/](notebooks/).*
 - Held-back secrets (d4e9b50b1d): one rule for names at every level; which of a person's agents use their secret; a
   stand-in in the machine, with the value put in only at the egress. The same choice of agents holds for Claude Code's own
   calls through the gateway, and the Remote Control login takes no such choice: Remote Control is turned on per agent
-  (572f83eb78). Live on githost.ai. Walked with gh and the API, not yet in a machine: secrets-held is walking that on a served githost, with made-up values ([walks/held-back-in-a-machine.md](walks/held-back-in-a-machine.md) has steps for githost.ai).
+  (572f83eb78). Live on githost.ai. Walked with gh and the API, and in a
+  machine on a served githost (2026-12-19, secrets-held, with made-up values): the machine holds only the stand-in, only
+  the host the secret names gets the value, and it stopped within 6 s of being taken away. A host no secret names gets the
+  call with the stand-in in it, not a refusal. Not yet in a machine on githost.ai, whose containers are Cloudflare's
+  ([walks/held-back-in-a-machine.md](walks/held-back-in-a-machine.md)).
 - Saved keys, which stay: a repository's keys, given to chosen agents, its workflows or its mirror, none of which ever
   hold the value. With them, KeyAsk and the repository's Settings › Keys pages. Settings › Mirror stays too.
 - An agent starts in githost's containers on its person's own Claude secret, CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY,
@@ -44,15 +48,11 @@ In the order they go in. "Read" means keys-lead read the code and agreed.
 
 | Branch | What | Needs |
 |---|---|---|
-| fix/login-holder (secrets-fold) | the agent page shows its person that the agent holds their Claude login, and Revoke there takes it back | read; its checks and a browser walk |
-| secrets-fold/2 | auth's old login store goes | fix/login-holder on main, and nothing using the store |
-| secrets-fold/4 | auth's Claude key goes | after /2, since their migration numbers run in order. An agent seen starting on a saved secret in a machine on a served githost, and the check below |
+| remove/claude-key (secrets-fold) | the agent page shows its person that the agent holds their Claude login, and Revoke takes it back; auth's old login store goes (claude/0004); the code of the old Claude key goes | read; with team-pages to land |
+| remove/claude-key-table (secrets-fold) | the old Claude key's table goes (claude/0005) | read; right behind it |
 
-**Before the old Claude key goes (/4):** no account may depend on an old key alone, checked again just before /4 lands.
-
-**Before the old login store goes (/2):** nothing uses it. That means everyone who turns Remote Control on keeps
-REMOTE_CONTROL_CREDENTIALS_JSON themselves. Zero rows isn't the test: a person's own secret is used first, so a row beside it is never moved or deleted
-(secrets-fold). A start by someone with no secret would move the old login into theirs, so nobody starts one to clear a row.
+Nothing on githost.ai depends on either old store: counted over every account on 2026-12-19. Once both migrations are live
+and have held, the engine's `CLAUDE_KEYS` opens nothing and can come off.
 
 Revoking a held-back secret takes 10 s at most rather than §9's 60: within seconds is the promise, a cached answer costs
 no rows, and a miss reads at most 3.
