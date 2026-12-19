@@ -1,7 +1,7 @@
 // The issue tools, as an agent, on two private repositories of ines's own: open, read, list, comment,
 // promote, `similar` and locks. The second has a `.githost/` folder and a file in issues/, which were how a
 // repository kept its issues as files: its issues are numbered like any other's, and that file is only a
-// file. It fails before issue files are gone from main. A third caller may read issues and not files.
+// file. It needs a build from 64f1f534d0 or later, which has no issue files. A third caller may read issues and not files.
 // Tokens for ines come first: see agent-kit.ts.
 import { B, check, done, has, keep, part, rest, say, short, tokenOf, tool } from "./agent-kit.ts";
 
@@ -37,8 +37,8 @@ for (const [repo, kind] of [[R, "a repository like any other"], [F, "one with a 
     const o = await tool(w, "open_issue", { repo, title: "Parent of two", markdown: "Work:\n\n- [ ] Ship the widget\n- [ ] Write it up\n" }, 700);
     const n = Number(o.data.number);
     check("opened the parent, numbered", n > 0 && o.data.file === undefined, o.data);
-    // Refused at 28788570e8, and taken again since 5d707b78c6, for sessions that began before `number`.
-    check("subject is taken", !(await tool(w, "promote", { repo, subject: String(n), item: "Write it up" }, 200)).error);
+    // Every other issue tool takes `number`, and so does this one; `subject` was its old name.
+    check("subject, its old name, is refused in words", (await tool(w, "promote", { repo, subject: String(n), item: "Write it up" }, 300)).error);
     const p = await tool(w, "promote", { repo, number: n, item: "Ship the widget" }, 700);
     const child = Number(p.data.number);
     check("made the child", !p.error && child > n, p.data);
