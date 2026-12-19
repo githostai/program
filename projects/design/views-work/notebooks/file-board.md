@@ -172,3 +172,25 @@ component goes.
 (2) the file board route drawing ProjectView from it, read-only, behind its own address until it matches the
 old board row by row; (3) the writes; (4) switch `/projects/board` and `/projects/<path>` over, and only then
 remove BoardTable, BoardRoadmap, ViewTabs, the column menus and the board's page code.
+
+## Saving views and columns (2026-12-19)
+
+- **A save changes only the keys the address changes.** The page reads the view from the file again when it saves, and
+  sends that reading as `was`. So two people who change different settings of one view both keep theirs, and only a
+  change made between that read and the commit is refused. The old board sent the view as the page was drawn, so
+  any change meanwhile refused the save.
+- **The file names fields as a person writes them** (`group: assignee`, `sort: -due, title`), never by id. New keys:
+  `columns` (a board's columns, where they aren't the state), `slice`, `sums` (`count` and number fields), `start`,
+  `target`, `markers`, and `colhide` (columns hidden, `none` for No Status). Defaults are left out.
+- **The first change to a project with no views.yaml writes the built-in Board down too.** Before, adding a view there
+  made a file with that view alone, and the Board tab the page had been showing was gone.
+- **A tab goes after any other** (`place`), since a dragged tab moves any distance; `move` (one step) goes with the old
+  board's components.
+- **`cardhide` was dropped by the route,** so saving a view that has it was always refused as changed by someone else.
+- **A limit is in schema.yaml, so it's every view's,** where a database Project's is the view's. The menu says so.
+  Hiding a column is the view's in both.
+- **Changing views or columns takes push access.** The old board let someone with triage change columns; here both are
+  commits to files that set up the board, so they go with pushing. This narrows R12 and is worth a second opinion.
+- **The phone's overflow:** a board with lanes keeps its column heads as a strip to scroll. The strip wasn't
+  positioned, so the visually hidden words of a limit escaped it and widened the page by 63px at 390. Found by reading,
+  and not yet confirmed in a browser.

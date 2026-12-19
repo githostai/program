@@ -717,7 +717,7 @@ try {
     // Writes: each a commit by its author to the issue's file, and the page says so.
     await page.goto(BASE + at); await page.waitForLoadState("load");
     check("a writer is told changes here are commits by them", /Changes here are commits to rhea\/tiles by you/.test(await page.locator(".fb-commits").innerText()), await page.locator("header.pj-head").innerText());
-    check("a file board offers no Add item, Archive or column menu", (await page.locator(".pj-add, .pj-archive-one, .pj-colmenu, [data-pj-op=archive]").count()) === 0, await page.locator(".pj-add, .pj-archive-one, [data-pj-op=archive]").count());
+    check("a file board offers no Add item or Archive", (await page.locator(".pj-add, .pj-archive-one, .pj-colmenu, [data-pj-op=archive]").count()) === 0, await page.locator(".pj-add, .pj-archive-one, [data-pj-op=archive]").count());
     const card = page.locator(".pj-card").filter({ hasText: "A legend for the layers" }).first();
     await card.locator(".pj-move-b").click();
     await card.locator(".pj-move-menu button[name=to][value=doing]").click();
@@ -748,6 +748,67 @@ try {
     const warmFile = await fileOf("warm-tiles.md");
     check("a roadmap drag moves its dates 3 days, a commit by its author", /start: 2027-01-07\ndue: 2027-01-13/.test(warmFile), [warmFile, await flash(page)]);
     await four("fileboard-dragged", "/rhea/tiles/projects/-/views/everything?layout=roadmap");
+    // The views: each change one commit to views.yaml, read back from the file.
+    const views = () => fileOf("views.yaml");
+    let seen = "";
+    const done = async () => { await page.waitForURL((u) => u.href.includes("done=") && u.href !== seen); await page.waitForLoadState("load"); seen = page.url(); };
+    const tabNames = () => page.locator(".vt-tab a").allInnerTexts();
+    await page.goto(BASE + "/rhea/tiles/projects/-/views/everything"); await page.waitForLoadState("load");
+    await choose(page, "vt-group", "Assignees"); await choose(page, "vt-slice", "Labels"); await choose(page, "vt-sort", "Title");
+    await four("fileboard-unsaved", page.url().replace(BASE, ""));
+    await save(page);
+    const kept = await views();
+    check("Save writes the view's group, slice and sort by name to views.yaml", /group: assignee/.test(kept) && /slice: label/.test(kept) && /sort: title/.test(kept), kept);
+    check("the page says whose commit it is, and to which file", (await flash(page)).join(" ").includes("a commit by you to issues/views.yaml"), await flash(page));
+    check("and nothing is left unsaved", (await page.locator(".pj-unsaved").count()) === 0 && (await page.locator(".pj-ghead").count()) === 2, page.url());
+    await four("fileboard-saved", page.url().replace(BASE, ""));
+    await page.reload(); await page.waitForLoadState("load");
+    check("it's the view as saved when it's opened again", (await page.locator(".pj-ghead").count()) === 2 && (await page.locator(".pj-unsaved").count()) === 0);
+    seen = page.url();
+    await menu(page, "vt-rename"); await page.fill("#vt-rename-name", "By who"); await page.locator("#vt-rename button[type=submit]").click(); await done();
+    check("Rename moves it to its new name's address", new URL(page.url()).pathname.endsWith("/-/views/by-who") && /name: By who/.test(await views()), page.url());
+    await menu(page, "vt-dup"); await page.locator("#vt-dup button[type=submit]").click(); await done();
+    check("Duplicate opens the copy, beside the first", (await tabNames()).join() === "Board,By who,Copy of By who", [await tabNames(), page.url()]);
+    await menu(page); await page.locator("#vt-menu button", { hasText: "Move left" }).click(); await done();
+    check("Move left puts it one place left, in the file too", (await tabNames()).join() === "Board,Copy of By who,By who", [await tabNames(), await views()]);
+    await menu(page, "vt-delete"); await page.locator("#vt-delete button[type=submit]").click(); await done();
+    check("Delete takes it out and opens another", (await tabNames()).join() === "Board,By who", [await tabNames(), page.url()]);
+    await page.locator("button[popovertarget=vt-new]").click(); await page.locator("#vt-new button[value=roadmap]").click(); await done();
+    check("New view makes a roadmap and opens it", new URL(page.url()).pathname.endsWith("/-/views/view-3") && (await page.locator("[data-rm]").count()) === 1, page.url());
+    await menu(page, "vt-rename"); await page.fill("#vt-rename-name", "Board"); await page.locator("#vt-rename button[type=submit]").click(); await done();
+    check("a name that's taken is refused in words", (await flash(page)).join(" ").includes("There's a view named Board already"), await flash(page));
+    await four("fileboard-newview", page.url().replace(BASE, ""));
+    // The columns: states in schema.yaml, changed from their menus, each a commit; hiding one is the view's.
+    const heads = () => page.locator(".pj-col-h .pj-col-name").allInnerTexts();
+    const schema = () => fileOf("schema.yaml");
+    const column = async (name: string, what: string) => {
+      const top = page.locator(".pj-col-top").filter({ has: page.locator(".pj-col-name", { hasText: new RegExp(`^${name}$`) }) }).first();
+      await top.locator(".cm-b").click(); await top.locator(".cm-menu button", { hasText: what }).click();
+      return top;
+    };
+    await page.goto(BASE + "/rhea/tiles/projects/-/views/board"); await page.waitForLoadState("load"); seen = page.url();
+    await page.locator("button[popovertarget=pj-add-column]").click(); await page.fill("#pj-add-column-name", "review");
+    await picture(page, "fileboard-addcolumn.desk-light");
+    await page.locator("#pj-add-column button[type=submit]").click(); await done();
+    check("Add column puts a state before the last, in schema.yaml", /doing, review, done|- doing\s+- review\s+- done/.test(await schema()), [await schema(), await flash(page)]);
+    for (let i = 0; i < 40 && !(await heads()).includes("review"); i++) { await page.waitForTimeout(500); await page.goto(BASE + "/rhea/tiles/projects/-/views/board"); }
+    check("and the board shows it there", same(await heads(), ["No Status", "todo", "doing", "review", "done"]), await heads());
+    seen = page.url();
+    let top = await column("review", "Set limit"); await top.locator("input[name=limit]").fill("3"); await top.getByRole("button", { name: "Save limit" }).click(); await done();
+    check("Set limit is a commit to schema.yaml", /limit: 3/.test(await schema()), [await schema(), await flash(page)]);
+    top = await column("doing", "Edit details"); await top.locator("input[name=name]").fill("building"); await picture(page, "fileboard-columndetails.desk-dark"); await top.getByRole("button", { name: "Save details" }).click(); await done();
+    check("a new name is written to the column's issues", /state: building/.test(await fileOf("warm-tiles.md")) && /building/.test(await schema()), [await flash(page), await fileOf("warm-tiles.md")]);
+    for (let i = 0; i < 40 && !(await heads()).includes("building"); i++) { await page.waitForTimeout(500); await page.goto(BASE + "/rhea/tiles/projects/-/views/board"); }
+    seen = page.url();
+    top = await column("building", "Delete column"); await top.getByRole("button", { name: "Delete column", exact: true }).click(); await done();
+    check("a column with issues isn't deleted, and the page says why", /building/.test(await schema()) && /Nothing changed/.test((await flash(page)).join(" ")), await flash(page));
+    top = await column("review", "Delete column"); await top.getByRole("button", { name: "Delete column", exact: true }).click(); await done();
+    check("an empty one is", !/review/.test(await schema()), [await schema(), await flash(page)]);
+    top = await column("No Status", "Hide from view"); await done();
+    check("Hide from view is the view's, in views.yaml", /colhide:/.test(await views()) && (await page.locator(".hc-name").allInnerTexts()).join().startsWith("No Status"), [await views(), await flash(page)]);
+    await four("fileboard-columns", "/rhea/tiles/projects/-/views/board");
+    await page.locator(".hc button").first().click(); await done();
+    check("Show brings it back", !/colhide/.test(await views()) && (await page.locator(".hc").count()) === 0, await views());
     const missing = await page.goto(BASE + "/rhea/tiles/projects/-/views/nowhere");
     check("a view the file doesn't have is not found", missing?.status() === 404, missing?.status());
   });
