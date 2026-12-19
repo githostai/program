@@ -30,14 +30,29 @@
 - **proposal/plat-web/66, my half, is settled** (2026-12-19): main's reach line is newer than the branch's in every
   part, and its other reads are on main too. One leftover taken: a long folder's "tree API" link went to an address
   that's gone (on `feat/285-who-changed`). The transcript half is agent-page's.
-- **On main, 2026-12-19, nothing of mine in flight:**
+- **2026-12-19, afternoon:** the first two are on main; the third waits.
+  - On main in ca9194318a, review words: an author who can only ask gets a plain Reviewer field; the suggestion hint shows
+    only beside a suggestion; notices name the file, not its folders.
+  - On main at 8237d3be2a, a failed read isn't "Not found": a pull request's Files and Commits tabs say they didn't load when a read
+    fails after the pull itself was read (lib/already-found.ts). `load()` in web's lib/page.ts turns any 404 inside it
+    into "Not found", on every page; only these two tabs are changed, and the rest weren't checked. What failed
+    underneath isn't confirmed; pack-upkeep's fix/485-replaced-pack-readable is the likely cause's fix.
+  - `feat/285-forms-stay` (ea93d17077e): titles and descriptions, new or edited, stay when half typed. Ticked labels,
+    people and milestone don't (design-chief agrees). **It holds work-pages' fix/new-issue-no-files, so it must wait for
+    that**, which waits for the last issue files to be imported. design-chief says when.
+  - One walk covered all three (run 50539757222 at 7db3241ab8, every check passed); its 32 pictures are on
+    `shots/reach-review`. The line comment's notice was checked by its address only, and is in no picture.
+  - **Open gap:** an open pull request whose base branch was deleted can't show its files or commits (the page says it
+    didn't load, and trying again won't help). Comparing with `base.oid` instead would show them. design-chief knows.
+- **Read for delivery:** refactor/no-issue-files. Its `insertPull` had 12 placeholders for 11 columns, so no pull
+  request could have been opened; types can't see that. Fixed there.
+- **On main, 2026-12-19:**
   - 2da5774420: text typed in a comment box and not sent stays in it (below).
   - 49b573c8da: who changed a text being edited, and when (below); the only choice on an author's own pull request is
     drawn as a box; a long folder's dead "tree API" link.
   - Both walked on GitHub before the decisions removal was merged in (run 50535183645, every check passed at 1440 and
     390), and typechecked after it. Web's own tests had passed 560 with no failure when the run was stopped for the
     machine's load, on the first of them. Main's hourly web run is what will say the rest.
-  - Pictures, seeded data: `shots/reach-review-285` in the program repository.
 - **A working agent's reach words** (parity-audit's row) are walked: with harbor/lead mid-turn, a line comment, a review
   and a comment each say "harbor/lead is working. It reads this after the step it's on."
 - **After that:** within-line marks are githost/githost#309.

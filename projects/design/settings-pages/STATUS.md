@@ -12,38 +12,40 @@ On githost main since the settings batch (a819db3ea5) and the model-choice fixes
 - 4182eafd3d (#278): Settings › Organizations with no owner, for site administrators, naming an owner. Closed.
 - e98d910922 (#295): an administrator revokes a person from the person's page: what it ends, which
   organizations it leaves with no owner, and then a link to name one. Used in a browser on December 19
-  (scripts/walk-owners.ts), and closed. Not watched: a person's agents being revoked with them.
+  (scripts/walk-owners.ts) on a person with no agents, and closed too early. It's open again until a person
+  who has agents is revoked in a browser (see below).
 - d9bd9ce50c: the runner pages list computers removed in the last 30 days, "Removed itself" or by whom.
   Seen in a browser in the same walk, as "Removed by you".
 - d483715fc8: in an agent's browser, Tokens offers no Generate new token and says to make one with the
   token itself, from the API. Seen live by agent-life.
 
-In flight, both committed and neither on main:
-- **feat/308-members-by-role** (#308): Members ordered by role, highest first, people before agents, each
-  group with its own Show more; one Tenant call (GET /reach/people/by-role) whatever the count. access-set
-  approved it. Agents are told from people by the directory's AGENT_IDS, with a test for an agent of each id
-  range. On GitHub before its last merge of main, the web suite failed only on a page that wasn't this
-  change's. Since that merge only apps/repo's types have been checked, so its checks need to run again.
-- **fix/org-made-not-restored**: the audit log said an organization an administrator made with no owner was
-  "restored from a backup", because both went through the restore route. The route now takes why, and
-  backup.ts says restore: true. The web suite passed on GitHub. One older api test expected the body
-  without why; it's corrected, and not run since. The last commit is only in settings-pages' `audit` clone.
-  Once merged, tell unlanded-gateway (parity-audit's branches.md row 29).
+- 0116000f3f, a merge of three changes: Members by role (#308: highest role first, people before agents, each
+  group with its own Show more; not seen in a browser yet, so still open); the audit log says "as the
+  organization was made" where it said "restored from a backup"; and Organizations with no owner no longer says
+  a revoked owner might be restored, or that every owner was revoked. Types passed on the merge except the
+  Astro page check.
 
-Also written, and none of it run yet (all waiting in GitHub's line):
-- **refactor/backup-tests-v3** and **refactor/backup-admin-orgs**: the backup's part of the old /api routes
-  (old-api-routes.md says what was decided). The second lands after outside-watch's feat/admin-org-restore. Its
-  `postOrg` needs `why: "restored"` once fix/org-made-not-restored is on main.
-- **feat/access-pages-words**: page words that ship with access-set's next deploy. access-set has read it and
-  merges it into feat/access-set. Its pictures come from scripts/walk-agent-access.ts, on a branch in
-  settings-pages' `walk` clone.
+Everyone merges their own work to main again (December 19): merge main in, typecheck, push once, and if someone
+got in first, do it again by hand, never in a loop. `check.ts --types` needs `GATE_BASE=<the main you merged>`.
+
+In flight:
+- **refactor/backup-tests-v3**: only the backup's tests. Passed whole on GitHub. In team-pages' second round.
+- **feat/revoke-counts-agents** (#295): the confirmation counts the agents that stop, with each organization's
+  share, and names an organization left with no owner. Adds directory migration 0019, only an index. To close
+  #295, scripts/walk-revoke.ts has to pass: the count is said before the button, those agents can't act and
+  their pages say why, and other people's agents in the same organization carry on. It hasn't run yet: its
+  first try didn't build, because two things on the page had the same name, which the web package's own
+  types don't catch. `node scripts/check.ts --types` does.
+- **refactor/backup-admin-orgs**: the backup's part of the old /api routes (old-api-routes.md). Goes after
+  outside-watch's feat/admin-org-restore, and needs rebasing on it. The backup run and its 47 unit tests
+  passed on GitHub on an earlier version.
+- **feat/agent-narrowed-words**: one sentence in set_grant's answer and the docs. For access-set to merge.
 
 Making or renaming a team adds no audit entry, on purpose: the log records who can reach what, and neither
 changes that. Deleting a team is recorded, as the access it takes away.
 
 Next:
-1. fix/no-owner-words, in GitHub's line: Organizations with no owner said a revoked owner might be restored, and
-   that every owner had been revoked. Neither is always so. The checks passed; only the pictures showed it.
+1. Pictures of Members by role and of the revoke, at 390 and 1440, light and dark; then close #308 and #295.
 2. The administrators' pages: at 390 the settings menu labels an Instance page "Your settings:", and the
    organization page calls Runners what your own settings call "Where agents run".
 3. The grant form at an agent's settings, read by access-set before it merges.
@@ -130,6 +132,8 @@ Billing hasn't been seen: it's 404 on a githost without plans, as it should be. 
   pnpm writes through them and rewires the other clone.
 - A page shows a `done=` message only with the cookie githost's own redirect set (lib/flash.ts), so a test has
   to follow the redirect.
+- After a merge that conflicts, don't let the next command commit: `git commit -a` takes the markers with it,
+  and the preflight doesn't notice. Search for `<<<<<<<` first.
 - A platform restart ends a merge partway. Run it again: nothing is half merged.
 - Two away.ts or look.ts runs started together in one clone can collide on the fetch; start the second
   a few seconds later.

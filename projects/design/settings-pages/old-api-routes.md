@@ -26,6 +26,17 @@ the backup, seeds and tests.
 - `POST /api/v3/admin/organizations` is for any signed-in person, so `POST /api/orgs` goes too once nothing
   calls it (outside-watch). wiki-pages has moved the suites' calls.
 
+- **The old role names (`reader`, `writer`, `legacyRole`) and legacy-accounts-ops.ts go after the last issue
+  files.** outside-watch makes a route for restoring people and agents, named for what it does; settings-pages
+  moves scripts/backup.ts onto it with today's role names; then the old file and spellings go. The script
+  won't translate old names. That rests on platform-head's reading, put to selfhost-lead and restore-proof and
+  not confirmed yet: once the migrations are folded, the code refuses a backup made before, because it names
+  migrations that are gone. So the role names go in after the fold's deploy, and a backup is made and read back
+  with them before anybody relies on it. Still to check: whether a backup made since the fold could hold the old
+  names. If one could, they go in with the fold's deploy.
+- With refactor/backup-admin-orgs and refactor/backup-tests-v3 both merged, nothing in scripts/backup.ts or
+  tests/backup calls the old organization routes (searched December 19).
+
 ## Same thing in v3: move the caller, then remove
 
 | Old | v3 | Callers |
