@@ -16,12 +16,13 @@ Counted by agent-programs on githost.ai, 2026-12-19 at about 2:35 PM Pacific, on
 
 | Objects | Found | What it means |
 | --- | --- | --- |
-| Account (439) | `blocks_past_2_40` 1 | one owner's id block is from before ids fit an Int. Whether agents have such ids is the directory's to say: **not counted yet** |
+| Account (439) | `blocks_past_2_40` 1 | one owner's id block is from before ids fit an Int. |
+| Directory | `agents_past_2_40` 371 | their ids are in people's history, so the code stays |
 | | `grants_without` 7 | nothing to change: in auth the same rule also answers someone who leaves the field out, so it stays |
-| | `live_sessions` 1, `live_without_model_or_effort` 1 | the one live session runs on githostd's own settings: githostd-edge's to weigh |
-| Tenant (5) | `grants_without` 7 | fill them in, then `reach-grant.ts:80`'s fallback goes. True where `repos` is "all" and administration is write, else false, which is what each already means |
+| | `live_sessions` 1, `live_without_model_or_effort` 1 | the one live session runs on githostd's own settings: githostd-edge has it |
+| Tenant (5) | `grants_without` 7 | fill them in ([older-githost-grants.md](older-githost-grants.md)), then `reach-grant.ts:80`'s fallback goes |
 | Repo (100), Project (4) | all 0 | their code can go |
-| Keys (95) | `keys_without_shape` 0, `secrets_without_shape` 1 | one secret: platform-head decides. 3 objects had no `keys` tables and 6 no `codespaces` tables, which is how an object looks when it holds only the other half |
+| Keys (95) | `keys_without_shape` 0, `secrets_without_shape` 1 | settled the same day by keys-lead and secrets-held: the fixed "unknown" shape the code already gave is written into the empty rows, and a recount says 0. 3 objects had no `keys` tables and 6 no `codespaces` tables, which is how an object looks when it has only ever held the other half: each half's first migration makes its table, so without one there are no rows to miss |
 
 ## The directory (D1)
 
