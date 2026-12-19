@@ -13,10 +13,13 @@ const host = process.env.GH_HOST ?? "githost.ai";
 const repo = process.argv[2] ?? "githost/githost";
 const pull = process.argv[3] ?? "147";
 const owner = repo.split("/")[0] ?? repo;
+const own = mkdtempSync(join(tmpdir(), "gh-live-"));
 const env = {
   ...process.env,
   GH_HOST: host,
-  GH_CONFIG_DIR: mkdtempSync(join(tmpdir(), "gh-live-")),
+  GH_CONFIG_DIR: own,
+  // gh keeps some of a host's answers, /meta among them, so an earlier run's would hide a deploy.
+  XDG_CACHE_HOME: own,
   GH_PROMPT_DISABLED: "1",
   GH_NO_UPDATE_NOTIFIER: "1",
 };
