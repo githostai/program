@@ -321,12 +321,13 @@ Three branches, each on top of the one before, in the order they land. None has 
   change that.
 
 ## The budgets step: totals instead of a row a call
-Not landed. Written and typechecked; no test run and no rows measured yet. The target is 2 rows a call with a budget of
-its own, 3 across two objects with a shared one.
+Both parts are on main (680c2994d3f, c45079c7a86); the second isn't live yet. Rows aren't measured. The target is 2 rows a
+call with a budget of its own, 3 across two objects with a shared one.
 
-- **"Spent on this" first** (feat/issue-spend-told): an issue hears what was spent on it at most every five minutes.
-  No stored money changes, so it lands alone.
-- **A running total, sent whole** (feat/spend-running-totals). An agent spending from a budget above adds to a total and
+- **"Spent on this" first:** an issue hears what was spent on it at most every five minutes. No stored money changes, so
+  it landed alone. Delaying the first one too was a mistake: an issue an agent had just started on showed nothing for
+  five minutes, and the web test failed on it. The first is told at once now.
+- **A running total, sent whole.** An agent spending from a budget above adds to a total and
   sends all of it; the budget keeps the larger. Sending what's new instead would need every message to arrive exactly
   once. A total that's late, repeated or out of order changes nothing.
 - **Random ids for totals.** A total begun after a restore must not be taken for the one it replaced.
@@ -337,6 +338,13 @@ its own, 3 across two objects with a shared one.
   before each retry, they'd otherwise never all be settled.
 - **Days already stored a row a call stay as they are.** closeDays folds them as before, so there's no pass over old money.
 - **To remove later:** the `entries` body, tellCalls, spendCalls, mayBeTold and closeDays, once no old message or row is left.
+- **What the second reader caught:** a budget that passes an agent on answers what it has of each total. Its answer
+  spread a whole ledger entry over the total's id, so the agent took it as having none and sent everything on: charged
+  twice. Types allowed it, and the test that existed passed, because there the old budget had never had any of it. The
+  tests now check each budget by itself, not the sum.
+- **What that led to:** a retired agent that asked before its maker's budget had heard was told to ask itself, and
+  opened its closed budget again. landShare refuses that, and the spend waits. Main had this before the change.
+- **Going back to the old code isn't safe once it's live:** it doesn't know the totals. Fix forward.
 - **Assumed:** a plugin resends a turn before 64 others are counted. Past that, the turn would count twice.
 
 ## Queued after landing 2
