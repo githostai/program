@@ -197,7 +197,7 @@ issue on the listing row.
 |---|---|---|
 | Set or change a goal (goal row, history row, listing push) | ≤ 10 | ≤ 6 + the listing row's ≤ 5 |
 | Read it at session start or after compaction | ≤ 3 | 0 |
-| Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows; its one-time watches, one call to its Inbox) | ≤ 30 | 0 (no model call) |
+| Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows; its one-time watches, one call to its Inbox): at most 3 calls, whatever the agent has open | ≤ 50 (hooks-goal: the agent's Account measured 4, then 6 to rest; its home at most 25 and its Inbox at most 12, by their queries' limits) | 0 (no model call) |
 | A rest recorded on the listing row (waiting, or idle on its goal) | ≤ 3 | ≤ 1 |
 | …with a wake-up it set itself: the time kept, and the alarm if it's the earliest | ≤ 2 | ≤ 3 |
 | An unanswered mention kept at the asker's home, then removed (answered, closed, or a day old) | ≤ 3 | ≤ 4 |
