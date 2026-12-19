@@ -256,3 +256,5 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **Capturing with a screencast:** take a later frame, not the first. The first showed a picture as an empty box, because the browser hadn't drawn it yet. Scroll a little, wait, and keep the last frame.
 
 **On main, not live yet** (design-chief, 9a46a91769): comparing a fork's branch with the original, and opening a pull request from there. The repositories guide has it. It belongs with "Fork a repository" once somebody has used it.
+
+**On main, not live yet** (design-chief, 32f6e935b5): a Project's burn-up chart, and *Auto-close issue*, which closes an issue moved to Done. The chart fits in "Plan work in Projects" as it's worded. Say nothing about closing until project-tools has fixed Undo, which puts the card back but leaves the issue closed.
