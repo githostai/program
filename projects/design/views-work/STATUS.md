@@ -83,7 +83,7 @@ chosen, and comes back to the roadmap.
 
 ## Tools
 
-- `tools/projects-walk.ts`: the signed-in walk, in sections (roadmap, onedate, touch, table, board, messy, blocked,
+- `tools/projects-walk.ts`: the signed-in walk, in sections (roadmap, onedate, touch, table, board, people, mine, messy, blocked,
   pick, addrepo, order, groups, folders, reader). It runs at `tests/system/projects-walk.ts` in a githost checkout, on GitHub's machines with
   `away.ts --ref`. githost allows 80 writes a minute, so it waits that out when it makes its items. The table
   section needs roadmap first (it makes the date fields). Once, the second row's Estimate wasn't kept under load on

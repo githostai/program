@@ -3,7 +3,7 @@
 // githost with made-up people, says ok or FAIL per step, and prints its pictures (webp) as base64
 // lines, `SHOT <name> <part>`. Based on projects-api's walk of the Roadmap.
 //
-//   node tests/system/projects-walk.ts [roadmap] [onedate] [touch] [table] [board] [messy] [blocked] [pick] [addrepo] [order] [groups] [folders] [reader]
+//   node tests/system/projects-walk.ts [roadmap] [onedate] [touch] [table] [board] [people] [mine] [messy] [blocked] [pick] [addrepo] [order] [groups] [folders] [reader]
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
@@ -460,6 +460,24 @@ try {
     await page.waitForTimeout(2500); await card(3).locator(".pj-move-b").click();
     await page.locator(".pj-move-menu:visible button[name=to]").last().click(); await page.waitForTimeout(2500);
     check("moving to a column leaves who it's assigned to", same(await on(3), ["ines"]), [await on(3), await flash(page)]);
+  });
+
+  // Lanes by parent issue, and a filter for what's assigned to whoever is looking.
+  await section("mine", async () => {
+    await api("POST", "/repos/rhea/harbor/issues/4/assignees", { assignees: ["rhea"] });
+    const sub = await api("GET", "/repos/rhea/harbor/issues/5");
+    await api("POST", "/repos/rhea/harbor/issues/6/sub_issues", { sub_issue_id: sub.id });
+    await page.waitForTimeout(3000);
+    const at = await newView(main.path, "board");
+    await choose(page, "vt-group", "Parent issue");
+    const under = page.locator(".pj-lane").filter({ has: page.locator(".pj-lane-h", { hasText: ISSUES[5]! }) });
+    check("Group by Parent issue gives a parent its lane, with its sub-issue in it", (await under.count()) === 1 && (await under.innerText()).includes(ISSUES[4]!), await page.locator(".pj-lane-h").allInnerTexts());
+    await four("board-parent", page.url().replace(BASE, ""));
+    const seen = async (p: Page) => { await p.goto(BASE + at + "?filter=" + encodeURIComponent("assignee:@me")); await p.waitForLoadState("load"); return (await p.locator(".pj-card").allInnerTexts()).map((t) => ISSUES.findIndex((i) => t.includes(i)) + 1); };
+    const mine = await seen(page);
+    const real: number[] = [];
+    for (let n = 1; n <= ISSUES.length; n++) if ((await api("GET", `/repos/rhea/harbor/issues/${String(n)}`)).assignees.some((x: any) => x.login === "rhea")) real.push(n);
+    check("assignee:@me shows what's assigned to whoever is looking, and nothing else", mine.length > 0 && same([...mine].sort(), real), [mine, real]);
   });
 
   // As real work looks: 150 items, names too long for their place, options nobody trimmed, half the dates missing.
