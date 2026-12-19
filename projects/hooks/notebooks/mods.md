@@ -665,7 +665,7 @@ From the code as I know it. What I haven't measured says so.
 ## The rebuild onto the backend patterns (hooks-mods, from 2026-12-19)
 
 On githost main: landing 1 in b66522edee35, landing 2 in ca9194318a, landing 3 in 57e61f707499, and the SQL's move in
-50e769383536. The issue-file code went with codespaces' removal, 64f1f534d0e, and what was queued for it with b62de54c1f9d. Neither was on githost.ai when this was written.
+50e769383536. The issue-file code went with codespaces' removal, 64f1f534d0e, and what was queued for it with b62de54c1f9d and d894b577676c. Neither was on githost.ai when this was written.
 
 | Landing | What |
 |---|---|
@@ -674,7 +674,7 @@ On githost main: landing 1 in b66522edee35, landing 2 in ca9194318a, landing 3 i
 | 3 | Every mods route and queued message declares its rows, and none is on rows-undeclared.json |
 | 4 | Every statement is in a `-sql.ts`: the schedules' in pushhooks-sql.ts, the pulls a push touches in pulls-sql.ts |
 | 5 | Issue files out of mods, with the removal and pushhooks/0011 |
-| 6 | pushhooks/0012: queued `pushhooks/comment-file` messages deleted, since the queue holds a type it doesn't know for good; record/0016 does the same for `record/close` |
+| 6 | pushhooks/0012: queued `pushhooks/comment-file` messages deleted, since the queue holds a type it doesn't know for good; record-retired/1 (d894b577676c, an aspect of its own, since some objects hold a record/16 from another history) deletes `record/close` and `record/events` |
 
 ### The tables, and what bounds each
 
