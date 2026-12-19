@@ -6,9 +6,15 @@ row"; the measured ones are in project/platform's `projects/platform/notebooks/r
 
 ## Where it stands (2026-12-19)
 
-Written and measured on githost's branch `perf/tenant-deliver-rows`, not on main: it lands when the Tenant's and the
-Inbox's own tests pass. Read and approved by hooks-lead. What a settling line writes is a second change,
-`perf/slots-settle-rows`, written and not yet typechecked or tested.
+Three changes, each on a branch of its own in githost:
+
+- **`perf/tenant-deliver-rows`** (6818ad6265): measured, tested and approved; with team-pages to land. `export` passed as far
+  as it ran, every Tenant table sorted; its restore tests hadn't finished. After the deploy: check that the githost
+  organization's feed and an agent's activity still show entries from before it, and that a new push appears. Once live-ops
+  says it has held, `config/rollback-floor.ts` moves to it, since older code can't read the changed tables.
+- **`perf/slots-settle-rows`**: written, no types or tests yet. What a line writes when it settles.
+- **`perf/repos-one-owner`**: written, no types or tests yet. Drops the four owner indexes on the Tenant's `repos`. Its tests
+  may hold repositories of several owners in one Tenant, which the change says can't be.
 
 ## Rows written, before and after
 
@@ -47,6 +53,10 @@ the table don't add up to the total.
 
 ## Worth knowing
 
+- **A table rebuilt WITHOUT ROWID can lose an index it had.** With no statistics, SQLite chose `actor_feed`'s new key
+  (account_id alone) over `actor_feed_posted`, which matches four columns, so replacing one comment's words would have
+  walked the agent's whole activity. tenant-domain's plan check caught it; the update now says INDEXED BY. Compare
+  the plan of every statement on a table before and after rebuilding it.
 - **A DELETE whose key is a row value IN (subquery) scanned the whole table** (`EXPLAIN QUERY PLAN`, node:sqlite).
   Read the keys first, then delete each account's range.
 - **The rebuilds were tried on made-up rows,** 100,000 in each feed table with about 430 bytes of payload: every row kept,
