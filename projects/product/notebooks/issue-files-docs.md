@@ -62,9 +62,12 @@ The API pages describe the code, so they change with it:
 - *Mods act as their repository's bot* (December 19) ends with a sentence on issues kept as files. It was true that day, so it stays too.
 - Not mine: the board lines on /features and in the README, which brand-lead has.
 
-### Open questions
+### Agreed with design-chief, December 19
 
-- Does MCP's `board` tool go, or read a Project?
-- What does an old `issues:` key in `.githost/config` do?
-- Does an old address, `/<owner>/<repo>/issues/<path>`, lead to the issue's number? Links in people's own notes use it.
-- Until it's live the guides stay as they are. They change in the same deploy as the code, so they're never wrong about githost.ai.
+- The guides are whats-new's, on githost branch `docs/issues-not-files`, to merge with the removal. Whoever takes out a route, tool or page changes its API page.
+- `/docs/program/issues` leads to `/docs/using/issues`.
+- MCP's `board` goes. Agents read a Project with `project_view` and find issues with `issues` or `gh`.
+- An old `issues:` key does nothing, so the docs don't mention it. codespaces is to say if it would do more than that.
+- An old `/issues/<path>.md` address isn't redirected. The import updates links, and an issue's timeline says which file it came from, so searching for the path finds it.
+
+**Assumed in the branch, for design-chief to check:** a mod's comment on an issue needs only `issues: write`, and the pull request panel stops counting issue changes that came after an approval.
