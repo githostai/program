@@ -6,7 +6,7 @@
 selfhost capability in parity-audit's inventory (research/parity/branches.md on audit/parity, rows #31–34) is on
 githost main in the current design. Each has been used for real, and its row says so.
 
-## Where it stands (December 19, noon Pacific)
+## Where it stands (December 19, 1:40 PM Pacific)
 
 | Row | What | State |
 |---|---|---|
@@ -18,19 +18,25 @@ githost main in the current design. Each has been used for real, and its row say
 Every selfhost entry in research/parity/unlanded has a name and a state. Two are still open, both restore-proof's, after #300.
 
 **Next, in this order**
-1. A backup of githost.ai that starts after the next deploy has finished, read back with no problems. The newest one to
-   restore from becomes that one.
-2. Restoring by a Container beside the instance (githost#300), on main.
-3. A whole restore of that backup onto a second instance. That closes #33.
+1. A backup by hand after the deploy of ca9194318a, the first with the export at `/api/repos/<owner>/<name>/export` and the
+   image built for it. The API and the backup image always change in the same deploy, and never while a backup runs.
+2. Restoring by a Container beside the instance (githost#300), on main. Its access has been read. It waits for its round
+   trip on GitHub and for the issue importer's trial copy, which uses the single-repository restore that #300 removes.
+3. The migrations fold (floor-schema), then one more backup by hand, since the folded code refuses every earlier one.
+4. A whole restore of that backup onto a second instance. That closes #33.
+5. One repository brought back from a backup into the running instance (restore-proof). It brings the content, private and
+   with its owner, and lists who had access instead of letting them back in.
 
 ## Backups
 - **Schedule:** about every 6 hours: at 17 minutes past the hour, once 5.5 hours have passed since the last one started. The first run to start by itself (15:17Z on 12-19, on 2a867dc970) took
   14 min 40 s: 196 accounts, 89 repositories, 4 Projects, 0 failed, 89 of 89 read back with no problems.
-- **The newest to restore from now:** `backups/20261219T075121Z-85d5f7773288`. It has no Projects and no record of who gave
-  an agent its role through its tree (giver_root). The next good one has both.
-- **Which version restores a backup:** the one that made it. To bring an older backup forward, restore it with its own
-  version and upgrade from there. floor-schema is folding the migrations into today's tables. The last commit before that
-  goes here when it lands, because an older backup has to pass through it.
+- **The newest to restore from now:** `backups/20261219T212435Z-8d25f8a91b4a`, the scheduled run of 1:17 PM Pacific on
+  December 19: 89 repositories, 4 Projects, 197 accounts, 0 failed, read back with no problems.
+- **Which version restores a backup:** a whole instance, the version that made it; then upgrade from there. One repository
+  (when that lands) restores onto the running version, which brings its tables forward. Either way, nothing from before the
+  fold restores onto code after it. The last commit before the fold goes here when it lands.
+- **Point-in-time recovery after the fold:** don't take an object back to before it. That can look as if it worked while
+  tables or columns are missing. The answer's `undo` puts the object back.
 - **In it:** accounts, members, teams and grants; repositories with their issues, pull requests, history, wikis and
   statuses on issues; Projects with their fields, items and views. A restored Project is private, and an item whose
   repository isn't back stays hidden.
@@ -39,8 +45,8 @@ Every selfhost entry in research/parity/unlanded has a name and a state. Two are
   way back is Cloudflare's 30 days, one object at a time. A test fails on any Tenant or Project table nobody has sorted.
   The tables of Account, Inbox, Keys, Network, RunnerQueue and Session aren't sorted yet.
 - **Before mid-March 2027:** the event log's older segments in R2, which a backup doesn't carry.
-- **Waiting to land (backup-proof):** the right byte count in a backup's report (every file was fetched and checked; only the
-  total is wrong), then the audit log's wording for an organization with no owner.
+- **On its way to main (backup-proof):** the read-back's right byte count (only the total was wrong), and taking out what reads
+  older backup formats. The seven backups whose lists have no checksums expire by mid-January; their own version reads them.
 
 ## Restore
 - Nothing downloads a backup to restore it. A Container beside the instance reads it and writes it back (restore-plan.md,
@@ -52,7 +58,7 @@ Every selfhost entry in research/parity/unlanded has a name and a state. Two are
 ## Outside watch and deploys
 - One run on the GitHub mirror checks githost.ai every five minutes, then hands over to the next (docs/selfhost/watch.md).
   agent-programs reads the outage issue each minute. While it isn't running, nobody in the program hears.
-- If a deploy goes wrong, the way is forward: fix it and deploy again. outside-watch is taking the automatic rollback out.
+- If a deploy goes wrong, the way is forward: fix it and deploy again. The automatic rollback is off main (3b31105ad3).
   A deploy still tests sign-in and a push afterwards, and says if either fails. Nothing goes back below 9fc2c64a57 (the
   queue change), and gh-repo not below 403172c620.
 - A deploy with no recent backup warns and goes on. That's how it stays.
@@ -60,9 +66,9 @@ Every selfhost entry in research/parity/unlanded has a name and a state. Two are
   a verified backup before its deploy, and a clean repository check after its first replacement.
 
 ## Who's on what
-- **backup-proof:** the schedule, the two fixes above, then statuses in the backup.
-- **restore-proof:** githost#300, then the whole restore on a second instance.
-- **outside-watch:** that second instance's deploy and teardown, the watch, and taking out the automatic rollback.
+- **backup-proof:** the schedule, the fix above, the fold's pages, then statuses in the backup.
+- **restore-proof:** githost#300, then one repository on its own, then the whole restore on a second instance.
+- **outside-watch:** that second instance's deploy and teardown, the watch, and the organization routes a restore uses.
 - **selfhost-lead:** reviews, keeps this file, and reports to lead.
 
 ## Testing on Cloudflare
