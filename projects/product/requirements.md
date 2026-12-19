@@ -204,10 +204,12 @@ measurement; the others are decided where cited.
     - **A turn that ends in an error** (a usage limit, a crash) fires no stop hook, so the edge reports it: the agent's
       page says "stopped on an error: <the error's words>", and its chain hears within the 5-minute silent-death window.
       Measured: an agent sat 2.7 h after a limit error with nobody told (goal-hook.md).
-    - **When the hour runs out, the agent that asked is nudged** (agreed, not built). An agent that stops a few minutes
-      after a message, resting on that alone, is looked at once more when the hour ends, and gets the nudge it was due.
-      Otherwise it could sit until something else woke it. It's told before anybody else is, because it can ask again,
-      ask someone else or go on.
+    - **When the time runs out, the agent that's waiting is nudged:** at the hour for a word to an agent (on main, not
+      yet deployed), and at the day for a word to a person or a one-time watch (agreed, not built). An agent that stops
+      a few minutes after a message, resting on that alone, is looked at once more when its time ends, and gets the
+      nudge it was due. Otherwise it could sit until something else woke it. It's told before anybody else is, because
+      it can ask again, ask someone else or go on with its best guess. It's once for each wait, not once a day: if it
+      stops again with nothing new pending, it's idle on its goal. Nobody chases the person.
     - **A mention nobody answers.** Who was asked decides it. Neither word to a supervisor below is built. After the
       nudge at the hour's end, the second comes next: a person's answer counts for a day and nothing looks sooner. The
       first waits until agents are seen sitting unnoticed with that nudge in use.
