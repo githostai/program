@@ -42,8 +42,7 @@ was last read at the baseline, so check main before building from it. Older unla
 
 | What | Where it's written | Who has it |
 |---|---|---|
-| Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
-| An agent's activity feed over REST. Reading one thread's subscription works at `e3b53aef30` | api-git.md | events-log |
+| The `member` webhook is never delivered. `label`, `milestone` and `branch_protection_rule` are, since `a45d83b505` | api-git.md | events-log |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
 | Rebuilding a repository's search index. A lost or damaged index doesn't repair itself: search fails, or quietly finds nothing, until history is force-pushed. Decided: it repairs itself, notices damage, and an administrator can rebuild one | api-git.md, removals.md | pack-upkeep, after the roots log |
 | A ruleset's link leads to a page that doesn't exist. The rules page is on main (`0508943d7f`), not used by the audit yet | repo.md | repo-pages |
@@ -67,7 +66,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Teams:** maintainers work at `e3b53aef30`: they add, remove and re-role members and rename the team, while deleting it and granting repositories stay the owners'. Making an agent a maintainer is refused, but the message says it isn't a member (fixed on main at 38a0f0a800). The team's page gives maintainers these controls since 9dbbfbebec. | api-green |
 | **Deleting an organization:** neither path had it, and GitHub has `DELETE /orgs/{org}` and "Delete this organization". product-head decides what happens to its repositories, agents, Projects and credentials, then floor-schema builds it after githost/githost#305 | platform |
 | **Blocking a person,** for an account and for an organization | platform |
-| **Secrets pages** and push protection in GitHub's words: built, about to land | secrets-pages, push-scan |
+| **Secrets pages** and push protection in GitHub's words: on main (`13682269d6`, `294a138482`) and live, not used by the audit yet | secrets-pages, push-scan |
 | **Plans and billing:** off where the audit runs, so not exercised | platform |
 
 ## Closed and re-checked
