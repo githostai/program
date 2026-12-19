@@ -30,23 +30,23 @@
 - **proposal/plat-web/66, my half, is settled** (2026-12-19): main's reach line is newer than the branch's in every
   part, and its other reads are on main too. One leftover taken: a long folder's "tree API" link went to an address
   that's gone (on `feat/285-who-changed`). The transcript half is agent-page's.
-- **In flight, neither on main yet:**
-  - `fix/285-typed-stays`, to land first: text typed in a comment box and not sent stays in it (below).
-  - `feat/285-who-changed`: who changed a text being edited, and when (below).
-  - Both type check and their unit tests pass as first written; since then nothing has been run on the two branches as
-    they stand. **Not yet seen working in a browser.** The walks are on branch `walk/who-and-words` (tests/back-walk.ts,
-    who-walk.ts, words-walk.ts) and were sent to GitHub with `look.ts --mine`.
-  - To land: walks green and the pictures looked at; then the types and the touched tests, main merged in, types again,
-    and a fast-forward push (gate-green, 2026-12-19: the whole web suite isn't asked for any more). The decisions
-    removal (decisions-out) touches ReviewForm and the pull request page, so expect a merge there.
-- **A working agent's reach words** (parity-audit's row): words-walk names harbor/lead, seeded mid-turn, in all three
-  boxes. Nothing had shown this before.
+- **On main, 2026-12-19, nothing of mine in flight:**
+  - 2da5774420: text typed in a comment box and not sent stays in it (below).
+  - 49b573c8da: who changed a text being edited, and when (below); the only choice on an author's own pull request is
+    drawn as a box; a long folder's dead "tree API" link.
+  - Both walked on GitHub before the decisions removal was merged in (run 50535183645, every check passed at 1440 and
+    390), and typechecked after it. Web's own tests had passed 560 with no failure when the run was stopped for the
+    machine's load, on the first of them. Main's hourly web run is what will say the rest.
+  - Pictures, seeded data: `shots/reach-review-285` in the program repository.
+- **A working agent's reach words** (parity-audit's row) are walked: with harbor/lead mid-turn, a line comment, a review
+  and a comment each say "harbor/lead is working. It reads this after the step it's on."
 - **After that:** within-line marks are githost/githost#309.
 
 ## Text typed and not sent
 
 - **The loss:** a line comment's form opens as a page of its own, so pressing another line's number emptied a half
-  written review note or line comment. Found by reading the code; the walk is what will show it's fixed.
+  written review note or line comment. Found by reading the code; the walk (a note, a line's
+  number, a line comment, another line, Back, Forward) passed at 1440 and 390.
 - **The fix:** a box marked `data-keep="<name>"` is kept in the browser tab (`lib/box-draft.ts`, `lib/box-keep.ts`),
   with the review's chosen answer, since the note is hidden until one is picked. A pull request's two tabs share a
   review's note. Sending, Cancel, signing out, or another account's page lets it go.
@@ -102,16 +102,15 @@
   and refuses (409) only if what's stored differs from both. The page then shows both versions with `_was` set to
   what's stored, so saving again replaces it on purpose. Without `was`, writes behave as GitHub's API does.
 - **Covered:** issue and pull request titles and descriptions, comments, line comments and reviews.
-- **Who changed it, and when (`feat/285-who-changed`):** every edit already keeps the old text as a version with
+- **Who changed it, and when:** every edit already keeps the old text as a version with
   its actor and time, so nothing new is stored. `StoredTexts.lastChange` reads the newest version of each text that
   clashed (`issue/N/title`, `issue/N/body`, `comment/ID`, `review/ID`, `review-comment/ID`; one call each), and
   `who` names the person (one more). The page says it in the shared OverlapNotice; the reader's own change reads
   "You changed this … in another tab or window". Events were the other source: pruned, and with no index by subject.
-- **To check on that branch:** a pull request's title and body are read as `issue/N/…` through the issues route, which
-  no test covers for a pull request; the files page's ceiling is 9, the tightest of the three; and the web check
-  covers only a person's own earlier edit, so the walk should have someone else make the change.
-- **In the same branch:** Request a review as the only choice (an author's own pull request) was drawn as selected,
-  a heavy dark border; it's now a box like the others.
+- **Who is named, and to whom:** only who may make the change may read its history (`mayReadHistory`), so only they
+  see the name. Refused or failed, the page says it without one, with their words still there.
+- **Walked** with harbor/lead making the change: an issue, a pull request, a comment and a line comment; a review and a
+  title changed in mara's own other tab.
 - **Not covered:** a comment edit on an issue file by number (`RecordNumbers.editComment` ignores `bodyWas`).
 
 ## Walks, and what they taught
