@@ -14,6 +14,9 @@ Where it stands: rehearsed on cfa28abc0c, on githost's branch `fold/v3`; not lan
   table, and they leave the list. Their names, and `decisions`, must not be used again: live objects have them recorded.
 - **A trigger stays with the aspect whose table it writes to.** `views` has triggers on reach's tables. They're views' upkeep, and
   that aspect has a file anyway.
+  architect agreed, and added the trap: a migration that rebuilds a table (new, copy, drop, rename) drops every trigger on it, other
+  aspects' too. A new object has them all, since the aspect that writes them runs later, so proof 1 can't see it; only existing objects lose
+  them. The rebuild has to make them again (docs/contributing/storage.md). Nothing tests for it yet: the first such rebuild should.
 - **Plain `CREATE`, and no new guards.** The one thing that could go wrong is an object taken back to before the fold, so the rule is that
   nobody does that. docs/selfhost/backup.md says so.
 - **Older exports are refused.** They name migrations that are gone. That's why there's a backup straight after the deploy.
