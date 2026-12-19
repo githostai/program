@@ -1,0 +1,186 @@
+# Searching wikis by what their pages say (githost/program#442)
+
+wiki-platform, 2026-12-19. A design, for access-set and platform-head to read before anything is built.
+wiki-pages builds the pages and MCP's `search` on the read below. Today a wiki is searched through code
+search (on main at a1a4d61380): one repository at a time, words as typed, no allowance for how long a
+page is or how rare a word is.
+
+## What it's for
+
+Someone remembers that a page says something and not which page. They search one wiki, or every wiki they
+can read, and get pages in the order a person would want them: the page about it before the long log that
+mentions it. "deploying" finds "deploy".
+
+## The shape
+
+**1. Each wiki's own object keeps the full index of its pages.** Two tables in the wiki's Repo object: a
+row for each page (its file, blob, title and text), and an FTS5 index of title and
+text, `porter unicode61 remove_diacritics 2`, so word forms match. It's derived from git and can be thrown
+away and rebuilt, so a backup leaves it out.
+
+It's kept as commit search's index is (search/commits-ops.ts), a step at a time on the object's queue:
+
+- Anything that moves the default branch (a save, a push, a rename, a delete, a force push) asks for a
+  step, in the same transaction, ten seconds on, so a burst asks once.
+- A step lists the files at the tip (one engine call, at most 10,000 files, the wiki's own limit) and
+  compares blob ids with its rows. Rows whose file is gone or changed leave the table and the index in one
+  transaction, **before** any new text is read. So old words, and anything a result would quote, go first,
+  even if the reading then fails.
+- It then reads at most 50 changed pages and 4 MiB (one engine call), writes them, and asks for the next
+  step if any are left. The work left is the difference between the tip and the rows, so there's no list
+  to keep, and a step that fails starts again from what's there. 500 pages are 10 steps.
+- The read says `incomplete` until the rows match the tip.
+
+**2. A search across wikis reads two places, as repository search does** (search-ranking.md):
+
+- **Public repositories' pages:** rows in the fact stores (D1), written by each wiki's object from the same
+  steps, with the first 16,000 characters of text. They're searched by the ranked tree that exists, and
+  scored by the same BM25 over summed statistics.
+- **What else the reader can see:** the same rows in each owner's Tenant, beside its issues' text, read
+  through `/reads/sources`, where the Tenant already ranks for the reader it verified.
+
+`repo:`, `user:`, `org:`, `in:title` and `in:body` narrow both. `repo:` alone goes straight to
+the wiki's object.
+
+## Who may read
+
+- **One wiki:** its object asks its repository before it answers anything, as it does now. Nothing new.
+- **Across wikis:** the stores say which pages match, never who may see them. Before a result, a quote or a
+  count leaves, the repositories of the candidates are asked through `/reads/readable`, which asks each
+  owner's Tenant on the reader's seal. One answer covers at most 100 repositories and 6 subrequests.
+- **So there's no count from the stores.** A count of matches would include pages the reader may not see,
+  and so say that they exist. The answer counts only what was confirmed, and says "more" when there is.
+- **The public store isn't trusted to be current.** A repository made private is withheld by that check at
+  once, and its rows leave the store after. The same goes for one deleted, or with its wiki turned off.
+- `/reads/readable` answers for the repository. I have to check that it also says whether the wiki is turned
+  on. If it doesn't, it gains that.
+
+**For access-set:** word statistics (how many public pages hold a word) come from rows that may briefly
+include a repository just made private. They change the order of results by a hair and are never shown. I'd
+accept that. Is it right to?
+
+## Old words leave the stores too
+
+A page whose words were taken out must lose them in the store and the Tenant as surely as in the wiki's own
+index, when the write that removes them fails as well. So in the transaction that drops a row, the wiki's
+object notes the page as still to be removed elsewhere, and clears the note only once both have answered.
+The note is sent again until then, however long that takes, and the steps' removals go before their new text.
+A test makes that write fail and then looks for the old words. The docs will say about how long it takes,
+from a measurement.
+
+## What it costs
+
+| Use | Subrequests | Grows with |
+|---|---|---|
+| A save or push | none of its own | nothing |
+| One index step | 2 engine calls, 1 to the store, 1 to the Tenant | nothing: 50 pages and 4 MiB at most |
+| A search of one wiki | 1, and the wiki asking its repository | nothing |
+| A search of every wiki | the tree (1), the reader's sources (1), who may read (≤ 6) | nothing, however many match |
+
+Rows read by a search are held by a cap on the matches looked at (5,000, as repository search). Writes are
+what I know least: FTS5 writes several rows for each page, so each use is measured with the `rows` suite
+before it lands.
+
+## Pages already there
+
+- The directory's wikis are walked once, a page of them at a time, each asked to index itself. A wiki asked
+  twice does nothing the second time. **The walk lands with the first piece** and runs before the search moves
+  onto the new index, so nobody's first search meets an empty one. The same walk rebuilds the stores if
+  they're ever lost.
+- A search that still finds a wiki not indexed says it's being indexed, never that nothing was found.
+
+## In what order
+
+1. The wiki's own index, the walk and the read. The repository's Wiki tab moves onto it, and ranking and word forms
+   improve there.
+2. The rows in the stores and Tenants, and the read across wikis, with access-set's check.
+3. wiki-pages: the Wikis tab on githost's search page, and MCP's `search` offering wiki pages.
+
+## What this rests on, not checked
+
+- That one engine call reads 50 pages by blob id within a Worker's memory. The limits above are mine, and I'll
+  set them from a measurement.
+- That FTS5 in a Durable Object has the `porter` tokenizer.
+
+## Decided (platform-head, 2026-12-19)
+
+- **No dates until they're true.** A step knows when a page was pushed, not when it was last edited, so there's
+  no `updated:` and no date beside a result until each page's own time is known. Its history has it, and
+  whether that's cheap to read is to be measured.
+- **Word forms only within one wiki.** The search across wikis matches words as typed, as the stores do, and
+  says so on its page, since the same words can find different pages in the two places. No stemmer of our own.
+- The two sections on old words and on pages already there are as platform-head asked.
+
+## What the pages and MCP need from the read within one wiki (wiki-pages, 2026-12-19)
+
+- Each result: the page's name and file, and a few matching lines, each with its line number, text and the
+  ranges to mark. Word forms mean the ranges come from the index's own match (FTS5's `highlight`), not from
+  looking for the typed word in the text.
+- `incomplete`, and a different answer for a wiki with no rows yet.
+- A word typed with punctuation in it (`save_wiki_page`, `away.ts`, `#395`, `feat/395-x`) is a phrase: the
+  tokenizer splits it, and its parts must be found together and in order. To test on those four.
+- The last word typed also matches as the start of a word, if measuring shows it's cheap. Matching inside a
+  word ("deploy" finding "redeploy") goes: a fair trade for word forms.
+- Quoted phrases, NOT and OR stay. Regexes and `path:` go, and the docs say so.
+
+## Access-set's yes to the search across wikis, and its conditions (2026-12-19)
+
+The rare-word statistics are fine as they are. access-set reads the second piece before it merges.
+
+1. **"More" is said only of confirmed results past the page,** never because the stores had more candidates.
+   Where the search stopped at its cap on candidates, it says one fixed sentence, the same whether or not any
+   were withheld. Stopping at the cap is itself something the stores know and the reader may not, so the plan
+   is to show that sentence on every answer, and its being there says nothing.
+2. **The credential counts as well as the account.** To test that `/reads/readable` answers for the seal it's
+   given: a token without contents on a private repository, and an agent not given that repository, each find
+   nothing of its wiki.
+3. **The check holds while the stores are behind.** To test with the rows still in place: a repository whose
+   wiki was turned off, and one made private.
+
+## The first piece, as built (2026-12-19)
+
+- The index lives in the wiki's object as an aspect of its own, `wiki-index` (`wiki_pages`, its FTS5 table
+  `porter unicode61 remove_diacritics 2`, and `wiki_indexed`). It started in the wiki aspect, and every
+  restore failed with "no such column: wiki_of". The restore rebuilds an aspect that only changes another's
+  tables together with them, and the wiki aspect only adds columns to `repo`. Once it made tables of its own
+  it stopped being rebuilt with `repo`. Keep `wiki` free of tables.
+- **No walk was needed.** A search takes a step itself when the index is behind: the files (one tree call),
+  forget what changed or went, then read up to 100 missing pages (one blobs call, the engine's own limits).
+  So a wiki's first search finds its first 100 pages, says `state: "new"` until the queue (`wiki/index`,
+  one step each, after a change with a 10 s delay) has read the rest, and never says nothing was found
+  for a wiki that hasn't been read. A restored wiki is the same. I'd planned a directory walk; this covers
+  what it was for, at no cost to wikis nobody searches.
+- Old words leave in the transaction that sees their file changed or gone, before anything new is read.
+  Tested with the read of the new text failing.
+- Results: name, file, blob, title with its ranges, up to 5 lines, each with its number, text (1,000
+  characters around the first match), ranges from FTS5's `highlight`, and whether the line goes on. BM25,
+  with a title's words weighted 4×. A page over 256 KiB is found by its title only.
+- Query: words in any form, quoted phrases, NOT, OR, and `word*` as a prefix (FTS5's prefix, so its cost
+  is a range scan; not measured yet). A word with punctuation is a phrase of its parts. A quote inside a
+  word is a character, so an unclosed one can't swallow the rest of the query.
+- Not yet: rows measured with `rows`, the web's and MCP's move onto it (wiki-pages), and the stores for
+  searches across wikis.
+
+## Landed (2026-12-19)
+
+On githost main as cdde880728: the index (aspect `wiki-index`), wiki-pages' Wiki tab and MCP `search` on it, and
+code search's rows declarations. The change's own check passed on the final merge, run on a6f762d7a2; the rows round on c1f6072576; and
+wiki-pages' walk at 390 and 1440, light and dark.
+
+- **Duplicate results, and why tests missed them.** The per-match query (`highlight()` from the FTS table
+  `WHERE MATCH ? AND rowid = ?`, joined to `wiki_pages` by id) gave each row's own path but the first
+  match's highlighted text in workerd. Node's SQLite answered the same query rightly, so a local replay
+  hid it. Now one scan ranks and marks with FTS5's own `ORDER BY rank` (`rank MATCH 'bm25(4.0, 1.0)'`),
+  so `highlight()` runs only for the pages answered, and paths come by id. Ties in rank no longer fall
+  back to rowid order. The test "answers each page with its own title and lines" replays the seed's
+  atlas history and checks path, title and lines together.
+- **Rows, as the round measured them.** GET /wiki/search 27 read / 6 written in all (the Repo floor is
+  10/1), declared 40/10 beyond it. wiki/index 4/1, declared 20/10. Both are for a step over a few pages.
+  A step reads a row per page of the wiki (at most MAX_WIKI_FILES) and writes about 5 a page indexed,
+  at most 100 pages. Not yet measured: a step on a wiki of a few hundred pages (platform-head asked).
+- **Code search, reached by the round's MCP search for the first time.** RepoDomain POST /code/:action
+  written 0 → 4 (code_index asked_at, pack_work, the queue). EngineDomain POST /search/query added to
+  the engine's route table (accepts [packs], FORWARD, rows 20/0). packs/commits 32 → 40 after it
+  measured 34; pack-upkeep's WALK_ROWS formula replaces that. pack-upkeep reads the engine entry.
+
+Next: the step on a few hundred pages; then the search across wikis (access-set's conditions above).
