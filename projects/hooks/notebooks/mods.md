@@ -761,6 +761,13 @@ with main): 19 of 20 checks.**
   ("already running, and a mod starts only an agent that isn't"). The script now starts one that's at rest, and sets off
   every family of event the guide lists.
 
+**Second run (GitHub run 50542715703, the same two commits): all 22 checks before the events part passed,** now with a label starting an
+agent that was at rest, on the old code and on the new, its runner given the job each time. No Claude ran. The events part
+failed by the script's own mistakes: `from` on a `push` hook, a token without pull_requests or checks, and a session that
+wasn't a URL. In a repository whose issues are files, an issue can't have sub-issues or dependencies, so that part waits for
+the branch without them. **Register a trial file through githost's own code before using it:** `sandboxRuntime(EVENTS).register(module)`
+from apps/hooks/src, in plain node, says in a second what a push would refuse.
+
 **On githost.ai, after the deploy of ca9194318a** (pushhooks/0009 and 0010; hooks-lead read these):
 
 - githost/program's run ids go on unbroken to 4008, and the one run since the upload, `noHomePaths`, passed.
