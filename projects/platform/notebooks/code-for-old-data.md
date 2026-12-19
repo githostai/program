@@ -24,7 +24,7 @@ can still carry the old shape. agent-programs runs it and fixes what it finds. A
 
 | What | Who |
 | --- | --- |
-| `issues-import*.ts`, `issue-links.ts`, the closing-times pass, `said-links.ts`, `status-links.ts`, `POST /issues/import`, `/issues/import/links` and `/statuses/links`, with their client functions and tests | comment-author; unlanded-pages has the links call |
+| `issues-import*.ts`, `issue-links.ts`, the closing-times pass and `POST /issues/import`, with their client functions and tests. The links call is off main already (9b20aae719b) | comment-author |
 
 The last repairs run from the deploy of 64f1f534d0e, which still has them.
 
@@ -37,7 +37,7 @@ The last repairs run from the deploy of 64f1f534d0e, which still has them.
 | statuses: `tenant/status/*`, the web's `status-refs.ts` and `spoke-words.ts`, `docs/api/statuses.md` | by the links call | unlanded-pages |
 | spend: `spend.ts`, `spend-ops.ts`, the web's `spent.ts` and `IssueSpent.astro`, `docs/api/v3.md` | 5 entries | unlanded-pages, agents-routes |
 | goals: auth's `goal.ts`, `session.ts`, `usage-goal-ops.ts`, `budget-messages.ts`; `runner-queue.ts`, `ingest-ops.ts`, the web's `goal.ts`, githostd's `runner.rs` | 4 ended sessions | delivery; agents-routes reads it |
-| notifications: `packages/github-shapes` and `packages/rest` `notifications.ts`, `reach.ts`; then the web's `lib/inbox` and `NoticeRow.astro`, and the plugin's `register.ts` | being counted | unlanded-pages, then home-feed and delivery |
+| notifications: `packages/github-shapes` and `packages/rest` `notifications.ts`, `reach.ts`; then the web's `lib/inbox` and `NoticeRow.astro`, and the plugin's `register.ts` | 174 become their issue's; 110 with no issue to open are marked done, and none is deleted | unlanded-pages, then home-feed and delivery |
 | pages: `conversations-model.ts`, `record.ts`, `board-order.ts`, `said-to.ts`, `packages/lib/src/record-page.ts` | none | codespaces |
 
 ## 3. Repairs that run by themselves when an object wakes
@@ -64,7 +64,8 @@ messages still waiting. Objects floor-schema's count wakes will finish theirs, s
 `makesRepos` are filled in, so `reach-grant.ts`'s fallback goes too. A codespace secret or key without a shape
 (`codespaces-sql.ts`, `keys-sql.ts`): the rows are fixed, and the code goes with secrets-held.
 
-**Not counted yet:**
+**Not counted yet** (wiki-pages gathers the queries for this part and part 3 into one batch; where the rows no longer matter to
+anyone, the code goes without more ado, and only money and access have to be exact):
 
 | Where | What's old | Who |
 | --- | --- | --- |
@@ -81,12 +82,14 @@ messages still waiting. Objects floor-schema's count wakes will finish theirs, s
 | auth's `tree-ops.ts`: a "passed" move, a move that doesn't say whether work came with it | moves written before stops moved nobody | agent-life |
 | `packs-sql.ts` (`older`), engine's `job-poll.ts` (`deadline`), `agent-egress.ts` (`boot`), `reclaim.rs` (jobs without `visible`) | jobs and containers from before; none outlives a day, so a count should be 0 | pack-upkeep, githostd-edge |
 | githostd's `config.rs` (model and effort), `failed-turn.ts` in part, `LIMIT_WORDS`, `runner.rs` (folders once saved) | a githostd or an agent's saved memory from before | githostd-edge |
-| the web: `transcript.ts` `savedBrief`, `format.ts` (`refs/reviews`, `review`), `record-summary.ts` (no title), `ChecksSummary.astro`, `agent-pulls.ts`, `account/audit.ts`, `api.ts`, `collab.ts` | rows and transcripts from before. A stored transcript is what was said and isn't rewritten, so `savedBrief` needs a decision: show old prompts whole, or keep it | machine-page for transcripts, home-feed for the rest |
+| the web: `transcript.ts` `savedBrief`, `format.ts` (`refs/reviews`, `review`), `record-summary.ts` (no title), `ChecksSummary.astro`, `agent-pulls.ts`, `account/audit.ts`, `api.ts`, `collab.ts` | rows and transcripts from before. `savedBrief` goes: a prompt from before is shown whole | machine-page for transcripts, home-feed for the rest |
 
 ## 5. One-time checks
 
-- **The comparison of access rules** (`role-compare*`, its routes and its tables): goes once access-set's two changes are
-  live. Its last run is just before each deploy.
+- **The comparison of access rules** (`role-compare*`, its routes and its table): access-set's first change takes it all out.
+  Its last run uses what's live, just before that deploy.
+- **The same change converts today's access rows to the new rule.** I've asked for that part to be in a one-time copy for the
+  deploy, with main's file making only the tables; access-set and architect are to say whether it's safe.
 - **`config/keys.ts`** refusing a state folder from an older githost: can go now (whoever next lands in `config`).
 - **The stylesheet's old names** (`tokens.css`, two blocks): not data, but the same habit. design-chief's to take out.
 
