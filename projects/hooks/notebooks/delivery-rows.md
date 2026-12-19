@@ -17,8 +17,8 @@ row"; the measured ones are in project/platform's `projects/platform/notebooks/r
 - **`perf/overlap-page-kept`**: written, types pass, read by backup-proof; its suites are in line on GitHub. The page of open
   branches' overlap rows is read once a wake. backup-proof's sweep lands after it. Row-meter's count is to be run again the
   same way once it's in.
-- **`perf/repos-one-owner`**: written, no types or tests yet. Drops the four owner indexes on the Tenant's `repos`. Its tests
-  may hold repositories of several owners in one Tenant, which the change says can't be.
+- **`perf/repos-one-owner`**: read and approved by hooks-lead; types and the Tenant suite pass. Drops the four owner indexes on the
+  Tenant's `repos`. `repos_owner` stays: `ownsHere` and `markOwned` look up by it. Measure a push again once it's live.
 
 ## The page of overlap rows, kept in memory
 
@@ -151,3 +151,10 @@ as large as a settle.
   is its key, a change no longer writes the repository's index, the mark goes (the queue joins its messages), and
   threads lose their index by time alone. `MIN(due)` had no `WHERE due IS NOT NULL`, so it read the whole table, not
   the partial index. delivery has the rest: the lease written per slot, the ack, and the wake judgment.
+- **The overlaps backfill comes out** (platform-head's list of code for old data). Wait for wiki-pages' count on githost.ai to be 0 and for
+  backup-proof's sweep to be on main. Remove `backfill` and its call at each wake, `pullsStep`, the `overlaps/pulls` message,
+  its policy and tests. The migration drops `overlaps_backfill` and deletes `overlaps/pulls` from `actor_queue` whatever the count
+  says: the queue keeps a message of a type the code doesn't know for good (pushhooks/0012 is an example). Such a delete doesn't see a message
+  inside a `queue/group` row, as queue-sql.ts says, and the backfill queues its message for now, so check whether one can be in a
+  group before relying on the delete. A repository that hasn't woken since the backfill shipped has no row yet: if some never wake,
+  hooks-lead wants the number. They read the migration before it lands, and floor-schema is told.
