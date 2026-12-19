@@ -55,6 +55,16 @@
   - The base must be in the repository asked (422 otherwise, saying where to ask). REST used to drop
     the `owner:` prefix and compare this repository's own branch: a wrong answer, not a refusal.
   - Someone who can only read the base may propose their fork's branch from the page.
+  - Assumed: naming a fork's branch is enough. A tag or a commit id in a fork can't be compared.
+  - **Not tested yet.** Types, lint and rest's unit tests pass. The new repository test (forks.test.ts),
+    the web check ("compare across forks: …") and the recount's test ("recounts once: …") have
+    never run, and nobody has looked at the page. The click-through runs as `tests/ui/compare-walk.ts`,
+    kept beside these notes (compare-walk.ts), off the branch: the card's counts, choosing a fork, proposing, a missing branch, signed out.
+- **The list check is done, by reading the code** (not tried with hundreds of rows). Branches, Tags,
+  Commits, Actions, Releases, Activity, Forks and People page on or say how many they list. Compare's
+  pickers were the exception: they stopped at the latest 100 in silence, and now say so (same branch).
+  A branch past the 100 is still compared by its name in the address; the pickers don't search.
+  The repository choice lists the first 30 forks and doesn't say so yet.
 
 **Landing, as it works now:** `node <program clone>/projects/platform/tools/land.ts --away` from the
 githost clone, on project/platform's current copy (it refuses a copy run from elsewhere, and swaps in
@@ -62,7 +72,7 @@ the current one if the clone's is stale). It runs the change check and the web c
 the change reaches on GitHub; a change reaching index.astro runs the whole web suite (~7 min). Merge
 conflicts in tests/web/budget.ts and run.ts are left to you: take main's lines, keep your additions.
 
-**Next:** land the branch above; the list check (does each list show current first and say where it stops); the 390 places
+**Next:** run those tests and the click-through, look at the pictures, land the branch; then the 390 places
 below; GraphQL `Repository.refs(query:)` for branch search when GraphQL has refs. Unchecked still:
 `pulls.merged_oid` for queue-landed merges; R1's "Assigned to you" with due dates.
 
