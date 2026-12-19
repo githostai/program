@@ -9,9 +9,10 @@ What a person does to a repository from its pages. Where each piece stands:
 | Branches: make, delete, restore | 838f2d859e | Yes, as a writer and a reader |
 | Edit and create files; upload | 4a6091c89d | Yes |
 | Releases: draft, edit, publish, delete; a new file's Preview | 30c0596262 | Yes: each by hand at 1440 and 390, light and dark (program `shots/repo-actions`, `releases/`) |
-| Files on a release (githost/githost#313) | Not yet: branch `feat/313-release-files` | Not yet |
+| Files on a release (githost/githost#313) | c943bd4d90 | Yes, in the walk, 1440 and 390, light and dark; past the write limit too |
 | Wrapping, quieter branch rows, upload names who changed a file, Target as a branch picker | c4e651c9be | Yes, in the walk |
-| Larger uploads (githost/githost#286): 25 MiB a file, 100 files | 31e4d3d9f6 | Yes, in the walk against a real engine, 1440 and 390, light and dark |
+| A queued run's words; the release page's details; checkboxes beside their first line | 1ebfd01a5a | Yes, in the walk, four sizes and themes |
+| Larger uploads (githost/githost#286): 25 MiB a file, 100 files | 31e4d3d9f6; 100 at once only since 8cf1c07bf8 | Yes, in the walk against a real engine, 1440 and 390, light and dark |
 
 ## Using the pages: the walk
 
@@ -110,6 +111,13 @@ The walk covers it: too big, 3 + 17 + 12 MiB sent one by one, the API's sha and 
 git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begins shows 0 of its size, so the row says
 `0 B of N` from the start.
 
+**100 files never worked until 2026-12-19**, though the page offered them and this said it was walked: nobody had sent more than 3. Two faults, one hiding the other:
+- Every request a page sends to change something is a content write, 80 a minute and 500 an hour (`pageMeter`, apps/web/src/lib/services/identity.ts), so small files were
+  refused at about the 80th. What carries a file's bytes (`sendsFile`) now counts against `core` alone. Deleting a release's file is still a write.
+- Finding the uploads for their commit used a SQL parameter for each id and two more; a statement takes 100. The ids go as one JSON value.
+
+Walk a limit the page states at that limit.
+
 ## Files on a release (#313)
 
 - **Not #286's staging.** That makes git packs. Releases already had uploads in parts, straight to storage (`/releases/:id/assets/uploads`,
@@ -117,8 +125,15 @@ git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begi
 - **Files go up when the form is saved, in three steps** (lib/release-form.ts): the form is saved, a release to be published as a draft;
   each file is sent; then it's published. Nobody hears of a release whose files are missing. If one fails, the page has become the draft's
   editor, says which, and the same button sends the rest. GitHub sends each as it's chosen, to a hidden draft; ours needs a tag first.
-- **Remove and replace go with the save** (`removeAssets` on the release's PATCH), so they work without JavaScript too and can be undone until then. A
-  replaced file is gone while the new one is sent: if that fails on a published release, it's missing until it's sent again.
+- **Remove goes with the save** (`removeAssets` on the release's PATCH), so it works without JavaScript too and can be undone until then.
+- **A replacement goes up beside the old file** (84fa50884f). It's begun as `<name> (new <8 hex>)`, stays `uploading`, so only
+  writers see it, and completing it with `as: <name>` removes the old file and takes its name in one transaction. Renaming from the page was the
+  other way: three requests, with the temporary name public between them. Stopped partway, the old file is untouched, and what was sent is deleted by
+  the page, or by Repo's expiry an hour after its last part if the tab was closed. Two costs: both files count against the owner's storage, and
+  against the release's 1,000 files, while the new one goes up. And a finished replacement takes the name from whatever has it, so it ends anyone
+  else's upload still going under that exact name: the other choice was to refuse up to 2 GB at its very end.
+- **The page never deletes an upload once it has asked for it to be completed.** If only the answer was lost, the file is already on the release, and
+  deleting it would take the replacement and leave neither.
 - **A request signed out partway is answered 303 to /signin,** which fetch follows to a 200, so the script took it for a success. `send()`
   (lib/file-chooser.ts) reads a redirect to /signin as a 401 and says so.
 - **A drawn checkbox's baseline is its tick's,** 3px above its own edge, where a radio's is its edge. Lined up by baseline, boxes sat 3px low while radios were right;
@@ -128,13 +143,11 @@ git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begi
 
 ## Next
 
-Two branches. team-pages lands them: push the branch and send it one line, rather than pushing to main.
+Nothing of mine is unmerged. The queued-run check in tests/web/run.ts (b07230e76b) hadn't been seen to pass when this was written: main's next full run is its first.
 
-1. `fix/release-page-and-run-words`, pushed and handed to team-pages: a queued run's words, the release pages' details, and the shared `.choice` rule. Still
-   to be looked at: `.choice` on new issue, an issue, a pull request, New field and copying a Project (the walk's `choices`).
-2. `feat/release-files-and-words` (#313), local: held back. Attaching, replacing, removing and Preview work at four sizes and themes, and the releases tests
-   pass. **Publishing from `/releases/new?tag=…` with no title or notes fails,** with "Not everything went through", and so does trying again. The cause isn't
-   known: the form is answered with a page that has no form in it, or with nothing. The walk now logs refusals, failed requests and console errors, and tries a release
-   with a tag and a file alone, with and without `?tag=`.
+Open:
+- `.choice` hasn't been looked at on issue types (organizations only), the merge box's bypass box, or the page that unblocks a secret.
+- `--all` on main at 6b924a2e40 (2026-12-19) had 9 of 17 parts red, none found to be this work; gate-green fixed most and runs main every hour. unit/8's failing package was never
+  read: the log keeps its last 150 lines.
 
 The overlap notice is shared with the wiki on main (4a244d74f7).

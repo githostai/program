@@ -40,7 +40,7 @@
 - **17bd14d955**: the code pages and overview open for a reader whose grant leaves out issues or pull
   requests: what the grant refuses is left out, not a refused page.
 
-**In flight, on one branch, `feat/compare-forks`** (it holds `fix/forks-recount`):
+**On githost main at 9a46a91769: compare across forks, and the fork recount:**
 - **Recount.** Each parent counts its forks once more at its next wake, 100 a step, asking the
   directory which are live: forks deleted before the count existed stayed in it. The count a reader
   sees adds their own private forks, so it agrees with the list.
@@ -64,18 +64,22 @@
     the `owner:` prefix and compare this repository's own branch: a wrong answer, not a refusal.
   - Someone who can only read the base may propose their fork's branch from the page.
   - Assumed: naming a fork's branch is enough. A tag or a commit id in a fork can't be compared.
-  - **Tested on GitHub's machines, before its last edits.** The new web check passed in a run of the
-    whole web suite, and design-chief approved the pictures (44, at 390 and 1440, light and dark). One
-    repository test failed, its name cut off in the log; that suite is running again alone. Still to
-    run: the prompt to compare a branch just pushed in a fork, the card's counts as links, the file
+  - **Tested:** the fork tests and the rows check on GitHub, on the last commit before main was merged in.
+    The web check passed on an earlier version of the branch; main's own run covers the final one.
+    Still to look at: the prompt for a branch just pushed in a fork, the card's counts as links, the file
     list hidden for a single file. The click-through is compare-walk.ts, beside these notes.
+  - **What measuring found.** The recount's message had to declare its rows, and counting them showed two
+    things reading had missed, two readers included. The page skipped forks already marked gone, so it
+    could read past any number of them; it now reads 100 by id, whatever their state. And it moved the
+    count once per fork, 401 rows a page; it now moves it once per page. The test adds up the rows each
+    statement reports and holds them to the declaration.
 - **The list check is done, by reading the code** (not tried with hundreds of rows). Branches, Tags,
   Commits, Actions, Releases, Activity, Forks and People page on or say how many they list. Compare's
   pickers were the exception: they stopped at the latest 100 in silence, and now say so (same branch).
   A branch past the 100 is still compared by its name in the address; the pickers don't search.
   The repository choice lists the first 30 forks and doesn't say so yet.
 
-**Also written, on `refactor/web-old-client`: the old API client leaves the web app** (about 3,000
+**On githost main at 1a78cb8f17: the old API client is out of the web app** (about 3,000
 lines), part of removing the `/api/*` routes v3 already serves.
 - No page called it. lib/api.ts held a gateway that refused every request, and only the middleware
   set `locals.api`. Found by following imports from every page, not by the names: the loaders looked
@@ -87,7 +91,8 @@ lines), part of removing the `/api/*` routes v3 already serves.
   on. It's off for githost.ai's directory (live-ops read the setting on 2026-12-19). Before anyone
   turns it on, each write's bookmark has to reach the browser from auth's and repo's answers.
 - The tree page's link to the old tree route was dead. The page now names the API's `git/trees`.
-- Checked here: types and three text-only tests. The whole check hasn't answered yet.
+- Checked: types on the landed commit, and ten page tests before main's last merges went in. Main's own
+  run on GitHub covers the rest.
 
 **Landing, as it works now:** `node <program clone>/projects/platform/tools/land.ts --away` from the
 githost clone, on project/platform's current copy (it refuses a copy run from elsewhere, and swaps in
@@ -95,7 +100,7 @@ the current one if the clone's is stale). It runs the change check and the web c
 the change reaches on GitHub; a change reaching index.astro runs the whole web suite (~7 min). Merge
 conflicts in tests/web/budget.ts and run.ts are left to you: take main's lines, keep your additions.
 
-**Next:** read those runs, then land `feat/compare-forks` and `refactor/web-old-client`; then the 390 places
+**Next:** look at the click-through's pictures from main, and send them to design-chief; then the 390 places
 below; GraphQL `Repository.refs(query:)` for branch search when GraphQL has refs. Unchecked still:
 `pulls.merged_oid` for queue-landed merges; R1's "Assigned to you" with due dates.
 

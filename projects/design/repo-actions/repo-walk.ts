@@ -369,6 +369,16 @@ try {
     await p.page.locator("[data-up-lost] .flash").waitFor();
     check("offline, it says so and keeps the files", (await p.page.locator(".up-list li").count()) === 3);
     await shot(p, "upload-5-offline");
+    // As many as the page takes, small enough to go within a minute: more than the 80 writes a minute a person has.
+    const many = vs[1]!.page;
+    await go(many, `/${H}/upload?ref=main&path=logs`);
+    await many.locator("#up-files").setInputFiles(Array.from({ length: 100 }, (_, i) => file(`day-${String(i + 1).padStart(3, "0")}.txt`, `Day ${String(i + 1)}\n`)));
+    const t0 = Date.now();
+    await many.locator("[data-commit-go]").click();
+    const went = await many.waitForURL(/\/tree\?/, { timeout: 90_000 }).then(() => true, () => false);
+    const there = await asking(rhea, "GET", `/repos/${H}/contents/logs?ref=main`);
+    check("100 files go up and commit", went && there.d.length === 100, { went, n: there.d.length, says: (await words(many)).slice(0, 300) });
+    console.log(`note  100 files took ${String(Date.now() - t0)} ms`);
   });
 
   await section("upload-large", async () => {
@@ -385,8 +395,8 @@ try {
     const files = [bin("chart.bin", 3 * 2 ** 20 + 17), bin("survey.tif", 12 * 2 ** 20)];
     await go(a.page, `/${H}/upload?ref=main&path=charts`);
     await a.page.locator("#up-files").setInputFiles([bin("too-big.bin", 26 * 2 ** 20)]);
-    check("a file past 25 MiB is said so before anything is sent", (await a.page.locator(".up-sum[data-over]").innerText()).includes("25 MiB"));
-    check("its row is marked, and Commit waits with the reason", (await a.page.locator(".up-list li[data-over] .up-over:visible").count()) === 1 && (await a.page.locator("[data-commit-go]").isDisabled()) && (await a.page.locator("#up-blocked").innerText()).includes("25 MiB"));
+    check("a file past 25 MiB is said so before anything is sent", (await a.page.locator(".up-sum[data-over]").innerText()).includes("25 MB"));
+    check("its row is marked, and Commit waits with the reason", (await a.page.locator(".up-list li[data-over] .up-over:visible").count()) === 1 && (await a.page.locator("[data-commit-go]").isDisabled()) && (await a.page.locator("#up-blocked").innerText()).includes("25 MB"));
     await shot(a, "upload-6-too-big");
     await a.page.getByRole("button", { name: "Remove too-big.bin" }).click();
     await a.page.locator("#up-files").setInputFiles(files);
@@ -396,8 +406,8 @@ try {
     });
     await a.page.locator("[data-commit-go]").click();
     await a.page.locator("[data-up-sending]:visible").waitFor({ timeout: 20_000 }).catch(() => undefined);
-    await a.page.waitForFunction(() => /of .*MiB/.test(document.querySelector(".up-list .up-sent")?.textContent ?? ""), null, { timeout: 20_000 }).catch(() => undefined);
-    check("the row being sent says how much has gone", /MiB/.test((await a.page.locator(".up-list .up-sent").first().textContent()) ?? ""));
+    await a.page.waitForFunction(() => /of .*MB/.test(document.querySelector(".up-list .up-sent")?.textContent ?? ""), null, { timeout: 20_000 }).catch(() => undefined);
+    check("the row being sent says how much has gone", /MB/.test((await a.page.locator(".up-list .up-sent").first().textContent()) ?? ""));
     await shot(a, "upload-7-sending");
     await a.page.waitForURL(/\/tree\?/, { timeout: 120_000 });
     await shot(a, "upload-8-large-committed");
@@ -413,7 +423,7 @@ try {
     const phoneSent = phone.page.locator(".up-sent:visible");
     await phoneSent.waitFor({ timeout: 20_000 }).catch(() => undefined);
     const phoneSays = await phoneSent.innerText().catch(() => "");
-    check("on a phone the row being sent says how much has gone", / of 6\.0 MiB$/.test(phoneSays), phoneSays);
+    check("on a phone the row being sent says how much has gone", / of 6\.0 MB$/.test(phoneSays), phoneSays);
     await shot(phone, "upload-10-phone-sending");
     await phone.page.waitForURL(/\/tree\?/, { timeout: 120_000 });
     await shot(phone, "upload-11-phone-committed");
@@ -652,6 +662,15 @@ try {
       await p.getByRole("button", { name: "Remove harbor-chart.zip" }).click();
       check(`${v.tag}: taken off again, the old one stays`, !(await p.getByRole("checkbox", { name: "Remove harbor-chart.zip" }).isChecked()));
       await p.locator("#rel-add").setInputFiles([{ name: "harbor-chart.zip", mimeType: "application/zip", buffer: again.buffer }]);
+      // Sending it fails: the old one is still on the release, whole, with nothing beside it.
+      await p.route("**/releases/assets/*?part=*", (r) => r.fulfill({ status: 422, json: { message: "the walk stopped it." } }));
+      await p.getByRole("button", { name: "Update release" }).last().click();
+      await p.locator("[data-rel-lost]:visible").waitFor({ timeout: 30_000 });
+      const kept = await rel(tag);
+      check(`${v.tag}: a replacement that fails leaves the old one`, kept.assets.length === 1 && Buffer.compare(await bytesOf(kept.assets[0]), chart.buffer) === 0, kept.assets);
+      check(`${v.tag}: and it's still said to be replaced`, (await p.locator(".up-replaces:visible").count()) === 1 && (await p.getByRole("checkbox", { name: "Remove harbor-chart.zip" }).isChecked()));
+      await shot(v, "files-6-replace-failed");
+      await p.unroute("**/releases/assets/*?part=*");
       await p.getByRole("button", { name: "Update release" }).last().click();
       await p.waitForURL(/releases\/tag\//, { timeout: 60_000 });
       const u = await rel(tag);
@@ -668,6 +687,15 @@ try {
       await p.getByRole("button", { name: "Publish release" }).click();
       const went = await p.waitForURL(/releases\/tag\//, { timeout: 15_000 }).then(() => true, () => false);
       check(`published from ${at} with a tag and a file alone`, went && (await rel(tag))?.assets.length === 1, (await words(p)).slice(0, 400));
+    }
+    // Many at once: each takes three requests, and none of them is a write of its own.
+    {
+      const p = vs[1]!.page;
+      await go(p, `/${H}/releases/new?tag=v3.7.0`);
+      await p.locator("#rel-add").setInputFiles(Array.from({ length: 40 }, (_, i) => ({ name: `chart-${String(i + 1)}.txt`, mimeType: "text/plain", buffer: Buffer.from(`Chart ${String(i + 1)}\n`) })));
+      await p.getByRole("button", { name: "Publish release" }).click();
+      const went = await p.waitForURL(/releases\/tag\//, { timeout: 90_000 }).then(() => true, () => false);
+      check("40 files on one release", went && (await rel("v3.7.0"))?.assets.length === 40, (await words(p)).slice(0, 400));
     }
     // One that fails partway: the release stays a draft, and the same button sends the rest.
     const flaky = await Promise.all([view(rhea, 1440, "light"), view(rhea, 390, "dark")]);
@@ -717,12 +745,74 @@ try {
     await go(v.page, `/${H}/releases/edit/v4.0.0`);
     await v.page.locator("#rel-add").setInputFiles(big.path);
     await v.page.getByRole("button", { name: "Update release" }).last().click();
-    await v.page.waitForFunction(() => /[1-9][0-9.]* MiB of/.test(document.querySelector(".up-list .up-sent")?.textContent ?? ""), null, { timeout: 20_000 }).catch(() => undefined);
+    await v.page.waitForFunction(() => /[1-9][0-9.]* MB of/.test(document.querySelector(".up-list .up-sent")?.textContent ?? ""), null, { timeout: 20_000 }).catch(() => undefined);
     await shot(v, "files-7-sending");
     await v.page.waitForURL(/releases\/tag\//, { timeout: 120_000 });
     check("70 MiB went in two parts", puts.length === 2, puts);
     const whole = (await rel("v4.0.0")).assets.find((a: any) => a.name === "survey.tif");
     check("and came back whole", whole?.size === big.buffer.length && Buffer.compare(await bytesOf(whole), big.buffer) === 0, whole?.size);
+  });
+
+  // Past the limit on writes: each page says so and when to try again, and nothing typed, chosen or sent is lost.
+  await section("limits", async () => {
+    const cap = (n: number | null) => api({ ...rhea, token: rhea.session }, "PATCH", "/admin/users/tomas/rate_limit", { rate_limit: n === null ? null : { writes_per_minute: n } });
+    const file = (name: string) => ({ name, mimeType: "text/plain", buffer: Buffer.from(`${name}, in full\n`) });
+    const WHEN = /You've sent a lot in a short time\. Try again in (a minute|\d+ minutes)\./;
+    const rows = (p: Page) => p.locator(".up-list li");
+    const vs = [await view(tomas, 1440, "light"), await view(tomas, 390, "dark")];
+    for (const [i, v] of vs.entries()) {
+      const p = v.page;
+      await go(p, `/${H}/upload?ref=main&path=limit-${String(i)}`);
+      await p.locator("#up-files").setInputFiles([file("one.txt"), file("two.txt")]);
+      const posts: string[] = [];
+      p.on("request", (r) => {
+        if (r.method() === "POST" && r.url().includes("/upload/file")) posts.push(r.url());
+      });
+      // One write, spent before the commit asks.
+      await cap(1);
+      await asking(tomas, "POST", `/repos/${H}/issues`, { title: "Spends the minute" });
+      await p.locator("[data-commit-go]").click();
+      await p.locator("[data-up-lost] .flash").waitFor();
+      const said = await p.locator("[data-up-lost]").innerText();
+      check(`${v.tag}: upload, past the limit, says so and when`, WHEN.test(said), said);
+      check(`${v.tag}: and keeps the files, sent already`, (await rows(p).count()) === 2 && posts.length === 2, posts.length);
+      await shot(v, "limit-1-upload");
+      await cap(null);
+      await p.locator("[data-commit-go]").click();
+      await p.waitForURL(/\/tree\?/);
+      check(`${v.tag}: then commits without sending them again`, posts.length === 2 && (await api(rhea, "GET", `/repos/${H}/contents/limit-${String(i)}?ref=main`)).length === 2, posts.length);
+
+      const tag = `v6.${String(i)}.0`;
+      await go(p, `/${H}/releases/new`);
+      await p.locator("#rel-tag").fill(tag);
+      await p.locator("#rel-name").fill("Typed with care");
+      await p.locator("#rel-body").fill("- And kept\n");
+      await p.locator("#rel-add").setInputFiles([file("one.txt"), file("two.txt")]);
+      await cap(1);
+      await asking(tomas, "POST", `/repos/${H}/issues`, { title: "Spends the minute" });
+      await p.getByRole("button", { name: "Publish release" }).click();
+      await p.locator("[data-rel-lost]:visible").waitFor();
+      const told = await p.locator("[data-rel-lost]").innerText();
+      check(`${v.tag}: a release, past the limit, says so and when`, WHEN.test(told), told);
+      check(`${v.tag}: and keeps what's typed and chosen`, (await rows(p).count()) === 2 && (await p.locator("#rel-name").inputValue()) === "Typed with care" && (await p.locator("#rel-body").inputValue()).includes("And kept"));
+      await shot(v, "limit-2-release");
+      await cap(null);
+      // Refused partway through the files, as an hour's 5,000 spent would: the one that went up stays.
+      let n = 0;
+      await p.route(/\/releases\/assets\/\d+\?part=/, (r) => (++n > 1 ? r.fulfill({ status: 429, headers: { "retry-after": "1500" }, body: "" }) : r.continue()));
+      await p.getByRole("button", { name: "Publish release" }).click();
+      await p.locator("[data-rel-lost]:visible").waitFor();
+      const partway = await p.locator("[data-rel-lost]").innerText();
+      check(`${v.tag}: a file refused partway is named, and when to try again`, partway.includes("two.txt: you've sent a lot in a short time. Try again in 25 minutes.") && partway.includes("saved as a draft"), partway);
+      check(`${v.tag}: the one that went up is listed, the other still chosen`, (await p.locator(".rel-have li").count()) === 1 && (await rows(p).count()) === 1);
+      await shot(v, "limit-3-partway");
+      await p.unroute(/\/releases\/assets\/\d+\?part=/);
+      await p.getByRole("button", { name: "Publish release" }).click();
+      await p.waitForURL(/releases\/tag\//, { timeout: 60_000 });
+      const r = (await api(rhea, "GET", `/repos/${H}/releases?per_page=100`)).find((x: any) => x.tag_name === tag);
+      check(`${v.tag}: then published with both`, r?.draft === false && r.assets.length === 2 && r.name === "Typed with care", r);
+    }
+    await cap(null);
   });
 
   // Every page whose checks and radios are a .choice: each box on its label's first line, one line or several.
@@ -864,6 +954,8 @@ try {
   runner.close();
   await idp.close().catch(() => {});
 }
+// What the server said, when something here failed: a page's "something went wrong" names nothing.
+if (bad > 0) for (const l of errs.slice(-60)) console.log(`server  ${l.slice(0, 400)}`);
 for (const [n, jpg] of shots) {
   const b = jpg.toString("base64");
   for (let i = 0; i < b.length; i += 4000) console.log(`SHOT ${n} ${b.slice(i, i + 4000)}`);

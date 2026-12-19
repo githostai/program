@@ -4,12 +4,21 @@
 in it, on a GitHub machine. Several walks can share one run. There is no shared local instance: each look serves its own.
 The parity audit's walks moved to the shared server on :8811, so shared GitHub runs of everyone's walks have stopped.
 
-The docs' pictures are current as of 389dd9c8db on githost main, repo-people included. The `routing` org has six members, team `backend`
-(with an agent in it) and repository `dispatch`, and /features shows `repo-people` for working as a team. The docs demo
-now reads in the story's days and hours: seed-system notes its clock as seed-team does (`clock` in seed.json; none with
-SEED_NOW), and demo-system stops serve, runs seed-team-clock and serves again. builder-7 makes a real failed CI run
-in geo/atlas (serve's runner, GITHOST_RUNNER_ALLOW_UNISOLATED in demo-system), for `run-failed`. githost/githost#216 is closed, and nothing is waiting. Next: keep both seeds current as pages change,
-and retake the docs' pictures when they do.
+**The docs demo** (scripts/seed-system.ts) plans its work in one Project, "Reverse geocoding launch": a Table, a Board
+and a Roadmap over 20 issues of geo/orbit and geo/atlas, with somebody on each. Its issue files are gone. That change
+is ready on feat/seed-without-issue-files, on top of codespaces' removal of issue files, and lands with it or right
+after it. It also deletes the old board's picture, seed-demo and seed-tonight.
+
+**On main already:** the Project's board as /features' planning picture, and as docs/screenshots/board.* for the README.
+
+**Still to land,** on docs/project-board-pictures and not yet tested on GitHub: pictures at 2x wait for a full-size
+frame, and pictures of Home wait for the day's spend. Then the docs' pictures are retaken, since most pages moved.
+
+**Next, when design-chief says Home is ready:** the README's hero and its Overview, with brand-lead's words.
+The folder's page (`project`) is in the same retake, and docs/program/status-and-plans.md still uses it.
+
+Its times are the story's, as seed-team's are (`clock` in seed.json; none with SEED_NOW): demo-system stops serve, runs
+seed-team-clock and serves again. builder-7 makes a real failed CI run in geo/atlas for `run-failed`.
 
 ## Looking at a page
 
@@ -113,3 +122,11 @@ or the holder reads as out of budget.
 - From a busy machine, land with project/platform's current land.ts and `--away` (checks on GitHub).
 - Pictures for someone to review go on an orphan branch of the program repository, never githost's: githost is
   mirrored public.
+- A page that needs something new in seed.json (the Project's `project`) also needs it in the stand-in seeds of
+  docs-shots.ts and ui-shots.ts, or docs-shots calls its id unknown.
+- Home's spend is added up only at each five-minute mark of the clock, so a picture taken just after seeding can read
+  $0.00. The budgets' own figures don't wait, which is how to tell this from lost data.
+- A screencast frame that's the wrong width but the right shape is the whole window, shrunk. Retrying the whole run
+  sometimes passed, which made a real fault look like bad luck.
+- away.ts fixes a run's commit when it joins the line: a later change means leaving the line and joining at its end. So
+  ask everyone who'll judge a picture before queueing it.

@@ -30,14 +30,39 @@
 - **proposal/plat-web/66, my half, is settled** (2026-12-19): main's reach line is newer than the branch's in every
   part, and its other reads are on main too. One leftover taken: a long folder's "tree API" link went to an address
   that's gone (on `feat/285-who-changed`). The transcript half is agent-page's.
-- **On main, 2026-12-19, nothing of mine in flight:**
+- **2026-12-19, afternoon and night:** all on main, and nothing of mine is left to land.
+  - On main in ca9194318a, review words: an author who can only ask gets a plain Reviewer field; the suggestion hint shows
+    only beside a suggestion; notices name the file, not its folders.
+  - On main at 8237d3be2a, a failed read isn't "Not found": a pull request's Files and Commits tabs say they didn't load when a read
+    fails after the pull itself was read (lib/already-found.ts). `load()` in web's lib/page.ts turns any 404 inside it
+    into "Not found", on every page; only these two tabs are changed, and the rest weren't checked. What failed
+    underneath isn't confirmed; pack-upkeep's fix/485-replaced-pack-readable is the likely cause's fix.
+  - On main at fbe2304c16e, three together:
+    - **Kept forms:** titles and descriptions, new or edited, stay when half typed. Ticked labels, people and milestone
+      don't (design-chief agrees).
+    - **Files and Commits of a pull request** (`lib/repo/pull-changes.ts`): when an open one's base branch was deleted,
+      they compare with the kept `base.oid` and say so (BaseGone). When they can't be read, the header and tabs stay and
+      the page answers 503 with Try again (ChangesUnread). A 403, a signed-in 401 and a deploy's changeover are still
+      thrown.
+    - **"Nothing blocks merging"** for a reader who can't merge, where the box had said "Merging is blocked"
+      (decisions-out's ask).
+  - The deleted base and the signed-out merge box were walked on GitHub (runs 50549335488 and 50549802952, every check
+    passed) before the issue files' removal was merged in. After it: types, preflight and the three changes' unit tests,
+    but no walk.
+  - One walk covered the review words, the failed read and the kept forms (run 50539757222 at 7db3241ab8, every check passed); its 32 pictures were
+    looked at in part (nine), and their branch is deleted. The line comment's notice was checked by its address only, and is in no picture.
+- **Read for delivery:** refactor/no-issue-files. Its `insertPull` had 12 placeholders for 11 columns, so no pull
+  request could have been opened; types can't see that. Fixed there.
+- **githost/githost#318** (deleting a branch leaves its open pull requests open) is decisions-out's. I read
+  `feat/318-base-deleted` at 2d0ca4c474: yes once one thing was fixed, a push after the merge, which decisions-out
+  says is done, with tests.
+- **On main, 2026-12-19:**
   - 2da5774420: text typed in a comment box and not sent stays in it (below).
   - 49b573c8da: who changed a text being edited, and when (below); the only choice on an author's own pull request is
     drawn as a box; a long folder's dead "tree API" link.
   - Both walked on GitHub before the decisions removal was merged in (run 50535183645, every check passed at 1440 and
     390), and typechecked after it. Web's own tests had passed 560 with no failure when the run was stopped for the
     machine's load, on the first of them. Main's hourly web run is what will say the rest.
-  - Pictures, seeded data: `shots/reach-review-285` in the program repository.
 - **A working agent's reach words** (parity-audit's row) are walked: with harbor/lead mid-turn, a line comment, a review
   and a comment each say "harbor/lead is working. It reads this after the step it's on."
 - **After that:** within-line marks are githost/githost#309.
@@ -53,8 +78,7 @@
 - **Sent isn't done:** a sent text is dropped only by a page that says `done=`, and only when that page was
   navigated to: its address goes on saying `done=` after a reload or Back.
 - **An edit** keeps what it began from, and puts that back in `<field>_was`, so a change made meanwhile is still caught.
-- **Not covered:** an issue file's comment edit (its `base` is a blob), a title or description being edited, and the
-  new issue and new pull request forms.
+- **Not covered:** labels, people and milestone ticked on the New issue and Open a pull request forms.
 
 ## Hiding whitespace (githost/githost#294)
 
@@ -123,6 +147,8 @@
 - When main moves under a push, fetch, merge and push in one command with no gap (platform-head's loop).
 - The change gate doesn't run tests/web. away.ts now runs the web checks for the pages a change reaches; before
   that, Hide whitespace landed with a stranger's POST form and an unrequested route that only the web suite saw.
+- A passing walk missed a line sitting on the tabs' rule; the pictures showed it. The `.stack-lg` parent sets the gap
+  above its parts, so a part's own `margin: 0` or negative top margin lands it on what's above.
 - Vary the data, not only the widths: split view's first walk had only changed lines that paired up, and passed with
   the page broken for any added line. It now has an added file, a deleted one and a rename (was branch
   `walk/split-files`, 14 checks; deleted Dec 19, its tip 06fb88fb1e is under refs/archive).

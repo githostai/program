@@ -246,17 +246,11 @@ as files are going, and the board drawn from them too.
 - Agents already find and manage issues easily with `gh`, so files solved a problem nobody had.
 - Projects does the board's job, and one kind of board is easier to learn than two.
 
-The import turns every repository's issue files into ordinary issues first, and they're checked against
-the files. Until then the file pages keep working. Three branches in githost, none merged yet:
-
-- **`remove/issue-files`**: everything on my pages that shows a file. The page at a file's path
-  (`issues/[...path].astro`, IssueFile, lib/repo/issue-file.ts), files and their board column in the
-  Issues list, the file timeline's folded board moves, and the file cases in Comment, Composer, OnIt and
-  Reach. It merges once the import has been checked.
-- **`fix/new-issue-no-files`**: New issue alone, so it can go live with the import. Otherwise someone
-  could file one after the files have been read.
-- **`fix/merge-box-approval-line`**: the merge box's count of issue updates since an approval. It lands
-  with the rule it describes, in the same change, or the box would call an old approval current.
+The pages that showed files left with the rest of the issue files, on githost main at 64f1f534d0e: the page
+at a file's path, files and their board column in the Issues list, the file timeline's folded board moves,
+the file cases in Comment, Composer, OnIt and Reach, and the merge box's count of issue updates since an
+approval (it went with the rule it described). The issue pages were walked whole with it, at 390 and 1440
+in light and dark, from seeded data.
 
 What stays, and why: `imported` on a comment, and a date that can be null, because an imported issue
 needs both. EventRow's "moved this from Todo to Doing" stays, because issues' timelines already hold it.
@@ -264,9 +258,9 @@ needs both. EventRow's "moved this from Todo to Doing" stays, because issues' ti
 **An old `/issues/<path>.md` address has no page and no redirect.** The import rewrites links in issues,
 comments and statuses; links in old commit messages stop working.
 
-**Lost:** Convert to issue on a checklist line (a numbered issue's page never had it; the API's `promote`
-does it there), "The assignee's account" on a closing comment, an issue's children by board column, and
-the board column after a number in the Issues list. Converting a line is worth adding to the issue page.
+**Lost:** "The assignee's account" on a closing comment, an issue's children by board column, and
+the board column after a number in the Issues list. A checklist line's Convert to sub-issue is on the
+issue page now.
 
 ### Relationships, reactions and pushes (2026-12-19)
 
@@ -287,10 +281,25 @@ Not yet used on githost.ai.
   times, up to abc1234 · Compare", the link spanning the head before the first push and the last
   (lib/entries.ts, foldPushes). A force push keeps its own line, because it rewrote what was there. A run
   that crosses a Load more row stays in two.
-- **In progress: an issue in another repository, named on the timeline.** The line says and links
-  "owner/name#n" where the reader can open that repository, and otherwise "an issue in another
-  repository". The names come from the one read the page already makes for its cross-references
-  (`sourceRepoIds`), so it adds no request. Its web check hasn't passed yet.
+- **An issue in another repository, named on the timeline.** The line says and links "owner/name#n" where
+  the reader can open that repository, and otherwise "an issue in another repository". The names come
+  from the one read the page already makes for its cross-references (`sourceRepoIds`), so it adds no
+  request.
+
+### Reviews that don't count, and the Issues tab's number (2026-12-19)
+
+- **Anyone who can comment may approve or ask for changes; only people with write access decide**
+  (githost/githost#248, branch `feat/248-readers-review`, with decisions-out; not on main yet). The page
+  takes who doesn't count from the gate's own answer, `notCounted` beside `gate`, so the two can't
+  disagree. Reviewers draws those with a gray mark and the reason, as GitHub does. The merge box names two
+  and counts the rest, and a change request that holds nothing gets its own line and a link, because it's
+  still worth reading. Matched by account id and not by login, which can change. `can_review` now says yes
+  to a reader, so wherever the page asks for a review that would unblock the merge it also asks for
+  `pulls:review`. The two halves land together: otherwise a reader's approval would look like any other.
+- **The Issues tab shows how many are open**, and an issue's Development box names each pull request's
+  author (branch `feat/issue-count-and-author`, not on main yet). The count is one the repository's
+  triggers already keep, so it adds no request and no read that grows. The author is the login alone,
+  since an agent's login already says whose it is.
 
 What I learned landing these:
 - **A web check can match HTML too exactly.** One looked for `class="side-err` and broke when the classes
