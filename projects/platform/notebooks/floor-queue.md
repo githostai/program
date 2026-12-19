@@ -367,3 +367,40 @@ under a generation pointer is platform-head's suggestion.
 Landing: main moved during every type check; a loop that merges, checks types on the exact commit and
 pushes, re-pushing without a re-check only when main moved in files this change doesn't touch, got
 it in on its second round.
+
+## Commit pages that timed out (program#485, 2026-12-19)
+
+**Cause, shown by a replay.** A commit's page colors its code in the engine (`DiffHl::prewarm`, crates/engine/src/code.rs).
+Up to 8 coloring threads ran at once, up to 4 for a page. A page that found all 8 taken colored its own code *in the
+response*, up to 512 KB of it at about 100 KB/s of a core. So opening many uncached commits in a row on a one-core engine
+made some pages wait for coloring, whatever their own size.
+
+**Measured.** 24 real commits, one after another, on one core with 4 threads a page (GitHub's machine), three rounds:
+- before: every uncached page with all 8 threads taken and much to color took 9 to 16 s;
+- after: the slowest of the 72 took 1.06 s, and one that found no free thread took 0.07 s or less.
+
+**The fix takes a path away:** a page never colors its own code. Coloring threads are at most one a core, at low priority,
+and a page that finds none free goes out plain, marked late, which keeps it out of the code cache. A later view colors the
+next 512 KB, so a big commit (76 files here) gets its colors over several views. A short id is resolved without building
+the commit's diff.
+
+**What misled me.** The first benchmark showed nothing (at most 1.3 s). Pinned to one core, it gave each page one coloring
+thread, so the 8 were never all taken. A replay has to copy the limits of the real machine as well as its requests. I had
+also named the cause to others before anything showed it; it turned out right, but nobody could have known that then.
+
+Assumed, not checked: that the deployed engine behaves as the replay does. To check after its deploy: open a fresh run of
+uncached commits.
+
+## Starting the engine ahead of a push: taken out (2026-12-19)
+
+`POST /warm` had no caller. Called at a push's ref listing it would gain only the time until the push itself arrives,
+measured by pack-upkeep over loopback: about 0.09 s for a small commit, 0.12 s with 6,000 refs, 0.4 to 0.45 s with a 20 MB file,
+against a cold start of 1 to 3 s (Cloudflare's figure). It would also start an engine for listings no push follows. A real network
+adds its round trips to that gain; nobody measured that.
+
+## Reading `QueueSql.together` (a group of messages in one row; backup-proof's)
+
+What the drain needs of it, beyond the architect's points: a retried alarm splits the group before running it
+(`markAttempt` on a group would hold every push's lane); a later time asked of a running step goes on its own row at once
+(`keepLater` finds no row for a step); a split keeps each step's due time and place; steps, not groups, count toward the
+cap and the budget. A step in a waiting group can't be joined, so quick repeated pushes coalesce less: measure ten in a row.
