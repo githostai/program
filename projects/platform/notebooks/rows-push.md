@@ -9,18 +9,35 @@ pull request push's total, though `packs/jobs` and the Engine's uses still show 
 request, and 15 W more where other work changes the same files** (MECHANISMS.md section 5, "What a push writes, row by row", which says what each row is for). The read figures are
 worked out part by part, not measured.
 
+**Where it stands, 2026-12-19 afternoon,** on githost b4463f338e, with every cut in the table below. Measured on GitHub. "Many" is
+beside 144 other branches and 48 open pull requests.
+
+| Whole push, R / W | Before any cut | Now | Before, many | Now, many |
+|---|--:|--:|--:|--:|
+| Plain | 489 / 116 | 438 / **81** | 1,537 / 147 | 1,276 / 105 |
+| To a branch with an open pull request | 805 / 234 | 564 / **112** | 1,429 / 243 | 1,064 / 124 |
+| To a base of those 48, 3 on its files | | | 11,173 / 600 | 10,958 / 465 |
+
+What the plain push's 1,276 reads are, beside many: `overlaps/sweep` 439 in 6 steps, `git/refs` 248, `merge/compute` 146 and
+`overlaps/check` 55 (one open pull request has main as its base), `git/receive/commit` 120, `reach/role` 50 over two calls,
+`record/compute` 46, `replication/deliver` 28, `usage/reserve` 26. backup-proof is on the first two (perf/push-sweep,
+perf/push-ref-list). In the push to the base, the 48 checks are 7,044 in `merge/compute` and 2,832 in `overlaps/check`, which
+decisions-out's walk mostly removes. Nobody is on `reach/role` yet.
+
+**The first measurement,** that morning, on main 6b924a2e40d. The sections by use further down are from it:
+
 | | Read | Written |
 |---|--:|--:|
 | git push, one commit | 498 | **119** |
 | git push, one commit to a branch with an open pull request | 801 | **227** |
 
-**Cuts, as each lands.** All of these are on main now. The whole push hasn't been measured with them yet; `feat/rows-every-suite`'s next
-run does that. Figures are whole pushes unless a line says otherwise.
+**Cuts, as each lands.** All of these are live, and in the figures above, which don't say how much each saved. Figures here are whole pushes unless
+a line says otherwise.
 
 | Cut | What it saves | Measured by |
 |---|---|---|
 | Tenant and Inbox deliveries (hooks-overlap) | plain 119 to 108 W; with a pull request 227 to 172 W | hooks-overlap, the same way, on its branch |
-| Record passes (row-meter, fix/record-pass-rows and fix/record-tips) | a pass reads the 100 branches pushed last, not every branch | not yet |
+| Record passes (row-meter, fix/record-pass-rows and fix/record-tips) | a pass reads the 100 branches pushed last, not every branch: 46 R / 7 W in a push beside 146 branches | row-meter |
 | A push queues nothing for what isn't there (backup-proof, perf/push-rows) | | not yet |
 | `merge/compute` (decisions-out) | the message itself, with no overlap: 23 to 7 W, 98 to 47 R; with one, hardly changed (22 W, 101 R) | decisions-out's own count |
 | A push's bytes go with its facts (projects-api, 083cb04a098) | expected: about 3 W where it was 10 | not yet |
@@ -47,7 +64,7 @@ list of packs, about 48 a push: as the code reads, each grant for an engine call
 - **A push to a base branch checks every open pull request into it again** (`merge/base` queues one `merge/compute` each, 51 R
   / 4 W with one open). Fifty would be about 2,500 R and 200 W if each costs the same, and 50 engine calls. MECHANISMS.md section 5, "When a
   base moves", now checks only those sharing a changed file; decisions-out is building it.
-- **More branches and open pull requests** do grow it. Measured on githost e2342f7f5b, before any of the cuts above, with 144 more
+- **More branches and open pull requests** do grow it. Measured first on githost e2342f7f5b, before most of the cuts above, with 144 more
   branches and 48 open pull requests:
 
   | Whole push | R | W | Design |
