@@ -680,6 +680,8 @@ own or another's run; a program's workflows.
     they have any, and on githost only if they have none. The start form marks the same place the page says, and a
     start nobody is watching (an assignment, a message) goes there too. Joining a computer moves no agent by itself,
     since moving begins a new conversation.
+    An agent that last ran on a computer never goes to githost unless somebody chooses that: with every computer off,
+    the start says so, and with every one removed, it says to choose a place.
   - A start on githost begins a new conversation, and what the last one hadn't pushed is still on the computer. The
     agent's page says where each session ran and why it ran there.
   - An agent started by an agent runs where its starter may, so "On my computer" holds for everyone below it.
