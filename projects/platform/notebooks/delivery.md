@@ -209,7 +209,28 @@ sending. It's the same whatever the budget, so nobody learns a budget from it. T
 tests had missed: an agent that has never called in has no chain in its Inbox, and the answer came back certain. It's
 now judged by the home the directory gives with the message as well as by the chain.
 
+## The idle listen on today's main, and what an ack hears (2026-12-19, an-idle-listen-writes-nothing, not landed)
+
+- **Listening is the open channel, held in memory.** A listen writes only when it changes something: the first ever,
+  or the first after a sleep, a wake or "gone". So `wake.took_at` is no longer "last listened".
+- **Gone without a write per poll.** The last close arms one judgment 5 minutes on, if none is armed; one that finds
+  the agent still listening looks again 5, 10, then every 15 minutes later (own-transcripts' cap). In the Inbox test a
+  long-poll that goes on costs 6 judgments in its first hour. An evicted Inbox counts as gone.
+- **An ack hears what the delivery said.** A take leased everything the slot held, so a comment still settling
+  counted as heard and the agent was never told. The slot now keeps what its line says (slots-said/0001), and the
+  lease, the delivery's id and the ack go by that. Mentions had the same fault: an ack told the repository that every
+  pending one was heard. It now tells of those up to the newest event the delivery said. A slot from before the
+  column repeats a change rather than losing it. An edit takes its words out of the new column too.
+- **Checked:** the 183 Inbox tests, and the three new ones fail without the fix. **Not yet checked on this commit:**
+  the rows suite, the machine walk, the change's own check.
+- **delivery-1b isn't needed:** main's wake carries `from` and `asked`. A wake by an assignment or a review request
+  still gives only the person and the reason.
+
 ## Next
+0. **A session that holds its channel open and never acknowledges is told to nobody** (found 2026-12-19; access-set
+   and agent-life want it). The wake's judgment stops at an open channel, as it did before, so auth never marks it
+   unheard (githost/githost#280's notice). One look a set time after a delivery goes out unacknowledged, not one a
+   minute; long enough that a long turn isn't taken for it. Auth should need nothing new.
 1. **delivery-2: an offer writes nothing, an ack writes one mark** (≤ 5 R, ≤ 2 W). Today a received message reached
    the session for ~62 W: the settle alarm's thread insert and wake mark (~21), the channel's lease on the slot, the ack
    (13: the slot update, timeline_out, a queue row, the alarm), Tenant `/timeline/messages` heard (1), and the
