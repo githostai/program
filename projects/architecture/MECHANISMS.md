@@ -247,7 +247,8 @@ tight on W and loose on R.
    **A batch is held per item** (row-meter). One figure sized for the largest batch lets a batch of 3 cost what 100 may. So a
    route or message that takes a list declares a fixed part, `each` for one item, and the most items it takes; its handler
    counts the items (`countItems`), and the ceiling for that call is the fixed part plus `each` times the count. What's
-   counted is what the caller sent or the message carried (events, entries, members), never rows found or written: a
+   counted is what the caller sent or the message carried (events, entries, members), or for a
+   message that takes its own page, that page's items at a fixed size; never rows found or written: a
    handler that counted those would raise its own ceiling as it grew, and the growth would pass. The most it takes keeps
    the whole call bounded.
 
