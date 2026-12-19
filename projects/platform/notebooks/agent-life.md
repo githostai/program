@@ -294,7 +294,7 @@ Auth's wakeCheck marks such a session (`unheardAt`) and nobody is told. It comes
 - No logs kept how long sessions go unheard. githost f6d7b7df1c logs the length ("session/unheard: cleared") as the mark clears, and whether a listen
   or a change of state cleared it. live-ops will send the spread once it has been live a while.
 
-## Faults in cancel and retire, found over MCP by unlanded-platform (2026-12-18; none fixed yet)
+## Faults in cancel and retire, found over MCP by unlanded-platform (2026-12-18; 1 is fixed, 2 to 4 aren't)
 
 Scripts that show 1, 2 and the notice's count: agents-mcp.ts and sessions-mcp.ts in research/parity/exercise on `audit/parity`.
 1. A canceled agent isn't woken by the next message, though three docs and `cancel_session`'s answer say it is. wakeCheck looks
@@ -306,7 +306,7 @@ Scripts that show 1, 2 and the notice's count: agents-mcp.ts and sessions-mcp.ts
 **Runs on GitHub's machines have one commit.** `GATE_BASE=HEAD~1` fails there: run
 `git fetch -q --depth=3 origin "$(git rev-parse HEAD)"` first (`$GITHUB_SHA` isn't the commit checked out). Start several away.ts runs a few seconds apart, or their fetches collide.
 
-**Waking a canceled agent: the design (from reading; not built).** Its session has ended, so a wake is a new session that resumes
+**Waking a canceled agent: the design (on main since 2026-12-19, at d19b5422ba; not yet watched on githost.ai).** Its session has ended, so a wake is a new session that resumes
 the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` is the precedent for a start no person asks for.
 - wakeCheck, with no live session: if the last one that ran was canceled (not suspended, retired, failed, ended by its agent, or
   on a person's own machine), it starts one that resumes it. A suspension, a spent budget and a Claude limit hold it back as
@@ -327,7 +327,7 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
 - The Inbox has to say which line qualifies (who, and when), so the wake message gains a field. `feat/woken-from` changes the same
   message and `wakeCheck`, so this is built on it once it's on main.
 
-- **Built on `fix/wake-canceled`, tests not run yet.** A slot's facets say neither who nor when, and its time moves with any event,
+- **As built:** a slot's facets say neither who nor when, and its time moves with any event,
   so the Inbox keeps the newest qualifying ask on the slot (`slots-asked`). A session keeps when it was asked to stop
   (`session-canceled`), since its end can come up to an hour later. An agent whose suspension was lifted is woken the same way.
 
@@ -427,3 +427,18 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
   shown only once the front has read its repository as the viewer; a line beside the goal box and in
   docs/using/agents.md ("Anyone who can see this agent reads the sentence. Only its chain reads the brief."); tests for a
   colleague, a stranger, and a private repository's issue.
+
+## 2026-12-19, midday: what moved, and the monthly limit's shape
+
+- **The two "stuck in silence" faults** (a running session that isn't getting its messages; a canceled agent not woken) were
+  handed on as open while both were on main already. My list had lagged behind what had landed; access-set has what's left.
+- **The monthly limit on machine time (githost/githost#163) stays here,** in three landings: counting and refusing new starts;
+  stopping what runs; what people see. Rules: projects/product/requirements.md, section 3. Not built yet.
+- **How it's noticed (platform-head's idea, to try first):** the payer's Tenant knows what's left of the month and the rate of each
+  machine running, so it sets one alarm for when the limit will be reached, and works it out again only when a machine starts or
+  stops, or a rate or the limit changes. Today a running machine is charged once an hour (`CHARGE_MS`, container-life.ts), and
+  charging every five minutes instead would cost calls and rows per machine for as long as it runs.
+  - To check: that the Tenant hears of every start and end (a place's lease is the likeliest source), what an end it never hears of does
+    to the sum, and that a size never changes while a machine runs.
+- **Stopping has its precedent:** the container's check each minute stops a machine whose agent is stopped or over budget, with a
+  grace for each (`overdue`), and githostd saves on SIGTERM. The limit is one more reason there.
