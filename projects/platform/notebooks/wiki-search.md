@@ -257,3 +257,15 @@ On githost `feat/442-wiki-text-replication`, waiting for access-set's read (its 
 - **Rows** (the rows round, past the floor): wiki/share 4 R 2 W (declared 40/20 for a batch of 20), POST /wiki/shared 6 W (declared 4/24), Tenant deliver within its 40/32. The index step gained a mark a page: GET /wiki/search and wiki/index went from 17 to 26 written (21 measured and a fifth); the first 100-page step writes 500, up from 300.
 - **Open:** a Tenant delivery of 20 wiki pages writes ~10 rows each, past deliver's declared 32. That's the same shape as a batch of issue texts, so it's for whoever owns deliver's ceiling to judge; the round only sends one or two pages.
 - The parent's route is `S(repo, wiki)` plus `entity.wikiId === body.wikiId`, the same trust as `wiki/sync` the other way.
+
+## The writer half is live; what the read half must keep (2026-12-19)
+
+- Landed on githost main as cb66affe79 and deployed the same day. Rows measured past each route's floor: message
+  `wiki/share` 4 read, 2 written; `POST /wiki/shared` 4 written.
+- access-set's conditions for the read half: never add a principal to `/wiki/shared`; filter by the reader's access to
+  the repository as it is at the read; an agent sees a private repository's text only where it was given that
+  repository, not through teams or the base role.
+- The read half isn't started: it waits behind the program's current six priorities. Its shape is in "Across wikis"
+  above. Left: the D1 facts and text index, `has_wiki` in the Tenant directory, the read route, the API route and MCP.
+- branch test/442-wiki-text-whole-path (local) has one failing test, "go in their repository's stream, and all of them
+  again to a new payer"; not looked into yet. The other 15 in that file pass.
