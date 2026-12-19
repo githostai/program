@@ -1,0 +1,216 @@
+# What a whole push writes (2026-12-19)
+
+One commit pushed over git, every Durable Object it reaches and every alarm it leaves, until the serve is quiet.
+Measured by `ACTIONS='git push' ROWS_DETAIL=1 node tests/system/rows-actions.ts` on GitHub, on main 6b924a2e40d plus the
+meter's own branch. Each is the mean of 3 pushes after one to warm up. Pack upkeep is priced apart and left out of the
+pull request push's total, though `packs/jobs` and the Engine's uses still show among its uses.
+
+**The design's figure is 24 W for the second** (MECHANISMS.md), plus 4 for each queued delivery.
+
+| | Read | Written |
+|---|--:|--:|
+| git push, one commit | 498 | **119** |
+| git push, one commit to a branch with an open pull request | 801 | **227** |
+
+**How to read it.**
+- A row is what Durable Objects report: each index entry a write touches, an AUTOINCREMENT's counter, each `setAlarm`, and
+  what FTS5 writes to its own tables.
+- The meter names only an invocation's 12 costliest statements by reads and writes together, so a list can add up to less
+  than its use. `refs` and `commit_pushes` are missing from `receive/commit`'s most likely for that reason, not because they're free.
+- Figures are rounded means, so one seen in one push of three shows as 0 or 1.
+- The pusher is an agent in another account's repository, and the pull request is its own. From the statements, that looks
+  like why the push reaches an Inbox (its `involved` row) and a home Tenant (`views/receive`); I haven't traced it.
+- No push here told anyone anything, so the Inbox's `slots/settle` isn't reached.
+
+**What stands out** (from the statements, not from trying a fix):
+- **Search text rewritten when only a time changed: 16 W.** The Tenant deletes and inserts the pull request's `reviews_fts`
+  row (10), and the Inbox its `involved_fts` row (6), though a push changes no title or text.
+- **The feed, twice: 18 W.** `actor_feed` 12 at the pusher's home, `feed_events` 6 where the repository is.
+- **The Repo's queue: 11 W in `receive/commit` alone,** before any message runs.
+- **`ci_dispatches`: 10 W** for the push and the pull request's update, in a repository with no workflows.
+- **`merge/compute`: 27 W,** the largest message. Its own statements aren't separated from the alarm's.
+
+## git push, one commit: 119 W
+
+| Use | Times a push | R a push | W a push |
+|---|--:|--:|--:|
+| RepoDomain POST /git/receive/commit | 1 | 126 | 44 |
+| RepoDomain alarm | 2.3 | 167 | 28 |
+| TenantDomain POST /replication/deliver | 1 | 27 | 19 |
+| TenantDomain POST /usage/settle | 1 | 13 | 7 |
+| TenantDomain POST /views/receive | 1 | 9 | 7 |
+| TenantDomain alarm | 1.3 | 23 | 6 |
+| RepoDomain POST /git/receive/start | 1 | 11 | 4 |
+| TenantDomain POST /usage/reserve | 1 | 33 | 3 |
+| EngineDomain POST /receive-pack | 1 | 1 | 1 |
+
+Inside the alarms, each queued message (counted in the alarm's row above, except those priced apart):
+
+| Message | Times a push | R a push | W a push |
+|---|--:|--:|--:|
+| RepoDomain message merge/compute | 1.0 | 51 | 4 |
+| RepoDomain message ci/dispatch | 1.0 | 19 | 4 |
+| RepoDomain message replication/fanout | 1.0 | 13 | 4 |
+| TenantDomain message views/deliver | 1.0 | 10 | 4 |
+| RepoDomain message merge/base | 1.0 | 8 | 4 |
+| RepoDomain message issues/closes | 1.0 | 19 | 3 |
+| RepoDomain message record/compute | 0.3 | 13 | 2 |
+| RepoDomain message ci/learn | 1.0 | 22 | 2 |
+| TenantDomain message facts/write | 0.3 | 5 | 1 |
+| RepoDomain message overlaps/sweep | 1.0 | 5 | 1 |
+| RepoDomain message packs/settle | 1.0 | 1 | 1 |
+
+Statements that write, per use:
+- **RepoDomain POST /git/receive/commit**
+  - 12 W, 7 R: `INSERT INTO actor_queue (type, payload, messageId, priority, scheduled) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLIC…`
+  - 2 W, 10 R: `INSERT INTO issue_closing (actor_id, actor_owner_id, act, old, new) VALUES (?, ?, ?, ?, ?) RETURNING id`
+  - 5 W, 6 R: `INSERT INTO ref_log (ref, old, new, agent_id, agent_owner_id, act, reason, session, at, replaced) VALUES (?, ?…`
+  - 3 W, 5 R: `INSERT INTO packs (key, objects, bytes, duplicates, agent, at, bottom, heads, merged, stray, hidden, judged) V…`
+  - 2 W, 5 R: `INSERT INTO repo_events (seq, type, actor_id, actor_owner_id, subject_kind, subject_id, payload, mentions, at,…`
+  - 2 W, 4 R: `INSERT INTO repo_events (type, subject_kind, subject_id, payload, at, tenant_id, epoch, sends) VALUES ('stream…`
+  - 5 W, 1 R: `INSERT INTO ci_dispatches (dispatch_id, event_id, body, actor_id, actor_owner_id, act, rerun_of, group_ref, st…`
+  - 1 W, 3 R: `UPDATE repo SET pushed_at = ? RETURNING pushed_at`
+  - 1 W, 0 R: `storage.setAlarm`
+- **RepoDomain alarm**
+  - 4 W, 4 R: `DELETE FROM actor_queue WHERE type = ? AND payload = ?`
+  - 1 W, 1 R: `UPDATE repo_events SET sends = NULL WHERE seq > ? AND seq <= ? AND sends IS NOT NULL`
+  - 1 W, 1 R: `UPDATE ci_dispatches SET state = ?, next_at = NULL, error = ? WHERE dispatch_id = ? AND state = 'pending'`
+  - 1 W, 1 R: `INSERT INTO record_meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v`
+  - 1 W, 0 R: `INSERT INTO actor_queue (type, payload, messageId, priority, scheduled) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLIC…`
+  - 1 W, 0 R: `storage.setAlarm`
+- **TenantDomain POST /replication/deliver**
+  - 4 W, 6 R: `INSERT INTO feed_events (at, repo_id, actor_id, kind, payload, involved, subject_kind, subject_id, title) VALU…`
+  - 5 W, 2 R: `UPDATE repos SET description = ?, default_branch = ?, parent_id = ?, updated_at = ?, pushed_at = ?, last_push_…`
+  - 1 W, 2 R: `INSERT INTO facts_out (repo_id, version) VALUES (?, ?) ON CONFLICT (repo_id) DO UPDATE SET version = max(versi…`
+  - 1 W, 2 R: `INSERT INTO views_cursor (home, last_seq, acked) VALUES (?, 1, 0) ON CONFLICT (home) DO UPDATE SET last_seq = …`
+  - 2 W, 1 R: `INSERT INTO views_out (home, seq, item) VALUES (?, ?, ?) RETURNING seq`
+  - 1 W, 2 R: `UPDATE views_cursor SET due_at = ? WHERE home = ? RETURNING home`
+  - 2 W, 1 R: `INSERT INTO actor_queue (type, payload, messageId, priority, scheduled) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLIC…`
+  - 1 W, 2 R: `INSERT INTO streams (kind, id, acked_seq, epoch) VALUES (?, ?, ?, ?) ON CONFLICT (kind, id) DO UPDATE SET acke…`
+  - 1 W, 0 R: `INSERT INTO latest (stream_kind, stream_id, type, seq) VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET seq = exc…`
+  - 1 W, 0 R: `storage.setAlarm`
+- **TenantDomain POST /usage/settle**
+  - 3 W, 1 R: `INSERT INTO usage_applied (kind, id, at) VALUES (?, ?, ?) ON CONFLICT (kind, id) DO NOTHING RETURNING id`
+  - 2 W, 2 R: `INSERT INTO usage_repos (repo_id, bytes) VALUES (?, MAX(0, ?)) ON CONFLICT (repo_id) DO UPDATE SET bytes = MAX…`
+  - 1 W, 2 R: `DELETE FROM reservations WHERE reservation_id = ? RETURNING reservation_id AS reservationId, repo_id AS repoId…`
+  - 1 W, 2 R: `INSERT INTO usage (id, storage_bytes, repo_count) VALUES (1, MAX(0, ?), MAX(0, ?)) ON CONFLICT (id) DO UPDATE …`
+- **TenantDomain POST /views/receive**
+  - 6 W, 1 R: `INSERT INTO actor_feed (account_id, tenant_id, seq, at, repo_id, kind, payload, subject_kind, subject_id, titl…`
+  - 1 W, 2 R: `INSERT INTO views_in (from_tenant, applied) VALUES (?, ?) ON CONFLICT (from_tenant) DO UPDATE SET applied = ex…`
+- **TenantDomain alarm**
+  - 1 W, 2 R: `DELETE FROM views_out WHERE home = ? AND seq <= ? RETURNING seq`
+  - 1 W, 2 R: `UPDATE views_cursor SET due_at = ? WHERE home = ? RETURNING home`
+  - 1 W, 2 R: `UPDATE views_cursor SET acked = MAX(acked, ?) WHERE home = ? RETURNING acked`
+  - 1 W, 1 R: `DELETE FROM actor_queue WHERE type = ? AND payload = ?`
+  - 1 W, 0 R: `storage.setAlarm`
+- **RepoDomain POST /git/receive/start**
+  - 2 W, 1 R: `INSERT INTO actor_queue (type, payload, messageId, priority, scheduled) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLIC…`
+  - 2 W, 0 R: `INSERT INTO receives (id, pack_key, reservation, exp, seal_hash, started_at, reserved, listed, upload_id, stag…`
+- **TenantDomain POST /usage/reserve**
+  - 3 W, 6 R: `INSERT INTO reservations (repo_id, bytes, repo, use_kind, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?) RE…`
+- **EngineDomain POST /receive-pack**
+  - 1 W, 0 R: `kv.put`
+
+## git push, one commit to a branch with an open pull request: 227 W
+
+| Use | Times a push | R a push | W a push |
+|---|--:|--:|--:|
+| RepoDomain alarm | 3.7 | 319 | 70 |
+| TenantDomain POST /replication/deliver | 2.0 | 71 | 64 |
+| RepoDomain POST /git/receive/commit | 1 | 236 | 62 |
+| InboxDomain POST /replication/deliver | 1 | 14 | 14 |
+| TenantDomain POST /views/receive | 1 | 11 | 13 |
+| TenantDomain alarm | 1.3 | 27 | 7 |
+| TenantDomain POST /usage/settle | 1 | 13 | 7 |
+| RepoDomain POST /git/receive/start | 1 | 15 | 4 |
+| TenantDomain POST /usage/reserve | 1 | 34 | 3 |
+| RepoDomain POST /packs/jobs/:job_id | 0.3 | 2 | 1 |
+| EngineDomain POST /receive-pack | 1 | 1 | 1 |
+| EngineDomain POST /jobs | 0.3 | 1 | 1 |
+
+Inside the alarms, each queued message (counted in the alarm's row above, except those priced apart):
+
+| Message | Times a push | R a push | W a push |
+|---|--:|--:|--:|
+| RepoDomain message merge/compute | 1.0 | 128 | 27 |
+| RepoDomain message packs/swap (priced apart) | 0.3 | 26 | 13 |
+| RepoDomain message replication/fanout | 2.0 | 67 | 10 |
+| RepoDomain message ci/dispatch | 1.0 | 41 | 6 |
+| TenantDomain message views/deliver | 1.0 | 14 | 5 |
+| RepoDomain message packs/repack (priced apart) | 0.7 | 7 | 5 |
+| RepoDomain message record/compute | 0.3 | 14 | 2 |
+| RepoDomain message pulls/outdate | 1.0 | 13 | 1 |
+| TenantDomain message facts/write | 0.3 | 5 | 1 |
+| RepoDomain message merge/base | 1.0 | 2 | 1 |
+| RepoDomain message packs/settle (priced apart) | 1.0 | 1 | 1 |
+
+Statements that write, per use:
+- **RepoDomain alarm**
+  - 2 W, 2 R: `UPDATE repo_events SET sends = NULL WHERE seq > ? AND seq <= ? AND sends IS NOT NULL`
+  - 2 W, 2 R: `DELETE FROM actor_queue WHERE type = ? AND payload = ?`
+  - 1 W, 2 R: `INSERT INTO ci_checks (kind, run_id, attempt, job_key, needs, suite_id, head_oid, head_branch, name, status, c…`
+  - 1 W, 2 R: `INSERT INTO repo_events (type, subject_kind, subject_id, payload, at, tenant_id, epoch, sends) VALUES ('stream…`
+  - 1 W, 2 R: `INSERT INTO ci_suites (head_oid, head_branch, creator_id, creator_owner_id, created_at, updated_at) VALUES (?,…`
+  - 1 W, 1 R: `UPDATE ci_dispatches SET state = ?, next_at = NULL, error = ? WHERE dispatch_id = ? AND state = 'pending'`
+  - 1 W, 1 R: `INSERT INTO repo_events (seq, type, actor_id, actor_owner_id, subject_kind, subject_id, payload, mentions, at,…`
+  - 1 W, 1 R: `INSERT INTO actor_queue (type, payload, messageId, priority, scheduled) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLIC…`
+  - 1 W, 1 R: `DELETE FROM packs WHERE key = ?`
+  - 2 W, 0 R: `INSERT OR IGNORE INTO pack_garbage (key, at, reason) VALUES (?, ?, ?)`
+- **TenantDomain POST /replication/deliver**
+  - 6 W, 9 R: `INSERT INTO feed_events (at, repo_id, actor_id, kind, payload, involved, subject_kind, subject_id, title) VALU…`
+  - 8 W, 6 R: `INSERT INTO reviews (repo_id, number, kind, state, title, author_id, involved, updated_at, comments, pull, wai…`
+  - 5 W, 0 R: `DELETE FROM reviews_fts WHERE rowid = ?`
+  - 5 W, 0 R: `INSERT INTO reviews_fts (rowid, title, text) VALUES (?, ?, ?)`
+  - 3 W, 1 R: `UPDATE repos SET description = ?, default_branch = ?, parent_id = ?, updated_at = ?, pushed_at = ?, last_push_…`
+  - 1 W, 2 R: `INSERT INTO views_cursor (home, last_seq, acked) VALUES (?, 1, 0) ON CONFLICT (home) DO UPDATE SET last_seq = …`
+  - 2 W, 1 R: `INSERT INTO views_out (home, seq, item) VALUES (?, ?, ?) RETURNING seq`
+  - 1 W, 1 R: `INSERT INTO facts_out (repo_id, version) VALUES (?, ?) ON CONFLICT (repo_id) DO UPDATE SET version = max(versi…`
+  - 1 W, 1 R: `UPDATE views_cursor SET due_at = ? WHERE home = ? RETURNING home`
+  - 1 W, 1 R: `INSERT INTO actor_queue (type, payload, messageId, priority, scheduled) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLIC…`
+  - 1 W, 1 R: `INSERT INTO streams (kind, id, acked_seq, epoch) VALUES (?, ?, ?, ?) ON CONFLICT (kind, id) DO UPDATE SET acke…`
+  - 1 W, 0 R: `storage.setAlarm`
+- **RepoDomain POST /git/receive/commit**
+  - 11 W, 8 R: `INSERT INTO actor_queue (type, payload, messageId, priority, scheduled) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLIC…`
+  - 4 W, 11 R: `INSERT INTO issue_events (number, event, actor_id, actor_owner_id, actor_via, actor_via_app, at, data) VALUES …`
+  - 4 W, 10 R: `INSERT INTO repo_events (seq, type, actor_id, actor_owner_id, subject_kind, subject_id, payload, mentions, at,…`
+  - 10 W, 2 R: `INSERT INTO ci_dispatches (dispatch_id, event_id, body, actor_id, actor_owner_id, act, rerun_of, group_ref, st…`
+  - 5 W, 6 R: `INSERT INTO ref_log (ref, old, new, agent_id, agent_owner_id, act, reason, session, at, replaced) VALUES (?, ?…`
+  - 5 W, 3 R: `UPDATE pulls SET head_oid = ?, code_oid = ?, base_ref = ?, base_oid = ?, commits = NULL, additions = NULL, del…`
+  - 1 W, 2 R: `INSERT INTO packs (key, objects, bytes, duplicates, agent, at, bottom, heads, merged, stray, hidden, judged) V…`
+  - 1 W, 0 R: `storage.setAlarm`
+- **InboxDomain POST /replication/deliver**
+  - 4 W, 3 R: `INSERT INTO involved (repo_id, kind, key, title, author_id, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT …`
+  - 3 W, 1 R: `INSERT INTO seen (event, at) VALUES (?, ?) ON CONFLICT (event) DO NOTHING RETURNING event`
+  - 3 W, 0 R: `DELETE FROM involved_fts WHERE rowid = ?`
+  - 3 W, 0 R: `INSERT INTO involved_fts (rowid, title) VALUES (?, ?)`
+  - 1 W, 1 R: `INSERT INTO inbox_streams (kind, id, epoch, acked) VALUES (?, ?, ?, ?) ON CONFLICT (kind, id) DO UPDATE SET ep…`
+- **TenantDomain POST /views/receive**
+  - 12 W, 2 R: `INSERT INTO actor_feed (account_id, tenant_id, seq, at, repo_id, kind, payload, subject_kind, subject_id, titl…`
+  - 1 W, 2 R: `INSERT INTO views_in (from_tenant, applied) VALUES (?, ?) ON CONFLICT (from_tenant) DO UPDATE SET applied = ex…`
+- **TenantDomain alarm**
+  - 2 W, 5 R: `DELETE FROM views_out WHERE home = ? AND seq <= ? RETURNING seq`
+  - 1 W, 2 R: `UPDATE views_cursor SET due_at = ? WHERE home = ? RETURNING home`
+  - 1 W, 2 R: `UPDATE views_cursor SET acked = MAX(acked, ?) WHERE home = ? RETURNING acked`
+  - 1 W, 1 R: `DELETE FROM actor_queue WHERE type = ? AND payload = ?`
+  - 1 W, 0 R: `storage.setAlarm`
+- **TenantDomain POST /usage/settle**
+  - 3 W, 1 R: `INSERT INTO usage_applied (kind, id, at) VALUES (?, ?, ?) ON CONFLICT (kind, id) DO NOTHING RETURNING id`
+  - 2 W, 2 R: `INSERT INTO usage_repos (repo_id, bytes) VALUES (?, MAX(0, ?)) ON CONFLICT (repo_id) DO UPDATE SET bytes = MAX…`
+  - 1 W, 2 R: `DELETE FROM reservations WHERE reservation_id = ? RETURNING reservation_id AS reservationId, repo_id AS repoId…`
+  - 1 W, 2 R: `INSERT INTO usage (id, storage_bytes, repo_count) VALUES (1, MAX(0, ?), MAX(0, ?)) ON CONFLICT (id) DO UPDATE …`
+- **RepoDomain POST /git/receive/start**
+  - 2 W, 1 R: `INSERT INTO actor_queue (type, payload, messageId, priority, scheduled) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLIC…`
+  - 2 W, 0 R: `INSERT INTO receives (id, pack_key, reservation, exp, seal_hash, started_at, reserved, listed, upload_id, stag…`
+- **TenantDomain POST /usage/reserve**
+  - 3 W, 6 R: `INSERT INTO reservations (repo_id, bytes, repo, use_kind, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?) RE…`
+- **RepoDomain POST /packs/jobs/:job_id**
+  - 1 W, 2 R: `UPDATE pack_jobs SET state = 'reported', result = ? WHERE job_id = ? AND state = 'running' RETURNING job_id`
+  - 2 W, 1 R: `INSERT INTO actor_queue (type, payload, messageId, priority, scheduled) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLIC…`
+  - 1 W, 0 R: `storage.setAlarm`
+- **EngineDomain POST /receive-pack**
+  - 1 W, 0 R: `kv.put`
+- **EngineDomain POST /jobs**
+  - 1 W, 0 R: `kv.put`
+  - 1 W, 0 R: `storage.setAlarm`
+- **EngineDomain alarm**
+  - 1 W, 0 R: `kv.delete`
