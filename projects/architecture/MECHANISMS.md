@@ -124,7 +124,8 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
       (below): if it's still resting on that, it gets its nudge, as a delivery where its session is still running. Nothing else would
       catch it. The hour's word (below) goes to the *silent* agent's supervisor, and not at all when the message was heard and
       needed no answer. *(On githost main at 1a47b42f1b, not live yet. Next, asked of hooks-goal: the same look
-      when a person's day ends, and when a one-time watch's does. `main` sets none for those, so an agent rests on past them.)*
+      when a person's day ends, and when a one-time watch's does. `main` sets none for those, so an agent rests on past them.)* It's
+      one nudge for each wait, not one a day: an agent that stops again with nothing new pending is idle on its goal, and rests.
     - **A one-time watch counts for a day too,** so one on something that never ends doesn't rest an agent for good. A
       standing path watch or a subscription isn't waiting: neither ends.
     - **A wake-up it set itself** is given to githost with the rest, as the time of the earliest one. The machine may be
