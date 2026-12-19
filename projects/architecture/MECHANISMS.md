@@ -752,7 +752,11 @@ doesn't grow with how deep the agent sits.
 everything an agent makes (requirements.md §3). It keeps whose budget that is, so a call asks one other object however
 deep it sits, and asks again only when that has changed. What it spends is kept in its own Account. The budget's holder
 keeps one row for each agent spending from it, with that agent's **running total**, and its remaining number is on its own
-row. A total sent twice, or late, changes nothing, so no id is kept for each call to stop a second count.
+row. A total sent twice, or late, changes nothing, so no id is kept for each call to stop a second count. The holder keeps
+the larger of what it has and what it's sent, and still accepts a total after it has retired, since the money is spent.
+Restoring an agent's Account to an earlier time ends the totals it had open, and its next spend starts a new one from zero.
+Otherwise what it spent between the two times would be taken for what it spends next. Each total has a random id, since a
+restored counter would hand out one already used.
 
 Retiring an agent returns its unspent remainder up one transfer.
 
@@ -788,8 +792,9 @@ no spend is counted twice. What's left is per call: a ledger row with its order 
 agent's own total; and a queued message that tells the issue's repository after nearly every call. An Account adds up its
 whole ledger each time it wakes, two to three days of single calls among it. The order: tell the issue's repository on the 5-minute
 telling, which changes no stored money; then the totals row and the holder's running totals in place of a row a call.
-That second change folds the stored ledger into the new rows in one transaction that checks the sums agree before it commits,
-and keeps reading the old form of a queued spend until none can be left (its tries last two days).
+That second change leaves the stored ledger rows as they are: they're summed beside the running totals, and the close that
+runs today merges them into day rows, so no sum can come out different. It's one deploy. The reader for the old rows, and
+that close, go once a count shows none are left.
 
 ### 4. Work and conversation
 
