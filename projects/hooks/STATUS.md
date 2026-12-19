@@ -76,8 +76,8 @@ No row is done until it has been used on a running githost and the row says so.
     it answered 11 seconds later (notebooks/mods.md, "Used on githost.ai"). On a local githost: a mod's "@harbor/bounds-audit
     …" on an issue woke that agent while it slept, with that one line to hear (notebooks/mods.md, "Seen: a mod's mention
     wakes an asleep agent"), which hasn't been seen on githost.ai.
-  - On main, for the next deploy: a mod's run says when the hourly limit held a mention back (the other two limits are in
-    the docs). #156 closes once that's been seen on githost.ai.
+  - Live, and seen on githost.ai: a mod's run names whom the hourly limit held back (the other two limits are in the
+    docs). #156 is closed.
   - In hand: examples in docs/using/mods.md that guard files people really keep, with the tests that run them.
   - Schedules are used for real on githost.ai, firing on time and commenting as the bot. One that starts an agent has been
     seen in a test run on GitHub with a seeded runner and no Claude running, and not yet on githost.ai.

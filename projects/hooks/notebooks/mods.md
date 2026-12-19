@@ -815,6 +815,10 @@ In a private scratch repository, with projects/hooks/tools/mods-live-register.ts
 - **Refusals:** pre-receive, "register.ts's hook noForbidden refused refs/heads/main: forbidden.txt isn't allowed here:
   rename it." And a register.ts that can't register: "matcher key "from": a matcher for push has ref, paths, content,
   partial, work, start, name". Both came through `commit_files`, not a git push.
+- **The hourly limit (cfa28abc0c):** one hook named five stopped agents on each of three events, 8 seconds apart. Two runs
+  said nothing; the third passed with "didn't wake githost/hooks-watch, … : a hook wakes agents at most 10 times an hour". So a
+  stopped agent's name still resolves, and counts.
+- **Also heard there (cfa28abc0c):** delete, and branch_protection_rule created, edited and deleted.
 - **Not tried there:** `$.start`, whether by a schedule or an event; deletes; sub-issues and dependencies; workflow runs and checks;
   forks; `e.work` with somebody else's branch.
 
