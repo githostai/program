@@ -10,6 +10,19 @@ shape and the new. Every query counted the old ones alone and wrote nothing. The
 **If one fails with "no such table" or "no such column",** that object hasn't run its migrations yet. Count it apart: its rows are
 older than any of these. A keys object has the tables of either half, or both.
 
+## What was there
+
+Counted by agent-programs on githost.ai, 2026-12-19 at about 2:35 PM Pacific, on `cfa28abc0c`. Anything not here was 0.
+
+| Objects | Found | What it means |
+| --- | --- | --- |
+| Account (439) | `blocks_past_2_40` 1 | one owner's id block is from before ids fit an Int. Whether agents have such ids is the directory's to say: **not counted yet** |
+| | `grants_without` 7 | nothing to change: in auth the same rule also answers someone who leaves the field out, so it stays |
+| | `live_sessions` 1, `live_without_model_or_effort` 1 | the one live session runs on githostd's own settings: githostd-edge's to weigh |
+| Tenant (5) | `grants_without` 7 | fill them in, then `reach-grant.ts:80`'s fallback goes. True where `repos` is "all" and administration is write, else false, which is what each already means |
+| Repo (100), Project (4) | all 0 | their code can go |
+| Keys (95) | `keys_without_shape` 0, `secrets_without_shape` 1 | one secret: platform-head decides. 3 objects had no `keys` tables and 6 no `codespaces` tables, which is how an object looks when it holds only the other half |
+
 ## The directory (D1)
 
 ```sql
