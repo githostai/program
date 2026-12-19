@@ -244,13 +244,30 @@ can't be seen from there, so "writes nothing" rests on the rows suite. The ready
 - **The approvals exception went with the files.** githost marked its own issue commits as standing for the code under
   them (`stands_for`), so checks and approvals held. A push never got it. Now every commit is judged as a push;
   `pushed-head.test.ts` holds it for a commit of only `issues/`.
-- **A goal is an issue's number or words** (feat/goal-by-number, with team-pages). Auth's `readNewGoal` refuses a path
-  where one is set; `readGoal` still reads one already stored. Asked for a count on githost.ai before writing anything to
-  rewrite them: with none stored, there's nothing to write.
+- **A goal is an issue's number or words** (on main at 5c7dcfdb71). Auth's `readNewGoal` refuses a path where one is set;
+  `readGoal` still reads one already stored. Once it's live, agent-programs counts the stored ones: an agent's own goal
+  and its sessions. The few still in use are set again by number. Ended sessions and finished goals can't be, so if any
+  name a path, `readGoal` must go on opening them or they need a rewrite. Spend entries keep the old path (platform-head).
+- **Tests:** 596 of 601 passed over 22 files on GitHub; the five that failed tested files as issues, and are gone. Types
+  had passed while `insertPull` had one placeholder too many, which would have stopped every pull request from opening:
+  a change to raw SQL needs a test that runs it. reach-review found it by counting.
+- **It lands through codespaces' no-issue-files-record,** with everyone's halves, once the last files are imported.
 - **Stays until the last dates, authors and links have run:** the import, `issue_numbers.path`, `issue_imports`, and the
   `issue_path` columns.
 - **Assumed, not checked:** that nothing reads a stored notification about an issue file (`File`) by a page that's
   going. One with a number opens at the issue; one without opens at a path that won't exist.
+
+## An empty take read the same lines four times (2026-12-19, fix/rows-inbox, not landed)
+
+The rows suite on main: `POST /deliveries/take` read 49 of 30, and 46 → 88 as the repository grew, with nothing handed
+over. The idle listen's change split the ready read in two (lines that go now, lines that wait for a turn), each walking
+all that's unacknowledged, and a take ran both before the lease and again in it.
+- **Now one walk when nothing goes:** the waiting lines are read only when something starts a turn, and nothing is leased
+  when nothing was ready. Expected from the plan: about a quarter of the rows. The rows suite hasn't said yet.
+- **Still there:** a line that waits, or whose thread was read without an acknowledgment, stays in `slots_unacked` and is
+  walked by every take. delivery-2 should take both out of the index: a mark on the slot for waiting, and a read that
+  counts as delivered. The slots table is being reworked by hooks-overlap, so agree it with them.
+- An edited push scanned `push_queue`; it's now found by device and subject, through the primary key.
 
 ## Next
 
