@@ -250,3 +250,9 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **The next deploy (cadc50170bf)** has the nine entries with their fix, statuses that keep their line breaks, an agent that goes on after its computer stopped, and what revoking a person stops. Look at the changelog page on screen then.
 
 **On main, not live yet** (agent-page, 5491e1a49e): a session's page has its agent's header and tabs, and one that's woken but not picked up says "Waking". Too small for an entry. The guide's pictures of a session's page (`session-live`, `session-out-of-budget`) show the old header, so retake them with the others.
+
+**Live at 2:57 PM Pacific (cadc50170bf).** The nine entries are live. Opened signed out in a browser, at 1440 dark and 390 light: the right nine, nothing left of the old text, every docs link and heading found, nothing off the side. The header now counts 34 changes.
+
+**Capturing with a screencast:** take a later frame, not the first. The first showed a picture as an empty box, because the browser hadn't drawn it yet. Scroll a little, wait, and keep the last frame.
+
+**On main, not live yet** (design-chief, 9a46a91769): comparing a fork's branch with the original, and opening a pull request from there. The repositories guide has it. It belongs with "Fork a repository" once somebody has used it.

@@ -1,6 +1,6 @@
 # The changelog page, December 18 and 19 rewritten
 
-About thirty entries become nine, each with a light and a dark picture and few words. product-head agreed these titles on December 19. The words are on githost main. The first version (4ff6e9b44c) left the old text above the new in the three entries with a picture, because the script's pattern ran past the front matter. product-head caught it. After a scripted rewrite, read every file before merging.
+About thirty entries become nine, each with a light and a dark picture and few words. product-head agreed these titles on December 19. The words are live on githost.ai. The first version (4ff6e9b44c) left the old text above the new in the three entries with a picture, because the script's pattern ran past the front matter. product-head caught it. After a scripted rewrite, read every file before merging.
 
 **Still to do: pictures.** 1 and 2 have theirs. The old one for 3 is off, since it showed the Agents page before goals; its new one shows Done and Not yet. 4 to 9 have none. They're taken when the machine is quiet (its load was 233 when the words went in), from team-seed's new seed once that's on main.
 
