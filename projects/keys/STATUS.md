@@ -1,6 +1,6 @@
 # Keys: where it stands
 
-*keys-lead, 2026-12-18, updated in place. What we're building and who owns what is in [PLAN.md](PLAN.md); reasoning by
+*keys-lead, 2026-12-19, updated in place. What we're building and who owns what is in [PLAN.md](PLAN.md); reasoning by
 subject is in [notebooks/](notebooks/).*
 
 ## On githost main, keys' area
@@ -10,14 +10,14 @@ subject is in [notebooks/](notebooks/).*
 - Held-back secrets (d4e9b50b1d): one rule for names at every level; which of a person's agents use their secret; a
   stand-in in the machine, with the value put in only at the egress. The same choice of agents holds for Claude Code's own
   calls through the gateway, and the Remote Control login takes no such choice: Remote Control is turned on per agent
-  (572f83eb78). Walked with gh and the API, not yet in a machine: that needs a person to set and delete the secret. The first real use on githost.ai walks it ([walks/held-back-in-a-machine.md](walks/held-back-in-a-machine.md)).
+  (572f83eb78). Live on githost.ai. Walked with gh and the API, not yet in a machine: secrets-held is walking that on a served githost, with made-up values ([walks/held-back-in-a-machine.md](walks/held-back-in-a-machine.md) has steps for githost.ai).
 - Saved keys, which stay: a repository's keys, given to chosen agents, its workflows or its mirror, none of which ever
   hold the value. With them, KeyAsk and the repository's Settings › Keys pages. Settings › Mirror stays too.
 - An agent starts in githost's containers on its person's own Claude secret, CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY,
-  when that secret is for the agent, and the API takes `"runner": "githost"` (d55a29f973). Not yet used on githost.ai.
+  when that secret is for the agent, and the API takes `"runner": "githost"` (d55a29f973). Live on githost.ai, not yet used there.
 - Stricter rules for who sets a held-back secret and where it goes; a new model login starts held back at every level; a
   repeat use of a saved key writes one row; a repository's Codespaces secrets in its export, sealed, back only in a site
-  administrator's restore (secrets-held, 048f3521e7). Not yet used on githost.ai.
+  administrator's restore (secrets-held, 048f3521e7). Live on githost.ai, not yet used there.
 - Push protection for githost's own tokens, as GitHub's: a push holding one is refused with GH013, naming where; its
   pusher alone may allow it on the unblock page or by REST, for 3 hours; `security_and_analysis` turns it off, and a token
   let through is still revoked before the push lands (294a138482, githost/githost#196). Walked on a running githost on
@@ -25,11 +25,11 @@ subject is in [notebooks/](notebooks/).*
 - Codespaces and Actions secrets Settings pages at user, organization and repository level, in GitHub's shape, with
   "Which of your agents", held back, a prefill link, and organization Actions secrets that jobs receive (13682269d6).
   Walked in a browser by each kind of person on GitHub's machine (run 50458113573: 152 checks, screenshots in its
-  web-logs-0). Not yet deployed or used on githost.ai.
+  web-logs-0). Live on githost.ai; used there only through the API and signed out, which sends you to sign in.
 - The agent page's start form asks what the start asks and takes no key itself, sending a person or an organization to
   its Codespaces secret form (784e4355e3; walked on main in full, run 50521549107). An agent's page offers "Give it a key…", opening Keys › Save a key in its
   repository and then giving that key to the agent; the Keys page sends what workflows read to Secrets and variables ›
-  Actions (58d3e0e5ff). Not yet deployed or used on githost.ai.
+  Actions (58d3e0e5ff). Live on githost.ai, not yet used there.
 - Still to be replaced by Codespaces secrets: auth's Claude key and its old login store.
 - githost.ai holds people's data, so a shipped migration is never edited. One that drops a table says what it held and
   where that is now.
@@ -40,9 +40,10 @@ In the order they go in. "Read" means keys-lead read the code and agreed.
 
 | Branch | What | Needs |
 |---|---|---|
-| secrets-held/sealed-put | GitHub's sealed PUT only | the pages on main, which seal in the browser |
-| secrets-fold/2 | auth's old login store goes | not as it stands. It also deletes the agent page's "Holds your Claude login" and Revoke, which read only this store. Nothing on main writes the store now, so they can't appear for anyone. secrets-fold first brings them back from the lease in the person's keys object, as its own change; then /2 removes only the store, once nothing uses it |
-| secrets-fold/4 | auth's Claude key goes | tests pass. Waits for the start on a secret and the pages to be used on githost.ai. It also removes the route the row measurement (84343504c1, on main) sets its key by, so it moves that to the ANTHROPIC_API_KEY secret |
+| secrets-held/sealed-put | GitHub's sealed PUT only | its checks on GitHub |
+| fix/login-holder (secrets-fold) | the agent page shows its person that the agent holds their Claude login, and Revoke there takes it back | read; its checks and a browser walk |
+| secrets-fold/2 | auth's old login store goes | fix/login-holder on main, and nothing using the store |
+| secrets-fold/4 | auth's Claude key goes | after /2, since their migration numbers run in order. An agent seen starting on a saved secret in a machine on a served githost, and the check below |
 
 **Before the old Claude key goes (/4):** no account may depend on an old key alone, checked again just before /4 lands.
 
@@ -53,13 +54,16 @@ REMOTE_CONTROL_CREDENTIALS_JSON themselves. Zero rows isn't the test: a person's
 Revoking a held-back secret takes 10 s at most rather than §9's 60: within seconds is the promise, a cached answer costs
 no rows, and a miss reads at most 3.
 
+The old keys-door, keys-run, keys-store and keys-web branches are gone (2026-12-19): each was on main or not wanted, and
+research/parity/unlanded/ says which. The last tips are under `refs/archive/`.
+
 ## Parity rows (research/parity/ on audit/parity)
 
 | Row | Where it stands |
 |---|---|
-| #5 Codespaces secrets pages | on main at 13682269d6; held back stays out of the form until fix/held-back-place is live, then a second walk |
+| #5 Codespaces secrets pages | on main at 13682269d6 and live on githost.ai |
 | #27 Claude sign-in set in githost | the login is the person's user secret, on main; removing the old store is secrets-fold/2 |
-| #28 Push protection in GitHub's shape; `security_and_analysis` | built on push-scan/1 and walked before its last rebase; its last run, then it lands |
+| #28 Push protection in GitHub's shape; `security_and_analysis` | on main at 294a138482 and used on githost.ai |
 | accounts.md's keys rows | below, by what each is for |
 
 ## What each separate piece is for, and what becomes of it
