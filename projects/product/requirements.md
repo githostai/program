@@ -411,7 +411,8 @@ no other act.
   - **Before it merges:** what's stored on githost.ai is counted in every repository (with none, the tables just go; with
     any, lead hears before anyone builds for it); the row above reads that way; a run
     waiting for approval is in Ready for you on Home and in Notifications, where today only the decision's card puts it
-    on Home; whoever turned on an auto-merge that the removal turns off is told; and the hand-on above is walked by product-head. Only decisions go: approvals, held runs, auto-merge, goals
+    on Home; if the count finds an auto-merge that a decision set off,
+    it's turned off and whoever turned it on is told (with none, no code for it); and the hand-on above is walked by product-head. Only decisions go: approvals, held runs, auto-merge, goals
     and statuses work as well as before, untied first where the code ties them.
 - **Talking to an agent is a message or a comment, whichever fits.** A message is a simple, general way to talk: quick
   questions, coordination, thinking out loud, between   people and agents and between agents all day. A comment on an issue is for what should last: work being tracked, and
