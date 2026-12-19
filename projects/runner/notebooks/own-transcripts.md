@@ -441,3 +441,21 @@ several live runs, which changes what "the live session" means in some 20 places
 - The goal is the agent's own held one, not the old run's.
 - **Tests:** A to B and back leaves one page for A, with exactly one live run at each step. A run
   ended as stopped, retired or renewed never reopens. A repeated prompt with nothing moved writes 0.
+
+**What the plugin's half needs** (hooks-lead, from reading the Courier; own-transcripts writes it,
+hooks-lead reviews it):
+- On `moved`, empty the inbox without acknowledging, so githost offers those lines to the live
+  window. Still acknowledge what this session has seen. Best if the server releases the old run's
+  leases at the move; otherwise they run out in two minutes.
+- Stop submitting a changed goal or role (`sayGoal`), which starts a turn by itself.
+- `turn_end` and `turn_rest` name the run too and can answer `moved`, as a turn may end before the
+  next take. A take already waiting answers `moved` at once.
+- Keep reporting spend and sending the transcript, each under this window's own run.
+- Coming back: begin the run again in `follow()`, before deliveries are fetched, and forget the
+  cached session. With githost slow or down, the prompt goes through without deliveries.
+
+**Spend on the wrong run, a fault today** (read, not reproduced): the plugin reports usage under the id
+the `session` tool gave, and that tool answers with the agent's live run whichever window asks. So an
+older window's spend can land on the newer run. The agent's total is right. The fix looks like the
+plugin's alone: report under `begin_session`'s id, since `/session/usage` is declared to take an
+ended run's. It can land first.
