@@ -937,7 +937,6 @@ one row, read in one step.
 | …its counts (all, closed, public, public closed: a stranger sees the public ones): one row per owner, kept by triggers on creating, closing, reopening, changing visibility, moving to another owner and deleting a Project, as repositories' counts are (githost f0e0fd9b49, directory 0018) | ≤ 2 (the whole call, page and counts, measured 33 on page 1 and 35 on page 2 at 200 Projects, in all four orders) | ≤ 2 a change |
 | …searching it by title: the page of 30, and a count of what matches | grows with the owner's Projects (it reads every title to count the matches); bounded by a full-text index on an owner's titles, a later step (projects-api) once an owner has more than a few hundred | 0 |
 | Open titles like a new one's: the newest 500 open issues and pull requests, scored in memory, the best 5. Asked once per new issue by an agent, and by the page after each 400 ms pause in typing a title | ≤ 1,000 (617 measured on a new repository) | 0 |
-| Import issues kept as files (once per repository, from the queue, a page at a time) | ≤ 30 an issue, ≤ 20 a comment | ≤ 15 an issue, ≤ 10 a comment, and one log row each |
 
 **A Project's fields and views are read once per wake, not on every request** (githost main f60c146ce7). The Project's
 object keeps them in memory while it's awake, and a write updates or drops only what it changes. Before this, every request
@@ -972,21 +971,14 @@ gives up the reason to use git, which is that it's the whole record. An issue th
 thing to hold in mind, and rarely tells anyone something. Agents already find and manage issues easily with `gh`. What
 matters is what files can't do by themselves: notify people, wake agents, and work with nothing to set up. Markdown in a
 repository stays what it is: plans, statuses and project folders are files, read as files, and none of this touches them.
-- **Moving issues out of files** is an import, once per repository, asked for by someone who can write to it. Each file
-  becomes an ordinary issue with its state, labels, assignees, comments, authors and dates, and its sub-issues
-  linked. It keeps its number where it has one people use, and what an agent wrote stays the agent's, whoever pushed it. What an
-  issue has no place for (its column, start and due dates, order, estimate and folder) goes to fields of a Project. It notifies nobody and starts nobody, since nothing new has happened. It runs from the queue in
-  pages, each file once however often a step is retried, and it keeps the commit it read. New issues stop being made as
-  files in the same deploy; then one more pass takes what changed in the files between that commit and the switch, so
-  nothing written in the meantime is lost: per issue and per comment, what opening one and commenting
-  cost, without their events' deliveries.
-- **What pointed at the file points at the issue:** goals, "Spent on this", notifications and Project items that name
-  its path are moved to its number. So are links to it, wherever people follow one: in issues, comments, statuses and the
-  repository's own Markdown. The path isn't kept as a second name and the issue doesn't say it was a file: nothing points at the
-  path by then, and git keeps every file. The table that matches paths to numbers goes once the links and closing times have
-  been moved and checked. Each issue is dated, and sorted, by when it was written.
-- **Nothing is deleted until it's checked.** The import ends with a comparison of every file with its issue: text,
-  state, comments, authors, dates. Only then does someone remove the files, as an ordinary commit, so git still has them.
+- **Issues aren't files anywhere now.** Each repository's issue files were imported once as ordinary issues, with their
+  state, labels, assignees, comments, authors, dates and sub-issues, and their numbers where people used them; what an agent
+  wrote stayed the agent's. What an issue has no place for went to fields of a Project. Every file was compared with its issue
+  before anything was removed. *(Live on githost.ai, githost 64f1f534d0e.)*
+- **What named a file's path is moved to its number,** in this order: links in issues, comments, statuses and Markdown;
+  closing times; then goals and "Spent on this". The path isn't kept as a second name: nothing points at it by then, and git
+  keeps every file. *(Next: codespaces.)* Then the table matching paths to numbers and the import code go, and the files
+  themselves are removed by an ordinary commit, so git still has them.
 
 Bounds: all of it is the record. An issue's counts (comments, sub-issues open and closed) are columns on its row, set
 in the update a change already makes, never counted on read. Counts on cards are rollups recomputed lazily (rule 7).
@@ -2106,8 +2098,8 @@ someone who sees a reason they can't has a chance to say so early. For what's in
   pause (one from someone who can write to the repository is heard at the agent's next step, and "no rush" is words);
   filing several issues in one call (several calls); a CI event feed (the runs
   API and webhooks). A run's page updates while someone watches it, as a running job's log does.
-- **Go once the replacement is live and used:** issues kept as files and the board drawn from them, once every
-  repository's are imported and checked (§4); the per-path overlap index, overlap
+- **Go once the replacement is live and used:** the issue import and its table of paths, once links, closing times,
+  goals and spend name numbers (§4); the per-path overlap index, overlap
   notifications and `e.work` (the push line, the check run and the tool on per-branch rows, §5); `watch_done`;
   `report_usage` (meter once, §3); each `/api/*` route; the keys items in keys-lead's order; the `assuming` field, folded
   into the status's text by the tool, once nobody sends it (§4).
@@ -2129,7 +2121,7 @@ what every other mechanism calls daily; then what's contained in its area.
 | 6 | **Machines**: codespaces with githost-set idle timeout decided in githostd; transitions only; silent death without heartbeats; jobs pushed to self-hosted runners. | §8 | **runner**, with **platform** for the codespace resource | Follows 5: a session's run is what runs in a codespace. |
 | 7 | **Budgets**: reservation; meter once at the egress; hourly usage rows; one transfer; Codespaces compute apart from CI. | §3 | **platform**; **runner** removes the plugin's usage report | The per-call writer (30–40 W per model call) and the chain walk. |
 | 8 | **Secrets**: one rule set and resolver; held back as an attribute; one sealing key per purpose; `ClaudeKey` and the login lease go; saved keys and `KeyAsk` stay, with their record of use and last-used reads indexed. | §9 | **keys** | Contained in its area; it rides on 6's start path and 7's egress. |
-| 9 | **Work and the record**: issues kept as files imported as ordinary issues, checked, and their code removed whole (now, ahead of the rest of this step); overlaps as per-branch path sets read by an `overlaps` check run; issue counts as columns; (decisions are removed now, by platform's own worker, ahead of this step); provenance as activity; `.githost/config` into repository settings. | §4, §5 | **platform**; **hooks** for overlaps | Contained; its per-push cost (overlaps) is small once step 2 is in. |
+| 9 | **Work and the record**: issues kept as files imported as ordinary issues and checked (live, githost 64f1f534d0e), then what named their paths moved and the import removed (next, codespaces); overlaps as per-branch path sets read by an `overlaps` check run; issue counts as columns; (decisions are removed now, by platform's own worker, ahead of this step); provenance as activity; `.githost/config` into repository settings. | §4, §5 | **platform**; **hooks** for overlaps | Contained; its per-push cost (overlaps) is small once step 2 is in. |
 | 10 | **Mods**: rebuilt onto the backend patterns with rows per use, whole (every event, schedules, pre-receive), acting as the repository's mods identity; no githost workflow steps (a workflow assigns an issue). | §7 | **hooks** | Needs 5's runs. |
 | 11 | **One API**: pages and MCP tools read through routes; `/api/*` takes `/api/v3`'s conventions; doubles go. Page by page, what agents need to see first. | surfaces | **platform** with **design** | Largest, and each page moves alone; meanwhile no new page reads an object directly. |
 | 12 | **Authority and the instance**: (product's access set, §2, runs now beside the other steps, because every step builds against today's grant machinery until it's gone, and agents reporting into githost.ai must read only what they're given) GitHub's token prefixes and checksum, one prefix table; connector grants at consent; settings as one resource; acceptance as an ordinary org; Deployments; backups. | §2, §10 | **platform** (authority); **selfhost** (instance) | Small and contained. |
