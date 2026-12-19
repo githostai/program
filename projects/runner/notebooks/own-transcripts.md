@@ -360,3 +360,49 @@ A fork made within a minute of what it copies is caught only by `derived-from`.
 - 2026-12-17: the server part split out and sent for review; the append asks the person each time; acts linked through
   the seal, on a branch of its own.
 - 2026-12-17: brief received. Usage may be scarce until Dec 19; steps kept small and recorded.
+
+## One agent, two windows on a person's machines (December 19)
+
+**Read from the code and tests, not yet walked with two real windows.** An agent has one live run.
+When it starts in a second Claude Code window, on another computer or the same one, githost ends the
+first window's run as "renewed" (`beginOnMachine`), though that window may still be working.
+
+- **Its transcript is whole.** The plugin goes on sending to its own session, and auth takes it
+  after the end: a machine's run has no one-day limit (`checkAt`). Its days of retention count from
+  when it was marked ended, not from its last line.
+- **What's happening now is told falsely.** Its page says it ended and stops following. Deliveries
+  are per agent, so whichever window asks first takes a message. The older window's listening also
+  keeps the newer run "running" when that one's machine has died.
+- **A link from an act to "the live run" can name the wrong one,** since every window holds the same
+  token. So the links came out of #242. A wrong link is worse than none.
+
+**Decided with runner-lead, in this order:**
+1. #242 lands without the links.
+2. The links land with the fix: a call may name its session, and that can only rule a link out. It
+   links only when it names the agent's live run, and never picks another. A git push or `gh` names
+   nothing and gets no link, unless githost has something it can be sure of. The docs say so.
+3. One live run stays, told truthfully: the older window hears that the agent has moved, stops
+   taking its messages and tells its person. Its page says the agent moved, and when that window
+   last sent something.
+
+**To settle in 3:**
+- Going back to the older window has to be easy. If the newest start always wins, the agent is deaf
+  in the window its person returned to.
+- Telling a window never stops its work, only what it receives.
+- Listening counts for the run it belongs to. This may be a small fix that goes first.
+- Walk it with two windows before and after. The plugin's half goes to hooks-lead, and the run's
+  states and causes to agent-life.
+
+**Assumed:** one agent doesn't work in two places at once. product-head has been asked. A yes means
+several live runs, which changes what "the live session" means in some 20 places in session-ops.
+
+**agent-life's advice on 3, to check against the code:**
+- A cause of its own, `moved`, in packages/lib/src/causes.ts: asked for, no alarm. "Renewed" reads as
+  "ended for a fresh session", which isn't what happened. Start from main after
+  feat/ending-names-where, which changes ending.ts.
+- The older run stays `ended`, with no new state. When its window last sent something is a fact
+  beside the ending.
+- Its person's own prompt in the older window takes the agent back, as the same conversation by its
+  native id. Listening alone doesn't, or two open windows would pass the agent back and forth.
+- Listening per run can go first. If it touches `unheard` or the "hasn't taken its messages" notice,
+  agent-life reads the branch.
