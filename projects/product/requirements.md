@@ -639,21 +639,24 @@ judged on githost#145 (comments 369, 375 and 386, and liveness.md):
 - **A failed or slow start tells whoever reached it,** and githost notices first.
 - **A person never manages a machine,** reads a machine state, or sets a timeout to stay reachable.
 - **A person in a conversation is never cut off mid-conversation by idleness.**
-- **Removing a computer someone connected leaves no agent looking asleep when nothing can wake it** (Dec 19; own-runner
-  checks what happens today). An agent shown as asleep promises that a message reaches it, and here none would.
+- **Removing a computer someone connected leaves no agent looking asleep when nothing can wake it** (Dec 19; not built:
+  today its agents stay asleep, every wake is refused, and only stopping one frees it to start elsewhere). An agent shown as asleep promises that a message reaches it, and here none would.
   - Before the press, the page says how many agents are on it, and offers `githostd leave` on the computer first, which
     ends each session and saves its work. Removing it on githost is for a computer you can't get to, so work that wasn't
     pushed may still be there, and the page says so.
   - The removal ends the sessions githost has there, and each agent shows "Session ended: its computer was removed".
-    "Stopped" is kept for an agent somebody suspended. This can take a few minutes when there are many; a message sent
-    to one of them meanwhile is refused with the same reason.
+    "Stopped" is kept for an agent somebody suspended. A message sent to one of them is refused with the same reason.
+  - It cuts off an agent at work there at once: its token stops working, so it can't push what it has. The page says
+    that before the press, because it's the main reason to run `leave` first.
   - Each agent keeps its goal and budget. Its conversation is Claude Code's own file on the old computer, so a start
-    elsewhere begins a new one, and the message says so beside the unpushed work (own-runner confirms by reading).
-  - Whoever started them hears once, in one message however many agents there were, with a way to start them on another
-    computer.
+    elsewhere begins a new one, and the message says so beside the unpushed work. Starting or renewing it offers the
+    computers that are left, never the removed one.
+  - A person who started them hears in one Inbox line however many agents there were, with a way to start them on another
+    computer. Its count may grow for a few seconds as they end, but an email never goes out with a count that's still
+    growing. An agent that started several may get a notice for each, as long as they reach it in one turn.
   - A start already queued for it fails at once with that reason, instead of waiting out its deadline.
-  - Ending them is done from the queue, a page at a time, because sleeping agents count too and nothing bounds how many
-    there are (runner-lead).
+  - The computer's own queue holds its sessions, sleeping ones included, and takes no more than 200, so it ends them in one
+    step and the agents' accounts hear afterwards (own-runner).
 
 **Nobody notices:** a machine shut down while nothing could reach it without starting it again within the target; how
 the machine reports its state, as long as a change is seen and a silent death is noticed within 5 minutes. A report
