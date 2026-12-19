@@ -1170,7 +1170,9 @@ a branch rule requires the check by name. *(Built, not landed: decisions-out.)* 
 - **One push sends its pull request to the lists once,** when the merge check has answered. `main` sends it twice: with the push's
   event, when whether it can merge and its size aren't known yet, and again seconds later with the answer. The first costs the
   owner's Tenant and the author's Inbox their rows over again, for an entry that's out of date as it's written. A push whose
-  pull request queues no merge check still sends it with the event. *(Next: hooks-overlap, with the one feed entry.)*
+  pull request queues no merge check still sends it with the event. Otherwise the pull request's row marks that the lists haven't
+  heard of this head, in the update that moves it, and whatever the check comes to sends the entry and clears the mark: an answer,
+  a refusal, or a first try that fails, so a check that never succeeds can't leave the lists a push behind. *(Next: hooks-overlap, with the one feed entry.)*
 - **An index earns its place by a page that reads it.** The orders by owner on the Tenant's repositories repeat the
   Tenant's own orders once no agent owns a repository. Nothing can give an agent one now, so they go when a count on githost.ai
   shows none is left from before (2 W a push).
