@@ -4,11 +4,10 @@
 projects/platform/notebooks/rows-push.md, and the figures to hold it to are in MECHANISMS.md §5.)*
 
 ## Where it stands
-- **First cut, `perf/push-rows` (githost 7a21adbe2d):** its six test files pass on GitHub; not on main yet. It goes in the
-  deploy after the one at 1:20 PM Pacific on 12-19. Not measured since it was written.
-- **The queue's groups, `perf/queue-together`:** `QueueSql.together`. Nothing calls it. Read by architect and floor-queue.
-- **A push using them, `perf/push-together`:** on top of both. It waits until the code that reads groups is live, because
-  code that doesn't know a group puts it off for 6 hours, so a rollback past the reader would hold up every push waiting then.
+- **First cut:** on githost main since 1ebfd01a5a, its six test files passed on GitHub. Not live or measured yet.
+- **The queue's groups, `QueueSql.together`:** on main since 1dc2d54235, read by architect and floor-queue. Nothing calls it.
+- **A push using them, `perf/push-together`:** lands once a deploy with 1dc2d54235 is live everywhere. Code that doesn't know
+  a group puts it off for 6 hours, so from then on no version before 1dc2d54235 can go back without holding up pushes' work.
 - **To measure:** one push, ten in a row to one branch, and ten with an open pull request, reads as well as writes.
 
 ## Where the rows went
@@ -39,12 +38,18 @@ Decided on the way, and why:
 - **What's left in memory is never the only copy.** The first version took a step out of a begun group in memory; a
   transaction that then rolled back lost it (floor-queue found this by reading). Now `delete` and `replace` change only
   waiting groups, whose rows roll back with the transaction. A step in a begun group counts as already running.
+- **A step can finish in its receiver's transaction** (`QueueSql.finish`), as a message in its own row can. It and the steps
+  that ended before it leave the group's row there. The row's key is its payload, so the group remembers each payload it has
+  had: a rollback brings an older one back, and the claim has to know it as begun. Each finish rewrites the row, so a step
+  that finishes itself may save little over a row of its own: measure `pushhooks/event` before keeping it in the group.
+- **A claim reads one row for each group begun** besides its own. Ten pushes waiting together are the case to measure.
 - **A retried alarm splits the group first,** so one step that kills its invocation is counted and dropped alone.
 
 **What can run twice.** Today an object that goes away repeats at most the message it was on. With a group, it can repeat
 every step that had ended. From reading each receiver a push queues:
 - fan-out to the Tenant and Inboxes: numbered, so a repeat is dropped there;
-- a hook's reaction: taken once for each event and hook (`push_hook_pushed`), though its code may run again;
+- a hook's reaction: taken once, since its receiver finishes the message with what it did (below), though its code may run
+  again;
 - webhooks: sent again under the same delivery id, which receivers are told to check;
 - usage: the settle names its reservation;
 - closing issues: a commit closes or mentions an issue once;
@@ -55,6 +60,12 @@ A push to the default branch wrote a row in `issue_closing` and a message naming
 The message now holds the range and who pushed. A row is written only when a step leaves more to do or its read fails.
 **Given up:** a second push before the first is read no longer widens its range, so it costs an engine call of its own. The
 alarm is due at once, so that should be rare; not measured.
+
+## Reads grow with branches and pull requests
+From row-meter, on main before any of this: with 144 more branches and 48 open pull requests, a push to main reads about 1,000
+rows more, not yet broken down by message. `git/refs`, which is part of every push, goes from 6 rows to 95. The large case, a
+push to a base with 48 open pull requests (11,173 read), is mostly each one's merge computed again, which decisions-out and
+architect have.
 
 ## Not decided
 Each needs a table changed, so floor-schema and pack-upkeep hear first:
