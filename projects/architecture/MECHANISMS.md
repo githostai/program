@@ -1089,6 +1089,43 @@ project/platform, measured on githost/githost's shape):
 | Rows of branches a default-branch push contains, per page of 100 (one engine call each, queued) | ≤ 100 | ≤ 1 per row deleted |
 | Archive or expire a ref | ≤ 5 | ≤ 4 |
 
+**What a push writes, row by row.** Measured whole on githost main 6b924a2e40d (row-meter, project/platform
+`notebooks/rows-push.md`; pack upkeep apart): 119 W for a plain push, 227 to a branch with an open pull request. These are
+the rows it needs and what each is for, worked out from the code and the statements measured, and not yet built:
+
+| Row | For | Plain | With a pull request |
+|---|---|---|---|
+| The push while it's arriving, opened and closed | finding a pack left by a push that died | 2 | 2 |
+| Its pack | serving it | 2 | 2 |
+| The ref, and its index by object | reading it; which refs point at a commit | 2 | 2 |
+| The ref log: the row, by branch, by new tip | who moved what, and activity | 3 | 3 |
+| The event's log row | webhooks, streams and the Tenant hearing of it | 2 | 2 |
+| One queued message and the alarm | everything that follows, in one message | 3 | 3 |
+| The pull request's head | its page, and the merge check | 0 | 2 |
+| *In the alarm:* the message done, the log marked as sent, the next alarm | | 3 | 3 |
+| The merge check and the pull request's size | "can it merge", without asking the engine on each read | 0 | 3 |
+| Its overlap row | who else is changing the same files | 0 | 2 |
+| **The Repo** | | **17** | **24** |
+| The repository's row, by last push and by last update | lists in those orders; it also carries the bytes stored | 3 | 3 |
+| The feed: the row, by repository, by who did it | activity pages, an agent's included | 3 | 3 |
+| How far the stream was heard, and that search has a change to send | a repeat changes nothing | 2 | 2 |
+| The pull request's listing row, and its orders | lists across repositories | 0 | 4 |
+| **The repository owner's Tenant** | | **8** | **12** |
+| **The author's Inbox:** the pull request's row and orders, the stream's mark | their own list of pull requests | 0 | **4** |
+| **The pusher's home, when another owner has the repository:** the copy sent, kept and marked | their own activity | 9 | 9 |
+
+So a push is held to **25 W, or 40 with an open pull request, plus 9 where the pusher's home is elsewhere**. Four things get it there:
+- **What follows a push is one queued message, not nine.** It runs its steps in order, a step with nothing to do costs nothing,
+  and one that fails, or that no longer fits in the alarm, is queued by itself.
+- **Nothing is written for what isn't there:** no dispatch row when no workflow asks for the event, no closing row when the
+  commits close nothing, no search text when no words changed.
+- **The bytes a repository stores are a running total** the Repo sends with its push, so a repeat needs no row to catch it.
+  Room is reserved ahead only where the account has a limit and is near it.
+- **An index earns its place by a page that reads it.** The orders by owner on the Tenant's repositories stay while an agent
+  can own one, since a person's Tenant then holds several owners' repositories; they go when agents own none (§2).
+
+Commits bring one more row each, for which push brought them. The meter didn't name that statement, so it isn't in the table.
+
 Bounds: refs, packs and provenance are the record (provenance past 90 days moves to R2 segments, still served as
 activity in pages); archived refs expire (90 days); overlap rows go when their branch merges or is deleted; job rows go
 when the job ends.
@@ -1810,10 +1847,10 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 | Listening for deliveries (§6) | | | 0 |
 | **Total** | | | **≤ 1,490** |
 
-A push's 50 is its ceilings summed for one branch: the commit 16, its event's log row 2, its overlap row 2, upkeep 30. **It
-isn't met yet:** the push's commit alone has measured 56 W (measured.md), and up to 93 past the floor in one call of a
-test suite (pack-upkeep, from row-meter's run), which may do more than an ordinary push. At 9 pushes an hour, each 10 W
-over is 90 W an hour, and the total has no room for it. The whole push is row-meter's to measure, as one action.
+A push's 50 is too low. It counted the Repo's rows (20) and upkeep (30), and left the Tenant and the Inbox to the streams
+line at 4 an event. Row by row (§5), a push to a branch with an open pull request needs 40, so 70 with upkeep. At 9 an hour that
+puts the total near **1,630, about 130 over the 1,500**. It isn't settled where that comes from. Upkeep's 30 a push is the
+largest part, so it's the first place to look. Today a push writes 227 before upkeep, about 2,000 an hour by itself.
 
 Reads, at ceilings: page and API reads (600 × 50) are most of it; model calls, pushes with fan-out, fetches, messages,
 deliveries and tool reads add about 6,000. Under 40,000. Listening reads nothing while the socket hibernates.
