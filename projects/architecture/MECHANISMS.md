@@ -765,7 +765,34 @@ Retiring an agent returns its unspent remainder up one transfer.
 **Who uses it, and the cases:** a person sets one number and funds; an agent reads its remaining number and hears
 "running low" before it runs out; a creator agent allots to the agents it makes; the person reads spend per agent, per
 issue, per day. Cases: overshoot by at most one model request; funding a spent agent starts it again; a subtree's spend
-rolled up; returns on retire; machine (Codespaces compute) time billed apart from CI minutes.
+rolled up; returns on retire; a machine that spends while its agent says nothing; CI an agent causes; a person's own computer,
+which costs a budget nothing.
+
+**A budget covers the model, the agent's container and the CI it causes,** because it answers "what can this agent cost me?" The
+page shows the three apart, always beside the total. A container counts for as long as it's up, waiting included. The account's
+own monthly allowance stands above every budget. *(Next, after the owner's present list; platform names who builds it. `main`
+counts the model alone.)*
+- **A running container is worked out when it's read, not written as it runs.** Its time is charged when it ends and once an hour
+  while it's up. Between charges the budget's holder keeps, on the row it already has for each agent spending from it, the
+  container's price an hour and the time it's charged up to. What's left is the stored number less what each running container
+  has used since then. So a model call, the page and the check that stops a container all read one figure, with nothing written
+  for it. It reads one row for each container running on that budget. One that nobody has told of for two hours stops
+  counting, so a lost end can't drain a budget.
+- **The payer's Tenant prices and adds up, and tells the agent's Account a running total:** machine and CI, for the month, with
+  the price and time above. It's the total it already keeps for each agent. Sent at a start, each hour and at an end, as one
+  queued message read when it's sent, so a repeat adds nothing and no key is kept. The Account takes the difference, and passes
+  it to the budget's holder as it does what a model call costs.
+- **One price an hour for each size,** the operator's `MACHINE_RATES`, for the monthly allowance, the page and budgets alike. A size
+  left out costs Cloudflare's list price with its processor busy throughout, so it errs high. What's charged is kept as money
+  and never priced again when a rate changes.
+- **CI is charged to whoever's act the run is,** when an attempt finishes: each job's minutes at the price of its machine. A
+  re-run is whoever asked for it, a run that an earlier run caused follows its act's cause back, and somebody else's push to
+  the agent's branch is theirs. A scheduled run is nobody's, though its act names whoever last changed the schedule, so it's left
+  out by its event.
+- **It ends on the path the monthly limit uses,** with `budget` as the cause: its work is saved, it sleeps, and funding wakes it. No
+  alarm is set for the moment. The engine asks of each running container once a minute, so the end is seen within a minute
+  however model calls or funding have moved it. It can run over by the time it's given to finish and by the runs already
+  going, and the page says so. The dearest size lists at about $0.40 an hour, so half an hour to finish is about $0.20.
 
 **Where it lives:** the agent's AccountDomain holds its remaining number and this hour's amounts on one row (updated in place,
 no index on an amount), and its past usage as one row per (hour, kind of spend), written as the hour turns. The ids of its
@@ -779,7 +806,10 @@ rows, the record. Usage rows older than the current and previous month go to R2 
 | Meter a model call (check remaining; decrement and add to this hour's amount, on one row) | ≤ 5 | ≤ 2 |
 | …from a budget above: the agent's own row, and at the holder the agent's running total and what's left | ≤ 5 at each | ≤ 1 at the agent, ≤ 2 at the holder |
 | …the hour turns: its amount moves to its own usage row | ≤ 3 | ≤ 2 |
-| Meter machine time (per transition and per hour of running) | ≤ 5 | ≤ 3 |
+| Meter machine time, per start, end and hour of running: the Tenant's charge and its message | ≤ 20 | ≤ 7 |
+| …at the agent's Account, and at the holder when the budget is one above | ≤ 5 at each | ≤ 2 at each |
+| What's left, on any read | ≤ 5 + 1 for each container running on the budget | 0 |
+| Charge a run attempt that an agent caused: the run's charge as now, then the same message | as above | as above |
 | A transfer (two accounts, a ledger row each) | ≤ 10 | ≤ 10 |
 | Running low (once per crossing) | ≤ 5 | ≤ 6 + one notification |
 | Settle a run's usage into its issue's day | ≤ 5 | ≤ 3 |
@@ -1503,7 +1533,8 @@ repository setting. Neither costs rows.
 and follows GitHub's lifecycle. Everything that reaches it through githost starts it by one start path. Its idle timeout
 is one value per codespace that githost sets from one rule: it shuts down only when everything that reaches it can start
 it again in time (`liveness.md`, #145). A person's own machine that runs agents is a self-hosted runner. Concurrency
-("places") is one limit across jobs and sessions. Codespace time is billed as Codespaces compute.
+("places") is one limit across jobs and sessions. Codespace time is billed as Codespaces compute, and an agent's counts
+against its budget (§3).
 
 **Where an agent runs is a choice a person makes and sees.** Each agent has a `runs-on` setting, in GitHub's terms
 (labels choosing a runner): **their own machine** (a self-hosted runner they registered), **githost's cloud** (a
