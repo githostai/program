@@ -25,11 +25,11 @@ On githost main since the settings batch (a819db3ea5) and the model-choice fixes
   a revoked owner might be restored, or that every owner was revoked. Types passed on the merge except the
   Astro page check.
 
-Landing goes through **team-pages**, since December 19: push the branch, then send them its name, what ran,
-and anything it goes before or after. Don't push to main or retry in a loop; the git server is too slow for it.
+Everyone merges their own work to main again (December 19): merge main in, typecheck, push once, and if someone
+got in first, do it again by hand, never in a loop. `check.ts --types` needs `GATE_BASE=<the main you merged>`.
 
 In flight:
-- **refactor/backup-tests-v3**: only the backup's tests. Passed whole on GitHub. With team-pages.
+- **refactor/backup-tests-v3**: only the backup's tests. Passed whole on GitHub. In team-pages' second round.
 - **feat/revoke-counts-agents** (#295): the confirmation counts the agents that stop, with each organization's
   share, and names an organization left with no owner. Adds directory migration 0019, only an index. To close
   #295, scripts/walk-revoke.ts has to pass: the count is said before the button, those agents can't act and
