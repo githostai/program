@@ -26,8 +26,28 @@ team-seed's made-up team at 1440 light and 390 dark. The pictures are on this re
 9. **Messages:** a reply you sent an agent stays under its message (githost/program#185, from the agent's timeline;
    not between two people).
 
+## What `GET /ready` must answer for Notifications
+
+Found by looking at the seeded team's page. Each is a case the page gets wrong or works around today.
+
+1. **An agent's pull request that waits on you with no review requested of you**, matched by the author's owner (you or
+   an organization you own). `waitingOn` never names the owner, and the Inbox has no ask for it.
+2. **The same pull request after you approve it**, as "ready to merge", until it's merged. Approving restarts its wait,
+   and an approver who never commented has no `review_people` row, so neither "longest waiting" nor `involvedId` finds
+   it. Your own verdict holds back a review, never a merge (`isReady`).
+3. **True counts where it folds:** how many in that repository and act, or an explicit "at least". Never a page's size
+   given as a count.
+4. **Gone wrong, whatever its reason:** a spent budget is an `AccountNotice` with reason `budget`, not `account`. An
+   Incident goes above the rest.
+5. **`since` for each item**, so "longest waiting first within each tier" holds across kinds.
+6. **`times`** where the Inbox folded repeats.
+7. **Limit 20 for Notifications** (Home asks for 6), `more` when there are more, and a fixed number of calls.
+
 ## Not done
 
+- **Two small fixes are written and not merged yet** (branch `fix/ready-count-and-dot`): the folded count says "30 or
+  more" where the read hit its size (checked on the seeded page), and at 390 the separator dot ends the item before it
+  rather than starting a line (not yet looked at in a picture).
 - **Ready to merge doesn't show for something you approved.** `isReady` now lets your own approval through when the
   pull request waits on a merger. But approving restarts the wait, so behind a long run of older pull requests (the
   seed's 100 trials) it falls out of the read of the 30 longest waiting. A second read by `involvedId` was tried and
