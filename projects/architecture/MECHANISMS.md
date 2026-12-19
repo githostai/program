@@ -737,8 +737,11 @@ The model and effort an agent may use is a cap beside its budget (§2): the egre
 refuses one above it.
 
 **githost's addition:** every agent has a **budget**, taken from its creator's when it's given, and spending it suspends
-the agent with cause `budget` until it's funded. Money moves by one act, a **transfer** between a budget and its parent
-(allot, fund and return are its directions). Spend is metered **once, where it happens**: a model call at the egress that
+the agent with cause `budget` until it's funded. Money moves by one act, a **transfer**: a
+ledger row out of the budget that pays, with a queued message in the same transaction, and a row where it lands, counted once by
+its id. So money on its way is in neither budget, and arrives however often it's sent. Handing some on, lowering a budget and
+retiring are all that act. Money goes back to the budget it came from, which is the parent's unless another agent was allowed to
+fund this one; who may is §2's to say. A person's money is new, so it's one row, at the agent. Spend is metered **once, where it happens**: a model call at the egress that
 carries it, machine time at the machine. An agent on a person's own computer calls its model directly, so githost never
 sees those calls: there its harness's report is the meter, once a turn, and it's counted the same way from then on. A
 session has one meter or the other, fixed when it starts, so nothing is counted twice. It's reported under GitHub's usage shapes. Prices, plans and caps are instance
@@ -760,7 +763,8 @@ Restoring an agent's Account to an earlier time ends the totals it had open, and
 the ended ones are still sent, for what the holder never had. Otherwise what it spent between the two times would be taken for what it spends next. Each total has a random id, since a
 restored counter would hand out one already used.
 
-Retiring an agent returns its unspent remainder up one transfer.
+Retiring an agent returns its unspent remainder to its maker's budget in one transfer. Any other budget that gave it some hears
+that none comes back. An agent a person made keeps what's left.
 
 **Who uses it, and the cases:** a person sets one number and funds; an agent reads its remaining number and hears
 "running low" before it runs out; a creator agent allots to the agents it makes; the person reads spend per agent, per
@@ -827,8 +831,14 @@ spend is counted twice. A call adds to the agent's running total, and to its row
 of its own. The issue's repository hears what was spent on the 5-minute telling (githost 680c2994d3). The ledger rows stored
 before it stay as they are: they're summed beside the running totals, and the close merges them into day rows, so no sum comes out
 different. What's left *(agents-routes)*: measure a call with its own budget and with a shared one once it's live, and drop the
-reader for the old rows, and that close, once a count shows none are left. Then one transfer *(own-transcripts)*, and machine time
-in budgets.
+reader for the old rows, and that close, once a count shows none are left. Money already moves by the one act above, and its rows are being
+measured *(agents-routes)*.
+
+**A budget's books still grow with time.** An Account that wakes adds up its whole ledger: every transfer, and an entry for each day,
+session, goal and model it ever spent on. And a funding sent again reads all of that to answer as it did the first time. *(Next:
+agents-routes.)* Each month that's over leaves one carried row for each agent and each part of the budget, and its entries go to R2 as
+usage does, so a wake reads this month, the last, and what was carried. A repeat answers with the budget as it stands now, and
+that it was a repeat. Then machine time in budgets.
 
 ### 4. Work and conversation
 
