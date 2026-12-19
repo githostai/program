@@ -55,11 +55,19 @@ the table don't add up to the total.
 
 ## Left
 
-- **The two owner indexes on `repos`, 2 rows a push.** They repeat the Tenant's own orders if an agent can't own a repository.
-  docs/api/accounts.md says agents own none. Still to show: that none on githost.ai does, and that a transfer can't give
-  one to an agent. Without them, a list for any other owner must not walk the Tenant's order.
-- **Two feed entries for one push to a pull request** (the push, and the pull request's update): MECHANISMS.md
-  allows one. Dropping one changes what activity pages show, so it needs product-head.
+- **The two owner indexes on `repos`, 2 rows a push.** They repeat the Tenant's own orders if no agent owns a repository.
+  architect read that nothing can give one to an agent: a new one goes to the agent's owner, and the only transfer takes
+  them away. Left: live-ops's count of those in githost.ai's directory owned by an agent. If it's none, both go; a
+  list for the Tenant's own account uses its order, and one for any other owner answers empty without reading.
+- **One feed entry for a push to a pull request, not two.** Agreed with product-head and architect; after the removals. The
+  push stays, naming and linking its pull request, and "updated the pull request" goes. What it must keep:
+  - Filtered to pull requests, the push still shows, if it can be found by its number without another row. If it can't,
+    product-head hears the cost first.
+  - A pull request from a fork keeps "updated" where it was opened, since the push is in the fork's feed. Unchecked: that
+    it works that way today.
+  - A branch with several open pull requests makes one entry naming them all, or the first few and how many more.
+  - Only the feed changes: webhooks (`pull_request` with `synchronize`), reviewers, watchers, mods and the pull request's
+    timeline hear what they do now. Stored entries stay.
 - **The Tenant's `repos` row, 5 rows on a plain push,** is now the largest statement in its deliver: the row and its
   indexes, the two owner indexes among them.
 - **`slots/settle`, when someone is told.** A push here doesn't reach it. Written on `perf/slots-settle-rows`: the table
