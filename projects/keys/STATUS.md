@@ -38,21 +38,16 @@ subject is in [notebooks/](notebooks/).*
   its Codespaces secret form (784e4355e3; walked on main in full, run 50521549107). An agent's page offers "Give it a key…", opening Keys › Save a key in its
   repository and then giving that key to the agent; the Keys page sends what workflows read to Secrets and variables ›
   Actions (58d3e0e5ff). Live on githost.ai, not yet used there.
-- Still to be replaced by Codespaces secrets: auth's Claude key and its old login store.
+- auth's old login store and the old Claude key are gone from main: agents in githost's containers run only on a
+  Codespaces secret, and an agent's page shows its person when it holds their Claude login, with Revoke (ca9194318a). The
+  ClaudeKey table's drop is at 311ecb332a3. Neither is deployed yet. Main's tests and a walk of Revoke there are running.
 - githost.ai holds people's data, so a shipped migration is never edited. One that drops a table says what it held and
   where that is now.
 
 ## Branches on githost, and what each needs to land
 
-In the order they go in. "Read" means keys-lead read the code and agreed.
-
-| Branch | What | Needs |
-|---|---|---|
-| remove/claude-key (secrets-fold) | the agent page shows its person that the agent holds their Claude login, and Revoke takes it back; auth's old login store goes (claude/0004); the code of the old Claude key goes | read; with team-pages to land |
-| remove/claude-key-table (secrets-fold) | the old Claude key's table goes (claude/0005) | read; right behind it |
-
-Nothing on githost.ai depends on either old store: counted over every account on 2026-12-19. Once both migrations are live
-and have held, the engine's `CLAUDE_KEYS` opens nothing and can come off.
+None waiting from secrets-fold. Once both migrations (claude/0004 and claude/0005) are live and have held, the engine's
+`CLAUDE_KEYS` opens nothing and can come off.
 
 Revoking a held-back secret takes 10 s at most rather than §9's 60: within seconds is the promise, a cached answer costs
 no rows, and a miss reads at most 3.
@@ -65,7 +60,7 @@ research/parity/ answers most of them; keys-run/3 and /4 and keys-store/25, /26 
 | Row | Where it stands |
 |---|---|
 | #5 Codespaces secrets pages | on main at 13682269d6 and live on githost.ai |
-| #27 Claude sign-in set in githost | the login is the person's user secret, on main; removing the old store is secrets-fold/2 |
+| #27 Claude sign-in set in githost | the login is the person's user secret, and the old store is gone, on main at ca9194318a |
 | #28 Push protection in GitHub's shape; `security_and_analysis` | on main at 294a138482 and used on githost.ai |
 | accounts.md's keys rows | below, by what each is for |
 
@@ -74,17 +69,15 @@ research/parity/ answers most of them; keys-run/3 and /4 and keys-store/25, /26 
 A piece goes once what does its job is on main and has been used.
 
 - **auth's old login store:** kept the Remote Control login. The user secret REMOTE_CONTROL_CREDENTIALS_JSON does that
-  now, so the store goes.
+  now, so the store is gone.
 - **The Claude key:** what a person's agents call Claude with. Their user secret CLAUDE_CODE_OAUTH_TOKEN or
-  ANTHROPIC_API_KEY, held back, does it once an agent starts on it (secrets-fold/3) and the pages are used. Of the
-  stores people set today, it's the only one being replaced.
+  ANTHROPIC_API_KEY, held back, does it now, so the key is gone.
 - **Saved keys, and giving one to a chosen agent, stay.** An agent uses a key without ever holding it, which is the kind
   of thing githost is for. Held-back secrets don't do all of it: [codespace-secrets.md](notebooks/codespace-secrets.md),
   "Saved keys stay", lists what people would lose. Next for secrets-pages, after its pages land: making this easy to find
   and use, beside two kinds of secret that look much like it.
 - **KeyAsk stays while saved keys do.** An agent asks for a key it lacks, and a person's answer saves the key and gives
   the agent its use in one step. A message with a link to the secrets form doesn't give a saved key to that agent.
-  `proposal/secrets-fold/1` has parts of its removal and is held.
 - **Settings › Mirror stays:** it pushes a repository to another host after every push, with a saved key.
 
 ## Waiting on
