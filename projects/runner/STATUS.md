@@ -116,7 +116,7 @@ row for Project 3, which runner-lead has no tool to write.
 | An agent under Remote Control isn't put to sleep for being idle (#238) | real containers | Stays open until someone uses Remote Control on githost.ai for reasons of their own |
 | Model and effort: choosing, what really ran, reading it back, and the cap (#236, closed) | served githost; a lead on githost.ai | A person choosing from the forms, and a real turn's `ran`. Then tell lead and product-head, and send lead the role files' front matter |
 | A computer takes itself off with `githostd leave`, saving work first; githostd says its version | served githost | |
-| githostd carries githost's plugin, so a budget holds with nothing to set | tests | An agent run on the carried one: the walk still names the checkout's (runner-download) |
+| githostd carries githost's plugin, so nobody sets `plugin_dir` | real Claude Code, Linux and Mac, before it landed: it counted each request's use | The walks on main, now that they use the carried one. A real session stopped at its budget by it, seen once (runner-download) |
 | An agent's first prompt quotes its goal and brief as their writers' words | live | Not seen on githost.ai: needs someone above an agent who can open its session page |
 | Transcripts from a person's own computer (#231): the server part, the plugin, and quiet sessions put to sleep | served githost; real Claude Code against a stand-in | Nothing uploads until the person has chosen, so it waits for #241. Deleting one for good is #242. An organization's agents need someone to ask (product-head's) |
 
