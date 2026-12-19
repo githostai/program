@@ -583,3 +583,18 @@ Found on the way:
 - A harness with no `project` row makes countItems answer 0, and the respread then goes to the whole Project at once. Call insertProject in any test of moves.
 
 Not checked: the filling on githost.ai. Next: the board's column page, then the filter on one select value.
+
+### The board's column page: built, waiting for a reader
+
+githost branch `feat/board-column-page`. architect is asked to read boardInOrder and pagedColumns (projects-ops.ts) before it lands, because it decides what someone sees. Its own tests pass here.
+
+- A board by **one single select or iteration, in the Project's order**, with no filter, rows, slice or sums, reads a page of each column from open_values and its counts from open_value_counts. Any other board is drawn from the copy, as before.
+- **Redaction decides who gets it.** An item in a repository the caller can't read shows under "No <field>", its values gone. open_values would show its real column and count it there. So the caller must read every repository with an item on the Project, archived ones too (selectRepos, a skip down items_content). Anyone else gets the board from the copy, and a 422 past 10,000. A test holds this.
+- **A removed option's items** are drawn under "No <field>" at once: its own rows are one more seek until the alarm clears them.
+- **Cursors:** the copy's count from the column's start, and these name a place (position, item). A copy's cursor goes on from the copy.
+- **Rows:** five columns of 25 read 965 at 1,000, 10,000 and 50,000 items, and 816 and 792 during an option's removal. About 7.7 a card, its row and values included.
+- The test's oracle: mark open_fields 'filling', and the same request is drawn from the copy; the two must be equal.
+
+Waiting on row-meter: `each`, to declare a fill or clear page per row (architect's §4: ≤ 10 + 5 R and ≤ 10 + 4 W each, 500 at most).
+
+After it: the filter on one select value. Later, when next in those files: the SQL in projects-export.ts and projects-restore.ts moves to a -sql.ts file (platform-head).
