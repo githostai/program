@@ -372,7 +372,14 @@ function webChecks(): string[] {
   });
   const last = r.stdout.trim().split("\n").pop() ?? "";
   if (r.status !== 0 || !last.startsWith("[")) stop(`scripts/gate.ts --plan failed:\n${r.stderr}${r.stdout}`);
-  return (JSON.parse(last) as string[]).filter((c) => /--only web\b/.test(c));
+  const web = (JSON.parse(last) as string[]).filter((c) => /--only web\b/.test(c));
+  // The whole suite is main's to run, not each landing's: web-watch.ts runs it on main every hour, on one machine,
+  // and gate-green sends what fails to its owner. Asked for by each landing that reaches more than its own pages, it
+  // was in 17 of the 47 asks waiting for GitHub's machines (2026-12-19), and finished work waited behind it. Whoever
+  // wants it for a change (its own check in tests/web/run.ts, say) names it with --tests.
+  const few = web.filter((c) => c.includes("WEB_FOR="));
+  if (few.length < web.length) console.log("land: this reaches more of the web than its own pages; main's hourly run of the whole web suite covers it");
+  return few;
 }
 /**
  * githost's check of the change on HEAD against main: here, or with --away on GitHub, on exactly HEAD's commit.
