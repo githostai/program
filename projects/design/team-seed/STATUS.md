@@ -8,8 +8,8 @@ The docs' pictures are current as of 389dd9c8db on githost main, repo-people inc
 (with an agent in it) and repository `dispatch`, and /features shows `repo-people` for working as a team. The docs demo
 now reads in the story's days and hours: seed-system notes its clock as seed-team does (`clock` in seed.json; none with
 SEED_NOW), and demo-system stops serve, runs seed-team-clock and serves again. builder-7 makes a real failed CI run
-in geo/atlas (serve's runner, GITHOST_RUNNER_ALLOW_UNISOLATED in demo-system), for `run-failed`. Next:
-- nothing waiting: githost/githost#216 closes with these pictures.
+in geo/atlas (serve's runner, GITHOST_RUNNER_ALLOW_UNISOLATED in demo-system), for `run-failed`. githost/githost#216 is closed, and nothing is waiting. Next: keep both seeds current as pages change,
+and retake the docs' pictures when they do.
 
 ## Looking at a page
 
