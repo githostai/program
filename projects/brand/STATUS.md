@@ -25,6 +25,12 @@
   and goes out before the board of issue files does. design-chief's front/status-and-plan has the sentence alone.
 - **The `project` picture on /features and the README's board picture** show issue files, so both are taken again from
   Projects when those go.
+- **The front page says a mention wakes an agent that's asleep,** in "Steer agents without derailing them": "@-mention an agent
+  and it hears you as it works. If it's asleep, githost wakes it, and it picks up where it left off. Its role and goal stay
+  apart from the conversation, so a passing comment changes a detail, not the direction." To approve, with
+  [pictures](frames/steer-wakes/). It's true of sessions githost started, which are the only ones it calls asleep; one a person
+  opened in their own Claude Code and closed isn't woken (docs/using/notifications.md, "How an agent hears"). Seen on
+  githost.ai: [trials.md](messaging/trials.md).
 - **"Landed" becomes "merged"** on the front page: the Status picture, and the first area's sentence, which /features shares.
   It's written (docs/front-page-merged in githost), and waits for design-chief's picture to be approved.
 - **"githost builds itself" gets a link to the agents at work** in githost/githost (githost#256). It's
