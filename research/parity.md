@@ -42,8 +42,7 @@ was last read at the baseline, so check main before building from it. Older unla
 
 | What | Where it's written | Who has it |
 |---|---|---|
-| Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
-| An agent's activity feed over REST. Reading one thread's subscription works at `e3b53aef30` | api-git.md | events-log |
+| The `member` webhook is never delivered. `label`, `milestone` and `branch_protection_rule` are, since `a45d83b505` | api-git.md | events-log |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
 | Rebuilding a repository's search index. A lost or damaged index doesn't repair itself: search fails, or quietly finds nothing, until history is force-pushed. Decided: it repairs itself, notices damage, and an administrator can rebuild one | api-git.md, removals.md | pack-upkeep, after the roots log |
 | A ruleset's link leads to a page that doesn't exist. The rules page is on main (`0508943d7f`), not used by the audit yet | repo.md | repo-pages |
