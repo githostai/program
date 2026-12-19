@@ -344,6 +344,7 @@ Settled with architect, design-chief, home-feed and platform-head:
   10 s), since a lane does nothing about a call that hangs.
 - **Reverted in ca9194318a.** Invitation notices moved to the `told` lane at 98f5e4ef8b, on main. `reach/invited` stays
   only for rows still waiting: delete it once none is left.
+  In deploy 43d2ad6899. Not seen live: an invitation takes an admin, and this account has write.
 - **Now:** `feat/member-webhook-lane`: type `told/role`, idle priority, alarm budget 5. Read by floor-queue (the queue) and
   transcript-guard (who sees it). Its tests are in GitHub's line. `member` counts as nobody's act, so a hook needs
   `from: "anyone"`; carrying the person's standing from the Tenant is a change of its own.
