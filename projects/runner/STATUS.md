@@ -44,8 +44,7 @@ It lands before anything new. Every row, with its name and state, is in research
 (machines.md and the per-commit changes-*.md); that list is the one to keep true. Still to land, in order:
 
 - **own-runner:** githost knows when a person's computer connects or is gone (`feat/computer-online`, read; its walk is in GitHub's
-  line). auth's half has to be live before the queue's half sends, since a deploy puts repo up first and the old auth drops a
-  message it doesn't know. Then where
+  line). Its first deploy puts auth up before repo, since the old auth drops a message it doesn't know. Then where
   each agent runs (`runner/own-1`): on my computer, on githost, or on githost when my computer is off or full. Someone with a
   joined computer gets the first, since the others spend money; agents that exist already stay where they are
   (requirements.md §7 on project/product).
@@ -61,7 +60,11 @@ It lands before anything new. Every row, with its name and state, is in research
 `fix/container-start-id` (model-choice's, two commits: a new container on the same kernel is a new start) isn't in the list.
 cold-start is landing it: it matters wherever containers share a host's kernel, which means Docker.
 
-## Next
+Old branches go too: cold-start reads runner's, about 75, and graphql-gh deletes them everywhere.
+
+## Next, once that's live on githost.ai
+
+Nothing here starts before then, except what's nearly landed: githostd carrying its plugin, and the restart branch.
 
 - **An agent goes on when its computer restarted mid-turn** (githostd-edge, `runner/restart-machine-stopped`). It looks
   peacefully asleep today and nothing wakes it. One wake says it was cut off, and none after the third cut in a row. Before
@@ -130,5 +133,5 @@ names until they land; what's on one isn't on main.
 
 ## Budget
 
-$899, of which $36 is unassigned. own-runner $163, runner-download $125, own-transcripts $120, githostd-edge $95,
+$959, of which about $65 is unassigned. own-runner $163, own-transcripts $145, runner-download $125, githostd-edge $95,
 cold-start $79. model-choice, goal-hook and runner-local are finished.
