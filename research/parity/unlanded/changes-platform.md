@@ -15,7 +15,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
 | Dec 18 | `8c4173debc` | wiki: edit a page and start one in the browser | 278 of 323 | `proposal/wiki-pages/2` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
-| Dec 17 | `e7f0cebcfb` | plugin: every delivered line says when it happened; what waited while nothing listened comes last, as missed | 103 of 123 | `platform/delivery-dates-1` | **to land**: delivery. Every delivered line says when it happened |
+| Dec 17 | `e7f0cebcfb` | plugin: every delivered line says when it happened; what waited while nothing listened comes last, as missed | 103 of 123 | `platform/delivery-dates-1` | **on main** in `447c4b4107`: every delivered line says when it happened, and what was missed comes last |
 | Dec 17 | `0f478901f2` | web: the review form requests a review through requested_reviewers | 82 of 91 | `platform/decisions-out` and 1 more | **on main**: as 70648b66e1: the review form asks someone else through GitHub's review requests |
 | Dec 17 | `6cf7d8db69` | web: Standing's leftovers named by what each is | 74 of 1577 | `proposal/status-prose/2` | **on main**: as 153455fa84; Standing's leftovers are in apps/web/src/lib/spend, lib/statuses and their components |
 | Dec 17 | `def55cbaef` | rest: a commit's author and committer are GitHub's simple user, with the account's id | 23 of 45 | `platform/agent-containers-1` and 19 more | **on main** in `c90632e021` |
@@ -45,7 +45,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `c321704cd2` | pulls: PUT /pulls/:n/update-branch and gh pr update-branch, the base merged or the head rebased, judged as a push | 435 of 804 | `platform/update-branch-2` | **to land**: api-green. `PUT /pulls/:n/update-branch` and `gh pr update-branch` |
 | Dec 17 | `39c4c6cc45` | notify: the hand-back's condition says what absent means | 1 of 1 | `fix-retire-hand-back` and 1 more | **on main** (76dc447f08): retiring again answers the same, REST's events say `handed_from`, and the creator hears what's handed to them |
 | Dec 17 | `dac457cbc5` | archived-reviews: a backfill page fits the Tenant's alarm (4 repositories), and a wake queues no second message | 15 of 23 | `platform/archived-backfill` and 2 more | **on main** in `c90632e021` |
-| Dec 17 | `1b0b6ff9db` | Rows: a route or message type with no ceiling fails, unless listed | 917 of 933 | `proposal/row-meter/6` | **to land**: row-meter. With `proposal/row-meter/2`: a ceiling on the rows each route and message may touch |
+| Dec 17 | `1b0b6ff9db` | Rows: a route or message type with no ceiling fails, unless listed | 917 of 933 | `proposal/row-meter/6` | **on main**: a new route that declares no rows fails `apps/repo/test/rows-declared.test.ts` |
 | Dec 17 | `ea2f6f19e3` | replication: an upgraded object drops the old outbox's queued deliveries, with a test of the upgrade | 72 of 84 | `platform/events-2` | **to land**: events-log. In `one-event-log`: one log and one outbox for events |
 | Dec 17 | `03e7fdf78e` | REST: watching a repository is kept, and listed | 445 of 652 | `platform/subscriptions` | **to land**: parity-land. Watching a repository is kept and listed; on main a subscription can only be a mute |
 | Dec 17 | `b2502d71ec` | repo: reclaim's reported-not-swapped test holds that state instead of racing the alarm for it | 4 of 4 | `platform/events-2` | **to land**: events-log. In `one-event-log`: one log and one outbox for events |
@@ -95,10 +95,10 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `264bdb5cbe` | wiki: wiki_pages lists a wiki's pages by name; the rows round saves, merges, lists and fetches a wiki; wiki/sync coalesces; no data migration | 88 of 112 | `platform/wiki-1` and 1 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `a2b77d57d6` | queue tests: the rows meter wraps exec with a typed Proxy, no double cast | 10 of 18 | `platform/floor-queue` | **to land**: floor-queue. In `coalesce-actor-queue`: one queued message per kind and payload |
 | Dec 17 | `cccae22d9a` | repo: the log is the one outbox; streams coalesce per destination; a 90-day window to R2 | 927 of 1171 | `platform/events-2` | **to land**: events-log. In `one-event-log`: one log and one outbox for events |
-| Dec 17 | `389f0a445d` | Rows ceilings: a request's floor includes the alarm move; a job take that leases | 9 of 9 | `proposal/row-meter/6` | **to land**: row-meter. With `proposal/row-meter/2`: a ceiling on the rows each route and message may touch |
+| Dec 17 | `389f0a445d` | Rows ceilings: a request's floor includes the alarm move; a job take that leases | 9 of 9 | `proposal/row-meter/6` | **on main**: a new route that declares no rows fails `apps/repo/test/rows-declared.test.ts` |
 | Dec 17 | `2e8968446c` | issues: an issue's comment and sub-issue counts kept on its row, not counted on each read | 98 of 125 | `platform/agent-containers-1` and 17 more | **on main** in `c90632e021`: the migration is issue-counts/0001 |
 | Dec 17 | `ffb4841be6` | queue: a replaced or brought-forward message takes a new place in line; tests on the new queue | 103 of 132 | `platform/floor-queue` | **to land**: floor-queue. In `coalesce-actor-queue`: one queued message per kind and payload |
-| Dec 17 | `c71857e672` | Rows ceilings: each route and queued message the round reaches declares its rows | 409 of 682 | `proposal/row-meter/6` | **to land**: row-meter. With `proposal/row-meter/2`: a ceiling on the rows each route and message may touch |
+| Dec 17 | `c71857e672` | Rows ceilings: each route and queued message the round reaches declares its rows | 409 of 682 | `proposal/row-meter/6` | **on main**: a new route that declares no rows fails `apps/repo/test/rows-declared.test.ts` |
 | Dec 17 | `f978680281` | RunnerQueue: a runner's report that changes nothing writes nothing | 112 of 171 | `platform/agent-containers-1` and 17 more | **on main** in `c90632e021` |
 | Dec 17 | `e642242c4a` | One notification reasons table: github-shapes' REASONS, read by Ready for you, the wake judge, settling, priority, the heir and notify's tells | 95 of 100 | `platform/events-1` and 1 more | **on main** in `c90632e021` |
 | Dec 17 | `09c2af6521` | queue: coalesce by (type, payload), claim in memory, arm from what's known | 621 of 781 | `platform/floor-queue` | **to land**: floor-queue. In `coalesce-actor-queue`: one queued message per kind and payload |
@@ -154,10 +154,10 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `e71077a46d` | parity: repoint the anchors decisions' removal moved | 7 of 16 | `platform/decisions-out` | **to land**: decisions-out. Decisions leave the API and database; review requests, assignment and mentions carry the asks |
 | Dec 17 | `cde953334e` | api: the assignment walk reads the sessions answer as the API gives it | 3 of 3 | `platform/delivery-assign-1` | **on main** in `676255ebf1`, written again. Assigning an issue to an agent that isn't running starts it |
 | Dec 17 | `58d92dd2d3` | parity: re-point the rows this branch and main moved (A-24 by hand: the same check, its answer kept) | 39 of 63 | `platform/agent-life-3` and 7 more | **on main** in `c90632e021` |
-| Dec 17 | `56a34dd844` | Rows gate: say how many routes declare rows; format and types | 26 of 31 | `proposal/row-meter/6` | **to land**: row-meter. With `proposal/row-meter/2`: a ceiling on the rows each route and message may touch |
+| Dec 17 | `56a34dd844` | Rows gate: say how many routes declare rows; format and types | 26 of 31 | `proposal/row-meter/6` | **on main**: a new route that declares no rows fails `apps/repo/test/rows-declared.test.ts` |
 | Dec 17 | `d6920d9541` | rows-actions: each object's rows per action, and its costliest statement with ROWS_DETAIL=1 | 16 of 18 | `platform/projects-2` and 1 more | **to land**: projects-api. In `project-views-api` |
-| Dec 17 | `0097cb8bf7` | Rows gate: list the known growth it skips, every run | 65 of 72 | `proposal/row-meter/6` | **to land**: row-meter. With `proposal/row-meter/2`: a ceiling on the rows each route and message may touch |
-| Dec 17 | `614f08482e` | Rows gate: findings as data; first uses held; engine routes write their size | 233 of 276 | `proposal/row-meter/6` | **to land**: row-meter. With `proposal/row-meter/2`: a ceiling on the rows each route and message may touch |
+| Dec 17 | `0097cb8bf7` | Rows gate: list the known growth it skips, every run | 65 of 72 | `proposal/row-meter/6` | **on main**: a new route that declares no rows fails `apps/repo/test/rows-declared.test.ts` |
+| Dec 17 | `614f08482e` | Rows gate: findings as data; first uses held; engine routes write their size | 233 of 276 | `proposal/row-meter/6` | **on main**: a new route that declares no rows fails `apps/repo/test/rows-declared.test.ts` |
 | Dec 17 | `ef25ca69b8` | rows: the wiki's three routes and packs/swap, measured on a GitHub machine, with why each grows | 13 of 16 | `platform/wiki-1` and 1 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `a8abf8b0e3` | api: assigning an issue to an agent with no session starts it as the assigner; a stopped one stays stopped and the assigner is told (#8) | 28 of 42 | `platform/delivery-assign-1` | **on main** in `676255ebf1`, written again. Assigning an issue to an agent that isn't running starts it |
 | Dec 17 | `6d11f3e4af` | api: a direct message reaches a running agent's session within 10 s and wakes an asleep one, beside the mentions (MECHANISMS §6) | 11 of 16 | `platform/agent-containers-1` and 18 more | **on main** in `c90632e021` |
@@ -230,7 +230,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
-| Dec 17 | `7d9df31c30` | Gate: the rows suite runs the gate's own unit tests | 4 of 6 | `proposal/row-meter/6` | **to land**: row-meter. With `proposal/row-meter/2`: a ceiling on the rows each route and message may touch |
+| Dec 17 | `7d9df31c30` | Gate: the rows suite runs the gate's own unit tests | 4 of 6 | `proposal/row-meter/6` | **on main**: a new route that declares no rows fails `apps/repo/test/rows-declared.test.ts` |
 | Dec 17 | `fc6a5e2707` | demo: the wiki's story starts from an empty index (rm -f after the orphan checkout) | 1 of 1 | `platform/wiki-1-walk` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
 | Dec 17 | `3457810386` | wiki: the web suite starts atlas's wiki through save_wiki_page, as an agent does; only the read views shot until editing lands; formatting | 51 of 72 | `platform/wiki-1-walk` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
 | Dec 17 | `51ea86f6b9` | demo: atlas has a wiki of several pages, a sidebar and a footer, written by people and agents; the wiki's pages are shot and gated | 67 of 81 | `platform/wiki-1-walk` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
@@ -321,7 +321,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
-| Dec 17 | `2f77147c3f` | plugin test: a line built by hand has no time | 1 of 1 | `platform/delivery-dates-1` | **to land**: delivery. Every delivered line says when it happened |
+| Dec 17 | `2f77147c3f` | plugin test: a line built by hand has no time | 1 of 1 | `platform/delivery-dates-1` | **on main** in `447c4b4107`: every delivered line says when it happened, and what was missed comes last |
 | Dec 15 | `99bd4e1ad1` | wip: the plugin stops a session at its budget | 28 of 289 | `proposal/back-budget/1` | **on main**: in a later form, plugins/githost/hooks/register.ts |
 | Dec 14 | `f656f03390` | githost's plugin: metering, one usage report a turn through report_usage | 6 of 275 | `notify/plugin-messages` | **on main**: `send` over MCP takes several recipients, and the plugin reports usage |
 
