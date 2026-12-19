@@ -64,13 +64,11 @@ Ready on `docs/issues-not-files`, December 19. It's pushed right after work-page
 - A mod's comment on an issue needs only `issues: write`.
 - After the removal, a file under `issues/` is like any other: changing it after an approval counts as new commits do. The pull request panel's count of issue changes goes too.
 
-### Importing before the upgrade, December 19
+### No steps for an older githost, December 19
 
-The removal takes the importer out with it, and the latest tag, v0.10.10, never had it. So platform-head decided on a release in between: **v0.11.0** has the importer, and **v0.12.0** has the removal and the fold of the migrations.
+lead decided that `CHANGELOG.md` carries no "before you upgrade" steps, unless githost.ai itself needs them. githost.ai is the only githost there is, and its own objects are counted directly. Care for other installations starts the day a second one exists.
 
-- v0.11.0 is the last commit deployed before both. It needs comment-author's second landing (closing times and authors). live-ops names the commit, cold-start runs the full suites on it, whats-new writes its `CHANGELOG.md` section, and live-ops tags it. The removal doesn't wait for the tag.
-- The removal's item opens with what to do first: upgrade to v0.11.0, import each file, then the optional call that turns old paths into links. It's written on `remove/issue-files`, and I've read it there. Nobody has run the steps as someone with their own githost would.
-- The files stay in the repository until someone deletes them. One that wasn't imported is ordinary Markdown, and its number and page are gone.
-- Open: v0.12.0 also needs v0.11.0 to have run on all storage first, for the fold. floor-schema is asked how an operator can tell that it has.
-- The numbers were first v0.10.0 and v0.11.0, from my misreading of the tags: `git tag` sorts v0.9.1 after v0.10.10, so use `sort -V`. work-pages caught it. platform-head hasn't confirmed the new numbers yet.
-- v0.10.0 to v0.10.10 have no sections in `CHANGELOG.md`, so v0.11.0's section covers everything since v0.9.0 and says so.
+- The removal and the fold of the migrations each get one ordinary item. whats-new sent work-pages and floor-schema the words.
+- This replaces an earlier plan, agreed the same day: people would import their files on v0.11.0, and v0.12.0 would have the removal and the fold. Whether v0.11.0 is tagged anyway is platform-head's decision.
+- Open: whether the last 40 files cover every repository on githost.ai that keeps issues as files, or only the program's. Nothing can import a file once the removal is live. comment-author is asked.
+- A mistake to avoid: `git tag` sorts v0.9.1 after v0.10.10. Use `sort -V`. v0.10.0 to v0.10.10 have no sections in `CHANGELOG.md`, so the next release's section covers everything since v0.9.0.

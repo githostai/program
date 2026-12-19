@@ -198,4 +198,4 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 
 **Live at 12:47 PM Pacific (8d25f8a91b).** Both entries above are in the live changelog, and `/docs/api/decisions` is a 404, unlinked from the API's index (opened signed out, by plain request). The roadmap lines in the guides weren't live yet.
 
-**Next release for people running their own githost:** v0.11.0, whose section is mine to write; see [issue-files-docs.md](issue-files-docs.md).
+**`CHANGELOG.md` has no "before you upgrade" steps,** unless githost.ai itself needs them (lead); see [issue-files-docs.md](issue-files-docs.md).
