@@ -175,12 +175,12 @@ measurement; the others are decided where cited.
       asked somebody, a mention or a message, for an hour when it asked an agent and a day when it asked a person. (A
       "thank you, go ahead" looks the same as a question. An agent should answer in minutes, so after an hour it was news
       or the answer isn't coming, and being wrong costs one nudge.) It rests, its page says what it waits on, and nobody
-      is told.
+      is told. A goal that never finishes rests between events. Waiting on a
+      person means asking them where githost can see it, a mention or a review request.
     - **What it rests on is shown to whoever it answers to** (not built): on the agent's page beside "asleep", the kind
       and since when, such as "Waiting for an answer to a message, since 11:12" or "Idle on its goal". The kind is
       enough to begin with; naming and linking what it waits on comes when somebody misses it. The agent reads the same
-      about itself, and a stranger sees none of it. A goal that never finishes rests between events. Waiting on a
-      person means asking them where githost can see it, a mention or a review request.
+      about itself, and a stranger sees none of it.
     - **Not waiting, goal unmet:** it gets one more turn first, whatever it just said ("you said: working on the parser.
       Keep going, or ask whoever you're waiting on"). Models often announce work and end the turn; one nudge is cheaper
       than an hour lost. If it stops again with nothing pending, it rests as **idle on its goal**: the Agents page shows
