@@ -311,6 +311,24 @@ Landed on githost main at 5057035ca4 (plan check, FTS5 count, the list and ceili
   Archive and restore and add field now sit at §4's figures; save view and draft are a few rows over (held at 38 R
   with `design`). Measured before 860fcebd16 (three sorts done in code), so slightly loose.
 
+## The other system suites hold their uses, a wake is held, and a batch is priced per item (2026-12-19)
+
+- **Nine more suites measure.** access-removed, agents, commit-removed, erased-words, git, kept-removed, mcp,
+  public-reads and rulesets end by holding every use their serve made to its ceiling (`holdSuiteRows`, rows.ts). They
+  reach many uses the round doesn't, on small repositories. The round stays the only check that rows don't grow with
+  history, and prints each declared route it never reached on the grown repository ("growth untested").
+- **The first run found 236 uses:** 218 with no ceiling and 18 over theirs. 216 of the undeclared now declare one, at
+  the lower of their MECHANISMS.md figure and the measurement plus a fifth. 41 of those cost more than their figure.
+  They and the 18 are in `tests/system/rows-over.json`, each held at what it cost plus a fifth: a list that only shrinks.
+- **A wake is held, not skipped.** Leaving out each object's first invocation hid work moved into a wake, and still let
+  migrations through, because an account's run in a later invocation (4,482 R). Now only an invocation that records a
+  migration is left out, and a first one gets its class's `wake` (5 R by default) besides its ceiling.
+- **A batch is held per item** (MECHANISMS.md rule 1). A ceiling's `each` is what one item may take, for `most` items at
+  most. The handler says how many it has (`countItems`): what its caller sent, its message carried, or the fixed-size
+  page it takes. Never the rows it found, or a growing handler would raise its own ceiling.
+- **A whole push** (one commit to a branch with an open pull request) is an action in rows-world.ts, with pack upkeep
+  priced apart (`apart`). Architect's ceiling is 24 W, with queued deliveries at 4 each on top.
+
 ## What an audited act writes, and who reads it (2026-12-18)
 
 Measured statement by statement in an Account object (workerd, `cursor.rowsWritten`, the lib's own functions and
@@ -347,5 +365,3 @@ still queued; with none queued it's 13, and 15 the first time an actor's name is
   appended. Both are assumed above.
 - Whether the log's working/idle changes (31/h) map one to one onto githost's asleep/running.
 - The per-hour estimate's denominator: a measured per-agent active-hour sum from the working/idle events.
-- How many routes the other system suites reach. Their serves count already, so their traces can go through
-  `findCeilings`; that's the next way to widen what's measured.
