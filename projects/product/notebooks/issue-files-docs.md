@@ -74,9 +74,12 @@ lead decided that `CHANGELOG.md` carries no "before you upgrade" steps, unless g
 - The removal's item, on `remove/issue-files`, is read and right. It ends by telling people whose script or agent uses something that's gone what to use instead.
 - A mistake to avoid: `git tag` sorts v0.9.1 after v0.10.10. Use `sort -V`. v0.10.0 to v0.10.10 have no sections in `CHANGELOG.md`, so the next release's section covers everything since v0.9.0.
 
-### The joint push with the seed
+### One branch for the whole removal, December 19
 
-1. Wait for design-chief to say the board is off main, and for team-seed's run to be green.
-2. Rebase `docs/issues-not-files` on main and merge `feat/seed-without-issue-files`. In `docs/using/mods.md`, keep hooks-mods' words where the two differ: their `feat/mods-no-issue-files` rewrites the same parts and goes in first. Its "keep a folder's files" example, and the copy in `tests/api/pushhooks.ts`, are theirs to change (asked). team-seed settles the seed's own conflicts with main in `scripts/seed-lists.ts` and `seed-system.ts` (asked).
-3. Delete the `board` entry from `scripts/ui-pages.ts`, `docs/shots/board.*.webp`, and `board` in `docs/shots/shots.json` and `fingerprints.json`. `node scripts/docs-shots.ts --check` confirms it.
-4. Typecheck, check the links, push to main, and tell design-chief, team-seed and product-head.
+codespaces put every part of the removal on githost branch `no-issue-files-record`, these guides included, so `docs/issues-not-files` is finished with. Compared file by file: the guides are there in their latest version, and the links between docs pages hold. `docs/using/mods.md` has hooks-mods' words where the two differed.
+
+Still to settle:
+- **The seed** (`feat/seed-without-issue-files`) isn't in it, and conflicts in `scripts/seed-lists.ts`, `seed-system.ts` and `ui-pages.ts`. team-seed is asked to merge the two and hand codespaces the result, with the `board` picture deleted from `docs/shots`, `shots.json` and `fingerprints.json`.
+- **API pages that still describe issue files:** accounts.md:500, mcp.md:356, runners.md:249 and 838, statuses.md:89 and 259, v3.md:89 and 103. codespaces is asked to pass them on.
+- **The "keep a folder's files" example** in mods.md, and its copy in `tests/api/pushhooks.ts`, should use a `runbooks` folder. hooks-mods is asked.
+- **Order:** the removal has to be live before the issue files come off githost/program's main (codespaces).
