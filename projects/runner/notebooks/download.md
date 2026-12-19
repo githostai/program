@@ -358,9 +358,9 @@ published), then `join` with a code.
 program with Homebrew on a Mac and a Linux with no Rust. There it runs the walk against a served githost, githostd's own
 tests, and a real Claude Code kept to its own files. `GITHOSTD=<path>` points any of the three at an installed copy.
 
-- **On a clean Linux it passes, whole** (GitHub run 50546248902): the Homebrew install, the walk from joining to leaving, 37 of
-  its own tests, and a real Claude Code kept to its own files. The Mac in the same run had passed the install and the walk when this was
-  written.
+- **It passes, whole, on a clean Mac and a clean Linux** (GitHub run 50546248902): the Homebrew install, the walk from joining
+  to leaving, githostd's own tests (36 on the Mac, 37 on Linux), and a real Claude Code kept to its own files. The sums and the formula
+  were made after. The Mac is GitHub's Apple silicon one; the Intel build was built there.
 - It ran before the background service and `join` with a code existed, and those change what's tried.
 
 **Starting at sign-in is built** (feat/runner-release), and no real machine has run it. `join` asks, at a terminal, and no is the
