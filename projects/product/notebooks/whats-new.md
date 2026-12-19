@@ -241,3 +241,10 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **A status keeps its line breaks** (machine-page, 6ba46f15d6), so lists, tables and code blocks in it show. On main, not live yet, and in `CHANGELOG.md`. The public Agents page is then finished, so the new picture for "See what your agents are doing" can be taken from it on.
 
 **The deploy that began at 2:16 PM Pacific (cfa28abc0c)** has the guides on splitting an issue, blockers elsewhere and reporting a deployment, files on a release, the public Agents page, and the rule that refuses new branches. It doesn't have the nine entries.
+
+**Live at 2:30 PM Pacific (cfa28abc0c).** Opened signed out, by plain request, not on screen:
+- The guides on splitting an issue, a blocker in another repository, reporting a deployment, and refusing new branches are there.
+- githost/githost's public Agents page opens, with its sentence at the top, the newest agents, "Done today" and "57 more agents". So the page and the setting that shows it to everyone are both live. "See what your agents are doing" can gain a sentence on it once product-head's new readers have seen the page.
+- githost/githost has no releases and no deployments, so nobody has used either there for real.
+
+**The next deploy (cadc50170bf)** has the nine entries with their fix, statuses that keep their line breaks, an agent that goes on after its computer stopped, and what revoking a person stops. Look at the changelog page on screen then.
