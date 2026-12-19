@@ -27,7 +27,7 @@ Each change gets one answer: **on main** another way (where), **to land** (who),
 | Dec 17 | `845fc3dad5` | export: the overlaps table under its name, overlap_branches | 1 of 1 | `hooks/overlap-1` | not wanted: an earlier copy, carried on with later fixes in `hooks/land`. Kept until that lands |
 | Dec 17 | `856d264539` | wip: tests for the mods bot | 120 of 193 | `hooks/rules-4` | to land: hooks-lead, sent and wanted. Mods act as a bot of their repository's own. hooks-rules redoes it on today's main, with this as the source |
 | Dec 17 | `b3d54897d3` | A computer that drops and comes back keeps its work: its socket and its queue agree on what runs there | 293 of 329 | `runner/own-drop` | to land: runner-lead, sent (landing with `runner/own-drop`) |
-| Dec 17 | `e7cca144fa` | secrets: GitHub's sealed PUT only; a value in clear is refused at every level | 131 of 194 | `proposal/secrets-held/sealed-put` | to land: keys-lead, sent. Secrets are set the way `gh` sets them, sealed, as GitHub's API has it |
+| Dec 17 | `e7cca144fa` | secrets: GitHub's sealed PUT only; a value in clear is refused at every level | 131 of 194 | `proposal/secrets-held/sealed-put` | **building**: secrets-held. Built and being landed, in `secrets-held/sealed-put` |
 | Dec 17 | `a6fc4f3117` | A renewal its runner never answered puts the old session back to running | 123 of 176 | `runner/renewal-unanswered` | to land: runner-lead, sent; githostd-edge has it. A renewal its runner never answered puts the old session back to running |
 | Dec 17 | `4df3708064` | mods act as their repository's own bot, within what register.ts declares (wip: tests, docs) | 245 of 336 | `hooks/rules-4` | to land: hooks-lead, sent and wanted. Mods act as a bot of their repository's own. hooks-rules redoes it on today's main, with this as the source |
 | Dec 17 | `12d31fe652` | directory: a repository's mods have a bot of their own to write as | 40 of 46 | `hooks/rules-4` | to land: hooks-lead, sent and wanted. Mods act as a bot of their repository's own. hooks-rules redoes it on today's main, with this as the source |
@@ -85,7 +85,7 @@ Each change gets one answer: **on main** another way (where), **to land** (who),
 | Dec 17 | `90bbc329fe` | mcp: begin_session, append_transcript and end_session, githost's plugin's tools for an agent's session on a person's own machine | 135 of 193 | `runner/own-transcripts-1` and 2 more | to land: runner-lead, sent, in the `runner/own-transcripts` branches it was split into |
 | Dec 17 | `cf805c2053` | auth: the machine routes in the client cases; a runner's session is never the agent's to append to | 20 of 25 | `runner/own-transcripts-1` and 2 more | to land: runner-lead, sent, in the `runner/own-transcripts` branches it was split into |
 | Dec 17 | `83e6faf521` | auth: an agent's session on a person's own machine, begun by the agent itself through githost's plugin; its transcript taken only once the person says githost | 489 of 644 | `runner/own-transcripts-1` and 2 more | to land: runner-lead, sent, in the `runner/own-transcripts` branches it was split into |
-| Dec 17 | `97042d8d47` | codespaces: auth refuses an agent, a connector or another person in codespaces' own words, not the runners guard's | 16 of 22 | `proposal/keys-store/cs-1c` | to land: keys-lead, sent; secrets-held has it. An agent refused at codespaces secrets is told about codespaces; main says "An agent holds no runners" |
+| Dec 17 | `97042d8d47` | codespaces: auth refuses an agent, a connector or another person in codespaces' own words, not the runners guard's | 16 of 22 | `proposal/keys-store/cs-1c` | **on main** at 74f67b5fd0 |
 | Dec 17 | `9264eacc16` | codespaces: tunnel tokens live 2 minutes | 5 of 5 | `proposal/cs-rest/2` | to land: codespaces, sent, in `codespaces-rest`, which carries it |
 | Dec 17 | `da2ddd6baf` | codespaces: a stop never cuts a session that starts meanwhile; state after start and stop | 96 of 117 | `proposal/cs-rest/1` and 2 more | to land: codespaces, sent, in `codespaces-rest`, which carries it, reworked: a stop is refused while a session works |
 | Dec 17 | `16aa9f85ad` | codespaces: tunnel tokens, and the Account's check for the Dev Tunnels routes | 189 of 273 | `proposal/cs-rest/2` and 1 more | to land: codespaces, sent, in `codespaces-rest`, which carries it |
@@ -194,7 +194,7 @@ Each change gets one answer: **on main** another way (where), **to land** (who),
 | Dec 17 | `a46b85c9ea` | engine: a snapshot restore's start options typed as one branch of the union | 7 of 10 | `proposal/runner-kit/codespace-snapshot` | to land: codespaces, sent and wanted if it measures noticeably faster, after the first codespaces landings. A codespace starts from a snapshot taken once its devcontainer.json was applied |
 | Dec 17 | `dca9f2878c` | codespace snapshots: githostd asks at updateContent, the engine snapshots and restores | 176 of 227 | `proposal/runner-kit/codespace-snapshot` | to land: codespaces, sent and wanted if it measures noticeably faster, after the first codespaces landings. A codespace starts from a snapshot taken once its devcontainer.json was applied |
 | Dec 17 | `b5f7d620d7` | engine: a CI job whose Container ends under it says why at once | 69 of 104 | `ended/githost/runner-box/20261217T155320Z` and 1 more | to land: runner-lead, sent; cold-start has it, after `stuck-cause`. A CI job whose container ends under it says why at once, instead of after 15 minutes of silence |
-| Dec 17 | `079109af3d` | engine: a key door's props say why a new field must be optional | 7 of 7 | `proposal/keys-run/door-props` | to land: keys-lead, sent; secrets-held has it. Comments only: why a new field on a key door must be optional |
+| Dec 17 | `079109af3d` | engine: a key door's props say why a new field must be optional | 7 of 7 | `proposal/keys-run/door-props` | **on main** at 4e9a1a7265 |
 | Dec 16 | `6fb80b12c8` | engine: agent-egress's put keeps R2's null in its type: the conditional overload when onlyIf is set, no disabled check | 6 of 12 | `platform-lead/egress-put-type` | on main: `apps/engine/src/agent-egress.ts` |
 
 ## crates/engine (2)
@@ -230,7 +230,7 @@ Each change gets one answer: **on main** another way (where), **to land** (who),
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
 | Dec 17 | `6daa291a83` | codespaces REST: show a codespace's repository only to one who reads it | 40 of 47 | `proposal/cs-rest/1` and 2 more | to land: codespaces, sent, in `codespaces-rest`, which carries it |
-| Dec 17 | `f322a9a0dd` | repos: security_and_analysis, as GitHub shows and takes it | 35 of 42 | `proposal/keys-run/door-soak` and 1 more | to land: keys-lead, sent, in `push-scan/1` (waiting on its walk) |
+| Dec 17 | `f322a9a0dd` | repos: security_and_analysis, as GitHub shows and takes it | 35 of 42 | `proposal/keys-run/door-soak` and 1 more | **on main** at 294a138482, with push protection |
 
 ## plugins (2)
 
