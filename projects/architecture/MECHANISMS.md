@@ -1113,9 +1113,9 @@ project/platform, measured on githost/githost's shape):
   was given its roots" (the log rows since the job's sync, in the swap's transaction). The job's roots are a base
   object in R2, rewritten only when the change since it passes min(4,096, max(512, base/8)), plus an inline delta the
   engine Worker applies while streaming it, so nothing depends on a Container's disk surviving (pack-upkeep's 2b shape).
-  The log is pruned below the oldest running job's sync, so it holds only live changes. *Measured (step 2b, not landed yet):* on githost/githost's shape, an hour of 148 pushes
-  reads 70,267 rows (2a, which still re-read every root for every job: 2,364,552) and writes 4,417, the same at a quarter
-  of the roots, so reads no longer grow with them. (Measured while a push still wrote about 4 rows of log.)
+  The log is pruned below the oldest running job's sync, so it holds only live changes. *Measured (pack-upkeep, githost main 8adae03631):* a simulated hour on githost/githost's shape, 148 pushes and 50
+  jobs, reads 329,122 rows and writes 3,898, where it read 2,364,552 while every job read every root. What still grows is the whole-list check
+  before each swap, below: at a quarter of the roots the hour reads 152,986. Without that check an earlier run read about 70,000, the same at a quarter.
   - **The first sync** is a one-time carry-over, paged like one: steps of at most 4,096 roots (about 24,600 R and
     12,300 W each), each its own message, with requests running between them (measured: 6–7 ms median wait).
   - **A new base** reads every root once, streamed into one R2 put, and marks each changed row as listed. It's paid
@@ -1175,16 +1175,16 @@ project/platform, measured on githost/githost's shape):
     no object out. What someone asked to have removed is
     the exception: it goes on time. The whole list is compared at every swap until every repository's first week is past; only
     then may a swap look up just the ids it dropped.
-    *(Being built: pack-upkeep.)*
+    *(On githost main 8adae03631, not live yet. Rehearsed at GitHub on githost's own history: upgraded from the live code, cleaned up, then
+    recovered from a simulated loss by backup.md's steps, with none of 523 branches and pull requests missing.)*
   - **The log is folded once it passes a few thousand rows,** so a repository that's pushed to but never needs a rewrite
     doesn't grow one.
-- **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
-  needs an object the rewrite drops. The engine knows both: the rewrite's dropped set is on its disk, and a push's
-  connectivity check runs there. So the receive path flags a push that used a dropped object, and the swap refuses only
-  on a flag. Ordinary pushes, which never touch unreachable objects, no longer refuse anything, and a busy repository
-  can't starve its upkeep. *Today:* any moved root refuses, at ~35 W and at most once a minute.
-- Its writes over a day are proportional to pushes and moved refs (measured: ~25 W per push amortized before the roots log, ~30 with it, the same at a
-  quarter or all of githost/githost's roots; 690,638 → 3,746 W an hour).
+- **A branch that moves during a rewrite doesn't start it over.** The swap waits: a minute later the same rewrite goes on from what it
+  already has, reading only what the moved branches add. So pushes within that minute cost one more step, whatever their number.
+  *(On githost main 8adae03631.)* A swap is put off for as long as something moves during every one of those steps. In the simulated
+  hour, at 148 pushes, rewrites still finished. *Later, only if a busier repository shows its swaps never landing:* put a swap off only for a move that
+  conflicts, one that now reaches an object the rewrite drops. The Engine knows both, so the receive path would flag such a push.
+- Its writes over a day are proportional to pushes and moved refs (measured: about 26 W a push, jobs included; 690,638 → 3,898 W an hour).
 - The mirror is a departure from "read roots where they live", argued: the swap's check must compare roots now with
   roots given inside one transaction with no await, and a mirror kept current by the log is the cheapest way to have
   both sets at hand.
@@ -1198,7 +1198,7 @@ project/platform, measured on githost/githost's shape):
 | …checking the whole list before a rewrite's swap: every swap while the list is new, then once a day, with each swap looking up only the ids its walk found unreachable (next, pack-upkeep) | about 3 a root, measured (a swap whole: 12,416 at 5,300 roots; 1,653 without it); grows with history (above) | 0 |
 | …a new base: every root read once, one R2 put; changed rows marked | ≤ 8 per change since the last, amortized | ≤ 1 per change since the last |
 | …the first sync, once per repository, per step of 4,096 roots | ≤ 25,000 | ≤ 12,500 |
-| Upkeep, amortized per push | measured about 2,070, most of it the check above | ≤ 30 (measured 30 in a simulated hour on githost/githost's shape, 148 pushes over 5,300 roots, with no repacks or index builds in it) |
+| Upkeep, amortized per push | measured about 2,220, most of it the check above | ≤ 30 (measured 26 in a simulated hour on githost/githost's shape, 148 pushes over 5,300 roots, with no repacks or index builds in it) |
 | Commit search's index: a step of at most 250 commits, per commit indexed (its row, its indexes, the terms of its message's first 16 KiB), plus 60 R / 40 W a step. The full-text index uses 64,000-byte pages: at the default 4,050 a commit of 16 KiB of distinct words wrote 61 rows, at 64,000 the index's part is 10.7, and with the commit row and its three indexes (id, author date, committer date) a commit writes 15.7 (pack-upkeep, counted by total_changes; 286–329 ms a step at the cap; githost main f3d430ddd7) | ≤ 5 | ≤ 17, the full-text index's rows included |
 | …amortized per push | ≤ 5 per commit it brings | ≤ 17 per commit it brings |
 | Overlaps asked for (a push's response, the check run, or the tool and route), per page of open branches | ≤ 100 | 0 |
@@ -2115,7 +2115,7 @@ what every other mechanism calls daily; then what's contained in its area.
 | Step | What | Mechanism | Owner | Why here |
 |---|---|---|---|---|
 | 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings declared beside each route, message kind and Domain class. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings landed, main fe2ea1bdd9; the list that only shrinks, main bf04e5771b; whole actions, main 19b582e612; query plans and full-text writes, main 5057035ca4; next other suites' traces) | Every step after this shows its numbers against it. |
-| 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; 2c conflict-only refusal. Then, after those: the engine's ranged reader everywhere, so a repository bigger than its disk is served (githost/program#237), sooner if someone brings one with more than about 15 GB of packs. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
+| 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; both on main. 2c, putting a swap off only for a move that conflicts, waits until a repository needs it. Then, after those: the engine's ranged reader everywhere, so a repository bigger than its disk is served (githost/program#237), sooner if someone brings one with more than about 15 GB of packs. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
 | 3 | **The object floor**: per-wake schema and no schema for unmade objects (landed, main c90632e021); rate buckets in memory (landed, main f20c9d6248); next the coalescing queue and the alarm (floor-queue). | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
 | 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; GitHub's subscriptions plus path watches (capped, matched in pages off the push); once-watches become thread subscriptions; direct messages kept as their own simple thing (`send` onto both ends' Inboxes, private to the ends and their chains); mentions, team mentions and assignment reaching agents come first, beside them. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |
 | 5 | **An agent's life**: suspension with causes; the one causes table and run conclusions; runs for sessions; transcripts and logs in R2 at turn ends; reports on change only (a report that changes nothing writes nothing since main c90632e021). | §1, §7 | **platform** (accounts, runs); **runner** (githostd's edge: harness mapping, transcript segments, reports) | Every project reads agent state; six vocabularies and two periodic writers go. |
