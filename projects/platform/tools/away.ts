@@ -437,7 +437,7 @@ if (mine !== undefined) {
   }
   rmSync(mine, { force: true });
 }
-console.log(`away: ${follow === undefined ? "" : "follows the run you already have: "}${started.html_url}`);
+console.log(`away: ${follow === undefined ? "" : "follows the run you already have: "}${started.html_url} tests ${sha.slice(0, 10)}, whatever commit GitHub lists for it`);
 const told = new Set<number>();
 let failed = 0;
 let cancelled = 0;
@@ -480,5 +480,5 @@ if (cancelled > 0) {
   console.log(`away: ${String(cancelled)} of ${String(told.size)} were cancelled on GitHub (by a newer run of yours, or by hand), ${String(failed)} failed`);
   process.exit(failed === 0 ? 2 : 1);
 }
-console.log(failed === 0 ? `away: all ${String(commands.length)} passed` : `away: ${String(failed)} of ${String(commands.length)} failed`);
+console.log(failed === 0 ? `away: all ${String(commands.length)} passed on ${sha.slice(0, 10)}` : `away: ${String(failed)} of ${String(commands.length)} failed on ${sha.slice(0, 10)}`);
 process.exit(failed === 0 ? 0 : 1);

@@ -445,9 +445,10 @@ it's theirs or a flake.
 - **The engine was rebuilt everywhere, all day.** source-hash.ts looked for the job runner's crate under its binary's name, so the hash a
   checkout computed never matched the one the cache checked. Fixed on main. A checkout without the fix neither hits the cache nor
   publishes to it, so it has to merge main.
-- **Losing the race to push.** With main moving about every 45 seconds at a load near 180, fetch, merge, repoint and push took longer than
-  a turn. Merging in the object store (`git merge-tree --write-tree`, then `git commit-tree`) cut a try from 47-82 s to 18-33 s. team-pages
-  now lands for everybody until pushes are quick again.
+- **Losing the race to push.** With main moving about every 45 seconds at a load near 180, a fetch, merge, repoint and push took longer
+  than a turn. Merging in the object store (`git merge-tree --write-tree`, then `git commit-tree`) and pushing took 11 s on the one try
+  measured, against 47-82 s with a checkout. Write the push as `"${C}:refs/heads/main"`: zsh reads `$C:r` as a modifier, and fourteen
+  pushes of mine failed on that while I took them for lost races, because their errors were hidden.
 - **`--tests none` ran tests.** check.ts kept its guards whatever the author chose. Now it runs none, and says which to run by hand when
   the repo's migrations change. Assumes cold-start's continuous run of main really does run; if it stops, nothing catches these.
 - **A sandboxed process can't lower its own priority:** `nice` and `os.setPriority` are refused, so a check can't give way to the git
@@ -459,3 +460,6 @@ it's theirs or a flake.
 - **Testing main is cold-start's,** one full run after another; web failures go to ui-green. The hourly web run is stopped, as that covers
   it. Open when handed over: unit/8 (one package, not named by the log), and the rows limits of two projects actions, which projects-api
   raises on purpose.
+- **Which commit a run tested.** GitHub lists a run under the commit its workflow file came from. A deploy was held because runs of two
+  other branches were read as runs of the deploy's commit. Each suites job now writes the commit it checked out on the run's page, and
+  away.ts prints it.
