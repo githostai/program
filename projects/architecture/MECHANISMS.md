@@ -837,7 +837,8 @@ one row, read in one step.
 | Assign, label, request review | ≤ 20 | ≤ 6 + its event |
 | Link two issues (sub-issue, blocked by): GitHub has an event at each end | ≤ 20 | ≤ 6 + two events |
 | Make a checklist item an issue: the new issue, the edit to its parent and the link, each at its own price | the three rows above, summed | the same |
-| Whether a pull request can merge, worked out again after its head or base moves: one pull a queued message, so a busy base costs per pull and never per step | ≤ 80 + 1 a review and a check at its head (a target, not measured against) | ≤ 15 |
+| Whether a pull request can merge, worked out again when its head moves, or when its base moves in a file it changes (§5, "When a base moves"): one pull a queued message | ≤ 80 + 1 a review and a check at its head (a target; measured 51 R / 4 W on a base's move with one open) | ≤ 15 |
+| …a base moves and the pull request shares no file with it, per open pull request into that base | ≤ 3 | 0 |
 | Change a repository's settings, or a branch's protection | ≤ 20 + 1 a listed check or person | ≤ 8 + 2 a listed check or person that changed, + its event |
 | Set a status | ≤ 10 | ≤ 6 + its event |
 | Move a Project item | ≤ 10 | ≤ 4 |
@@ -988,6 +989,21 @@ which the engine answers with the push (one call it already makes) and merge/com
 A branch landed without a pull request leaves no stale row: a push to the default branch queues a step that asks the
 engine, a page of 100 tips per call, which open branches it now contains, and deletes their rows (hooks-overlap). That
 matches product's "right when it matters", and a push no longer writes a row per path.
+
+**When a base moves,** which open pull requests can still merge is worked out again only where it can have changed. Checking
+every one would cost a busy `main` about 50 R and 4 W, and an engine call, for each open pull request on every push. Waiting
+until somebody looks would leave a pull request that a push merged standing open, and a new conflict unsaid. So one walk,
+which a burst of pushes shares, asks the engine once a page of 100 pull requests which files changed between the tip the last
+walk covered and the new one, and which of the page's heads the new tip holds:
+- One that shares a changed file (its overlap row has its files), or whose head the base now holds, is checked again.
+- The rest keep their answer, with nothing written for them. The base keeps one mark, the tip its walk has covered, and a
+  stored check counts when it was made at the base's tip, or when the walk has reached that tip and left it alone.
+- Every one is checked when the base was force-pushed, the push changed CODEOWNERS, or it changed more files than the engine
+  lists; and so is any with no standing check, no overlap row, a row cut at its cap, or no files.
+
+A merge is always made by the engine against the real tip, so an answer that's wrong costs a refused merge and never a bad one.
+*(Next: decisions-out, asked. `main` checks every open pull request into the base.)* It assumes most pushes touch the files of
+few open pull requests, which isn't measured; a file everybody edits brings the whole cost back for that push.
 
 **Upkeep, as the design asks of it** (worked case: pack-upkeep, projects/platform/notebooks/pack-upkeep.md on
 project/platform, measured on githost/githost's shape):
