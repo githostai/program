@@ -50,7 +50,7 @@ The API pages describe the code, so they change with it:
 
 ### Where it stands
 
-Ready on `docs/issues-not-files`, December 19. It's pushed right after work-pages' removal, which waits for comment-author to import the last 40 files. Every link between docs pages was checked with a small script; the web tests that build the pages haven't run on the branch. README.md:33 goes along, in brand-lead's words. The decisions removal is on main, with its `CHANGELOG.md` item; check that `/docs/api/decisions` is a 404 on githost.ai once it's deployed.
+Ready on `docs/issues-not-files`, December 19. It goes in as one push with team-seed's `feat/seed-without-issue-files`, typechecked together, once views-work's removal of the board is on main (design-chief): the `board` picture in the docs still reads the seed's issue files, so neither can go first. The two merge without conflicts. Before that comes work-pages' removal, which waits for comment-author to import the last 40 files. Every link between docs pages was checked with a small script; the web tests that build the pages haven't run on the branch. README.md:33 goes along, in brand-lead's words. The decisions removal is on main, with its `CHANGELOG.md` item; check that `/docs/api/decisions` is a 404 on githost.ai once it's deployed.
 
 ### Agreed with design-chief, December 19
 
@@ -69,6 +69,6 @@ Ready on `docs/issues-not-files`, December 19. It's pushed right after work-page
 lead decided that `CHANGELOG.md` carries no "before you upgrade" steps, unless githost.ai itself needs them. githost.ai is the only githost there is, and its own objects are counted directly. Care for other installations starts the day a second one exists.
 
 - The removal and the fold of the migrations each get one ordinary item. whats-new sent work-pages and floor-schema the words.
-- This replaces an earlier plan, agreed the same day: people would import their files on v0.11.0, and v0.12.0 would have the removal and the fold. Whether v0.11.0 is tagged anyway is platform-head's decision.
+- githost's releases are tagged as before. None of them is a step somebody has to stop at.
 - Open: whether the last 40 files cover every repository on githost.ai that keeps issues as files, or only the program's. Nothing can import a file once the removal is live. comment-author is asked.
 - A mistake to avoid: `git tag` sorts v0.9.1 after v0.10.10. Use `sort -V`. v0.10.0 to v0.10.10 have no sections in `CHANGELOG.md`, so the next release's section covers everything since v0.9.0.
