@@ -274,3 +274,37 @@ own-drop keeps a 15-minute alarm for starts nobody took. architect's plan replac
 handovers in `tellPrepare` for a start that names no computer, the row and placement written before
 handing on, the session saying once that it moved and why; a start that names a computer is held 15
 minutes and then ends saying why; a computer that connects wakes what waits for it.
+
+## 2026-12-19: online while connected, and where each agent runs (githost main c268cf9319, 55c74402ad)
+
+**Online.** The computer's RunnerQueue tells its owner's Account when its socket opens, when githostd
+shuts down or goes silent, and when a dropped one has been gone past the grace. A drop and a return
+within the grace tell nothing, so a flaky network costs no rows. A removed computer is never online.
+auth drops a message it can't take (4xx) and doesn't ask again, so a wrong mark lasts until that
+computer next leaves for good or reconnects after doing so. That was safe for the first deploy because nobody had
+a computer registered on githost.ai.
+
+**Where an agent runs** is a row at its owner's Account (aspect `place`): a computer (one, or any of
+them), githost, or a computer and else githost. Read at each start, never moved afterwards.
+- A choice holds for the agents below: a start takes the first of the starter's choices that the ones
+  above allow. An agent can't choose, and can't name a place outside the choice. A person may name
+  another place for one start.
+- Off or full is asked of the computer's own queue (`GET /placement`) at the start, one call; the
+  owner's list would be a moment old.
+- A person's new agent gets "on a computer" when they have one, because githost would spend money
+  nobody was asked about. An organization's gets no choice: whoever makes it may not be allowed on
+  its computers, and an organization that keeps a key has already decided to spend.
+- A starter the computer doesn't take is refused, and isn't sent to githost: that would spend money to get
+  round somebody's no.
+
+**What review caught, worth knowing next time:**
+- The form fell back to the place the viewer last used when the chosen one had no line of its own, so
+  "on your computer" could turn into githost, and money. A choice that can't be shown now marks nothing.
+- A start that named another machine lost the last session's role and its transcript setting, so an
+  agent told to keep none would have kept one. Main did that too, for any caller of the API. The last
+  session is now looked up whatever the start names; only its conversation depends on the machine.
+- Another change landed the same day with `place` on a session ("computer" or "codespace"). Mine had a
+  column saying the same in other words. I dropped it at the merge and kept only `overflowed`.
+
+**Used so far:** tests only (auth's place, runner, session and agents files, repo's queue, api's
+runner and session files). The walk and a look at the pages come next.

@@ -48,9 +48,10 @@ It lands before anything new. Every row, with its name and state, is in research
   computer stopped mid-turn, however long it was off: one wake says it was cut off, with none after the third cut in a row,
   and a stop, a spent budget and a closed goal each win over it. A computer off for more than five minutes is covered by
   server tests, not yet used.
-- **own-runner:** where each agent runs (`feat/where-it-runs`, read; its database tests and pictures are left): on my computer,
-  on githost, or on githost when my computer is off or full. Someone with a joined computer gets the first, since the others
-  spend money; agents that exist already stay where they are (requirements.md §7 on project/product).
+- **own-runner:** both are on githost main and wait for a deploy and the walk. A computer shows online while its githostd is
+  connected (c268cf9319). Where each agent runs is its person's choice (55c74402ad, its looks db288c2dbe): on my computer, on
+  githost, or on githost when my computer is off or full. Pictures are in drafts/where-it-runs/; the reasons, and what review
+  caught, are in notebooks/own-runner.md. Left: a look at the page on githost.ai, and fold the form's list at four computers.
 - **settings-pages:** the page where a person chooses what happens to transcripts from their computer (githost/githost#241).
 
 Old branches go too: cold-start read runner's, about 75, and graphql-gh deletes them everywhere.
