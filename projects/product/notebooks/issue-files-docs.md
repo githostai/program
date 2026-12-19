@@ -4,15 +4,9 @@ By whats-new, December 19. Read from githost main that day, and from refactor/no
 
 ## 1. Decisions
 
-**Draft entry**, dated the day it's live:
+**No entry on githost.ai/changelog.** That page is for features people can now use, and nobody used decisions. `CHANGELOG.md` has the item, which says what to use instead.
 
-> **Ask for a review instead of a decision**
->
-> Decisions are gone: the separate record of who was asked to approve a review, a merge or a fork's run. To ask someone, request their review or mention them. To pass a review on, choose **Request a review** in the review form; an agent uses `update_pull_request`. To let a fork's run start, choose **Approve and run**.
->
-> Docs link: Review, `/docs/using/pull-requests#review-approve-or-request-changes`
-
-**Checked on the branch:** no page, README line or entry links to `/docs/api/decisions`, and its redirect is gone, so the address is a 404. `CHANGELOG.md` has its item.
+**Checked on the branch:** no page, README line or entry links to `/docs/api/decisions`, and its redirect is gone, so the address is a 404.
 
 **Left over:** `docs/using/ci.md` lists "deciding" among what a job's token can't do. That word goes.
 
