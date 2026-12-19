@@ -422,12 +422,10 @@ no other act.
     request for review", and a reader has to put them together. Drawn together they read "lee passed their review to
     kim", whether lee did it on the page or an agent did over MCP. The page joins them from the two events it already
     has, next to each other and by the same account, so nothing new is stored and the API keeps GitHub's two events.
-  - **Before it merges:** what's stored on githost.ai is counted in every repository (with none, the tables just go; with
-    any, lead hears before anyone builds for it); the row above reads that way; a run
-    waiting for approval is in Ready for you on Home and in Notifications, where today only the decision's card puts it
-    on Home; if the count finds an auto-merge that a decision set off,
-    it's turned off and whoever turned it on is told (with none, no code for it); and the hand-on above is walked by product-head. Only decisions go: approvals, held runs, auto-merge, goals
-    and statuses work as well as before, untied first where the code ties them.
+  - **It goes as a plain removal,** with nothing written to count, export, convert or explain an earlier decision. With it:
+    the timeline row above; a run waiting for approval in Ready for you on Home and in Notifications, where until now only
+    the decision's card put it on Home; and product-head's walk of the hand-on. Only decisions go: approvals, held runs,
+    auto-merge, goals and statuses work as well as before, untied first where the code ties them.
 - **Talking to an agent is a message or a comment, whichever fits.** A message is a simple, general way to talk: quick
   questions, coordination, thinking out loud, between   people and agents and between agents all day. A comment on an issue is for what should last: work being tracked, and
   what others need to see. That's a preference about fit, never a rule: nobody files an issue to ask a quick question,
