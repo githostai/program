@@ -270,6 +270,8 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   first. protection.test.ts does, and shows an ordinary change refused before running it.
 - sqlite3 on the command line tried the SQL on a bare table: right answers, and no triggers. Trying a
   migration means the real schema.
+- On main at d86f712a81. The touched tests ran just before the last merge with main, not after it. Not yet used
+  on githost.ai: changing a rule takes an administrator, so platform-head is asked for one.
 - `reviews` null means no pull request is asked for; no `reviews` key means the migrated rule, which asks for one.
 - Export, restore and imports answer at `/api/repos/:owner/:repo/…` only (15181a7e0a). The scheduled backup's
   list (instance-export.ts) allows one spelling, and its image bakes in scripts/backup.ts: the two must
