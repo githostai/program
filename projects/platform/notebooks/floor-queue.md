@@ -304,3 +304,103 @@ moved per use is how many messages main's round runs (reclaim 1 → 2, record/co
 Two things learned running it. On main the probe first returned nothing: the rows suite then stopped at a
 ceiling (packs/commits 34 of 32 W) before the probe's step printed. And main's rows world was rate-limited
 until row-meter paced it.
+
+## Every dispatch exhaustive; an unknown type is kept (2026-12-19)
+
+The class: a receiver's `switch (message.type)` with no `default` returns quietly for a type it doesn't
+list, the drain acks it, and the message is deleted with no trace. Its type is in the Domain's union and
+policies, so nothing else catches it.
+
+Survey (main, 2026-12-19): 26 switches over message.type, 7 in auth and 19 in repo. 24 had no default.
+Tenant's already had a `never` default, and runner-queue's threw a plain error. The Repo's prefix dispatch
+cast into each aspect's switch and threw on an unknown prefix. About 40 receivers are if/else chains ending
+in a narrowed `else`, or take one type: the compiler already keeps them whole, so they're unchanged.
+
+With `default: return Queue.unknownMessage(message)` (parameter `never`) everywhere, a type left
+out of a switch doesn't compile. Credential's last case fell through once a
+default followed it, and now returns. Nothing was lost there.
+
+Runtime (lib queue-ops): a type with no policy, or one whose receiver throws UnknownQueueMessage, is
+*kept*, never dropped. It's postponed UNKNOWN_HOLD_MS (6 h), off its lane's hold so lane-mates run, and
+its attempts aren't counted, not even on a retried alarm. Each look logs `NEVER RUNS …`, which live-ops'
+post-deploy count reads. Keeping it rather than dropping it after a day is deliberate: a loud drop is still
+a loss. So a change that retires a type on purpose carries a migration deleting its queued rows (queue.ts
+says so). The Repo's prefix is typed as the union's aspects, so an aspect missing there doesn't compile
+either. Watches catches inside its switch to re-queue, and rethrows UnknownQueueMessage instead.
+
+Test: apps/repo/test/queue-unknown.test.ts. The check's source scan refuses `@ts-expect-error`, so the
+missing-case check is a type assertion: `Exclude<union, listed>` is `never` only when every type is
+listed.
+
+## A must-not-be-lost message is kept past its attempts (2026-12-19, githost 6904894c03)
+
+The drain dropped every kind alike at its last attempt. Now:
+- A must-not-be-lost receiver mustn't throw, and a 404 for an Account that doesn't exist is done, not
+  failed.
+- At its last attempt a must-not-be-lost message is kept (queue-ops failQueueMessage →
+  QueueSql.postpone): off its lane's hold, so lane-mates run; tried again every STUCK_HOLD_MS (6 h),
+  once each time; logged `STUCK …` at each failure, which live-ops counts beside NEVER RUNS. The
+  retried-alarm path (its invocations died on it) keeps it the same way. may-be-dropped messages are
+  still dropped and logged DROPPED. Test: apps/repo/test/queue-stuck.test.ts.
+
+A detail that cost a run: lanes are the type's aspect, so a test's may-be-dropped message must be in
+another aspect, or the must-not-be-lost one's hold delays it past the drains the test counts.
+
+First live window (githost.ai, from 52d6eebdb3 at about 10:57 UTC; live-ops' count): 0 STUCK, 0 DROPPED, 0 must-not-be-lost held. live-ops watches on through the 6-hour retry window.
+
+## Unindexed plans, the growing ones (2026-12-19, githost 25aaf76df5)
+
+Fixed (each entry left rows-plans.json):
+- issues' `SUM(state='open')` for an unfiltered list → kept counts, issue_state_counts (issues/23), by
+  triggers in the issues aspect itself. Triggers must live in the aspect that owns their table: the
+  restore rebuilds an owner's tables and reapplies only "changer" aspects, and an aspect that makes a
+  table of its own isn't one, so its triggers on another's table were lost (export.test caught it).
+- reactions' GROUP BY → reaction_counts (issues/24), the same way.
+- the ledger's `ORDER BY at, id` → index Ledger_order (ledger/3).
+- the readable packs → one rowid range, `seq > ?1 AND (?2 OR judged = 0)`.
+- issue dependencies' sorts → (blocked|blocking, added_at, other) indexes (issue-dependencies/2).
+FTS5 pgsz 64000: reviews/11, involved/4. Measured with total_changes() (rowsWritten doesn't see shadow
+tables), each change committed alone (storage.sync()), since FTS5 writes its pending terms at commit:
+reviews_fts 10.8 → 9.2 rows per change, involved_fts 9.2 → 9.2 (short titles; the gain is in long text).
+Left: the record_* rebuild swap (O(files) once, at a rebuild's end), comment-author's call; paging it
+under a generation pointer is platform-head's suggestion.
+Landing: main moved during every type check; a loop that merges, checks types on the exact commit and
+pushes, re-pushing without a re-check only when main moved in files this change doesn't touch, got
+it in on its second round.
+
+## Commit pages that timed out (program#485, 2026-12-19)
+
+**Cause, shown by a replay.** A commit's page colors its code in the engine (`DiffHl::prewarm`, crates/engine/src/code.rs).
+Up to 8 coloring threads ran at once, up to 4 for a page. A page that found all 8 taken colored its own code *in the
+response*, up to 512 KB of it at about 100 KB/s of a core. So opening many uncached commits in a row on a one-core engine
+made some pages wait for coloring, whatever their own size.
+
+**Measured.** 24 real commits, one after another, on one core with 4 threads a page (GitHub's machine), three rounds:
+- before: every uncached page with all 8 threads taken and much to color took 9 to 16 s;
+- after: the slowest of the 72 took 1.06 s, and one that found no free thread took 0.07 s or less.
+
+**The fix takes a path away:** a page never colors its own code. Coloring threads are at most one a core, at low priority,
+and a page that finds none free goes out plain, marked late, which keeps it out of the code cache. A later view colors the
+next 512 KB, so a big commit (76 files here) gets its colors over several views. A short id is resolved without building
+the commit's diff.
+
+**What misled me.** The first benchmark showed nothing (at most 1.3 s). Pinned to one core, it gave each page one coloring
+thread, so the 8 were never all taken. A replay has to copy the limits of the real machine as well as its requests. I had
+also named the cause to others before anything showed it; it turned out right, but nobody could have known that then.
+
+Assumed, not checked: that the deployed engine behaves as the replay does. To check after its deploy: open a fresh run of
+uncached commits.
+
+## Starting the engine ahead of a push: taken out (2026-12-19)
+
+`POST /warm` had no caller. Called at a push's ref listing it would gain only the time until the push itself arrives,
+measured by pack-upkeep over loopback: about 0.09 s for a small commit, 0.12 s with 6,000 refs, 0.4 to 0.45 s with a 20 MB file,
+against a cold start of 1 to 3 s (Cloudflare's figure). It would also start an engine for listings no push follows. A real network
+adds its round trips to that gain; nobody measured that.
+
+## Reading `QueueSql.together` (a group of messages in one row; backup-proof's)
+
+What the drain needs of it, beyond the architect's points: a retried alarm splits the group before running it
+(`markAttempt` on a group would hold every push's lane); a later time asked of a running step goes on its own row at once
+(`keepLater` finds no row for a step); a split keeps each step's due time and place; steps, not groups, count toward the
+cap and the budget. A step in a waiting group can't be joined, so quick repeated pushes coalesce less: measure ten in a row.

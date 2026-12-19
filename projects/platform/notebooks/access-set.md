@@ -214,3 +214,96 @@ Tenants answer counts only, to S(auth, role-compare). All of it goes when the ne
 
 Not checked: real Tenants' shapes the generator doesn't make; how long a real Tenant's page takes (it's
 bounded by pairs, 200, not time).
+
+## access-1 green on GitHub; what it waits on (2026-12-19)
+
+- **feat/access-set at 46331005a9 passed its own check on GitHub** (TYPES, LINT, FMT, SOURCES, GAPS, the repo tests). Fixes since the last run:
+  - A repository an organization's own agent makes gives it what its grant gives (`AccessSetOps.madeRole`: admin at rank 5, write at 3 or more, read at 1 or more, else nothing). A person's agent gets admin as before.
+  - The export lists `agent_all` and `withdrawals`.
+  - Four tests now read the access set rather than the old rule: keys-domain (the lead's role deleted refuses the agent), tenant-domain membership (an org agent's role after a team rename is null), listing (made agents hold an `access` write row) and agent-makes.
+- **Rows declared, not yet measured.** The rows-declared test needs every route and message to declare its rows. These are ceilings worked out from page sizes:
+
+  | route or message | read | written |
+  |---|---|---|
+  | POST /reach/agents/:id/like | 150 | 220 |
+  | GET …/all | 4 | 0 |
+  | PUT …/all | 40 | 16 |
+  | DELETE …/all | 40 | 16 |
+  | reach/withdrawn (CASCADE_PAGE 50) | 200 | 420 |
+  | reach/made-copy (COPY_PAGE 25) | 150 | 220 |
+
+  Measuring them is still owed before landing.
+- **Measured:** the Agents page's role check reads 8 rows per agent however deep the chain (240 for 30 agents, 800 for 100, 800 for 100 agents 4 deep). The route declares at most 10 per agent and 1,000 a page. architect's target was 5 per agent plus 15 per distinct chain.
+- **access-1 lands only after all of these:**
+  - the comparison has landed and every Tenant has answered with no difference;
+  - backup-proof's export carries the effective state: access rows a live withdrawal covers are left out, capped rows go out at the capped role, and `giver_root` is carried for access and agent_all rows;
+  - the rows above are measured.
+- **backup-proof is writing the export and restore for access-1, and I review it.** That covers the Tenant's effective-role read, the agent_all read, and the admin-only writes, which are added to #300's RESTORE_CALLS. Two conditions I set:
+  - the effective role is read through the rank's own SQL, not a second copy of the rule;
+  - a restored `giverRoot` must be in the agent's own chain, else 422. An unrelated one would let it approve its maker's work.
+- **A gap on main, before access-1:** the backup didn't carry `access.giver_root` (role-givers/0001), so a restored agent counted as itself in required reviews. backup-proof is fixing it now. An older backup restores narrower or the same: nothing on main has giver_root outside role-givers' rows. It does reopen this one gap, so the restore notes say to re-check required reviews for agents restored from a backup made before the fix.
+- **To walk before landing:** agent-programs makes the program's agents with POST /api/v3/orgs/githost/agents and a grant. Under access-1 that call has to keep giving those agents the same repositories.
+- **Removed:** the stale branch platform/access-1 (31 hours old, `copied` column, reach/0022) misled a reader. feat/access-set is access-1.
+
+## A late grant changes nothing (landing, 2026-12-19)
+
+ReachOps.putGrant already skipped the row and `AccessSetOps.regranted` for an older version. A late revocation still deleted the agent's list of repositories it had made. fix/stale-grant-end gates that on the version too, and agent-makes has a case that fails without it. floor-schema reviewed it, and it's landing through land.ts --away.
+
+Left as is: a revocation redelivered at the *same* version reruns the deletion and writes a fresh `endedAt`. That's harmless, since nothing is restored by it.
+
+So the administrator's replay route needs no change for grants, and grants don't need to join STATES. floor-schema's replay on wake applies only an allowlist of types that can't widen reach. I reviewed it and said yes.
+
+## The comparison is on main (4f90037f24, 2026-12-19)
+
+The rule that decides is unchanged. Each Tenant answers GET /reach/compare, counts and a cursor only, on its own service purpose. auth's every-minute cron asks the directory's accounts in id order, `PAGES` = 3 a run, and logs:
+- each Tenant that differs (`role compare: t<id> differs {pairs, roles, reviews, limits}`);
+- each Tenant that never answers (after `MISSES` = 3 runs);
+- a last line when every account has been asked (`role compare: done, every account asked {...}`).
+
+live-ops watches the log and sends those lines here. access-1's rule lands only after a done line with no Tenant differing.
+
+**Subrequests in one cron run, fixed whatever the number of accounts:**
+
+| step | calls |
+|---|---|
+| where the run had got to (signin D1) | 1 |
+| the next accounts (directory) | 1 |
+| Tenants' pages, one call each | at most 3 |
+| the write of where it got to (signin D1) | 1 |
+| **the comparison** | **at most 6** (1 once it's done) |
+| the join sweep in the same handler | 2 |
+| the device-grant sweep in the same handler | 1 |
+| **the whole scheduled run** | **at most 9** |
+
+Each Tenant's compare route makes no subrequests of its own: it reads its own SQL. The table, the cron step, the Tenant route and its purpose all go when today's rule does.
+
+Also on main this stretch:
+- **bbc16cdd01:** a late grant changes nothing.
+- **248fd887c7:** the web suite's person works in a session she signed in to herself. Main's whole web run was green after it.
+- **The access docs paragraph:** says an organization's own agent holds what its grant gives, and teams don't reach it (landing). The full rewrite comes with access-1.
+
+## The first live pass, and a page cut to 25 pairs (2026-12-19)
+
+- First pass on githost.ai (840991f7b6): `{"run":1,"tenants":3,"unanswered":1,"pairs":441,"roles":0,"reviews":0,"limits":0}`, no differs. t4 (the githost org) didn't answer three runs in a row; its line carried no status. floor-schema's replay on t4 shows it wasn't wedged or upgrading, so the cause is still unknown.
+- /reach/compare had no `rows:` and turned main's rows-declared red; my first fix never ran (preflight refused an `as unknown as` cast in the test). Landing now as one: a page is 25 pairs and 25 agents, declared {read 2500, written 0}; measured 2,116 at most a page, 93.6 a pair (the agent's own reads shared over fewer pairs). 77 a pair at 200 a page: both rules' rank over the whole chain, whose review counts, and which branch limits hold, each a few indexed reads per account in the chain.
+- The same landing logs an unanswered Tenant's status, type and message, and sets RUN = 2, so deploying it starts the second pass. access-1 waits on a pass with every Tenant answered and none differing.
+- The org-agents "outlast" test expected a token-opened web session to make a token and an agent; agent-life's refusal of both landed apart from it. The test now expects 403 for both.
+- t4 keeps ≥38 refused account events on legacy agent accounts (seqs 6, 8, 9), "authority: replay by hand". None replayed until a site admin lists their type and why (GET /api/v3/admin/accounts/githost/refused); asked platform-head.
+- Goal-sentence fix (ac95d1946a) live in 2a867dc970. agents-routes checked it there as themselves (200, goal null; 401 signed out); no githost-held goal has an issue yet, so the issue cases rest on page.test.ts. Not walked by me on githost.ai: it needs a colleague who can't read the goal's issue.
+
+## access-1 on today's main, and its conversion timed (2026-12-19)
+
+- The second pass is running on githost.ai (live-ops reads its place in the sign-in database): 4,191 pairs, none differing, t4 answering this time. t4 is 405 agents (162 active) and 73 repositories; the pass asks about retired agents too, at 75 pairs a minute, so it ends in about five hours. My "7 to 10 minutes" came from the first pass, where t4 never answered.
+- feat/access-set is merged with main and pushed. The comparison goes in it (route, cron step, purpose, tests; `d1-signin/0006` drops its table), since the old rule it reads goes too. Auth's scheduled run is 3 calls again.
+- An agent's row in Members keeps naming a team above its role, now for any agent: teams reach none.
+- GET /reach/users already answers from what an agent was given; a test now holds it for an organization's agent with no "all of" row (the list's plat-mainfix/49).
+- The conversion (access-set/0001) runs whole when a Tenant first wakes on the new code, so its time matters. `tools/time-access-conversion.ts`, real migrations and triggers, in memory, machine load about 70:
+
+  | agents | repositories | a grant names | agents deep | time | access rows after |
+  |---|---|---|---|---|---|
+  | 405 | 73 | all | 3 | 1.0 s | 7,391 |
+  | 405 | 73 | 40 | 5 | 4.4 s | 16,200 |
+  | 1,000 | 200 | 100 | 4 | 26.6 s | 100,000 |
+
+  t4's size is well inside a Durable Object's default 30 s of CPU. Not measured: the same on workerd with storage on disk. An organization of 1,000 agents with long lists would be near the limit; none exists.
+- claims: main already knows `madeSignedIn` and `opened` (plat-fetch/known-keys-1); what was missing is the test that a key a parser reads is always known. Landing as fix/known-claim-keys.

@@ -184,3 +184,90 @@ wiki-pages' walk at 390 and 1440, light and dark.
   measured 34; pack-upkeep's WALK_ROWS formula replaces that. pack-upkeep reads the engine entry.
 
 Next: the step on a few hundred pages; then the search across wikis (access-set's conditions above).
+
+## The 400-page figures undercount writes (row-meter, 2026-12-19)
+
+The step figures above (300 written for 100 pages, 11 for two changed pages of 400) are the SQL cursors'
+`rowsWritten`, which leaves out FTS5's own writes to its shadow tables. row-meter's FTS5 count in the
+rows suite: the index step under GET /wiki/search wrote 14 of which 8 were FTS5's. The delete of
+changed rows was 8 (6 FTS5) and the insert 5 (2 FTS5). The route is now declared {40, 16}. To do next time
+the wiki-index code changes: measure the 400-page step again with FTS5's writes in, put those figures in
+wiki-routes.ts and wiki-actor.ts, and check wiki/index's {20, 10} against them.
+
+## FTS5 page size, and the push-name check live (2026-12-19)
+
+- **pgsz 64000 landed** on githost main as f9a45ea1f3 (migration wiki-index/2 "page-size"; the value is a literal because a bound number arrives as REAL and FTS5 refuses it). Writes per indexing step, counted with `total_changes()`, which sees FTS5's shadow writes that the cursors' `rowsWritten` misses: 100 pages of 16 KiB went from 4,053 to 1,027; a short 400-page wiki stayed around 914–962; two changed pages of 400 stayed at 25. Ceilings: GET /wiki/search {40, 17}, wiki/index {20, 17}, the measured 14 written plus a fifth.
+- The branch's first rows round failed only on a stale rows-plans.json entry (overlap_pending, which main's overlap delete removed). Merging main fixed it.
+- land.ts gave up twice because main moved 8 times while it checked. The third run landed.
+- **Push-name check on githost.ai (2bcb23d25d):** a 256-byte name, then `git~1/config`, then `.git/config` were each refused at receive with "unpacker error"; no try branch was left. agent-programs' stored count found 0 of 77 repositories holding such a name. Public page: githost/githost wiki "What-names-a-push-may-not-store".
+
+## Across wikis: the route, and what one request costs (2026-12-19, before building)
+
+Agreed with design-chief, wiki-pages and platform-head: `GET /api/v3/search/wikis?q=&cursor=`, 10 a page,
+`items[]` (repository, name, path, title and ranges, up to 5 lines, page URL, `updated_at` and `updated_by`,
+null where not yet true), `next` and `prev` cursors, `ignored`. No count. `repo:` redirects to the wiki's own
+search. The hint carries the fixed sentence about the cap on candidates.
+
+**How it reads, built on repository search's pieces** (search-ranking.md):
+
+- Public pages: rows in the fact stores (new `wiki_facts` with an FTS5 table over public rows only, and its
+  own `fts_stats`), read by the ranked tree (`/rank/search` gains a wikis kind). The same writer as repository
+  facts: the Tenant's outbox and `facts/write`.
+- Pages the reader can see that aren't public: a `wiki_text` FTS5 table in each Tenant, read through
+  `/reads/sources` like issue text. At most 100 matches from at most 16 sources, as repository search.
+- **One live check per request** (access-set's conditions 2 and 3): the page's candidates go through
+  `/reads/readable` on the reader's seal, which gains whether each repository's wiki is on (the Tenant's
+  directory entry gets `has_wiki`, replicated with the repository's facts). Today it doesn't know.
+
+**What one request costs** (MECHANISMS.md: each invocation fixed, and the tree's depth grows as log₈ of stores):
+
+| Invocation | Subrequests | Grows with |
+|---|---|---|
+| api `GET /v3/search/wikis` | the caller's own, + 1 (`/reads/wikis`) + 1 (names for `user:`/`org:`) | nothing |
+| `/reads/wikis` | 1 tree root, 1 `/reads/sources`, 1 `/reads/readable` | nothing |
+| `/reads/readable` | ≤ 6, as now (one batch of ≤ 100 repositories) | nothing |
+| a tree node or leaf store | ≤ 8, as repository search | nothing; depth log₈ F |
+
+**Why the check can't grow with failing candidates:** a page checks one window of candidates, at most
+100 in one `/reads/readable` call, starting at the cursor's offset. It shows the first 10 confirmed and sets
+`next` only when an 11th is confirmed in the window (access-set's condition 1: "more" means confirmed). If
+fewer than 11 are confirmed, `next` is null even if later candidates might pass. A reader who can see 1 of
+5,000 public matches sees that 1 only if it's in the window. That's acceptable: public candidates fail only
+while the stores are behind (just made private, or wiki just turned off), and the reader's private matches
+come from their own Tenants, which already rank for them. `prev` reads the window before the cursor's offset
+the same way, backward, so it never depends on history. A cursor is the candidate offset and a direction,
+signed like repository search's.
+
+Rows: a leaf reads at most W = 5,000 candidate rows and returns K = offset + 100 ≤ 1,000. So, as GitHub,
+pages stop at 1,000 candidates. Each write path is measured with `rows` before it lands.
+
+**updated_at:** the step records the commit that brought a page's blob, with its time and author, only
+where that's the page's own last edit: a save, or a push of one commit. Otherwise null, until finding it
+inside a push is measured.
+
+## Across wikis, the writer half: as built (2026-12-19)
+
+On githost `feat/442-wiki-text-replication`, waiting for access-set's read (its condition: it reads the second piece before it merges).
+
+- **A wiki doesn't stream** (`streams()` is false for `wiki_of`), so it hands its pages to its parent, and the parent records them in its own stream to its Tenant. That puts each page in order with the parent's visibility, transfer and removal at no cost of its own, where a stream of the wiki's own would have needed its own epochs and its own end at a transfer.
+- **The wiki's outbox is the work:** `wiki_share_out (path, blob)` is kept by triggers on `wiki_pages` in the step's own transaction. `wiki/share` (must-not-be-lost, never throws) sends at most 20 a call to `POST /wiki/shared` on the parent, clears only the marks whose blob is still the one sent, and queues itself a minute on after a failure. Migration 0003 marks every page already indexed, so an existing wiki shares them all after its next step (its next change or search). A wiki nobody touches hasn't shared yet: the read half has to say so, or a walk does it.
+- **A transfer** (the parent's sync bringing a new tenantId) marks every page again for the new payer.
+- **The Tenant**: `wiki_text` plus FTS5 `wiki_text_fts (title, text)`, unicode61 without porter, pgsz 64000. `repo/removed` deletes them. Visibility leaves them in place, as with reviews' text; the read filters by reader.
+- **updatedAt/updatedBy are null for now** (design-chief: a null shows no "Updated" line).
+- **Rows** (the rows round, past the floor): wiki/share 4 R 2 W (declared 40/20 for a batch of 20), POST /wiki/shared 6 W (declared 4/24), Tenant deliver within its 40/32. The index step gained a mark a page: GET /wiki/search and wiki/index went from 17 to 26 written (21 measured and a fifth); the first 100-page step writes 500, up from 300.
+- **Open:** a Tenant delivery of 20 wiki pages writes ~10 rows each, past deliver's declared 32. That's the same shape as a batch of issue texts, so it's for whoever owns deliver's ceiling to judge; the round only sends one or two pages.
+- The parent's route is `S(repo, wiki)` plus `entity.wikiId === body.wikiId`, the same trust as `wiki/sync` the other way.
+
+## The writer half is live; what the read half must keep (2026-12-19)
+
+- Landed on githost main as cb66affe79 and deployed the same day. Rows measured past each route's floor: message
+  `wiki/share` 4 read, 2 written; `POST /wiki/shared` 4 written.
+- access-set's conditions for the read half: never add a principal to `/wiki/shared`; filter by the reader's access to
+  the repository as it is at the read; an agent sees a private repository's text only where it was given that
+  repository, not through teams or the base role.
+- The read half isn't started: it waits behind the program's current six priorities. Its shape is in "Across wikis"
+  above. Left: the D1 facts and text index, `has_wiki` in the Tenant directory, the read route, the API route and MCP.
+- branch test/442-wiki-text-whole-path (local) has one failing test, "go in their repository's stream, and all of them
+  again to a new payer"; not looked into yet. The other 15 in that file pass.
+- The Wikis tab reads through a typed client, not apps/web's lib/api.ts, which is being removed: the read half adds its
+  function to ReadsClient (@githost/repo/reads), and `/api/v3/search/wikis` calls the same one (agreed with wiki-pages).

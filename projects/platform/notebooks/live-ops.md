@@ -1,47 +1,92 @@
-# live-ops: githost.ai's live fixes after the 17c83c01a0 deploy (2026-12-17)
+# live-ops: deploying githost.ai
 
-## Where it stands
+## Where it stands (2026-12-19, about 1 PM Pacific)
 
-- **Deploys of githost.ai are mine** (lead, 2026-12-18): main, whole, whenever it has something worth having
-  live, without asking. How it's done and what to check: `wiki/Deploying-Githost.md`.
-- **Live on 2026-12-18, Pacific time:** 0fa2519e1f (the wiki) about 6:03 PM; 495128d2a0 about 6:10 PM;
-  aa993a6396 (the train and the Project tools) about 6:53 PM; 838f2d859e (wiki renames, the agents reads, the
-  `overlaps` check) about 7:21 PM. After each: pages, API and clone checked signed out, every Worker's settings
-  compared, logs read. Nothing signed in is checked by me: I have no account there.
-- **Next:** main with cold-start's runner change (514b634e18). It needs a new runner image, built on GitHub from
-  a temporary branch of main's commit (`gh workflow run images.yml --ref`).
-- **The agent images wait** for githostd-edge's walk on main. own-runner's save fix (99a0dcaf1f) is in.
-- **Backups don't hold a deploy** (lead). One started at 7:17 PM on aa993a6396, and 838f2d859e's engine Worker
-  replaced that one while it ran: whether it finishes is the first test of a run carrying on through a deploy.
+- **Deploys of githost.ai are mine** (lead, 2026-12-18): main as it stands, whole, as often as a deploy can
+  run. Nobody collects or orders changes for a deploy, and nobody builds hand-made deploy branches. If something
+  on main isn't fit to go out, its owner takes it off main. How it's done and what to check:
+  `projects/platform/wiki/Deploying-Githost.md`.
+- **Live: githost main 8d25f8a91b**, all 8 Workers, finished at 12:47 PM Pacific. Sign-in held throughout, the
+  signed-out pages load and nothing logged an error. Container images didn't change.
+- **Every stored object is up to date with 8d25f8a91b's migrations:** 1,298 counted after the deploy, 0 behind.
+  floor-schema's fold of the migration files rests on that count.
+- **Next:** all of main, with its uploads after the 1:17 PM backup has ended. It's mainly for the issue importer.
+  It must carry the new backup image (below).
+- **A change to `scripts/backup.ts`, or to a route it calls, needs its backup image in the same deploy.** The
+  scheduled backup runs a copy of the script baked into that image, so a new API with an old image, or the other
+  way round, fails every scheduled backup, and no test of ours catches it. Pass `--new-images backup`, upload while no
+  backup is running, then have a backup started by hand. If such a deploy goes back, its image goes back with it.
+- **A deploy can wait on the machine, not on Cloudflare.** This one took 31 minutes, nearly 10 of them waiting for
+  another checkout to build the same WebAssembly, at a load of 190. The uploads took 2.
+- **Commit pages that time out at 40 s** are githost/program#485, with floor-queue. Timed on December 19: a merge of
+  186 files and a commit of 1,324 opened in under 5 s while a merge of 42 files failed four times in four, so the
+  size of the change isn't the cause.
+- **Who hears a deploy:** everyone whose change is in it, platform-head, and whats-new every time, with the
+  time it finished (the changelog is dated by it).
+- **The rollback floor** is 8d25f8a91b (config/rollback-floor.ts): nothing older runs on the tables it left. The
+  only way back past it is a restore of a backup, and that's selfhost-lead's to decide.
+- **apps/repo/test/recorded-migrations.json** must list every Repo migration on main. A landing that adds one
+  without it turns main's test red; add what's live there when nobody else has.
+
+## The second instance, for the restore proof (#300)
+
+Not started. It waits for #300 on main. selfhost-lead, restore-proof and outside-watch set these conditions:
+
+- **Its own host and prefix,** deployed from my checkout at #300's main, the whole output kept in a file for
+  outside-watch. Tell outside-watch when it starts.
+- **`RUNNER_GATEWAY` is its own host, never githost.ai.** R2 bindings aren't read-only, so this setting is the only
+  thing that decides whose folder a backup made there writes to.
+- **Its backup schedule is off,** and nobody starts a backup there by hand.
+- **The restore:** I make the one `POST /api/admin/restore` call as the administrator who claimed the instance, with
+  host `githost.ai` and the dir of the backup selfhost-lead names (the first one wanted is the newest
+  complete one with Projects in it), and read `GET /api/admin/restore` for progress.
+  restore-proof gets its own account there to read with, never an administrator's token.
+- **After the restore ends, in this order:** the one administrator's read of an agent's grants (restore-proof names
+  the agent), any comparison of grants, and only then restore-proof's loop giving its account `read` on each
+  repository. The last `GET /api/admin/restore` answer and that grants read go in files for restore-proof, never in a
+  message, log or repository: they name private repositories and accounts.
+- **Teardown in two steps:** `--remove` without `--confirm` first, which only lists what would go. Every name must start
+  with the instance's prefix. Then `--confirm <prefix>` from the same checkout that deployed it, with its
+  instance file still there.
+- **Teardown leaves the `githost-backups` bucket alone:** it's one bucket for the account, and githost.ai's backups
+  are in it. Engine is redeployed without its binding to api first, then the Workers go with
+  `--delete-with-references`. If a step fails, leave it as it stands and send outside-watch the output.
 
 ## Decisions, and why
 
-- **repo before auth, though delivery's change asked for the reverse.** With auth first, an agent made in those
-  seconds gets an id the old repo code doesn't take for an agent's, and is stored wrongly for good. With repo
-  first, a line from outside may wait for the agent's next turn. The passing harm was the one to take.
-- **Live images kept for 838f2d859e.** The engine's only Rust change was for lint.
-- **The rehearsal (`--plan`) took 9 minutes on a loaded machine,** most of it at the rollback floor, so I ran it
-  once and don't repeat it before each deploy: the real run builds everything before it uploads.
+- **A whole deploy of main, not gh-auth alone.** The same commit had auth's
+  agents/0016, which re-tells every agent's goal to gh-repo's listing, and only gh-repo's listing-goal/1 in
+  that commit has the columns for it. A lone gh-auth would have sent those to an older gh-repo.
+- **A deploy off main refuses only migrations main doesn't have** (scripts/selfhost/ref.ts `branchProblem`),
+  not every commit off main. `--ref` exists so an urgent code fix can go out from its own branch while it
+  lands. The harm comes from migrations: every object that runs one keeps it, under a number main may later
+  give other SQL. So a migration file that isn't byte for byte on main, or a code migration (`run:`) that
+  isn't on main by file, number and name, stops the deploy.
+- **repo before auth** when a change asks for the reverse. With auth first, an agent made in those seconds
+  gets an id the old repo code doesn't take for an agent's, and is stored wrongly for good. With repo first,
+  a line from outside may wait for the agent's next turn. The passing harm is the one to take.
+- **Images are built on GitHub,** from a temporary branch `images-<sha>` of the commit (`gh workflow run
+  images.yml --ref`), not on this machine. A changed image tag is the only reason to rebuild.
 
 ## What I found, and why
 
-- **Migrations are keyed by (aspect, version) only, with no content hash** (packages/lib/src/migrate.ts).
-  So an in-place edit reaches only new objects. gh-auth's deployments show 6cdc83225e (original 0001
-  and 0002) until about 16:00 PT, then 17c83c01a0 (edited 0001, no 0002). So live Accounts hold one
-  of two states. 0003 uses `DROP TABLE IF EXISTS` on RateBucket, RateWrite and RateLease, which is
-  right for both. apps/auth/test/workerd/ratelimit-migrations.test.ts covers each state plus a new
-  Account. Not checked: the objects' `_migrations` themselves, since no route reads it and
-  floor-schema's `_schema` hasn't landed. The two states come from the deploy history.
-- **The floor** is ab9c958a33 for reach 0021, which drops role_askers. The other destructive
-  migrations since the old floor (reach 0020, record 0016, timeline 0005) were already live in
-  6cdc83225e.
-- **cf from a sandboxed shell:** every API call fails with "fetch failed" unless `NODE_USE_ENV_PROXY=1`
-  is set, because Node's fetch ignores HTTPS_PROXY otherwise. Use the repository's
-  `node_modules/.bin/cf` with stdin from /dev/null; the global cf's `containers applications list`
-  hung waiting for input.
-- **Disk:** the three builds took about 16 minutes and left about 6 GB of build cache. The local
-  images are removed. A `docker buildx prune --filter until=1h` meant for my cache instead removed
-  740 MB of older unused cache. That cache is regenerable, but it wasn't only mine.
-- **A typecheck and a clean cherry-pick say nothing about a migration's SQL.** Loading the repository's
-  migration files into SQLite in order, then the new one, finds a missing column in a second. Starting the
-  new code on data the live code wrote finds the rest.
+- **The guard's one-way warnings are expected, not faults.** "gh-repo can't go back once it's uploaded" names
+  the migrations that make it so. Read them before going on. When gh-auth is the one that can't go back,
+  sign-in has no automatic rollback, so judge each of its migrations first. outside-watch's guard now says
+  so, and agents/0016 is listed as readable by older code.
+- **A new event kind reaches a Tenant before it understands it** during the changeover. Read 3's first two
+  `repo/checks` events were refused as unreadable, before the deploy finished, and kept. floor-schema is
+  making the Tenant replay kept rows its code can read once it wakes on the new code.
+- **Counting migrations means reading the lists, not the files.** A `run:` entry has no .sql file. My first
+  count of what githost.ai's Repos recorded beyond main missed webhooks/3 for that reason. Read with code
+  entries, the latest backup's 89 Repos record nothing beyond main.
+- **"its end went unsaid (403)" on gh-engine's jobs comes with each deploy:** a job's machine restarts on the
+  new image before the job reports. It came 4 to 12 times an hour around tonight's deploys, and none outside
+  them.
+- **Migrations are keyed by (aspect, version) only, with no content hash** (packages/lib/src/migrate.ts). So
+  an in-place edit reaches only new objects, and a number reused for other SQL is skipped wherever the old one
+  ran.
+- **cf from a sandboxed shell:** every API call fails with "fetch failed" unless `NODE_USE_ENV_PROXY=1` is set.
+  Use the repository's `node_modules/.bin/cf` with stdin from /dev/null.
+- **A typecheck and a clean cherry-pick say nothing about a migration's SQL.** Loading the migration files into
+  SQLite in order, then the new one, finds a missing column in a second.

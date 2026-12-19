@@ -127,6 +127,20 @@ the pack count, which repack bounds; the simulation runs no repack, so its pack 
 githost main **47ae896316** (platform-head, 2026-12-17, a fast-forward from 6cdc83225e). Checked on it: the repo suite
 (132 files, 2,636 tests), repo typecheck, lint, and format.
 
+githost main **fda622bda4** (2026-12-19, land.ts --away): a merge never mixes packs the scan's set
+judged with packs listed since it (the wiki save's 409; see "The wiki save's 409" below). Checked on
+the merged commit on GitHub; reclaim.test.ts's new case failed against the old src.
+
+githost main **4bf7d1c0ad** (2026-12-19, land.ts --away): githost/githost#304. The issue record's pass
+also lists an issue file a later commit in the same pass put back as it was, with no changed keys,
+so the Repo raises each commit's events from history. The walk stays within the pass's own commit
+limit. Engine only, live on githost.ai in main 52d6eebdb3. I haven't yet seen it work on a real pass.
+
+githost main **f3d430ddd7** (2026-12-19, land.ts --away): the commit search walk's price.
+commits_fts at pgsz 64000 (search migration 4), PAGE 250, priced 5 R / 17 W a commit plus 60 / 40
+(architect, MECHANISMS.md §5). The four web checks that failed also failed in main's last whole
+run (access-set's token change), and land.ts went on past them. Numbers below.
+
 ## The fetch stall under load (2026-12-17)
 
 product-head's load (projects/product/notebooks/judged.md on project/product: 4 writers, about 85 pushes a minute, 8
@@ -541,7 +555,7 @@ gap. Two passes on the same commit (wiki-platform's runs) just mean the race did
 Ruled out: #442's index step and push-scan's receive change, neither of which was in the failing
 commit.
 
-Fix (branch fix/merge-keeps-reads-by-id): a plan holding both sides merges one of them, the newer
+Fix (landed fda622bda4): a plan holding both sides merges one of them, the newer
 when it's as many packs, and packs on neither side go with either. A side of one pack that
 overlaps nothing isn't worth a merge (repackPlan's rule). With neither side worth one, nothing
 merges until the next scan, marked due now; after that scan the newer packs are on the older side,
@@ -552,6 +566,160 @@ reclaim.test.ts forces the merge between the save and the read, and checks reada
 **packs/commits' rows, measured.** At the worst case (a whole page of 500 messages, each 16 KiB of
 distinct words, into an index already a page deep), one step read 2,011 rows and wrote 2,503:
 about 4 and 5 a commit, with FTS5's pending terms flushed inside insertCommits' statements so the
-meter sees them. The step is now priced per commit at 5 and 6 plus a fixed 60 and 40, a ceiling of
-2,560 and 3,040. That replaces the old fixed 32 (later 40), which was read off one run and broke
-whenever a slower machine batched one more push into a step.
+meter sees them. That replaces the old fixed 32 (later 40), which was read off one run and broke whenever a slower
+machine batched one more push into a step.
+
+The cursors don't see FTS5's writes. In the same step commits_fts_data grew 2,108 rows, and an
+'optimize' reported 1 row written. Growth undercounts too: row-meter's probe found total_changes()
+moving about 7.6 rows per insert into a full-text table while its data table grew much less. The
+step took 558 ms at 500. Per architect (MECHANISMS.md §5): PAGE 250, priced at 5 R / 10 W per commit
+plus 60 / 40, and the test holds cursor W plus total_changes()' movement to the ceiling. If that
+figure is over 10 a commit, the price moves before landing.
+
+**It was over, and the page size fixed most of it.** total_changes() on the real table, for a
+page of 250 commits with 16 KiB messages of distinct words: 15,887 rows changed at FTS5's default
+pages (about 64 a commit, 369 ms). With `pgsz` 64000 it was 3,927: 1,253 that the cursors count, the
+commit row and commit_index's three indexes, and 2,674 beneath them. That's about 15.7 a commit, in
+286–329 ms. Typical messages cost about 9 a commit either way. A probe without the base table's
+indexes read 11.6, which is why the real table is what's measured. architect priced it at 17 and
+kept both date indexes and the 16 KiB cap. Set pgsz with a literal: a bound JS number arrives as REAL,
+and FTS5 refuses it with a bare SQLITE_ERROR.
+
+## The roots log's walk on githost's history, and what it taught about the guard (2026-12-19)
+
+The walk (a throwaway script on branch walk/roots-log, run on GitHub) pushes githost's main along
+its first parents (about 3,300 commits) in steps under the 100 MB push limit. It adds branches at
+every 20th commit, tags at every 200th, and 120 pull request branches with commits of their own,
+then closes half of them and deletes their branches. It deletes and force-pushes some branches and
+scans on the live code. Then the roots log's code starts on the same data. Rounds so far:
+- **No garbage.** githost's own history leaves 32 bytes unreachable (every deleted branch was a
+  commit on main, and pull request heads are kept), so nothing was replaced and the guard was never
+  asked. The walk now pushes 16 branches of random text (about 96 MB packed) and deletes them.
+- **Expired through the admin route, the guard stepped aside, by design.** An administrator's kept
+  tip expiry is a person asking for a removal (askReclaim), and the update's guard holds nothing
+  then (guardSwap and guardWait return early on RECLAIM_ASKED). Four rewrites swapped at once with
+  no first replacement recorded. That's right for a person's ask, but it doesn't test the guard. The
+  walk now ages the kept tips past their restore window in the stopped server's database, so the
+  expiry runs on its own schedule, as it would for anyone.
+- The walk dropped the server's stdout, where `packs:` lines go (console.info). It reads both
+  streams now, and prints the last 80 `packs:` lines on failure.
+- **Aged in the database, the guard held all four for a person: a gap in it, now fixed.** The four
+  packs were what main's rewrites had split off hidden for the expired branches' kept tips, and
+  main stopped before scanning them, so the guard read "never scanned" and allowed 1 MiB of each
+  pack's 25 MB. It held them and recorded no first replacement. The gap is wider than unscanned
+  packs: a scan counts what kept tips, drafts, open decisions and the merge queue reach as
+  reachable. So whenever one of those went in the ordinary way after the update, its content's drop
+  looked unexplained and would wait for a person, in every repository with kept tips at the
+  update. Fix, on proposal/pack-upkeep/2: pack_guard keeps `only_hidden`, the bytes the last scan
+  before the update found only hidden roots reach (all of a pack listed hidden). The guard allows
+  them as it does unreachable ones, and a merge passes them on. **What that gives up:** a roots log
+  fault that dropped a kept tip's commits isn't held by the bytes check any more. The week's keep
+  and putting back still cover it, and live branches stay fully guarded. reclaim.test.ts has a test
+  for each part (52 of 52 pass on GitHub).
+- **With the guard fixed, the walk ran through, and showed put-back broken.** The guard recorded
+  the first replacement (25,418,357 bytes, judged 25,418,325 reached only by hidden roots), and
+  refused it until its day was out. The day was skipped in the database, and the four rewrites
+  swapped, their packs kept. The mirror clone was clean. Then putting a kept pack back listed it,
+  but every scan and repack after it failed in the engine with "No such file or directory". Covers
+  were rebuilt every few seconds while it stayed marked: 42 in the minute after a clone, against 1
+  before. Cause: a rewrite's forget leaves a tombstone for the key it replaced, and the engine never
+  fetches a tombstoned pack, because keys are never reused. Put-back reuses one. **Fix:** putBack
+  names the key in the forget list again, and grants carry the whole list (they had filtered the
+  live keys out). The engine's forget lifts the tombstone of a key that the live list holds. A
+  rewrite's forget never names a live key, so only a put-back does. That keeps the grant's shape
+  and digest. An engine from before it keeps the tombstone, so put back only once its image is
+  out. (Replaced by an explicit two-step put-back; see the next section.)
+- **On main merged in (packs migrations renumbered to 21 and 22 after receive-staged took 20),
+  the walk passed whole:** the first replacement waited its day, four rewrites swapped and were
+  kept, and the mirror clone was clean (0 of 522 kept refs and pull heads missing). The pack put
+  back was scanned and rewritten again with no error, and there was 1 cover in the minute after a
+  clone.
+
+## architect's two changes before selfhost-lead reads it (2026-12-19)
+
+- **The guard's allowance for what only hidden roots reach is narrower.** It now applies only to a
+  pack listed hidden at the update: pack_guard's `only_hidden` is that pack's bytes, and null for
+  any other pack. A visible pack whose rewrite drops what only kept tips, drafts, decisions or the
+  merge queue reached keeps the ordinary comparison (unreachable at the last scan, plus max(1 MiB,
+  a tenth)), so it's held for a person. That loses nothing the walk needed: the four packs it held
+  were all listed hidden. reclaim.test.ts has a test for each side.
+- **Put-back no longer depends on deploy order.** The first fix (the forget list lifting the
+  tombstone of a live key) quietly did nothing under an older engine, and the pack would be listed
+  while the engine refused it. Now putting back has two steps. The Repo records the key as being put
+  back (pack_work 'reviving') and stops clean-up with that reason, and a must-not-be-lost
+  packs/revive message calls the engine's new /revive route (job grant, keys only under the
+  repository, one Container call to its /forget with a `revive` list). The engine answers which
+  tombstones it lifted, and lists the key again if it was asked again after a lost answer. The
+  pack is listed only when its key is in that answer. Otherwise it waits, and the message is tried
+  again after 1, 2, 4… minutes, up to an hour. Restart is refused while anything is being put back.
+  An engine from before /revive answers 404, and nothing is listed.
+- **Covers stop asking again on every clone.** A serving rest's clones asked for the next one
+  whenever the last was older than its due time, including while that one was running, and with a
+  pack that failed every job it was asked for on each clone. renewDue now asks at most once in five
+  minutes after the last rest started, and never after a failed one until a job succeeds. Before the
+  put-back fix, that was 42 covers in the minute after a clone.
+
+Assumption I haven't checked: no repository on githost.ai has anything to put back. The first
+replacement waits a day after the update, so there's nothing for a week's keep to hold yet.
+
+## The clean-up gets smaller, and the 404 on commits that are here (2026-12-19, afternoon)
+
+**The guard comes out.** selfhost-lead read the roots list and was satisfied it loses nothing: the
+list only saves work, and the comparison with every real root before a swap is what protects the
+data. They asked whether the guard (holds, the first-day wait, putting back, /revive) earned its
+size for one update. platform-head and architect agreed it doesn't. Decided:
+
+- Every replaced pack is kept a plain week, removals exempt. No holds, no first-day wait, no
+  put-back, no /revive.
+- Getting one back by hand can't relist the old key: an engine never fetches a key it was told to
+  forget. It has to be a copy of the object under a new key, listed as that. The steps get written
+  down and tried on a local repository before this lands.
+- The whole-list comparison stays at every swap until every repository's first week is past. Reads
+  stay about an eighth of what they were. Bounding it comes after.
+- It lands after the decisions removal (no decisions trigger, no DecisionsSql.ROOTS) and after
+  floor-schema's folding of the migrations.
+- Around the deploy: a backup that verified itself, started after the last deploy; a repository
+  check on githost/githost after the first replacement, and again just before the first week is out.
+
+**The walk on GitHub passed** (upgraded from what was live): the first replacement waited its day,
+four rewrites swapped and were kept, the mirror clone was whole, a restart was accepted, and there
+was one cover in the minute after a clone. It also showed put-back taking 60 s: the first /revive's
+own grant still named the pack in `forget`, so the engine skipped it until the retry. That goes with
+put-back.
+
+**Correction to the rows.** I had quoted 70,267 rows read an hour with the roots list. That left out
+the comparison before each swap. With it, on the githost/githost shape (about 5,300 roots, 148
+pushes in the hour), it's 306,846 read and 4,423 written an hour, against 2,364,552 and 3,749 on
+main. A rewrite that swaps reads 12,416 (53,441 on main). Of that the comparison is most, about 3
+rows a root, so the cost still grows with the number of roots until it's bounded.
+
+**What it adds to a push.** The refs triggers write two rows for a branch moving forward, and two
+more where it's an open pull's head. It needn't: ref_log already has a row with both tips for every
+move. refs-sql.ts has one function that writes refs, it writes ref_log beside it, and nothing
+deletes from ref_log (backup-proof and I each checked). So the sync reads ref_log from where it last
+stopped, and refs needs no trigger for a branch. Not covered by ref_log, so still needing a source:
+a pull's head moved by a fork's push, a tag's peeled commit, and a restore, which seeds the list
+again anyway.
+
+**githost/program#485: a commit that's here answered "Page not found".** Two faults, kept apart:
+
+1. *A swap just before a read.* A rewrite's swap put the old pack in every grant's `forget` at once,
+   and the engine then skips it. A read whose pack list was made just before was answered as if that
+   pack's commits were never pushed. Found by reading; no miss seen on githost.ai had a swap near
+   it. Fix: a grant names a replaced pack only two minutes after the swap (selectForgetNow).
+2. *What was actually seen*, 11:24 to 11:58 Pacific, full and short ids, 0.3 to 1.5 s. No swap, scan
+   or fill near any of them. What was ruled out, or not shown:
+   - The "forget" lines near the misses: there's one every 2.7 s, so chance explains it (floor-queue).
+   - gix, when it can't open a pack's index, only traces the error and answers as if the pack held
+     nothing. That's a real hole, and the engine now fails such a read. Nothing shows it happened.
+   - Best lead (floor-queue): the API answered 401 twice to a signed-out read of a public commit.
+     In that path only the Repo's refusal of the signed claim gives 401, and the web shows a
+     signed-out 401 as "Page not found". Which check refused isn't known yet: the Repo logs each one
+     ("claims: repo refused ..."), and live-ops is looking.
+   The commit page now logs which step answered 404 or 401, and the engine logs what it refused an
+   id by.
+
+**The clone test that failed now and then** (tests/system/git.test.ts): it asserted that a clone
+right after a push doesn't wait for a cover. It can: a duplicate object from a shallow push keeps the
+packs from being streamed as they are until a repack. The assertion is gone. Twelve of twelve runs
+with server logs passed; the cause is partly inferred from them.
