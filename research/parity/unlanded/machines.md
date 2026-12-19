@@ -137,3 +137,24 @@ Measured against githost main `26075f38d0` (2026-12-18). **Night** is how many o
 | `hooks/rules-2` | 0 | 0 | 1 | 66 | 8% | apps/repo, tests | at 4359907864 |  | not wanted: an earlier copy, carried on with later fixes in `hooks/land`. Kept until that lands |
 | `proposal/sh-cfdeploy/kept-gt2` | 0 | 0 | 0 | 0 | – |  | at abf533f754 |  | on main: nothing in it is unlanded |
 | `wip/platform-lead/next-5` | 0 | 0 | 0 | 0 | – |  | at 21aff762fe |  | on main: nothing in it is unlanded |
+
+## Self-hosting's old branches, each answered
+
+Read against githost main on 2026-12-19, every commit of each branch that main doesn't have. These were missing from the
+tables above, or had only some of their commits there. The branches are deleted from the server after this.
+
+| Branch | What it did | Answer |
+|---|---|---|
+| `proposal/sh-cfdeploy/kept-gt2`, `kept-guardwt`, `kept-plantree`; `ended/githost/sh-cfdeploy/20261217T110352Z` | A redeploy with `--keep-live` takes the instance config's settings over the live ones, and a key's public half from another Worker that has it; line numbers in tests/parity | on main: the settings loop in `scripts/selfhost-system.ts`. The line numbers were for that day's code |
+| `proposal/sh-cfdeploy/full-194d8a804`, `full-7a3de9161`, `full-a477836c5`, `main-22995fcb9-108`, `rc108-on-live`; `proposal/sh-sysdog/ref-proof` | Counts queues from the live Workers whenever the stand-in for Cloudflare's API runs | on main another way: main does it when the token can't list queues, and stops before uploading if one it needs is unseen (`queuesUnseen`) |
+| `proposal/sh-cfdeploy/main-22995fcb9-108-pp`, `home-state-2-on-live` | The same, and an agent acting without a seal is held to its home's stop, where a missing stop is no stop | on main: `factsOf` in `apps/repo/src/repo/can.ts` |
+| `proposal/sh-cfdeploy/rc110-on-live` | The same queue count; the timeline takes a session's remote-control moment; a container session runs without a second sandbox | on main: `apps/repo/migrations/timeline/0005-session-remote-control.sql` and the container settings in `crates/githostd/src/runner.rs` |
+| `sh-cfdeploy/try-preview-words-5` | Preview of a set of words for the front page | not wanted: the front page was rewritten since, with another headline and other sections (`apps/web/src/components/front`) |
+| `proposal/sh-deps/1` | Dependencies of December 14 | not wanted: main follows the latest releases and is past them |
+| `proposal/sh-signin/links` | One-time sign-in links for existing accounts | on main: `POST /api/admin/signin/links`, as the row for its earlier copy says |
+| `sh-durability/accounts`, `sh-durability/recover2` | The first backup of accounts, `restore-all`, exports by copy-on-write triggers, and point-in-time recovery, on the old gateway | on main, rebuilt for the Domains: `scripts/backup.ts`, `apps/repo/src/export`, `apps/api/src/admin/admin-pitr.ts`. Two parts aren't: its opt-in timing test of one large snapshot, which the scheduled backup's own measured times replace, and a check for missing packs after a recovery, whose case `docs/selfhost/backup.md` explains ("Git data lives in R2") |
+| `proposal/sh-sysdog/progress`, `read-back`; `proposal/backup-proof/1`; `proposal/port-backup-auth/pack-marker` | The scheduled backup reads its copy back, says how far it has come, and trusts a stored object by its sha256 | on main: `scripts/backup-upload.ts`, `apps/engine/src/backup-egress.ts`, `backup-r2.ts` |
+| `proposal/port-backup-auth/removed-aspects` | Restore takes an export naming a removed aspect | on main another way (branches.md 33) |
+| `proposal/port-backup-auth/acceptance-events`; `ended/githost/port-backup-auth/20261216T174955Z`, `20261216T174956Z` | A merge is one event; line numbers in tests/parity | on main (branches.md 34). The line numbers were for that day's code |
+| `proposal/sh-cfdeploy/2`, `instance-repo`, `probe-image` | The nine Workers' deploy, an unfinished redeploy, a one-off probe | answered in the tables above |
+| `proposal/sh-watch/1`, `proposal/outside-watch/1` | The watch from GitHub, and a drill's closing words | on main: `scripts/watch`, `.github/workflows/watch.yml` |
