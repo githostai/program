@@ -489,3 +489,25 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
 Still open: an agent that loses its secret while it runs goes quiet and still reads as "running" (secrets-held's walk). Waiting for what its person was told.
 
 **Not seen on githost.ai:** an ending's new words, and a start by a computer's name. My account there can't start agents.
+
+## An agent that loses its Claude secret while running (read from main's code on Dec 19, not run)
+
+secrets-held's fourth walk (tests/system/walk-secret.ts): three minutes after the secret was taken away, `agent`
+still said "running", the agent hadn't answered a message, and no notice about it had come.
+
+- The engine's door does refuse the next call (agent-egress.ts `claude`): a 400 `invalid_request_error` with api's
+  sentence (`why: "no-key"`), so Claude Code ends its turn rather than trying for an hour.
+- githostd sleeps a session early only when `TurnEnd::comes_back` (a spent budget, or a limit with a time).
+  Any other refusal waits out the idle timeout, so it reads "running" until then.
+- Then its cause is `turn-refused`, whose words blame Claude. The secret is never named.
+
+The fix I'd make: an error type of its own at the door, as `budget_exceeded_error` is; a cause of its own in
+harness.rs `turn_end` and causes.ts; asleep within seconds; woken by a message or Start once there's a secret. Not
+`credential`, whose words are about a computer's own sign-in. Not started: platform-head has been asked whether
+it goes before or after what's first now.
+
+## What an ask for a container costs
+
+`boot/ask` makes at most 5 calls (at the month's limit; an ordinary start 4), and said 1. Declaring 5 with an alarm
+budget of 5 failed eight tests: the ask took the whole alarm and what it led to waited for the next. The budget is 8,
+one ask and three of the queue's other messages. alarms.test.ts now covers every message that queue holds.
