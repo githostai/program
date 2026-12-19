@@ -291,6 +291,71 @@ try {
     "src/bell.ts": "export const bell = 12;\n",
   });
   git(mine, "push", "-q", "origin", "main");
+  // Actions, with a run on a long branch name and jobs in three stages (no runner: it stays queued).
+  const long = "agents/builder-7/reverse-the-tide-table-for-spring";
+  git(yard, "checkout", "-q", "-b", long);
+  commit(yard, "Check the tides in three steps", {
+    ".github/workflows/tides.yml": [
+      "name: Tides",
+      "on: push",
+      "jobs:",
+      "  build: { runs-on: ubuntu-latest, steps: [{ run: echo build }] }",
+      "  test: { needs: build, runs-on: ubuntu-latest, steps: [{ run: echo test }] }",
+      "  publish: { needs: test, runs-on: ubuntu-latest, steps: [{ run: echo publish }] }",
+      "",
+    ].join("\n"),
+  });
+  git(yard, "push", "-q", "origin", long);
+  git(yard, "checkout", "-q", "main");
+  await step("the phone places", async () => {
+    let id = 0;
+    for (let i = 0; i < 60 && id === 0; i++) {
+      const r = await api<{ workflow_runs: { id: number }[] }>(
+        "GET",
+        "/api/v3/repos/mara/yard/actions/runs",
+        mara.token,
+      );
+      id = r.workflow_runs[0]?.id ?? 0;
+      if (id === 0) await new Promise((done) => setTimeout(done, 500));
+    }
+    check("a run started", id > 0, id);
+    const measured = async (p: Page): Promise<void> => {
+      const tops = await p
+        .locator(".lsheet-tabs li")
+        .evaluateAll((els) => [
+          ...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))),
+        ]);
+      console.log("status tabs' lines: " + JSON.stringify(tops));
+    };
+    await look("actions", "/mara/yard/actions", { act: measured });
+    await look(
+      "actions-branch",
+      `/mara/yard/actions?branch=${encodeURIComponent(long)}`,
+    );
+    await look("run", `/mara/yard/actions/runs/${String(id)}`, {
+      act: async (p) => {
+        console.log(
+          "the run's facts at: " +
+            JSON.stringify(
+              await p.locator(".sum > div").evaluateAll((els) =>
+                els.map((e) => {
+                  const r = e.getBoundingClientRect();
+                  return [
+                    Math.round(r.left),
+                    Math.round(r.top),
+                    e.textContent?.trim().slice(0, 24),
+                  ];
+                }),
+              ),
+            ),
+        );
+      },
+    });
+    await look("new", "/new", { widths: [390] });
+    await look("settings", "/mara/yard/settings", { widths: [390] });
+    await look("settings-profile", "/settings/profile", { widths: [390] });
+    await look("branches", "/mara/yard/branches", { widths: [390] });
+  });
   await look("card", F, { who: "reader" });
   await step("the card's counts open their commits", async () => {
     const c = await context("reader", 1440, "light");

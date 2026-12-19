@@ -44,6 +44,14 @@
 - **Recount.** Each parent counts its forks once more at its next wake, 100 a step, asking the
   directory which are live: forks deleted before the count existed stayed in it. The count a reader
   sees adds their own private forks, so it agrees with the list.
+  - **It's meant to be deleted.** What goes: `fork_count.recounted`, `recountBackfill`, `recountStep`,
+    the `forks/recount` message and the directory's `liveRepos`. What stays: the count, and the two
+    indexes a reader's own forks are counted through.
+  - **When:** once every repository on githost.ai that has forks has been through it. It runs when
+    the repository next wakes, and opening its page is enough. To tell: take each distinct parent in
+    the directory, open it, and check that a visitor's `forks_count` equals the directory's live
+    public forks of it. Not `recounted = 1` alone, which is set when the recount is queued, not
+    when it ends.
 - **Compare across forks.** A comparison's head may be `owner:branch` or `owner:repo:branch`, in the
   page, REST and the compare tool. Why it's built as it is:
   - The head is a branch, never a commit id: its tip is what the lending repository answers, so
