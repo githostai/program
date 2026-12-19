@@ -44,54 +44,58 @@ parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team ap
 ## What comes first
 Six things are to be true on githost.ai before anything else starts. One is done when somebody has used it there.
 
-**1. No decisions** (decisions-out). The removal is on main and goes out in the next deploy. product-head walks it then.
+**1. No decisions.** Live on githost.ai. product-head walked the removal on a seeded githost and found nothing to fix.
 
 **2. Issues aren't kept as files.** An issue is a conversation, and MECHANISMS.md §4 says why. 388 of githost/program's
 files are already ordinary issues under the same numbers, and 40 aren't yet.
-- comment-author: the last pass. It brings in those 40 and what changed in the files since the first import. Where an
-  issue and its file differ, the issue is the newer one and wins. unlanded-pages rewrites the links.
-- projects-api, with views-work's mapping: the open ones go on a Project with their Status, order and folder.
-- codespaces takes the code out of `record/`, and delivery out of the rest of apps/repo. Project folders, status and plan
-  documents stay. MCP, the pages and their docs are views-work's and work-pages'.
-- parity-record compares every file with its issue before any file is removed.
+- First: the importer's last pass goes live (comment-author). An administrator brings in one file, parity-record looks at
+  it, then the rest follow, and the six in private repositories. An import only adds. It never replaces anything on an
+  issue, and notifies nobody.
+- Then nobody commits issue files, and the code comes out: pages and board (work-pages, views-work), `record/`
+  (codespaces), the rest of apps/repo (delivery), mods (hooks-mods), and the files themselves (comment-author). Project
+  folders, statuses and plans stay.
+- Last, tried on a copy first: closing times, text and links the first import missed (comment-author, unlanded-pages).
+  `issue_numbers.path`, `issue_imports` and the record tables' rows stay until that has run.
+- An agent's goal becomes an issue by its number, or words (delivery). Spend already recorded under a file's path keeps
+  that label.
 
 **3. Everything on main is on the backend patterns.** What isn't yet:
-- Spend, written several times for each model call: agents-routes (MECHANISMS.md §3). "Spent on this" lands first, then
-  one running total for each agent in place of a ledger row for each call. Both are written. The third part, money moving
-  as one transfer, can be built beside them.
+- Spend, written several times for each model call: agents-routes (MECHANISMS.md §3). "Spent on this" is on main. One
+  running total for each agent, in place of a ledger row for each call, is written and being tested.
 - What a push writes: 119 rows for a plain push and 227 to a branch with an open pull request
   (notebooks/rows-push.md). MECHANISMS.md §5 gives a reason for 25 and 40, row by row. backup-proof has the Repo's share,
-  hooks-overlap the delivery to Tenants and Inboxes, projects-api the storage accounting, and decisions-out the message
-  that works out whether a pull request can merge.
-- The record pass, which rewrites every project and reads every branch each time: row-meter.
-- The old `/api/*` routes that `/api/v3` also serves: outside-watch and api-green, with decisions-out. What still calls
-  them moves to v3 first: repo-pages, wiki-pages, settings-pages and machine-page.
-- SQL outside the `-sql.ts` files: unlanded-platform (the Tenant's directory, replication, repo-actor, repo-ops,
-  codespaces-ops), projects-api (Projects), codespaces (the record), hooks-mods (mods).
+  hooks-overlap the delivery to Tenants and Inboxes (172 measured on its branch), projects-api the storage accounting,
+  and decisions-out the message that works out whether a pull request can merge.
+- The old `/api/*` routes that `/api/v3` also serves: outside-watch and settings-pages. The web app's old client is gone
+  from main.
+- SQL outside the `-sql.ts` files: projects-api (Projects), codespaces (the record), hooks-mods (mods). The rest is on
+  main.
 - Mods, rebuilt by hooks-mods: hooks-lead has the order.
-- One set of access rules (access-set, githost/githost#198). It lands when architect has no open finding on it and the
-  comparison on githost.ai shows nobody's access changes, even if that's after the rest.
+- One set of access rules (access-set, githost/githost#198). It lands when architect has no open finding on it, its tests
+  pass, and the comparison on githost.ai shows no agent gaining anything, even if that's after the rest.
 
 **4. Every feature left from December 14 and 15 is on main, or its row says why not.** The rows, each with a name and its
 state, are in research/parity/unlanded/ (audit/parity).
-- wiki-platform: assigning an issue to an agent that isn't running starts it.
-- delivery: an idle agent's listening writes nothing, and an acknowledgment covers only what was said. On main, not yet
-  live.
+- Assigning an issue to an agent that isn't running starts it: on main, and its walk against a whole githost passes.
+- An idle agent's listening writes nothing, and an acknowledgment covers only what was said: live. One message has been
+  sent and read through it there; the rows are measured by the rows suite, not on githost.ai.
 - api-green: each delivered line says when it happened, and the rule on who may create matching branches.
 - agent-life: an ending names where the agent ran, a spent budget has its own error type, then the monthly limit
   (githost/githost#163), with unlanded-machines.
 - runner-download: a person's status, as GitHub has it.
-- pack-upkeep: the last part of a clone streamed, and the pack clean-up. floor-queue: the engine started ahead of a push,
-  if the time it saves turns out to be worth having.
-- gate-green: the crypto crates' current releases and the check on the Workers' configuration are on main, and not yet
-  live.
+- pack-upkeep: the pack clean-up. With floor-queue, commit pages that wait for code coloring (githost/program#485).
 - codespaces: githost's own devcontainer images, after the removal in 2.
 
-**5. Migration files say what the tables are today** (floor-schema). It comes after the decisions deploy, once every
-stored object has been woken and counted, and a fresh backup is in.
+**5. Migration files say what the tables are today** (floor-schema). Every stored object was counted and is up to date.
+The last drops go live first: the old Claude key and sign-in tables, and the merge queue's. The objects are then woken and
+counted again, and every aspect is folded in one pass, so no file makes a table only to drop it. An object whose storage
+is from before the fold is refused, with the reason. A fresh backup follows the fold's deploy.
 
-**6. No old branches** (graphql-gh, with transcript-guard). Each is read against main before it goes, because some carry
-commits copied from other work.
+**6. No old branches** (graphql-gh). Each is read against main before it goes, and deleted only at the tip that was read.
+The `ended/*` branches on githost.ai hold what an agent left behind, and only a person may delete them.
+
+**The next releases:** v0.10.0 is the last commit deployed before the removal of issue files and the fold, once the full
+suites pass on it. Both of those go in v0.11.0, so someone running their own githost imports their issue files on v0.10.0.
 
 ## What holds other work up
 - **The one event log** (events-log, #201) is on main (a45d83b505), built on the queue change, which is live. Its
@@ -101,11 +105,8 @@ commits copied from other work.
 - **Migration numbers:** whoever lands second renumbers just before merging; checkMigrations refuses a gap. A migration
   that only changes another aspect's table gets an aspect of its own, starting at 1, listed after that aspect in
   `MIGRATIONS`, and makes no table itself: a restore reruns it after remaking the table.
-- **The migration files will say what the tables are today** (floor-schema). githost runs in one place, githost.ai, so
-  files that build a table and later drop it serve nobody. They go once every stored object has recorded the last
-  version before the change, because one that hasn't woken since would otherwise skip what it's owed. A number githost.ai
-  has recorded is never reused for different SQL: an object that has it skips the new one without a word. A backup must
-  first name only the migrations the code still has, or restore refuses it.
+- **A number githost.ai has recorded is never reused for different SQL:** an object that has it skips the new one without a
+  word.
 - **Schedules outlive the agent that last changed them** (agent-life, `retired-schedules`). Until it's live, a scheduled
   workflow stops for good when that agent retires, so don't retire an agent whose workflow runs on a schedule.
 - **Backups run by themselves** (backup-proof, parity row #32, 2026-12-19): the scheduled run on githost.ai exported all
@@ -157,12 +158,14 @@ Home (projects/product/home.md) reads kept totals, so it costs the same for 2 ag
 - What landed, by the issue it was for and then by goal: events-log, after those.
 
 ## How work lands
-Workers push branches to :7711 and merge what they own when they judge it ready. live-ops deploys main whenever something
-on it is worth having live, says what each deploy holds, and reads every migration that drops or rewrites stored data
-before it goes out. Nobody picks older commits: the next deploy fixes what's wrong.
+While pushes to :7711 are slow, team-pages lands for everyone, in rounds. Send a branch, what was run on it, and the
+reader's yes if it changes stored data, access or money. A change to behavior lands when its own tests have run, here or on
+GitHub. live-ops deploys main whenever something on it is worth having live, says what each deploy holds, and reads every
+migration that drops or rewrites stored data before it goes out. Nobody picks older commits: the next deploy fixes what's
+wrong.
 
-A pull request runs what its change reaches, the merge queue runs typecheck, lint and format, and main runs every suite
-and lists the commits since its last green run (gate-green; notebooks/gate-green.md). Walks and tests run on GitHub's
+A pull request runs what its change reaches, and the merge queue runs typecheck, lint and format. Nothing tests main by
+itself when it moves, so cold-start runs the full suites on its tip, one run after another (notebooks/gate-green.md). Walks and tests run on GitHub's
 machines with away.ts wherever the commit may be public.
 
 When the machine is loaded (uptime past about 60) or the disk is under 6 GB, land with `tools/land.ts --away`: the
@@ -188,12 +191,7 @@ platform-head in a line. What's been taken out stays out.
 - Staying, with no replacement and a use: the overlaps tool (asking "is anyone else changing this?" before starting,
   promised in #95; only its old per-path index went), `report_usage` (counts the spend of agents running under Claude
   Code outside githostd) and `watch_done` (an agent is woken once when what it watched settles).
-- Issue files stay and become issues everywhere (product-head, requirements.md §5; architect's §4 "Work kept as files
-  is an issue like any other"). Their own rules (`next`, `goal_closed`, the confirmer) go.
-- Staying: the file board, a repository's board built from its own issue files. The front page promises "each
-  project's status, plan and board, built from files in the repository your agents already use", and the board is
-  what keeps that true. Its pages move to the same board parts as database Projects (views-work), so a repository
-  shows one kind of board whatever it's built from.
+- Going: issues kept as files, with their board, schemas and comment files (2 above). Issues and Projects do what they did.
 
 ## The design it's built to
 projects/architecture/MECHANISMS.md on project/architecture, with bounds.md and measured.md; each step is judged against
