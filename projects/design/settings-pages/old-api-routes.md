@@ -6,6 +6,20 @@ December 19, read from main at 47a862840c; nothing run. Every old route with the
 **No settings, people or access page calls any of these.** The pages use the typed clients. What's left is
 the backup, seeds and tests.
 
+## Decided, December 19
+
+- **outside-watch** lets a site administrator into v3's organization routes first, so the backup can use them.
+  It has to hold for a scheduled backup too, whose caller has an id and no seal, and for nobody the old
+  routes refuse (a person on their own full credential, never an agent). This replaces the recommendation below.
+- Then scripts/backup.ts, instance-export.ts and tests/backup move together: settings-pages, unless
+  machine-page has started. The backup also has to fail when an organization that has owners lists no members.
+  A restore compares the slug v3 gives a team with the backup's, and stops if they differ.
+- **api-green** removes `PUT /api/repos/:repo/teams/:slug` once its two callers have moved, and the second
+  spelling of export, restore and imports with that spelling's callers.
+- **wiki-pages** has the suites and seeds, **repo-pages** the web app's old client and the tree link,
+  **machine-page** ActivityFeed and notify-stats.
+- `POST /api/orgs` in tests is open: outside-watch first read v3's as an administrator's.
+
 ## Same thing in v3: move the caller, then remove
 
 | Old | v3 | Callers |
