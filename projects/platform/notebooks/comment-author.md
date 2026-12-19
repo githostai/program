@@ -32,7 +32,7 @@ its file was on githost.ai's main and not on the program server's. Build such a 
 people write to. One file went first (#425) and parity-record compared everything with a snapshot
 taken before; then the rest. Every number was kept, nobody was notified, and nothing else moved.
 The other repositories with issue files are trials and copies, and weren't imported.
-Which file became which issue: projects/product/issue-files.tsv.
+Which file became which issue: projects/product/tools/issue-numbers.tsv.
 
 **A later call only adds.** Calling the import again on an imported file brings in what the issue
 lacks. The first design walked the issue's body on to the file's text and compared the front matter
