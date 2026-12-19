@@ -209,7 +209,7 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - *An ended session's page says who ended it, and where it was running* (agent-life).
 - *Start an agent on one of your computers by its name, not only its id* (agent-life).
 - *Convert to sub-issue* on a checklist line, and *a blocker in another repository shown as a link* (work-pages). Both are in the issues guide. For an entry once live and used.
-- *Delete a session's transcript for good,* from the end of the conversation on its page (runner-lead, githost#242). Hold the guide line and the entry until runner-lead says somebody has used it. Leave out the choice about transcripts from your own computer: it has no page yet.
+- *Delete a session's transcript for good,* from the end of the conversation on its page (runner-lead, githost#242). Hold the guide line and the entry until runner-lead says somebody has used it. own-transcripts has the guide's words on who can. The entry, in runner-lead's words: "You can delete your agent's transcript for good, from the end of the conversation on the session's page." Leave out the choice about transcripts from your own computer: it has no page yet.
 
 **Live at 1:38 PM Pacific (ca9194318a).**
 - The roadmap lines in the guides are live (opened signed out, by plain request).
