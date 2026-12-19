@@ -1074,15 +1074,19 @@ written for it, only when all of these hold (hooks-overlap found the cases):
   side remove something the other changed, or a folder the other added to? It errs toward yes, and so does running out of time.
   Both tips, because an answer is kept without being worked out again, so a mark made when it was would miss a later rename.
 - Its stored answer isn't "conflict" for a rebase and clean for a merge, since its files wouldn't show when that clears.
+- Every code owner it names was found. One nobody was found for is looked up again at the base's next move, so a team made later
+  is asked.
 
 Every other one is checked again. So is every pull request when the base was force-pushed, when a changed file is CODEOWNERS or
 a `.gitattributes`, or when the list of changed files was cut. The base keeps one mark, the tip its walk has covered, and a
 stored check counts when it was made at the base's tip, or when the walk has reached that tip and left it alone.
 
 A merge is always made by the engine against the real tip, so an answer that's wrong costs a refused merge and never a bad one.
-One is known to be possible: a branch that edits a file and then undoes it goes on saying it rebases cleanly after the base
-changes that file, because its row holds what it changes in all and not commit by commit.
-*(Next: decisions-out, asked. `main` checks every open pull request into the base.)* It assumes most pushes touch the files of
+Two are known to be possible, and a push to the pull request clears either. A branch that edits a file and then undoes it goes on
+saying it rebases cleanly after the base changes that file, because its row holds what it changes in all and not commit by
+commit. And when a team that owns code is deleted and another is made under its name, a kept answer still names the old one, so
+a required review can't be met.
+*(Being built: decisions-out, with hooks-overlap reading it. `main` checks every open pull request into the base.)* It assumes most pushes touch the files of
 few open pull requests, which isn't measured; a file everybody edits brings the whole cost back for that push.
 
 **Upkeep, as the design asks of it** (worked case: pack-upkeep, projects/platform/notebooks/pack-upkeep.md on
