@@ -217,3 +217,6 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - The two entries on issue files still showed. They go with the next deploy, at 43d2ad6899, which has the guides too.
 
 **A search that misled me:** `git grep -E` here finds nothing for a pattern with `\b`. It told me no page mentioned Deployments when one did. Leave `\b` out, or use `-w` or `-P`.
+
+**For the deploy after 43d2ad6899:**
+- *A branch rule can refuse to let anyone create a branch whose name it covers* (api-green). Rules already saved work as before. Hold until live and used.
