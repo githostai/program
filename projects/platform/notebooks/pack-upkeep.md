@@ -207,7 +207,7 @@ secret commit.
 Walks run well on GitHub's machines when this one is short of disk: put the script on a throwaway commit (`git commit-tree`
 on the commit to walk) and pass it to away.ts with `--ref`.
 
-## Step 2b: the roots log (2026-12-18, not landed yet; held, see below)
+## Step 2b: the roots log (2026-12-18; landed 2026-12-19 at 8adae03631, see the last section)
 
 Branch proposal/pack-upkeep/2. 2a stopped writing every root for every job; each job still read them all. 2b reads only
 what changed.
@@ -789,3 +789,44 @@ selfhost-lead read the part that chooses, compares, swaps and deletes, and agree
 only what a rewrite replaced. It and the fold of the migrations go out in separate deploys, each after a
 backup that verified itself, so a missing object could be traced to one of them. check-all.ts runs on every
 repository once after the first replacement and daily for the first seven days: live-ops keeps the dates.
+
+## Landed, and what's next (2026-12-19, late afternoon)
+
+**On githost main at 8adae03631**, the roots log and the week's keep together. Not live yet: it goes
+out alone, after a fresh backup selfhost-lead reads, then the fold in a deploy of its own. 601af0532a2
+is main just before it (with the issue-file removal), for anyone who needs main without it.
+
+**The rehearsal passed, on GitHub and on a small repository here.** On githost's own history,
+upgraded from the code live that morning: clean-up settled to one pack of 345 MB, a mirror clone
+passed fsck, 0 of 523 kept refs and pull request heads were missing. Then a commit clean-up had
+dropped was given a branch (a simulated loss). The check found it missing (`missing_total` 1;
+`complete` only means the walk finished). backup.md's by-hand steps listed the replaced pack again
+under a new key with `stray` 'unknown'. The check then found nothing missing, a mirror clone held the
+commit, and the clean-up after that kept it (the commit opened by id, 200).
+
+**The hour's rewrites (reclaim-cost.test.ts, now logged):** of 44 rewrites started in the simulated
+hour, 22 took effect and 22 were put off because a root moved during them. At most 5 were put off in
+a row, each start a minute or more after the last. So a rewrite does land at 148 pushes an hour,
+which is what lets architect's 2c (put a swap off only on a real conflict) wait.
+
+**packs/swap's rows** are declared as 21 written plus 3 for each pack the job may retire (its
+inputs, counted with countItems), up to MAX_HIDDEN_MERGE. The rows round measured 39 written, 18 of
+them a pack_garbage row per pack retired; that row is what deletes the pack after its keep, so it
+stays. The swap is off rows-over.json (4a706e0366d).
+
+**The engine making a missing index goes, in this order** (platform-head and architect agreed):
+1. Count the packs stored without an index: `tools/packs-without-index.ts` lists the packs bucket,
+   so it sees listed packs, kept ones and deleted repositories' that can still be restored. Every
+   path that stores a pack today fails without its index, so the only sources are packs from before
+   indexes and a pack listed by hand.
+2. Give those packs their index (download, `git index-pack`, upload the `.idx` beside it).
+3. backup.md's by-hand listing uploads the index too, and listing a pack whose index is missing is
+   refused where someone sees it. Today the listing is an INSERT in Data Studio, which nothing can
+   refuse: an admin route to list a kept pack again would be the place.
+4. Then take out the fill's indexing (main.rs, the fill; ranged.rs `opened`'s `without`).
+
+**After the deploy:** check-all.ts after the first replaced pack (agent-programs; the baseline at
+cadc50170bf was 77 whole, 12 empty, 0 lost), then daily for a week through an issue assigned to
+live-ops; kept bytes on githost/githost after a day and a week for architect. Then bound the
+whole-list check and measure again, and take out the older job shapes (packs-sql `older`,
+job-poll's `deadline`, reclaim.rs jobs without `visible`) once a deploy has been live a day.
