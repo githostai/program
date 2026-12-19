@@ -54,8 +54,8 @@ REMOTE_CONTROL_CREDENTIALS_JSON themselves. Zero rows isn't the test: a person's
 Revoking a held-back secret takes 10 s at most rather than §9's 60: within seconds is the promise, a cached answer costs
 no rows, and a miss reads at most 3.
 
-The old keys-door, keys-run, keys-store and keys-web branches are gone (2026-12-19): each was on main or not wanted, and
-research/parity/unlanded/ says which. The last tips are under `refs/archive/`.
+The old keys-door, keys-run, keys-store and keys-web branches are gone (2026-12-19): each was on main or not wanted.
+research/parity/ answers most of them; keys-run/3 and /4 and keys-store/25, /26 and /28 have no row there and are on main. The last tips are under `refs/archive/`.
 
 ## Parity rows (research/parity/ on audit/parity)
 
