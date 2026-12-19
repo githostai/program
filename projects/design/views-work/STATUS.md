@@ -51,12 +51,22 @@ components/projects/FileBoardView.astro) draws it with ViewBar and the three lay
 "repo: folder"), with "From the issue files in <repo> · schema.yaml · views.yaml" under it. A view slugged `board`
 ends in /board, which [...path]/board.astro claims first, so it hands those over. The old board stays until step 4.
 
+**The file board's writes** (a45c431e9f; lib/projects/file-board-write.ts): moving a card to a column, and setting
+Status, Start and Due (a table cell, a roadmap drag), each a commit by its author to the issue's file, and the page
+says which file. A lane move, an order within a column and every other op is refused in words, and what a file board
+doesn't hold yet (Add item, Archive, Delete, column menus, New field) isn't offered. A bar drags only where the issue
+has both dates; with one, it's a dot, dated from its own menu. After a write the page says, quietly, that it's
+reading the latest push.
+
 **Roadmap: New iteration field…** (8ddd5bcce4): the Date fields menu opens the Project's new-field page with Iteration
 chosen, and comes back to the roadmap.
 
 ## Written, not on main
 
-Nothing.
+Saving views to views.yaml (githost's local `feat/file-board-views`): the file learns `columns`, `slice`, `sums`,
+`start`, `target` and `markers`, and a tab goes after any other. A save changes only the keys the address changes.
+Found on the way: the route dropped `cardhide`, so saving a view that has it was always refused as changed by
+someone else; fixed in the same branch.
 
 ## Decided, and why
 
@@ -75,7 +85,8 @@ Nothing.
    P19 and P21 are partial for others' pieces. No rows left to send.
 2. The file board stays (lead; design-chief, 2026-12-19; notebooks/file-board.md): bring R2–R15 into the current
    design on the same board parts as database Projects, one kind of board whatever its source. No carry-over.
-   Steps 1 and 2 are on main (above). Step 3, the writes, each a commit by its author with the page saying so; then
+   Steps 1 and 2 and the first of step 3's writes are on main (above). Left in step 3: saving views, columns from
+   schema.yaml (R12), then order within a column and lane moves; then
    step 4, the switch-over and the old board's components gone, each R2–R15 row accounted for.
 
 ## Tools

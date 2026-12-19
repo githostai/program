@@ -3,7 +3,7 @@
 // githost with made-up people, says ok or FAIL per step, and prints its pictures (webp) as base64
 // lines, `SHOT <name> <part>`. Based on projects-api's walk of the Roadmap.
 //
-//   node tests/system/projects-walk.ts [roadmap] [onedate] [touch] [table] [board] [messy] [blocked] [pick] [addrepo] [order] [groups] [reader]
+//   node tests/system/projects-walk.ts [roadmap] [onedate] [touch] [table] [board] [messy] [blocked] [pick] [addrepo] [order] [groups] [fileboard] [reader]
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
@@ -675,6 +675,81 @@ try {
     await page.goto(`${BASE}${road}?group=${String(work.id)}&filter=${encodeURIComponent("Step for work 1")}`);
     const few = await page.locator(".rm-gname").count();
     check("a filter with few groups has no links to more", few > 0 && few <= 100 && (await page.locator(".pj-gpages").count()) === 0, few);
+  });
+
+  await section("fileboard", async () => {
+    // A repository that keeps its work as files: .githost/, a schema with a column look and a summed key,
+    // views.yaml with a board by assignee and a table, and four issue files, one in a project folder.
+    await api("POST", "/user/repos", { name: "tiles", auto_init: true, private: false });
+    const put = (path: string, text: string) =>
+      api("PUT", `/repos/rhea/tiles/contents/${path}`, { message: `Add ${path}`, content: Buffer.from(text).toString("base64") });
+    await put(".githost/config", "status: STATUS.md\n");
+    await put("issues/schema.yaml", "type: object\nx-githost:\n  columns:\n    doing: {color: yellow, description: Being worked on, limit: 2}\nproperties:\n  state:\n    enum: [todo, doing, done]\n  estimate:\n    type: number\n");
+    await put("issues/views.yaml", "views:\n  - name: Board\n    layout: board\n    group: assignee\n  - name: Everything\n    layout: table\n    fields: [status, assignees, due, estimate]\n    sort: -due\n");
+    const file = (state: string, who: string, est: number, due: string, title: string, start = "") =>
+      `---\nstate: ${state}\nassignees: [${who}]\nestimate: ${String(est)}\n${start === "" ? "" : `start: ${start}\n`}due: ${due}\n---\n# ${title}\n`;
+    await put("issues/warm-tiles.md", file("doing", "rhea", 3, "2027-01-10", "Warm the tile cache", "2027-01-04"));
+    await put("issues/retina.md", file("todo", "rhea", 5, "2027-01-20", "Draw tiles at 2x"));
+    await put("issues/vector.md", file("done", "ines", 2, "2026-12-01", "Switch to vector tiles"));
+    await put("issues/legend.md", file("todo", "ines", 1, "2027-02-01", "A legend for the layers"));
+    const at = "/rhea/tiles/projects/-/views/board";
+    for (let i = 0; i < 60; i++) {
+      await page.goto(BASE + at); await page.waitForLoadState("load");
+      if ((await page.locator(".pj-card").count()) >= 4 && !/latest push/.test(await page.locator("main").innerText())) break;
+      await page.waitForTimeout(500);
+    }
+    const cols = await page.locator(".pj-col-name").allInnerTexts();
+    check("the file board draws its schema's states as the board's columns, in order", same([...new Set(cols)].filter((c) => c !== "No Status"), ["todo", "doing", "done"]), cols);
+    const tabs = await page.locator(".vt-strip a").allInnerTexts();
+    check("its views.yaml views are the tabs", tabs.some((t) => t.includes("Board")) && tabs.some((t) => t.includes("Everything")), tabs);
+    const lanes = await page.locator(".pj-lane-h .pj-hn-name").allInnerTexts();
+    check("the board's group is its lanes, one per assignee", lanes.length >= 2, lanes);
+    check("the board is named by its repository", (await page.locator("h1").innerText()).trim() === "rhea/tiles", await page.locator("h1").innerText());
+    const from = await page.locator(".fb-from a").evaluateAll((as) => as.map((x) => [x.textContent?.trim(), (x as HTMLAnchorElement).href.replace(/^https?:\/\/[^/]+/, "")]));
+    check("it says it's from the repository's issue files, and links schema.yaml and views.yaml", same(from.map((f) => f[0]), ["rhea/tiles", "schema.yaml", "views.yaml"]) && from.slice(1).every((f) => (f[1] ?? "").includes("issues")), from);
+    await four("fileboard-board", at);
+    await page.locator(".vt-strip a").filter({ hasText: "Everything" }).first().click(); await page.waitForLoadState("load");
+    check("a tab is its view's address", new URL(page.url()).pathname === "/rhea/tiles/projects/-/views/everything", page.url());
+    const titles = await page.locator(".pj-t-text a").allInnerTexts();
+    check("the table sorts by due, latest first", titles[0]?.includes("A legend") === true, titles);
+    await four("fileboard-table", "/rhea/tiles/projects/-/views/everything");
+    await four("fileboard-roadmap", "/rhea/tiles/projects/-/views/everything?layout=roadmap");
+    // Writes: each a commit by its author to the issue's file, and the page says so.
+    await page.goto(BASE + at); await page.waitForLoadState("load");
+    check("a writer is told changes here are commits by them", /Changes here are commits to rhea\/tiles by you/.test(await page.locator(".fb-commits").innerText()), await page.locator("header.pj-head").innerText());
+    check("a file board offers no Add item, Archive or column menu", (await page.locator(".pj-add, .pj-archive-one, .pj-colmenu, [data-pj-op=archive]").count()) === 0, await page.locator(".pj-add, .pj-archive-one, [data-pj-op=archive]").count());
+    const card = page.locator(".pj-card").filter({ hasText: "A legend for the layers" }).first();
+    await card.locator(".pj-move-b").click();
+    await card.locator(".pj-move-menu button[name=to][value=doing]").click();
+    await page.getByText(/Moved to doing: a commit by you/).first().waitFor({ timeout: 20000 });
+    const said = await flash(page);
+    check("Move to a column is a commit by its author, and the page says so", said.some((t) => /Moved to doing: a commit by you to issues\/legend\.md/.test(t)), said);
+    const legend = Buffer.from((await api("GET", "/repos/rhea/tiles/contents/issues/legend.md")).content, "base64").toString();
+    check("the issue's file says its new state", /state: doing/.test(legend), legend);
+    const commit = (await api("GET", "/repos/rhea/tiles/commits?path=issues/legend.md"))[0];
+    check("the commit is the writer's", commit?.commit?.author?.name === "rhea" || commit?.author?.login === "rhea", commit?.commit?.author);
+    await four("fileboard-written", page.url().replace(BASE, ""));
+    // A table cell (Due) and a roadmap drag: the same write, through their own page code.
+    const fileOf = async (name: string) => Buffer.from((await api("GET", `/repos/rhea/tiles/contents/issues/${name}`)).content, "base64").toString();
+    await page.goto(BASE + "/rhea/tiles/projects/-/views/everything"); await page.waitForLoadState("load");
+    const due = page.locator(".pj-row").filter({ hasText: "Draw tiles at 2x" }).first().getByLabel(/^Due of/i);
+    await due.fill("2027-01-25"); await due.press("Tab");
+    await page.getByText(/a commit by you to issues\/retina\.md/).first().waitFor({ timeout: 20000 });
+    check("a table cell's Due is a commit by its author to the issue's file", /due: 2027-01-25/.test(await fileOf("retina.md")), await flash(page));
+    await page.goto(BASE + "/rhea/tiles/projects/-/views/everything?layout=roadmap"); await page.waitForLoadState("load");
+    const warm = page.locator('[data-bar][data-title="Warm the tile cache"]').first();
+    await warm.scrollIntoViewIfNeeded();
+    const dpx = Number(await page.locator("[data-rm]").getAttribute("data-px"));
+    const wb = (await warm.boundingBox())!;
+    await page.mouse.move(wb.x + wb.width / 2, wb.y + wb.height / 2); await page.mouse.down();
+    await page.mouse.move(wb.x + wb.width / 2 + 6, wb.y + wb.height / 2); await page.mouse.move(wb.x + wb.width / 2 + 3 * dpx, wb.y + wb.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await page.getByText(/a commit by you to issues\/warm-tiles\.md/).first().waitFor({ timeout: 20000 }).catch(() => {});
+    const warmFile = await fileOf("warm-tiles.md");
+    check("a roadmap drag moves its dates 3 days, a commit by its author", /start: 2027-01-07\ndue: 2027-01-13/.test(warmFile), [warmFile, await flash(page)]);
+    await four("fileboard-dragged", "/rhea/tiles/projects/-/views/everything?layout=roadmap");
+    const missing = await page.goto(BASE + "/rhea/tiles/projects/-/views/nowhere");
+    check("a view the file doesn't have is not found", missing?.status() === 404, missing?.status());
   });
 
   await section("reader", async () => {
