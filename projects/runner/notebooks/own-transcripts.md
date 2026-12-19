@@ -12,10 +12,13 @@ a run on a person's machine sleeping once nothing has listened for five minutes,
 (`tests/system/machine-quiet.test.ts` walks it); a message shown whole on the session page; and a goal's and a
 brief's words quoted as their writers'.
 
-**Written, waiting for checks on GitHub:**
-1. **#242**, `feat/242-transcript-choice-delete`. access-set and transcript-guard have approved it.
-2. **Spend on its own run**, `fix/plugin-spend-own-run`. hooks-lead has approved it. See the last part of "One agent,
-   two windows".
+**Also on main, waiting for a deploy (December 19):**
+1. **#242**, in 1ebfd01a5a. Read whole by runner-lead; access-set and transcript-guard approved it.
+2. **Spend on its own run**, 48d86606b85. See the last part of "One agent, two windows".
+
+**Next:** once #242 is live, ask whether githost.ai has `SessionMachine` rows with no `askedId`. Fill them once with the
+agent's owner, who is the person asked today, then drop `on.askedId ?? agent.ownerId` in transcript-ops.ts. #315 waits
+until after the release steps.
 
 **Not shown yet:** a person choosing on a real page (#241), and a real session's transcript on githost.ai.
 
@@ -420,7 +423,7 @@ hooks-lead reviews it):
 - Coming back: begin the run again in `follow()`, before deliveries are fetched, and forget the
   cached session. With githost slow or down, the prompt goes through without deliveries.
 
-**Spend on the wrong run, fixed and waiting to land** (`fix/plugin-spend-own-run`, the plugin only;
+**Spend on the wrong run, fixed on main, 48d86606b85** (the plugin only;
 hooks-lead reviewed it). The plugin reported usage under the id the `session` tool gave, and that tool
 answers with the agent's live run whichever window asks, so an older window's spend landed on the
 newer run. The agent's total was right. With main's plugin, a test puts every turn on the other
