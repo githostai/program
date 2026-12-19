@@ -23,6 +23,9 @@ administrator, and never because a repository is public. A refusal reads like a 
   transcript, a message, a brief or a goal. It takes about 9 minutes on GitHub.
 - **The wiki page** is on githost's wiki as "Who reads an agent's transcript", from
   `projects/platform/wiki/Who-Reads-An-Agents-Transcript.md`.
+- **A connector token found in a push or a transcript** ends its connection: `revokeLeaked`
+  looks a hash up among connector access and refresh tokens and ends the grant, with the notice. Live
+  check after deploy needs a person's own connected app.
 - **Next:** a person reads sessions from their own computer (#242, own-transcripts; reviewed); drop the
   unused link columns.
 
