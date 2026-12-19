@@ -113,6 +113,7 @@ traced, so it's not put down to this change.
 | renewal | Done (main 0e28990426, githost/githost#233). The old session isn't ended before githostd has answered. A renewal refused or never answered puts the old one back as it was: running, or asleep and not woken. A renewal of an unanswered renewal is refused | the walk on GitHub (run 50463652234): refused, the old one still running 10 s later; unanswered, then answered |
 | idle-truth | Done. A turn's end is read as one, and the idle timeout counts from it; reports go on change, with a keepalive of 240 s | this walk |
 | rc-awake | Done in code: githostd obeys the timeout a job carries, and every job for an agent under Remote Control carries 0 (codespaces' ef431ac124, main 138f0ffa59). Not yet checked with the real Claude app on githost.ai | codespaces' joint walk, with a fake: up after 150 s under Remote Control, gone after 25 s without |
+| computer stopped in mid-turn | Done (main fc21723d656): the agent sleeps as `machine-stopped`, is woken, and carries on | this walk, run 50486116817; more than 5 minutes off, server tests only |
 | machine report | Read on githost main at 000235baa3 (codespaces', githost/githost#471): RunnerQueue reads githostd's `machine` (state, since, idle timeout) and tells the Account on a change only. githostd-edge checked it against what githostd means. Once a machine is Shutdown or Failed, a late report from the old githostd is ignored until githost asks the container up, or the container asks for work. Known edge: a take sent just before a kill and handled after it shows a gone machine as Starting until its next start | codespaces' own tests; not walked by githostd-edge |
 
 **Walked again with the save fix and owed-answers** (run 50438007159): all 6 checks, and all 14 of
@@ -140,6 +141,10 @@ checks. The session whose limit reset had passed was woken 59 s after it slept, 
 | a wake, its turn ended on a limit, asleep | 58 | 664 | 147 |
 | a renewal refused: the old one goes on | 26 | 559 | 154 |
 | a renewal answered: old ended, new running | 64 | 909 | 172 |
+
+**Walked with the computer stopped in the middle of a turn** (run 50486116817, 2026-12-19): all 8 checks. The stop, the
+report of it and the wake took 68 invocations, 1,050 rows read and 218 written. Off for more than 5 minutes, when githost
+has already taken the machine for lost, is covered by the server's tests and hasn't been used for real.
 
 ### What a person sees under Remote Control (githost/githost#238)
 
@@ -264,28 +269,33 @@ and nothing has listened since) is delivery's, on main as its own change. The re
    session. On main, a computer whose Claude Code has become too old loses a working session to a renewal. The walk has a
    check for that refusal. A renewal never answered at all takes 20 min for githost to give up on, so only the
    runner-queue test covers it. Still to trace: RunnerQueue `/report` writing 13 rows in a renewal where it wrote 4.
-3. **Carry on after a restart.** After a computer restarts in mid-turn, githostd reports the agent as plainly asleep, so
-   nobody sees it was cut off and nothing wakes it (runner-download's trial, tools/service-trial; a simulated restart).
-   Containers have the rest: boot/cut-ops.ts wakes a cut session, says how it stopped, and leaves it asleep with the
-   reason on the third cut in a row (a row ends when the session sleeps by itself or ran 30 min). githostd's `cut` then
-   tells the agent to check its work before it carries on. Plan, not built:
-   - githostd, starting on a computer, marks a session `cut` when its record says running, its processes are gone, and
-     a turn was under way. Then it says so in its report, under a cause from agent-life's table (`cut-off` proposed).
-   - The queue's `cutOff` drops its container-only check and goes by what githostd says. Containers too: today a resting
-     agent is woken, since it goes by `running`.
-   - To check: that a stop, a spent budget and a closed goal each win over the wake.
-   - To find out: why a bare wake in the trial answered `running` and did nothing for 40 s. A guess from the code: Claude
-     Code resumed without a word waits, and githostd speaks only when it knows about the cut.
-
-4. `fix/claude-daemon-own-folder`: the fix from proposal/runner-cloud/daemon-lock, unchanged, with runner-cloud/next's
-   `helper` named in the error. Goes ahead of the renewal. Passed on Linux before its last rebase; to run again.
+3. **Carry on after a restart.** On main at fc21723d656. githostd, starting on a computer, finds a session its record calls
+   running whose processes are gone, and reads the conversation's end for whether a turn was under way. If one was, it
+   reports the sleep under the cause `machine-stopped`, and githost wakes the agent, told to check its work first. The
+   third time in a row it stays asleep and says so.
+   - Open: why a bare wake in the trial (tools/service-trial) answered `running` and did nothing for 40 s. A guess from
+     the code: Claude Code resumed without a word waits, and githostd speaks only when it knows about the cut.
+4. The daemon's own folder, with `helper` named in its error: on main at fc21723d656.
 5. `feat/machine-door-digest` is machine-page's now.
-
-6. `wakes_at` comes out of githostd: auth's `waitOf` now takes a reset already past as a minute from now (c075ab9452 on
-   main), one rule on one clock.
+6. `wakes_at` is out of githostd, on main at fc21723d656: auth's `waitOf` takes a reset already past as a minute from now,
+   one rule on one clock.
 7. After the renewal: a session whose process died by itself says so (`harness-failed`), where today it's a plain sleep.
    Under Remote Control nothing would wake it, so githost is to wake it once (agent-life). To find out first: whether a
    person ending the session from the app looks the same, since a wake would undo that.
+
+8. **A mistyped model** (`fix/unknown-model`, not on main yet). An agent started on a model that doesn't exist went to
+   sleep saying only that the model refused its last turn. Now a cause of its own, `no-model`, names it: "There's no model
+   named X that it can use."
+   - X is what the agent was started on, never Claude Code's error text, which is transcript. packages/lib's failed-turn
+     lets that sentence through only where X reads as a model's name.
+   - It goes by a 404 on the turn. The API answers the same for a model the account can't use, so the words cover both.
+   - Assumed until the container test (cold-start's, tests/runner/container/run.ts) has passed: that Claude Code records
+     the 404 as `apiErrorStatus`.
+9. **Code only an older githostd needed** (`fix/older-githostd-cut`, on top of 8): reading a limit or a cause out of Claude
+   Code's raw words, in RunnerQueue and failed-turn. It must not land until today's githostd is live on githost.ai and no
+   machine from before that deploy is running. Kept on purpose: the list of sentences that may pass, because a runner is a
+   program on somebody's computer and its words reach people who can't read the transcript; and the count of waits in a row.
+   githostd's own `model` and `effort` settings stay until it's counted how many live sessions have neither.
 
 ## Carrying the branches over a history rewrite
 
