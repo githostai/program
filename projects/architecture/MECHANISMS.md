@@ -1132,6 +1132,10 @@ So a push is held to **28 W, or 43 with an open pull request, plus 9 where the p
   both, so a push it hadn't heard is added by the next facts. The Repo's own total wouldn't do: it can count a push the
   old owner never charged. A Tenant without the repository ignores its facts. Once the new owner's row is made, the Repo
   sends its facts again if its total has moved since, so the last push before a transfer doesn't wait for another.
+- **One push is one entry in the feed** (product-head). It names the pull requests its branch is in (the first 3, and how many
+  more) and carries whom they involve, in place of a second entry saying the pull request was updated. That entry stays where
+  no push here says it: a pull request from a fork, or one whose base alone moved. Webhooks, notifications, mods and the pull
+  request's own timeline hear both, as they do now. *(Next: hooks-overlap, after the removals.)*
 - **An index earns its place by a page that reads it.** The orders by owner on the Tenant's repositories repeat the
   Tenant's own orders once no agent owns a repository. Nothing can give an agent one now, so they go when a count on githost.ai
   shows none is left from before (2 W a push).
