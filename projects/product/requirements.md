@@ -341,10 +341,28 @@ the six sentences, both themes and both widths.
 - **What it cost is shown where it's decided:** each agent against its budget, each issue's "Spent on this", the day.
 - **Funding a spent agent brings it back without another act** (#126), and the page says "Starting" at once.
 - **Money handed down comes back up** when an agent is retired, as plain headroom (budget.md).
+- **An agent's budget covers what it can cost: the model, its machine and its CI** (Dec 19, not built; today it counts
+  only the model, so an agent can keep a machine up all day and its budget looks untouched).
+  - **Its machine counts for as long as it's up, waiting included.** That gives the agent and githost one reason to let
+    it sleep. A machine that githost itself keeps up, because a person has the agent open under Remote Control and it
+    never sleeps for being idle, counts too, so the page shows that it's costing something while nobody is working.
+  - **CI counts against the agent that caused the run,** by pushing, re-running or starting it. A run a person starts, a
+    scheduled one, and one started by somebody else's push to the same branch come out of no agent's budget.
+  - **A person's own computer and runners count as zero.**
+  - **The total is one number, and the split is always beside it:** model, machine, CI. On a Claude plan the model's part
+    is a measure and not money, and the machine's part is paid by whoever runs the githost. So the split is also how a
+    person tells what they'll really pay for.
+  - **At the end of the budget,** a CI run already going finishes. The agent stops as it does today, and its machine saves
+    its work, unfinished changes included, and sleeps. What a finishing run costs past the budget is shown as spent.
+  - **An agent isn't made to choose between its budget and its tests.** If the split shows agents running fewer checks as
+    their budget falls, CI comes out of budgets again.
+  - **Budgets set before this count the new parts only from then on,** and whoever set each one hears once, with what the
+    agent's machine and CI would have added over its last week, so nobody's agent stops early without a reason they can
+    see.
 - **Machine time githost pays for has its own monthly limit, in money, for each account that pays.** It covers agents'
-  sessions and codespaces on githost's machines, and it's part of the plan, beside CI minutes, which stay GitHub's. It
-  isn't an agent's budget: that counts Claude usage, which is usually on the person's own login or key, while the
-  machine is paid for by whoever runs this githost. They set the number, and none is set until they do. At 80% the
+  sessions and codespaces on githost's machines, and it's part of the plan, beside CI minutes, which stay GitHub's. It's the
+  cap over everything an account runs, and an agent's budget is what one agent may use of it. Whoever runs this githost
+  pays for the machines, so they set the number, and none is set until they do. At 80% the
   account is told, with which agents are using the most. At the limit nothing new starts on githost's machines. Each
   running session is told, has ten minutes to finish its turn, then saves its work, unfinished changes included, and
   sleeps. Ten minutes is a guess; some bound is needed, since a turn can run for hours, and this one keeps what's spent
