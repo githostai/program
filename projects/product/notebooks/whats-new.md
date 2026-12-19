@@ -227,3 +227,4 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **Assigning an issue, the entry:** parity-audit and wiki-platform are content for it to go out. Still held until a real agent has started this way on githost.ai; so far only a stand-in has.
 
 **On main, not live yet:** an agent's conversation on its session's page shows bold, lists, tables, code and links as they were meant, and "Its latest words" opens right at them (agent-page, c2fddab4f3). Seen on seeded pages only. The docs need no change. If it gets a mention, it's in "See what your agents are doing".
+- *Attach files to a release from its page* (design-chief, githost#313, c943bd4d90): "Attach files to a release from its page, replace them or remove them: drag them in or choose them, up to 2 GB each." Hold until live and used.
