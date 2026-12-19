@@ -664,3 +664,11 @@ row-meter, on GitHub at b4463f338e and not live: a plain push writes 81 rows whe
 **It still reads 26 rows, and stays that way** (architect: about 5,300 rows an hour for an agent pushing 9 times, of 50,000). If it ever matters, from reading the code: the account's three largest repositories are looked up with their names on every push, for a refusal that rarely happens; the answer's `warnings` has no reader; and three tables are pruned though a push below 80% adds to none.
 
 **The bytes counted on githost.ai aren't confirmed yet.** A push went through at 2:28 PM. live-ops reads `heard` for repositories 23 and 24 from the first backup since: above 0 means the new path works. Still 0 after a push the new version took means it's broken.
+
+### Handed over, and what I still hold (December 19, 3:20 PM Pacific)
+
+- **Projects' code for older data is project-tools' to remove** (parentTitle, draft, linkedPulls, reviewers, iterations over 98 days, and the burn-up's `states_after`). The burn-up is finished everywhere when `SELECT count(*) FROM project WHERE states_after IS NOT NULL` is 0 on each Project. Not checked: whether a restored backup or a new Project ever sets `states_after`.
+- **open_fields' 'filling' and 'clearing' stay.** They look like the same kind of code, but every new field and removed option goes through them.
+- **Undo reopening an issue** and **what agents spent on a Project's issues** are project-tools' too. The second is a design only, built once the six are done.
+- **The refusals about issue files are gone from Projects.** The removal on main (64f1f534d0) took them; I looked for more and found none.
+- **Mine, each waiting on something:** opening githost/3 as a board and counting its first draw (the deploy with f9bbea483ca); whether pushed bytes are counted (a backup since cfa28abc0c); dropping the folder column and `folder_projects` (views-work's change live, then a backup checked for rows).
