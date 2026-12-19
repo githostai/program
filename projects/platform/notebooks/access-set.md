@@ -290,3 +290,20 @@ Also on main this stretch:
 - The org-agents "outlast" test expected a token-opened web session to make a token and an agent; agent-life's refusal of both landed apart from it. The test now expects 403 for both.
 - t4 keeps ≥38 refused account events on legacy agent accounts (seqs 6, 8, 9), "authority: replay by hand". None replayed until a site admin lists their type and why (GET /api/v3/admin/accounts/githost/refused); asked platform-head.
 - Goal-sentence fix (ac95d1946a) live in 2a867dc970. agents-routes checked it there as themselves (200, goal null; 401 signed out); no githost-held goal has an issue yet, so the issue cases rest on page.test.ts. Not walked by me on githost.ai: it needs a colleague who can't read the goal's issue.
+
+## access-1 on today's main, and its conversion timed (2026-12-19)
+
+- The second pass is running on githost.ai (live-ops reads its place in the sign-in database): 4,191 pairs, none differing, t4 answering this time. t4 is 405 agents (162 active) and 73 repositories; the pass asks about retired agents too, at 75 pairs a minute, so it ends in about five hours. My "7 to 10 minutes" came from the first pass, where t4 never answered.
+- feat/access-set is merged with main and pushed. The comparison goes in it (route, cron step, purpose, tests; `d1-signin/0006` drops its table), since the old rule it reads goes too. Auth's scheduled run is 3 calls again.
+- An agent's row in Members keeps naming a team above its role, now for any agent: teams reach none.
+- GET /reach/users already answers from what an agent was given; a test now holds it for an organization's agent with no "all of" row (the list's plat-mainfix/49).
+- The conversion (access-set/0001) runs whole when a Tenant first wakes on the new code, so its time matters. `tools/time-access-conversion.ts`, real migrations and triggers, in memory, machine load about 70:
+
+  | agents | repositories | a grant names | agents deep | time | access rows after |
+  |---|---|---|---|---|---|
+  | 405 | 73 | all | 3 | 1.0 s | 7,391 |
+  | 405 | 73 | 40 | 5 | 4.4 s | 16,200 |
+  | 1,000 | 200 | 100 | 4 | 26.6 s | 100,000 |
+
+  t4's size is well inside a Durable Object's default 30 s of CPU. Not measured: the same on workerd with storage on disk. An organization of 1,000 agents with long lists would be near the limit; none exists.
+- claims: main already knows `madeSignedIn` and `opened` (plat-fetch/known-keys-1); what was missing is the test that a key a parser reads is always known. Landing as fix/known-claim-keys.
