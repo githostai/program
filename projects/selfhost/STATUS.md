@@ -45,8 +45,9 @@ Every selfhost entry in research/parity/unlanded has a name and a state. Two are
   way back is Cloudflare's 30 days, one object at a time. A test fails on any Tenant or Project table nobody has sorted.
   The tables of Account, Inbox, Keys, Network, RunnerQueue and Session aren't sorted yet.
 - **Before mid-March 2027:** the event log's older segments in R2, which a backup doesn't carry.
-- **On its way to main (backup-proof):** the read-back's right byte count (only the total was wrong), and taking out what reads
-  older backup formats. The seven backups whose lists have no checksums expire by mid-January; their own version reads them.
+- **On main, live with the next deploy:** the read-back's right byte count (only the total was wrong), and the code that read
+  older backup formats is gone. The seven backups whose lists have no checksums expire by mid-January; their own version
+  reads them.
 
 ## Restore
 - Nothing downloads a backup to restore it. A Container beside the instance reads it and writes it back (restore-plan.md,
