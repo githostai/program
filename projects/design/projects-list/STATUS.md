@@ -3,7 +3,7 @@
 *2026-12-19.* On githost main: the lists of database Projects (`/orgs/<org>/projects`, `/users/<user>/projects`, the repository's
 Projects tab), unlinking, reading a public Project signed out, the archive, deleting an item, a board column's menu, a table heading's
 menu with links to a field's settings, linked pull requests and reviewers, and the archive for signed-out visitors. Reviewers who only
-commented, and templates in New project, are being merged.
+commented, and templates in New project. Next: the Deployments pages.
 
 ## Where it stands
 
@@ -18,8 +18,8 @@ commented, and templates in New project, are being merged.
 | Linked pull requests and Reviewers (githost/program#105) | on main (b5e9e2d7bb) | Walked; issue closed. Migrations issues/0022 (an index) and project-items/0005 (one facts message per item) |
 | Field settings and Delete field from a heading; an empty select keeps its dot's room; docs for both menus | on main (840991f7b6) | Web-checked |
 | The archive for signed-out visitors, and the "⋯" menu for them (no Make a copy) | on main (1941fef929) | Web-checked |
-| Reviewers who only commented ("Commented", as GitHub's field has them) | `fix/reviewers-commented` | Its own checks pass. Waiting on main's web red (upload/file.ts never requested), told to repo-actions and gate-green |
-| Templates in New project, `is:template` (P27) | `feat/project-templates-2` | Its web checks and gate pass. Lands after the reviewers fix |
+| Reviewers who only commented ("Commented", as GitHub's field has them) | on main (dbd70eb3d6) | Domain-tested |
+| Templates in New project, `is:template` (P27) | on main (a6667c5599) | Web-checked; landed through land.ts all green |
 | The Deployments pages | not started | The API is on main. Source: the web half of `feat/deployments-whole-commit-id` |
 
 **The walk** is `tests/ui/projects-lists-walk.ts` on the branch `walk/projects-tip`, which isn't for merging. It starts its own githost and
