@@ -1224,7 +1224,23 @@ the rows it needs and what each is for, worked out from the code and the stateme
 So a push is held to **28 W, or 45 with an open pull request, plus 9 where the pusher's home is elsewhere**. Where other work
 changes the same files, the `overlaps` check run at the new head adds 15 (its row and orders, its event and what the event sets
 off): it's how an API client and an agent whose branch was there first hear of it. A push that overlaps nothing writes none, unless
-a branch rule requires the check by name. *(On githost main 2dc1cb19c9; not measured live yet.)* Five things get a push there:
+a branch rule requires the check by name. *(On githost main 2dc1cb19c9.)*
+
+**Measured, on a GitHub machine with every cut that was live on 2026-12-19** (row-meter, b4463f338e; "many" is beside 144 other branches
+and 48 open pull requests; the last column adds the pusher's home):
+
+| A whole push | R / W before | R / W now | Now, beside many | Held to |
+|---|---|---|---|---|
+| Plain | 489 / 116 | 438 / 81 | 1,276 / 105 | 135 / 37 |
+| To an open pull request | 805 / 234 | 564 / 112 | 1,064 / 124 | 215 / 54 |
+| To a base 48 pull requests share, 3 of them on its files | | | 10,958 / 465 | 510 / 58 |
+
+The reads come to about 590 once the two branches being built land (the overlaps sweep's, and the listing of refs). That's about 5,300
+an hour at 9 pushes, so they stop there. The pusher's role is asked twice, 25 R each, and stays so: the first answer sets the paths
+the push is held to, and the second catches a role taken away while it uploaded. The writes are still about twice what they should be, and
+the commit's own 35 are the next to look at.
+
+Five things get a push there:
 - **What follows a push is one queued message, not nine.** It runs its steps in order, a step with nothing to do costs nothing,
   and one that fails, or that no longer fits in the alarm, is queued by itself.
 - **Nothing is written for what isn't there:** no dispatch row when no workflow asks for the event, no closing row when the
@@ -2014,7 +2030,7 @@ largest part, so it's the first place to look. The `overlaps` check run is the s
 open pull request can write one, which is few of this program's, since most of its work lands without one. For a team that works through
 pull requests and is as crowded as this one, it would be most pushes: 91% of 249 here, in two busy hours, changed a file that
 another open branch also changed, counted by branch (row-meter). It stays: a check belongs to one commit, so leaving it off a new
-head would keep a branch rule that requires it waiting. Today a push writes 227 before upkeep, about 2,000 an hour by itself.
+head would keep a branch rule that requires it waiting. Today a push to an open pull request writes 112 before upkeep, about 1,000 an hour by itself.
 
 Reads, at ceilings: page and API reads (600 × 50) are most of it; model calls, pushes with fan-out, fetches, messages,
 deliveries and tool reads add about 6,000. Under 40,000. Listening reads nothing while the socket hibernates.
