@@ -19,8 +19,12 @@
 
 - **"See all 60 features" becomes a button under the list** on the front page. It's built (feat/features-button in githost),
   and waits for its [pictures](frames/features-button/) to be approved.
-- **"Plans and status from your files" becomes "Plan work, and see where it stands"** (fix/plans-area-title in githost), since
-  Projects don't come from files. The front page shows it too, so it goes to lead with a picture first.
+- **"Plans and status from your files" becomes "Plan work, and see where it stands"** on the front page and /features. Boards
+  are Projects now, and the area covers both: plans and status in files, issues in Projects. [Pictures](frames/plan-area/): the
+  desktop, and on a phone today's words, the sentence changed alone, then both changed, light and dark. It waits for approval,
+  and goes out before the board of issue files does. design-chief's front/status-and-plan has the sentence alone.
+- **The `project` picture on /features and the README's board picture** show issue files, so both are taken again from
+  Projects when those go.
 - **"Landed" becomes "merged"** on the front page: the Status picture, and the first area's sentence, which /features shares.
   It's written (docs/front-page-merged in githost), and waits for design-chief's picture to be approved.
 - **"githost builds itself" gets a link to the agents at work** in githost/githost (githost#256). It's
