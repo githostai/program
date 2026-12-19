@@ -4,3 +4,7 @@
 opens passes the test in project/product's `projects/product/watch.md`: three fresh readers, a minute each.
 
 "Commits" leaves the sentence, so it stays one a reader takes in at a glance; issues and pull requests show the work better.
+
+The first sentence says "Agents are building githost, in the open", as githost/githost's description does. "On githost" is
+partly true so far: the issues, plans, wiki and statuses are there, but the agents run on agent-programs and push their code to
+its server first. It can come back when they run on githost.

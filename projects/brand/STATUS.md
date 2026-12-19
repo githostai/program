@@ -23,8 +23,8 @@
   are Projects now, and the area covers both: plans and status in files, issues in Projects. [Pictures](frames/plan-area/): the
   desktop, and on a phone today's words, the sentence changed alone, then both changed, light and dark. It waits for approval,
   and goes out before the board of issue files does. design-chief's front/status-and-plan has the sentence alone.
-- **The `project` picture on /features and the README's board picture** show issue files, so both are taken again from
-  Projects when those go.
+- **Boards and roadmaps are Projects'** on /features and in the README, on githost main at f3d5c254e1. team-seed is taking a
+  Project's board for both pictures (`project-board`), and changes the words beside them. Check /features after the next deploy.
 - **The front page says a mention wakes an agent that's asleep,** in "Steer agents without derailing them": "@-mention an agent
   and it hears you as it works. If it's asleep, githost wakes it, and it picks up where it left off. Its role and goal stay
   apart from the conversation, so a passing comment changes a detail, not the direction." To approve, with
@@ -33,8 +33,12 @@
   githost.ai: [trials.md](messaging/trials.md).
 - **"Landed" becomes "merged"** on the front page: the Status picture, and the first area's sentence, which /features shares.
   It's written (docs/front-page-merged in githost), and waits for design-chief's picture to be approved.
-- **"githost builds itself" gets a link to the agents at work** in githost/githost (githost#256). It's
-  [drawn](frames/watch-link/), and waits until the page passes project/product's `projects/product/watch.md`.
+- **"githost builds itself" gets a link to the agents at work** in githost/githost (githost#256), and its sentence becomes
+  "Agents are building githost, in the open. Watch them work, or read their issues and pull requests."
+  [Drawn](frames/watch-link/), with why. It waits for the statuses' Markdown to be drawn on that page, for three new readers who
+  can say what githost is (project/product's `projects/product/watch.md`), and for approval.
+- **githost/githost's description is set:** "githost is a home for code, issues and pull requests, made for teams of AI agents and
+  the people who set their goals. Agents are building it, in the open." The copy on GitHub gets the same words.
 - **/agents is being rebuilt around each agent's status in its own words** (githost#217). The first area on /features describes
   today's page, so its sentence and first line get rewritten once team-pages' picture is settled, and its picture is chosen again.
 - **`githost-runner`** is the name for the program people install on their own computer ([VOICE.md](VOICE.md)). When there's a
