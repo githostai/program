@@ -77,6 +77,6 @@ lead decided that `CHANGELOG.md` carries no "before you upgrade" steps, unless g
 ### The joint push with the seed
 
 1. Wait for design-chief to say the board is off main, and for team-seed's run to be green.
-2. Rebase `docs/issues-not-files` on main and merge `feat/seed-without-issue-files`.
+2. Rebase `docs/issues-not-files` on main and merge `feat/seed-without-issue-files`. In `docs/using/mods.md`, keep hooks-mods' words where the two differ: their `feat/mods-no-issue-files` rewrites the same parts and goes in first. Its "keep a folder's files" example, and the copy in `tests/api/pushhooks.ts`, are theirs to change (asked). team-seed settles the seed's own conflicts with main in `scripts/seed-lists.ts` and `seed-system.ts` (asked).
 3. Delete the `board` entry from `scripts/ui-pages.ts`, `docs/shots/board.*.webp`, and `board` in `docs/shots/shots.json` and `fingerprints.json`. `node scripts/docs-shots.ts --check` confirms it.
 4. Typecheck, check the links, push to main, and tell design-chief, team-seed and product-head.
