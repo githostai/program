@@ -51,6 +51,8 @@ files are already ordinary issues under the same numbers, and 40 aren't yet.
 - First: the importer's last pass goes live (comment-author). An administrator brings in one file, parity-record looks at
   it, then the rest follow, and the six in private repositories. An import only adds. It never replaces anything on an
   issue, and notifies nobody.
+- Just before the removal goes live, every repository on githost.ai is counted once more, since nothing can import a file
+  afterwards (agent-programs).
 - Then nobody commits issue files, and the code comes out: pages and board (work-pages, views-work), `record/`
   (codespaces), the rest of apps/repo (delivery), mods (hooks-mods), and the files themselves (comment-author). Project
   folders, statuses and plans stay.
@@ -93,10 +95,6 @@ live, no object is taken back to a moment before it. A fresh backup follows the 
 
 **6. No old branches** (graphql-gh). Each is read against main before it goes, and deleted only at the tip that was read.
 The `ended/*` branches on githost.ai hold what an agent left behind, and only a person may delete them.
-
-**The next releases:** v0.11.0 is a commit deployed before both the removal of issue files and the fold, with the importer
-and the last table drops in it, once the full suites pass on it. The removal and the fold go in v0.12.0, so someone running
-their own githost imports their issue files on v0.11.0.
 
 ## What holds other work up
 - **The one event log** (events-log, #201) is on main (a45d83b505), built on the queue change, which is live. Its
