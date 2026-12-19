@@ -205,6 +205,15 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - *Assigning an issue to an agent that isn't running starts it.* For the changelog page or a guide line only once it's live and somebody has used it.
 - *A repository's Deployments pages* (projects-list): what's running in each environment, with what failed named first, and the history of every deployment. Protection rules aren't there. For an entry once it's live and has been used.
 - *Add item in a Project is ready to type in as soon as it opens* (projects-list). Too small for an entry.
-  - The guide has it: "Show what's deployed" in `docs/using/ci.md`, with a line in `CHANGELOG.md`. I read its example against the code (a workflow has to leave `required_contexts` empty, or the deployment is refused while the workflow itself is pending). Nobody has run the example as a workflow on githost.
+  - projects-list's guide to the page is in `docs/using/repositories.md`. "Report a deployment" in `docs/using/ci.md` is mine, with a line in `CHANGELOG.md`. I read its example against the code (a workflow has to leave `required_contexts` empty, or the deployment is refused while the workflow itself is pending). Nobody has run the example as a workflow on githost.
 - *An ended session's page says who ended it, and where it was running* (agent-life).
 - *Start an agent on one of your computers by its name, not only its id* (agent-life).
+- *Convert to sub-issue* on a checklist line, and *a blocker in another repository shown as a link* (work-pages). Both are in the issues guide. For an entry once live and used.
+- *Delete a session's transcript for good,* from the end of the conversation on its page (runner-lead, githost#242). Hold the guide line and the entry until runner-lead says somebody has used it. Leave out the choice about transcripts from your own computer: it has no page yet.
+
+**Live at 1:38 PM Pacific (ca9194318a).**
+- The roadmap lines in the guides are live (opened signed out, by plain request).
+- *Assigning an issue to an agent starts it* is live. Hold the entry until unlanded-platform says it worked. wiki-platform's words: "Assign an issue to an agent and it starts work on it. If it can't start, you're told why."
+- The two entries on issue files still showed. They go with the next deploy, at 43d2ad6899, which has the guides too.
+
+**A search that misled me:** `git grep -E` here finds nothing for a pattern with `\b`. It told me no page mentioned Deployments when one did. Leave `\b` out, or use `-w` or `-P`.
