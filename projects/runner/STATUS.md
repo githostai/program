@@ -43,8 +43,9 @@ serve:system); runner uses it rather than building another.
 It lands before anything new. Every row, with its name and state, is in research/parity/unlanded/ on audit/parity
 (machines.md and the per-commit changes-*.md); that list is the one to keep true. Still to land, in order:
 
-- **own-runner:** git in a sandboxed session on Linux reaches its credential helper (`proposal/runner-cloud/sandbox-helper`);
-  then githost knows when a person's computer connects or is gone (`runner/own-online`, reviewed, not walked); then where
+- **own-runner:** githost knows when a person's computer connects or is gone (`feat/computer-online`, read; its walk is in GitHub's
+  line). auth's half has to be live before the queue's half sends, since a deploy puts repo up first and the old auth drops a
+  message it doesn't know. Then where
   each agent runs (`runner/own-1`): on my computer, on githost, or on githost when my computer is off or full. Someone with a
   joined computer gets the first, since the others spend money; agents that exist already stay where they are
   (requirements.md §7 on project/product).
