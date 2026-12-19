@@ -36,7 +36,7 @@ The last repairs run from the deploy of 64f1f534d0e, which still has them.
 | the old record tables | dropped after the repairs are checked; a second person reads the drop | codespaces |
 | statuses: `tenant/status/*`, the web's `status-refs.ts` and `spoke-words.ts`, `docs/api/statuses.md` | by the links call | unlanded-pages |
 | spend: `spend.ts`, `spend-ops.ts`, the web's `spent.ts` and `IssueSpent.astro`, `docs/api/v3.md` | 5 entries | unlanded-pages, agents-routes |
-| goals: auth's `goal.ts`, `session.ts`, `usage-goal-ops.ts`, `budget-messages.ts`; `runner-queue.ts`, `ingest-ops.ts`, the web's `goal.ts`, githostd's `runner.rs` | 4 ended sessions | delivery, agents-routes |
+| goals: auth's `goal.ts`, `session.ts`, `usage-goal-ops.ts`, `budget-messages.ts`; `runner-queue.ts`, `ingest-ops.ts`, the web's `goal.ts`, githostd's `runner.rs` | 4 ended sessions | delivery; agents-routes reads it |
 | notifications: `packages/github-shapes` and `packages/rest` `notifications.ts`, `reach.ts`; then the web's `lib/inbox` and `NoticeRow.astro`, and the plugin's `register.ts` | being counted | unlanded-pages, then home-feed and delivery |
 | pages: `conversations-model.ts`, `record.ts`, `board-order.ts`, `said-to.ts`, `packages/lib/src/record-page.ts` | none | codespaces |
 
