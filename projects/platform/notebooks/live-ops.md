@@ -20,6 +20,22 @@
 - **apps/repo/test/recorded-migrations.json** must list every Repo migration on main. A landing that adds one
   without it turns main's test red; add what's live there when nobody else has.
 
+## The second instance, for the restore proof (#300)
+
+Not started. It waits for #300 on main. selfhost-lead, restore-proof and outside-watch set these conditions:
+
+- **Its own host and prefix,** deployed from my checkout at #300's main, the whole output kept in a file for
+  outside-watch. Tell outside-watch when it starts.
+- **`RUNNER_GATEWAY` is its own host, never githost.ai.** R2 bindings aren't read-only, so this setting is the only
+  thing that decides whose folder a backup made there writes to.
+- **Its backup schedule is off,** and nobody starts a backup there by hand.
+- **The restore:** I make the one `POST /api/admin/restore` call as the administrator who claimed the instance, with
+  host `githost.ai` and dir `backups/20261219T152510Z-2a867dc970b3`, and read `GET /api/admin/restore` for progress.
+  restore-proof gets its own account there to read with, never an administrator's token.
+- **Teardown leaves the `githost-backups` bucket alone:** it's one bucket for the account, and githost.ai's backups
+  are in it. Engine is redeployed without its binding to api first, then the Workers go with
+  `--delete-with-references`. If a step fails, leave it as it stands and send outside-watch the output.
+
 ## Decisions, and why
 
 - **A whole deploy of main, not gh-auth alone.** The same commit had auth's
