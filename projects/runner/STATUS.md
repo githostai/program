@@ -45,7 +45,9 @@ It lands before anything new. Every row, with its name and state, is in research
 
 - **own-runner:** git in a sandboxed session on Linux reaches its credential helper (`proposal/runner-cloud/sandbox-helper`);
   then githost knows when a person's computer connects or is gone (`runner/own-online`, reviewed, not walked); then where
-  each agent runs: its owner's computer, the cloud, or the first and then the second (`runner/own-1`).
+  each agent runs (`runner/own-1`): on my computer, on githost, or on githost when my computer is off or full. Someone with a
+  joined computer gets the first, since the others spend money; agents that exist already stay where they are
+  (requirements.md §7 on project/product).
 - **githostd-edge:** Claude Code's daemon is looked for only in githostd's own folder, and the "socket path too long" error
   names the right setting (`fix/claude-daemon-own-folder`).
 - **cold-start:** the timed walk of waking an agent with a large clone, on codespaces' container stand-in once that's on main.
@@ -79,7 +81,9 @@ cold-start is landing it: it matters wherever containers share a host's kernel, 
   ends the first run while its window may still be working: its page says it ended, a message goes to whichever window asks
   first, and the first one's listening can keep a dead second one "running". No transcript is lost. From reading the code,
   not yet walked. The plan is one live run, told truthfully: the older window hears the agent moved, stops taking its
-  messages and says so, with a way back. Whether an agent may work in two places at once is product-head's question.
+  messages and says so once, and typing in it brings the agent back. An agent works in one place at a time
+  (requirements.md §7). To check first: whether the plugin can tell a person's typing from a prompt another plugin, a loop
+  or a schedule submits. The older run ends with a cause of its own, `moved` (agent-life).
 - **A session whose process dies** says so on its agent's page, with a way to start it (githostd-edge, agent-life).
 - **An agent outside the sandbox on a person's own computer,** by that person's choice at that computer's terminal. Designed,
   not built; the next version goes to access-set first. Its commands still run in the sandbox unless it asks, which guards
