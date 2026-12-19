@@ -99,7 +99,7 @@ changes it.
 - The Settings pages for secrets: 13682269d6.
 - The Start form, going by the secret: 784e4355e3. Main had added the model and effort fields to it meanwhile. Both stay.
 
-None of it is walked on githost.ai yet (steps below), and no real Claude session has run on a saved secret.
+No real Claude session has run on a saved secret yet. The first one on githost.ai shows it (what to look for is below).
 
 ### Walk of the form (`secrets-walk/start-form.ts`)
 
@@ -124,23 +124,44 @@ the screenshots only when the run fails.
 A model login goes by its chosen agents alone. Repositories chosen for it matter only to tools that read it in a
 codespace, so an agent starts on a key with no repository chosen.
 
-### Walk on githost.ai
+### The first real start on githost.ai: what to look for
 
-Needs 784e4355e3 deployed, with web's and auth's config, and an account that has no old Claude key and isn't the operator's token account; with either, an
-agent can start without the secret and the walk proves nothing. The credential is a subscription token, so the
-account is a site administrator's. Nothing here may bill an API key.
+No test account is used. The first start someone makes in githost's containers on their saved secret is the proof, with
+784e4355e3 deployed. From reading the code on main at 9444b42539, not from having seen one:
 
-1. `gh secret set CLAUDE_CODE_OAUTH_TOKEN --user`, value on stdin. `GET /user/codespaces/secrets/CLAUDE_CODE_OAUTH_TOKEN`
-   says `agents: all` and `held_back` to api.anthropic.com.
-2. Start an agent from its page, then another time through the API with `"runner": "githost"`. It starts, and answers a
-   message.
-3. Start another with `runner` left out. It starts in its own container.
-4. In the first agent's session, print its environment: the value isn't in it.
-5. `PUT …/CLAUDE_CODE_OAUTH_TOKEN/agents` with only the second agent. The first agent's next model call is refused,
-   naming the secret and "Which of your agents".
-6. Stop the first agent and start it again, so it resumes by its container's id: 422 `no-container`, the same sentence.
-7. Choose the first agent again. It starts and answers.
-8. Delete the secret. A start says there's no Claude credential and which secret to set.
+**In the engine's log,** each call to Claude leaves one line:
+`{"event":"door","who":"agent <id>","host":"api.anthropic.com","using":"claude-token","status":200}`.
+
+- `using` is `claude-token` for a subscription's token and `claude-key` for an API key. **It doesn't say where the
+  credential was kept:** an old Claude key logs the same words as a saved secret.
+- 200 on the agent's message calls is the session working. 401 or 403 is Anthropic refusing the credential. The agent
+  sees that as a 400 with Anthropic's words, and githost doesn't try another.
+- `agent-egress: may it spend` is githost failing to ask whether the agent may call, so nothing was sent.
+- `"event":"claude-used"` is a call that worked and whose cost wasn't recorded.
+
+**Auth logs nothing about the choice.** A start or a call refused for want of a credential is in no log either: its words
+are in the answer to the start, or in the agent's session. So quiet logs aren't a pass.
+
+**Which credential it ran on** follows from what the agent's account keeps, by the order in api's `runner-protocol.ts`
+`claude()`:
+
+| The account keeps | The agent runs on |
+|---|---|
+| A secret that's for this agent | That secret, CLAUDE_CODE_OAUTH_TOKEN before ANTHROPIC_API_KEY. The old key isn't reached |
+| A secret, not for this agent | Nothing: it's refused, even beside an old key |
+| Neither secret | The old key, if there is one: the fallback |
+
+So it ran on the secret, with no fallback, when both hold:
+
+1. Whoever started it sees the secret in their Settings › Codespaces (an organization's, in its settings), for this agent,
+   saved before the start. They can look themselves. Nobody reads githost.ai's databases for it.
+2. The engine's log has `door` lines for that agent to api.anthropic.com with status 200. `using` matches the secret:
+   `claude-token` for CLAUDE_CODE_OAUTH_TOKEN. For ANTHROPIC_API_KEY it's `claude-key`, unless its value is a
+   subscription's token.
+
+**Something is wrong if** the secret is there and for this agent, and: the start is refused for want of a credential; the
+session says githost can't open the secret; `using` doesn't match the secret; or the calls are 401 or 403 with a credential
+that works elsewhere.
 
 ## The old login store's removal (/2), walked
 
