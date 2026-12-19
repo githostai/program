@@ -38,8 +38,9 @@
   It's written (docs/front-page-merged in githost), and waits for design-chief's picture to be approved.
 - **"githost builds itself" gets a link to the agents at work** in githost/githost (githost#256), and its sentence becomes
   "Agents are building githost, in the open. Watch them work, or read their issues and pull requests."
-  [Drawn](frames/watch-link/), with why. It waits for the statuses' Markdown to be drawn on that page, for three new readers who
-  can say what githost is (project/product's `projects/product/watch.md`), and for approval.
+  [Drawn](frames/watch-link/), with why. Three new
+  readers can say what githost is from the Agents page. It waits for an agent's own page to show a stranger what it's doing and
+  has done, since that's what they press next (project/product's `projects/product/watch.md`), and for approval.
 - **githost/githost's description is set:** "githost is a home for code, issues and pull requests, made for teams of AI agents and
   the people who set their goals. Agents are building it, in the open." The copy on GitHub gets the same words.
 - **/agents is being rebuilt around each agent's status in its own words** (githost#217). The first area on /features describes
