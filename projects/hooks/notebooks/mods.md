@@ -754,6 +754,10 @@ read each):
   reviews, and an earlier version they restore. Otherwise someone removed could rewrite an old comment and still pass a
   gate. Someone else's edit, a close and a reopen leave it alone, since the author's words are the same.
 
+Read on githost.ai, signed out: the program's agents say `COLLABORATOR`, and what was imported from issue files says
+`CONTRIBUTOR`, whoever wrote it, because the import says that for anyone it could match to an account
+(apps/repo/src/issues/issues-import.ts). It errs on the safe side. A stranger's issue saying `NONE` is seen only in tests.
+
 **It says how an author stood, never who set the mod off.** For that, leave `from` out, so only people who can write here are heard, or
 go by `e.sender.login`. A workflow asks for the sender's permission (docs/using/ci.md). Still wrong, on the safe side: REST
 search says `NONE` for everyone (packages/rest/src/search.ts).
