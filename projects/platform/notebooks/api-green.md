@@ -270,8 +270,12 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   first. protection.test.ts does, and shows an ordinary change refused before running it.
 - sqlite3 on the command line tried the SQL on a bare table: right answers, and no triggers. Trying a
   migration means the real schema.
-- On main at d86f712a81. The touched tests ran just before the last merge with main, not after it. Not yet used
-  on githost.ai: changing a rule takes an administrator, so platform-head is asked for one.
+- On main at d86f712a81, live in cfa28abc0c, and used there by hooks-lead in githost/hooks-try (2026-12-19): all six
+  steps as expected, and a rule saved before the deploy came through the migration. The steps are in
+  research/parity/repo.md, "Branch protection by API". To test such a rule as an administrator, set
+  `enforce_admins`: without it an administrator skips the rule.
+- What only a reader of the real output caught: the refusal said "creating it is not allowed", with no name and
+  nothing to do, and deleting a branch at main's own commit warned about kept commits. Both get new words.
 - `reviews` null means no pull request is asked for; no `reviews` key means the migrated rule, which asks for one.
 - Export, restore and imports answer at `/api/repos/:owner/:repo/…` only (15181a7e0a). The scheduled backup's
   list (instance-export.ts) allows one spelling, and its image bakes in scripts/backup.ts: the two must
