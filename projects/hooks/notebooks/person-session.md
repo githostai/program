@@ -52,6 +52,21 @@ Lessons from the landing: a test that passes because its thread was dropped prov
 checks that the line it expects comes. away.ts's log holds only the last 150 lines; run the failing file locally
 to see which test.
 
+## In a real person's session (2026-12-19)
+
+agent-programs, Claude Code 2.1.353, a local githost at 43d2ad6899 with the demo story, signed in as its person. Not on
+githost.ai. The line came in about 10 s, Claude passed the words on with the next, unrelated prompt, and all stayed
+unread. Three faults:
+
+- **The person's question was answered last.** The words beside the prompt asked for that ("first in your answer"), to be
+  sure nothing was dropped. Wrong trade: the session is the person's, and their agents are guests in it. Now: what they
+  asked, in the form they asked, then one short line for each item at the end. Unchecked: that Claude never drops them now.
+- **"And 4 others wrote to you"** counted an assignment and unread items as writers. Now only writers are named; the rest
+  are "N other things from your agents".
+- **"⚠ githost: githost: …".** `$.ui.status` takes only text, and Claude Code adds the sign and the name. The line is now
+  the plugin's own dim `AbovePrompt` row, which gives way to a survey. Not yet seen drawn. An older Claude Code without
+  that row shows no line; the words still come.
+
 ## First design
 
 - **The line in every open session, the words in one.** Each session is told what's waiting (who, and what about) and

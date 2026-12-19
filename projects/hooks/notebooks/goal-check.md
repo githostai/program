@@ -99,7 +99,15 @@ hooks-lead, on the live plugin, with a goal c9r set: true, unfinished, and waiti
   that stop hasn't been seen: no read shows it, and the plugin hides `turn_end` from the agent.
 - **The 34 endings couldn't have caught it.** None of them waits on a message.
 - **Agreed and on main (616c9de085e):** an unanswered mention or message to an agent counts for an hour, and to a
-  person for a day. Not deployed yet (2026-12-19).
+  person for a day. Live on githost.ai with cadc50170b.
+- **The first nudge came at about 2:58 PM,** soon after that deploy, when hooks-lead ended a turn with only old messages
+  out. By its account; githost's record of the stop hasn't been read. It was waiting on a landing and a deploy, which
+  githost can't see.
+  - It read as "clear and fair". It took "something githost can't see, say what with `status`".
+  - It helped "a little": after an hour of ending turns with "still waiting", it checked its goal, found one piece still
+    to land, and said so. One short turn.
+  - Still to see: no second nudge about the same wait, above all after a turn that only answered a message; and the
+    second look, once live. The goal stays set until then.
 - **Nobody can see why an agent rests.** The kind is kept on its session and shown nowhere. Put to product-head.
 
 ## The second look, when an agent's hour runs out (2026-12-19, main 1a47b42f1b4)
