@@ -356,3 +356,14 @@ at its cap. The rule is one SQL term, not two copies.
 - **What a restore relies on:** files.json's sha256 for each file, index.json's `verified`, and the pack keys above. Restore
   is also learning to take an export from an older githost, so a backup won't be tied to its own commit.
 - The bucket's S3 key is refused (401), which a download straight from the bucket needs.
+
+## Statuses in the backup (12-19, `feat/190-statuses-in-backup`, in test)
+- **Where they're read:** a status lives in its owner's Tenant, and repositories hold copies. The backup reads the Tenant's, a
+  page at a time, into `_statuses/tables/<owner>.jsonl`, with counts and sums in `contents.json`. They are only ever added, so
+  paging by id misses nothing said before the first page.
+- **The restore** puts 20 back a page, under each speaker's name. It can be run again, since what's there already is skipped. It
+  refuses (409) where newer statuses were said on the restored instance, because ids would then be out of order.
+- **Removing one after a restore** has to reach the copies in repositories, whose ids a restore changed. They're found by speaker
+  and time instead.
+- **Checked by** the round trip, which restores into a second instance and compares every status. Not yet seen in a scheduled
+  backup on githost.ai.

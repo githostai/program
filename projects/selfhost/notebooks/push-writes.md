@@ -90,8 +90,12 @@ date, on purpose:
 - a merge base can move with no file changed;
 - a branch past the 100 most recently pushed keeps its row until it's pushed.
 
-A merge's files aren't known to the repository, so a merge still walks everything. One engine call (`base-moved`, old tip and
-new) will answer that.
+A merge made on githost doesn't come with its files. So the step that follows it asks the engine once, with the old tip and the
+new (`base-moved`), which files moved. A test holds that to one engine call with 3 branches open and with 30. An engine that
+doesn't know the question, or a move with more than 3,000 files, falls back to the whole walk.
+
+Run on GitHub with 500 branches open, a push to main that touched one branch's file measured one branch, for 9 rows read and 2
+written, and walked none.
 
 **The list of refs (`perf/push-ref-list`).** The object keeps its refs in memory: read once a wake, then one row per ref moved. It
 rests on `applyCommands` being the only writer of `refs`, which a search of the source confirms. A write never changes the copy;
@@ -102,8 +106,26 @@ A push is also no longer told of `refs/pull/<n>/head`. There's one for every pul
 history, and a push can't write them. GitHub hides them from a push too. The cost: pushing commits that only a pull request's
 head holds sends them again.
 
+## The groups, measured
+With a push's steps grouped (on main at 0e6f05d287), a push of one commit reads 324 rows and writes 63, where main just before
+it read 438 and wrote 81. Both were measured in the tests' own runtime, not on githost.ai.
+
+| | read | written |
+|---|---|---|
+| one commit | 324 | 63 |
+| one commit, beside 144 branches and 48 open pull requests | 1,276 | 105 |
+| to an open pull request | 564 | 112 |
+| the same, beside the many | 1,064 | 124 |
+| to the base of the 48 | 10,958 | 465 |
+
+Of the 1,276, `overlaps/sweep` is 439 and `git/refs` 248, which are the two changes above. Neither is in these figures.
+
+## One index fewer on refs
+`refs_target`, on `COALESCE(peeled, oid)`, costs a row a push. Its three readers (`branchesAt`, `wasTip`, `isTip`) can use
+`refs_oid` and `refs_peeled` when the test is written `peeled = ? OR (peeled IS NULL AND oid = ?)`. SQLite's plans, on the
+table as the migrations make it: each is a seek of both indexes, and none reads the table through. Not built; it's a migration.
+
 ## Not decided
 Each needs a table changed, so floor-schema and pack-upkeep hear first:
 - `ref_log`'s AUTOINCREMENT: a row a push for a counter, on a table whose rows are never deleted. Its old and new tips stay.
-- `refs` has an index on the object id and one on the peeled id; one index on `COALESCE(peeled, oid)` might serve both readers.
 - `receives` without a rowid.
