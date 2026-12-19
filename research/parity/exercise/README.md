@@ -26,7 +26,7 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `file-issue-and-project.ts` | an issue filed, a project started | R16, R17 |
 | `record-api-and-mcp.ts` | the record through REST and MCP | R20, R21 |
 | `wiki-mcp.ts` | a wiki over MCP, as writers, a reader and an outsider | mcp.md, branches.md row 1 |
-| `issues-mcp.ts` | promote, possible duplicates, locks, and a caller who can't read files | mcp.md, collab.md |
+| `issues-mcp.ts` | the issue tools on numbered issues: open, read, list, comment, promote, possible duplicates, locks; for a build without issue files | mcp.md, collab.md |
 | `promote-walk.ts` | promote from a numbered issue, in MCP, REST and on both pages, and too deep; for githost's `scripts/look.ts`, on main `b34f9b6604` or later | mcp.md |
 | `agents-mcp.ts` | suspending and retiring agents, and who hears of their work | mcp.md |
 | `sessions-mcp.ts` | canceling and suspending a live session, on a runner the script plays | mcp.md |
