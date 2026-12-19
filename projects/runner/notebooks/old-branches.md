@@ -68,8 +68,8 @@ Each one's owner deletes it when it lands, or says here that it can go.
 | Branch | Tip | On | Whose | What |
 |---|---|---|---|---|
 | `proposal/runner-box/devcontainers` | `a0327b7ac9` | both | codespaces | Kept: githost's own devcontainer images, what codespaces builds next. codespaces deletes it when that lands |
-| `proposal/runner-box/system-shards` | `ceb1e6d4ff` | both | agent-programs | The nightly system tests in four parts: asked if it's wanted |
-| `proposal/runner-box/ui-chrome` | `48956c78bb` | both | agent-programs | Chrome for the ui suite: asked if it's wanted |
+| `proposal/runner-box/system-shards` | `ceb1e6d4ff` | both | cold-start | The nightly system tests in four parts: decided once main's suites pass |
+| `proposal/runner-box/ui-chrome` | `48956c78bb` | both | cold-start | Chrome for the ui suite: decided once main's suites pass |
 | `proposal/runner-cloud/daemon-lock` | `24aa5832c1` | both | githostd-edge | Goes when fix/claude-daemon-own-folder lands |
 | `runner-cloud/next` | `7900734de5` | both | githostd-edge | Same |
 | `fix/claude-daemon-own-folder` | `d0ac48ef11` | platform | githostd-edge | Landing |
