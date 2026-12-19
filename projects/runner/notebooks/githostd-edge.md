@@ -302,6 +302,13 @@ and nothing has listened since) is delivery's, on main as its own change. The re
    - So a migration in auth first writes what that session runs on today, Opus 5.5 at medium, from `default`, on every live
      session with none. A session still `starting` gets its own when its start is prepared, so it's left alone.
 
+10. **Code for old saved folders** (projects/platform/notebooks/code-for-old-data.md). Two pieces, both waiting for the upload
+   times of the saved manifests, which every save replaces:
+   - `remember` removing Claude Code's process records after a restore. Saves have left them out since 6e1b4177e5c.
+   - `clones.rs` putting back the history of clones saved without it (from 56408e18b26 until 166d9004805 turned it off).
+     `unfinished`, `UNTRUSTED` and `PROTOCOLS` in that file are used today and stay. A clone a wake couldn't make whole keeps
+     its `githost-wake-again` mark through newer saves, so dates alone don't settle this one.
+
 ## Carrying the branches over a history rewrite
 
 Each branch's own commits start after its base on main: `runner/githostd-edge-1` and `runner/owed-answers` after
