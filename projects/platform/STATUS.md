@@ -51,8 +51,10 @@ parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team ap
   `MIGRATIONS`, and makes no table itself: a restore reruns it after remaking the table.
 - **Schedules outlive the agent that last changed them** (agent-life, `retired-schedules`). Until it's live, a scheduled
   workflow stops for good when that agent retires, so don't retire an agent whose workflow runs on a schedule.
-- **Projects and statuses aren't in any backup yet** (backup-proof). First comes a test that fails on a table nobody has
-  listed as backed up or left out.
+- **Backups run by themselves** (backup-proof, parity row #32, 2026-12-19): the scheduled run on githost.ai exported all
+  89 repositories and 4 Projects in under 15 minutes, and read every file back against its checksum. Statuses aren't in
+  a backup yet, and no whole githost.ai backup has been restored onto another instance (restore-proof,
+  githost/githost#300).
 - **Clean-up of stored code** (pack-upkeep, #210): the roots log passed its walk on githost's own history (clean mirror
   fsck). It lands after architect's two changes (the hidden-only allowance; put-back that holds whatever the deploy
   order) and selfhost-lead's read, with its new engine image. A replacement waits a day and the old pack is kept a week.
