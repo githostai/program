@@ -8,17 +8,23 @@ the backup, seeds and tests.
 
 ## Decided, December 19
 
-- **outside-watch** lets a site administrator into v3's organization routes first, so the backup can use them.
-  It has to hold for a scheduled backup too, whose caller has an id and no seal, and for nobody the old
-  routes refuse (a person on their own full credential, never an agent). This replaces the recommendation below.
-- Then scripts/backup.ts, instance-export.ts and tests/backup move together: settings-pages, unless
-  machine-page has started. The backup also has to fail when an organization that has owners lists no members.
-  A restore compares the slug v3 gives a team with the backup's, and stops if they differ.
+- **What backup and restore need goes under `/api/admin/orgs`, and v3's access doesn't change** (platform-head,
+  after the empty member list below). outside-watch wrote the routes on feat/admin-org-restore: members and
+  teams with their roles, making an organization with no owner, a team with the slug it had, and a team's role
+  on a repository. An earlier decision the same day, letting administrators into v3's routes, is dropped.
+- scripts/backup.ts moves on refactor/backup-admin-orgs, which lands after those routes. The two checks planned
+  for v3 (no members, a changed slug) aren't needed: these routes refuse a caller rather than answer with an
+  empty list, and take the slug. One gap was asked about: an unknown `?after=` answers an empty page, which the
+  backup takes for the end.
+- tests/backup's calls as an organization's owner move to v3 on refactor/backup-tests-v3. Its snapshot read
+  several routes that no longer exist and recorded the refusals, which compared as equal on both sides. Its
+  organization reads now fail the test when they're refused.
 - **api-green** removes `PUT /api/repos/:repo/teams/:slug` once its two callers have moved, and the second
   spelling of export, restore and imports with that spelling's callers.
 - **wiki-pages** has the suites and seeds, **repo-pages** the web app's old client and the tree link,
   **machine-page** ActivityFeed and notify-stats.
-- `POST /api/orgs` in tests is open: outside-watch first read v3's as an administrator's.
+- `POST /api/v3/admin/organizations` is for any signed-in person, so `POST /api/orgs` goes too once nothing
+  calls it (outside-watch). wiki-pages has moved the suites' calls.
 
 ## Same thing in v3: move the caller, then remove
 

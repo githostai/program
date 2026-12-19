@@ -29,6 +29,14 @@ In flight, both committed and neither on main:
   without why; it's corrected, and not run since. The last commit is only in settings-pages' `audit` clone.
   Once merged, tell unlanded-gateway (parity-audit's branches.md row 29).
 
+Also written, and none of it run yet (all waiting in GitHub's line):
+- **refactor/backup-tests-v3** and **refactor/backup-admin-orgs**: the backup's part of the old /api routes
+  (old-api-routes.md says what was decided). The second lands after outside-watch's feat/admin-org-restore. Its
+  `postOrg` needs `why: "restored"` once fix/org-made-not-restored is on main.
+- **feat/access-pages-words**: page words that ship with access-set's next deploy. access-set has read it and
+  merges it into feat/access-set. Its pictures come from scripts/walk-agent-access.ts, on a branch in
+  settings-pages' `walk` clone.
+
 Making or renaming a team adds no audit entry, on purpose: the log records who can reach what, and neither
 changes that. Deleting a team is recorded, as the access it takes away.
 
