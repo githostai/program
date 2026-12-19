@@ -221,3 +221,7 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **For the deploy after 43d2ad6899:**
 - *A branch rule can refuse to let anyone create a branch whose name it covers* (api-green). Rules already saved work as before. Hold until live and used.
 - *A repository's public Agents page* (machine-page, aa861d7241): the six newest agents first, then "Done today" with closed issues as well as merged pull requests, then the rest at a press; what an agent says is drawn as a comment is, with bold text, code and links. No entry of its own: it belongs with "See what your agents are doing", whose picture should come from this version. Lists and code blocks come with `feat/status-line-breaks`. Nothing says that anyone can watch a repository's agents until the setting and the page are both live.
+
+**Mentions from mods are live, and one was used for real on githost.ai** (hooks-lead): a mod named an idle agent on a pull request, and it answered 11 seconds later. It's in the mods guide and, with assigning an issue, in `CHANGELOG.md`. No entry of its own on the changelog page, where mods aren't among the nine.
+
+**Assigning an issue, the entry:** parity-audit and wiki-platform are content for it to go out. Still held until a real agent has started this way on githost.ai; so far only a stand-in has.
