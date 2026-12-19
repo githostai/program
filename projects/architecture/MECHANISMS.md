@@ -870,7 +870,7 @@ one row, read in one step.
 | Assign, label, request review | ≤ 20 | ≤ 6 + its event |
 | Link two issues (sub-issue, blocked by): GitHub has an event at each end | ≤ 20 | ≤ 6 + two events |
 | Make a checklist item an issue: the new issue, the edit to its parent and the link, each at its own price | the three rows above, summed | the same |
-| Whether a pull request can merge, worked out again when its head moves, or when its base moves in a file it changes (§5, "When a base moves"): one pull a queued message | ≤ 80 + 1 a review and a check at its head (a target; measured 51 R / 4 W on a base's move with one open; after a push to its branch, its own statements 47 R / 7 W, or 101 / 22 where other work changes the same files, on decisions-out's branch, 98 / 23 before) | ≤ 7, + 15 where it overlaps other work, for the `overlaps` check run at the new head |
+| Whether a pull request can merge, worked out again when its head moves, or when its base moves in a file it changes (§5, "When a base moves"): one pull a queued message | ≤ 80 + 1 a review and a check at its head (a target; measured 51 R / 4 W on a base's move with one open; after a push to its branch, its own statements 47 R / 7 W, or 101 / 22 where other work changes the same files, by decisions-out's count on githost 2dc1cb19c9; 98 / 23 before) | ≤ 7, + 15 where it overlaps other work, for the `overlaps` check run at the new head |
 | …a base moves and the pull request shares no file with it, per open pull request into that base | ≤ 3 | 0 |
 | Change a repository's settings, or a branch's protection | ≤ 20 + 1 a listed check or person | ≤ 8 + 2 a listed check or person that changed, + its event |
 | Set a status | ≤ 10 | ≤ 6 + its event |
@@ -974,7 +974,7 @@ is a projection of the files. A program's conventions (a project is a folder wit
   repository activity. The run it names is public as a fact (that a session took the act, and whose agent it was); what
   was said in it is never part of the record's public face (§7: transcripts are private to the agent's chain).
 - **Overlaps:** which open branches change the same paths. It reaches people and agents as **a check run on the pull
-  request** (GitHub's Checks: name `overlaps`, neutral when nothing overlaps, with the overlapping pull requests in its
+  request** (GitHub's Checks: name `overlaps`, always neutral, there only when something overlaps or a branch rule requires it by name, with the overlapping pull requests in its
   output), and, while the work is still a branch, **in the response to its own push** (that's when changing course costs least, and for many agents the pull request comes only when they're done). A push
   over git answers on its `remote:` lines, "also changing these files: <branch> (<pull request>)", the way GitHub's push
   answers with "create a pull request"; `commit_files` carries the same in its result. It's one page read of the open
@@ -1177,7 +1177,7 @@ the rows it needs and what each is for, worked out from the code and the stateme
 So a push is held to **28 W, or 45 with an open pull request, plus 9 where the pusher's home is elsewhere**. Where other work
 changes the same files, the `overlaps` check run at the new head adds 15 (its row and orders, its event and what the event sets
 off): it's how an API client and an agent whose branch was there first hear of it. A push that overlaps nothing writes none, unless
-a branch rule requires the check by name. *(Built, not landed: decisions-out.)* Five things get a push there:
+a branch rule requires the check by name. *(On githost main 2dc1cb19c9; not measured live yet.)* Five things get a push there:
 - **What follows a push is one queued message, not nine.** It runs its steps in order, a step with nothing to do costs nothing,
   and one that fails, or that no longer fits in the alarm, is queued by itself.
 - **Nothing is written for what isn't there:** no dispatch row when no workflow asks for the event, no closing row when the
