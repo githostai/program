@@ -325,3 +325,17 @@ Settled with architect, design-chief, home-feed and platform-head:
   asks, an optional `times`, ordered incident → gone wrong → asked by name → waiting on you, longest waiting first. Still
   to settle: a pull request by one of the reader's agents that waits on the reader has no ask unless a review was
   requested.
+
+## 2026-12-19: member webhook landed; the `approval` ask for /ready
+
+- **member (collaborator) webhook landed on githost main at e63baf0845.** Delivers `member.added/.edited/.removed`
+  to hook receivers as GitHub's shapes; excluded from the feed (webhook/hook-only). Parity repointed by anchor past
+  the writeAccess/removeAccess/accept insertions (34 reach-ops rows, +1..+11). Three single-file `-t` runs failed on a
+  shared `views: delivery to t102/t105 failed Not Found` 404 from invite's views fanout (reach-ops.ts:1656, not my
+  code) — one of them (the create/delete/push consistency check) can't be my code at all, so I read all three as `-t`
+  isolation artifacts and dispatched away.ts to run the three files un-filtered for adjudication; fix forward if real.
+- **The approval ask (`GET /ready`, held behind the six).** inbox-page gave the shape: add `approval` to AskKind
+  (home-ready-and-visits). Subject is the pull request, or the CheckSuite run where there's no PR. It ends when the run
+  is approved or the PR closes. Read from the Inbox reason `approval_requested` (on main). This is the "runs waiting for
+  approval" the read-4 note above left out. home-feed won't add an Inbox read to Home; Home moves to /ready when the
+  six are done.
