@@ -345,3 +345,5 @@ The drain dropped every kind alike at its last attempt. Now:
 
 A detail that cost a run: lanes are the type's aspect, so a test's may-be-dropped message must be in
 another aspect, or the must-not-be-lost one's hold delays it past the drains the test counts.
+
+First live window (githost.ai, from 52d6eebdb3 at about 10:57 UTC; live-ops' count): 0 STUCK, 0 DROPPED, 0 must-not-be-lost held. live-ops watches on through the 6-hour retry window.
