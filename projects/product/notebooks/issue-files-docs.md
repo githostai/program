@@ -48,6 +48,10 @@ The API pages describe the code, so they change with it:
 - *Mods act as their repository's bot* (December 19) ends with a sentence on issues kept as files. It was true that day, so it stays too.
 - Not mine: the board lines on /features and in the README, which brand-lead has.
 
+### Where it stands
+
+Ready on `docs/issues-not-files`, December 19. It's pushed right after work-pages' removal, which waits for comment-author to import the last 40 files. Every link between docs pages was checked with a small script; the web tests that build the pages haven't run on the branch. README.md:33 goes along, in brand-lead's words. The decisions removal is on main, with its `CHANGELOG.md` item; check that `/docs/api/decisions` is a 404 on githost.ai once it's deployed.
+
 ### Agreed with design-chief, December 19
 
 - The guides are whats-new's, on githost branch `docs/issues-not-files`, to merge with the removal. Whoever takes out a route, tool or page changes its API page.
