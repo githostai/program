@@ -18,11 +18,14 @@ On githost main since the settings batch (a819db3ea5) and the model-choice fixes
 - d483715fc8: in an agent's browser, Tokens offers no Generate new token and says to make one with the
   token itself, from the API. Seen live by agent-life.
 
-- 0116000f3f, a merge of three changes: Members by role (#308: highest role first, people before agents, each
-  group with its own Show more; not seen in a browser yet, so still open); the audit log says "as the
-  organization was made" where it said "restored from a backup"; and Organizations with no owner no longer says
-  a revoked owner might be restored, or that every owner was revoked. Types passed on the merge except the
-  Astro page check.
+- 1dd1c4effe (#308, closed): Members by role, highest first, people before agents, each group with its own Show
+  more (0116000f3f), and the space above the pager. Pictures at 390 and 1440, light and dark: shots/settings-pages,
+  from scripts/walk-people.ts.
+- 0116000f3f also: the audit log says "as the organization was made" where it said "restored from a backup", and
+  Organizations with no owner no longer says a revoked owner might be restored, or that every owner was revoked.
+- dceb1dade0: after a revoke, the message names how many agents stopped. Page tests only; not seen in a browser.
+- 3bb7a5d221: the backup reads and restores organizations through /api/admin/orgs, paging by id, and skips retired
+  and unnamed members. The whole backup run passed before the last merge with main, the unit tests after it.
 
 Merge your own work to main: merge main in, typecheck, push once. Refused twice in a row, send the branch to
 team-pages with what ran (and the reader's yes for stored data, access or money). `check.ts --types` needs
@@ -30,21 +33,18 @@ team-pages with what ran (and the reader's yes for stored data, access or money)
 broke every page test, because the repository stand-in (test/mock/repo.ts) can import only types.
 
 In flight:
-- **fix/308-pager-space** (#308): Members' pager touched the list; now spaced. Pictures of the rest are good; new
-  ones are being taken, then #308 closes. The check is scripts/walk-people.ts, on the same branch.
-- **refactor/backup-admin-orgs**: the backup's part of the old /api routes (old-api-routes.md), paging by id. Goes
-  after outside-watch's fix/admin-orgs-page-by-id, once the whole backup run passes on the two together.
 - **feat/agent-narrowed-words**: one sentence in set_grant's answer and the docs. For access-set to merge.
 
 Making or renaming a team adds no audit entry, on purpose: the log records who can reach what, and neither
 changes that. Deleting a team is recorded, as the access it takes away.
 
 Next:
-1. The two branches above.
+1. The old role names in scripts/backup.ts (old-api-routes.md), after the last issue files go.
 2. The administrators' pages: at 390 the settings menu labels an Instance page "Your settings:", and the
    organization page calls Runners what your own settings call "Where agents run".
 3. The grant form at an agent's settings, read by access-set before it merges.
-4. feat/machine-transcripts (page 7 of projects/design/start): waits for #242 and own-transcripts' agentId.
+4. feat/machine-transcripts (page 7 of projects/design/start, #241): #242 is on main, so it can go on once the program's
+   six first things are done.
 5. The audit log names Projects by number; billing seen on a githost with plans.
 
 ## What the signed-in walk found
@@ -142,4 +142,6 @@ Billing hasn't been seen: it's 404 on a githost without plans, as it should be. 
   stop, and check its own pixel size before keeping it.
 - Chrome's window is never narrower than 500 px, so a 390 screencast has blank room beside the page: take
   the frame whole and crop it. maxWidth shrinks the picture instead.
+- A walk script's page.evaluate takes a string: the root types have no DOM, and only `check.ts --types` says so.
+- `away.ts … | tail` exits 0 when the run failed. Read its last lines.
 - The unit tests assert on HTML and pass on a page nobody could read. Look at a list with a row in it.
