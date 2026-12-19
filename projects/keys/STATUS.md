@@ -41,7 +41,7 @@ In the order they go in. "Read" means keys-lead read the code and agreed.
 | Branch | What | Needs |
 |---|---|---|
 | secrets-held/sealed-put | GitHub's sealed PUT only | the pages on main, which seal in the browser |
-| secrets-fold/2 | auth's old login store goes | tests and walk pass. Waits for the three answers below, since any deploy of main would drop the table |
+| secrets-fold/2 | auth's old login store goes | not as it stands. It also deletes the agent page's "Holds your Claude login" and Revoke, which read only this store. Nothing on main writes the store now, so they can't appear for anyone. secrets-fold first brings them back from the lease in the person's keys object, as its own change; then /2 removes only the store, once the three answers below are in |
 | secrets-fold/4 | auth's Claude key goes | tests pass. Waits for the start on a secret and the pages to be used on githost.ai. It also removes the route the row measurement (84343504c1, on main) sets its key by, so it moves that to the ANTHROPIC_API_KEY secret |
 
 **Before the old Claude key goes (/4):** no account may depend on an old key alone, the operator's token account included.
