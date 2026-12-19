@@ -41,6 +41,20 @@ and each lead's lines after them. An issue that asks to be used live before clos
 **Not on the roadmap:** parity's account and organization rows have nobody on them. Reading a thread's subscription is
 parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team api-green's (parity-ledger.md).
 
+## Work from December 14 and 15 that hasn't landed comes first
+Each branch is a row in research/parity/unlanded/ (audit/parity), with a name and its state. Deployments, updating a pull
+request's branch, watching a repository, the label, milestone and branch protection webhooks, and "{person} via
+{program}" are on main. Their branches also carry commits copied from other work, so agents-routes reads each of those
+against main before the branches go.
+- pack-upkeep: the last part of a clone streamed, a commit's page read by range on a cold engine, the crypto crates'
+  current releases, the engine started ahead of a push, and the pack clean-up.
+- delivery: an idle agent's listening writes nothing, an acknowledgment covers only what was said, a wake says what woke
+  it, assigning an issue starts the agent, and each line says when it happened.
+- agent-life: an ending names where the agent ran, a spent budget's own error type, then githost/githost#163's limit.
+- access-set: two credential fields missing from the known list; the People page's roles, with the one set of rules.
+- codespaces: githost's own devcontainer images, and whether agents' containers run locally under Docker.
+- gate-green: the Workers' configuration checked in the gate.
+
 ## What holds other work up
 - **The one event log** (events-log, #201) is on main (a45d83b505), built on the queue change, which is live. Its
   migrations drop the old outbox after carrying what it owed across, so it deploys only after its upgrade walk passes on
@@ -49,6 +63,11 @@ parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team ap
 - **Migration numbers:** whoever lands second renumbers just before merging; checkMigrations refuses a gap. A migration
   that only changes another aspect's table gets an aspect of its own, starting at 1, listed after that aspect in
   `MIGRATIONS`, and makes no table itself: a restore reruns it after remaking the table.
+- **The migration files will say what the tables are today** (floor-schema). githost runs in one place, githost.ai, so
+  files that build a table and later drop it serve nobody. They go once every stored object has recorded the last
+  version before the change, because one that hasn't woken since would otherwise skip what it's owed. A number githost.ai
+  has recorded is never reused for different SQL: an object that has it skips the new one without a word. A backup must
+  first name only the migrations the code still has, or restore refuses it.
 - **Schedules outlive the agent that last changed them** (agent-life, `retired-schedules`). Until it's live, a scheduled
   workflow stops for good when that agent retires, so don't retire an agent whose workflow runs on a schedule.
 - **Backups run by themselves** (backup-proof, parity row #32, 2026-12-19): the scheduled run on githost.ai exported all
@@ -76,10 +95,13 @@ parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team ap
   stored (field, value, item) index, with filters compiled to index seeks and counts and sums kept per group. Past the
   line, auto-archive stands paused and the Workflows page says so; insights, opened by a person, answers the same 422
   as a view (architect, §4). A table in the Project's own order, with no filter, sort, grouping or sums, pages at any
-  size. **No owner yet**: it gets one, with budget, once projects-api's lists are done. Checked on githost.ai at
+  size. projects-api has it: the index is on main and fills itself, and no page reads it yet (the board's column page is
+  next). Checked on githost.ai at
   840991f7b6, on githost/3 (563 items, under the line): the Board in its own order pages through the new range
   cursor, and a cursor from before the deploy carried on in place; the filtered Done view answers from the copy
   (382). The 422 itself is tested at 10,001 items, not seen live, since no Project there is that large.
+- Some commit pages on githost.ai end with "engine: commit didn't answer within 40 s" (floor-queue,
+  githost/program#485). The cause isn't known; pack-upkeep's read by range on a cold engine may be the fix.
 - Someone who could write to a repository, reviewed, and then lost that access still counts in whether a change may merge
   (decisions-out, with githost/githost#248).
 - An agent whose session was canceled isn't woken by the next message, though the docs say it is (agent-life).
