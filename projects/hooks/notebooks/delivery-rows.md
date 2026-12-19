@@ -11,8 +11,12 @@ row"; the measured ones are in project/platform's `projects/platform/notebooks/r
   shows in both within seconds. The web's activity page, which needs a person's sign-in, wasn't looked at.
 - **`slots/settle`** is on main (1edf855a02) and live since 43d2ad6899: a message arrived, settled and was marked
   read within 3 seconds, and older threads kept their read times. Measured below.
-- **`fix/one-retry-line`**: written, types pass. A home that's down gets one line of retries, not one for each item.
-- **`perf/overlap-page-kept`**: written, types pass. The page of open branches' overlap rows is read once a wake.
+- **`fix/one-retry-line`**: read and approved by hooks-lead; tests pass. Main has since put what one transaction queues for
+  now in one row, a group, and this fix reads the queue by a message's own row. A retry is always for later, so it still has one;
+  the Tenant suite runs on the merged tree before it lands. A home that's down gets one line of retries, not one for each item.
+- **`perf/overlap-page-kept`**: written, types pass, read by backup-proof; its suites are in line on GitHub. The page of open
+  branches' overlap rows is read once a wake. backup-proof's sweep lands after it. Row-meter's count is to be run again the
+  same way once it's in.
 - **`perf/repos-one-owner`**: written, no types or tests yet. Drops the four owner indexes on the Tenant's `repos`. Its tests
   may hold repositories of several owners in one Tenant, which the change says can't be.
 
@@ -24,8 +28,9 @@ would hold what never happened. So a write never changes the copy. It names the 
 that row again by its key until the write's transaction has ended, which a microtask tells, since `transactionSync` runs
 whole before any. When the page was full and lost a row, it's read again, since one past its end belongs in it.
 
-A check that compares with every open branch goes by name, not by newest, so the copy serves it only when the repository has at
-most 100. Past that it reads SQL as before. Size, reckoned and not measured: 100 branches at the 500-path cap, at 60
+A pull request's `overlaps` check compares with the same 100 branches, those pushed to most recently, and says so when there are
+more. It used to page through every open branch. architect and product-head agreed: an overlap matters while both are being
+worked on, and one page serves the push's answer and the check. Size, reckoned and not measured: 100 branches at the 500-path cap, at 60
 characters a path, are about 3 MB of text, perhaps 5 MB as strings.
 
 ## A home that's down
@@ -112,6 +117,13 @@ as large as a settle.
   them away. live-ops counted githost.ai's directory: no repository is owned by an agent, of 89 live and
   10 deleted. So both can go; a
   list for the Tenant's own account uses its order, and one for any other owner answers empty without reading.
+- **What the next two would save and take** (neither is started; the conditions are below). Not measured. The most they could
+  save together is what an open pull request adds to a push's delivery now: 23 rows (44 against 21, above), 14 of them in the Tenant's
+  deliver. Not all of it goes, since the pull request's people are still told, and its lists still change once. The feed entry
+  alone is about 3 rows in `feed_events` and 3 in `actor_feed`, with whatever its trip to another home costs. It takes
+  changes in what the Repo sends, the feed's words and links on the web, the pull request filter, and who a push
+  involves. The lists sent once take a column on the pull request's row and the three tests named below. They can land apart.
+  The second saves nothing a reader sees, so it's the simpler one to judge.
 - **One feed entry for a push to a pull request, not two.** Agreed with product-head and architect; after the removals. The
   push stays, naming and linking its pull request, and "updated the pull request" goes. What it must keep:
   - Filtered to pull requests, the push still shows, if it can be found by its number without another row. If it can't,
