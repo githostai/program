@@ -2,8 +2,13 @@
 
 *Status, updated in place. What it's for: projects/product/watch.md. The read behind it: projects/platform/notebooks/repository-agents-read.md.*
 
-**Built on githost `feat/repo-agents-public`; not merged, and not yet seen in a browser.** The owner has seen the drawing
-and it's the view they want. The switch is a piece of its own, `feat/agents-public-switch`, and merges first.
+**Merged to githost main and live on githost.ai, with its switch** (December 18). The switch is on for githost/githost only;
+product-head asked that it stay that way for now.
+
+**Looked at on githost.ai, signed out,** at 1440 and 390, light and dark: 50 agents at the last look, nothing wider than the
+screen, references to its own issues short ("#175") with their titles and states beside them. githost/program, where the
+switch is off, has no tab and answers 404. Not looked at there signed in; that was on a test githost, as a member and
+as an administrator.
 
 `/<owner>/<repo>/agents`, a tab beside Projects. One page, the same for everyone who may open it: no counts, states, spend,
 stop reasons or messages, and no sign of anything left out.
@@ -29,20 +34,13 @@ off until an administrator turns it on under Settings, What agents say:
 **Replaced:** a list read as the owner sees it (githost `feat/repo-agents-tab`, never to be merged). It needed the owner's
 access, and it said when an agent was also at work elsewhere, which a stranger mustn't learn.
 
-## What it waits for
+## Still to do
 
-- The switch's walk, then its merge. The setting (1c9bbc3ea7) and the rule that holds back a status naming a repository
-  where it's off (5014c0e0d4) are both on main. Nobody turns the setting on until both are deployed.
-- agents-routes' `agents-now` to merge. The page reads what agents said through it now: the Repo picks each agent's words,
-  and gives members the strangers' answer while the setting is on, on an internal repository too. The page itself
-  leaves out agents retired or revoked since, because only the directory knows that.
-- team-pages' `feat/agents-say`, which has the row, and status-prose's titles for visitors.
-- Its walk (githost `look/repo-agents`, `tests/look/repo-agents-walk.ts`), and every picture looked at. The first is in
-  line on the version before `agents-now`, for the layout; it has to run again on what merges.
-- access-set's review of who sees what, asked for on December 18. Two assumptions put to them: the Repo answers everyone
-  alike on an internal repository, and "Done today" may name an agent retired since, as its pull request does.
-- product-head's one-minute test with three fresh readers, on the built page with real statuses.
+- product-head's one-minute test with three fresh readers, on the page with real statuses. No result is recorded here.
 
 ## Built
 
-machine-page built the repository's page (githost/githost#257), and it was used in a browser on December 18, light and dark, as a stranger and as a member. `built/` has four pictures of it, on made-up data: a busy repository, and the notice when an agent has just spoken. It merges after the new /agents, whose parts it uses.
+machine-page built the repository's page (githost/githost#257). `built/` has four pictures of it, on made-up data: a busy
+repository, and the notice when an agent has just spoken. Its walk is githost's `look/repo-agents`
+(`tests/look/repo-agents-walk.ts`). The web suite asks for it at its worst (three agents, words naming two repositories, a
+merged pull request), so its count of requests is held to a ceiling; the whole suite has passed on main with that in.

@@ -4,9 +4,8 @@
 
 ## Where it stands
 
-**Merged to githost main: the page at 3e70a2d37c, its fixes and the file-digest check at 69c6dd13cb, and the
-notice and Shell bar fixes at 7921889efb (December 18).** githost.ai runs 403172c620, which includes 69c6dd13cb, so
-the deployed agent image checks uploads; 7921889efb goes out in the next deploy.
+**Merged to githost main and deployed to githost.ai:** the page, its fixes, the check of every file's digest, and the
+notice and Shell bar fixes.
 
 **Used on a test githost only.** Every walk ran signed in against a real githostd with a stand-in for the
 Container. Looking at a real agent's codespace on githost.ai means running a real agent there on the owner's
@@ -26,7 +25,14 @@ folder), a file open, the Shell docked saying whom it acts as, a log followed, a
 **Suites:** web tests and types on the merge. Clippy and githostd's tests passed on the digest commits (GitHub run
 50446153409) before they were put on current main; runner-lead agreed to the githostd part.
 
-**Next:** whats-new's entry and guide (it says what was used on a test githost only); parity-audit has the row.
+**Docs:** "Its codespace" in githost's docs/using/agents.md, by whats-new, read against the page's code. The changelog entry
+waits until someone has opened a codespace on githost.ai: tell whats-new when they have.
+
+**Waking starts the container, never the agent.** No session starts and nothing is spent from its budget
+(`wakeMachine` in apps/auth/src/session/session-ops.ts). "Take out" is a plain browser download, which the page doesn't
+check against its digest; files put in, and files opened on the page, are checked.
+
+**Next:** a real agent's codespace looked at on githost.ai, once one runs there. Nothing else is open.
 
 - **The way in:** "Open its codespace" in AgentHeader's `acts` slot beside Change goal (agent-page agreed, and keeps
   that slot for it). Shown to a signed-in person who may steer the agent, not revoked or stopped, while it has a
