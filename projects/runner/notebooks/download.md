@@ -357,10 +357,32 @@ published), then `join` with a code.
 **The release build** (feat/runner-release, on top of the rename). Before it drafts anything, the workflow installs the packed
 program with Homebrew on a Mac and a Linux with no Rust. There it runs the walk against a served githost, githostd's own
 tests, and a real Claude Code kept to its own files. `GITHOSTD=<path>` points any of the three at an installed copy.
-**Not run yet.**
 
-**To settle:** starting at sign-in is a question whose answer is no unless they say yes, and `leave` undoes it. It isn't
-built. GitHub starts a workflow by hand only once it's on main's copy there, so its first run has to be started another way.
+- **On a clean Linux it passes, whole** (GitHub run 50546248902): the Homebrew install, the walk from joining to leaving, 37 of
+  its own tests, and a real Claude Code kept to its own files. The Mac in the same run had passed the install and the walk when this was
+  written.
+- It ran before the background service and `join` with a code existed, and those change what's tried.
+
+**Starting at sign-in is built** (feat/runner-release), and no real machine has run it. `join` asks, at a terminal, and no is the
+default. `githost-runner start` and `stop` do the same for somebody who changes their mind, and `leave` takes it away.
+
+- The service file is ours (why is above, in "As a service"). It carries `PATH` and `CLAUDE_CONFIG_DIR` and nothing more of the
+  environment, since the rest may hold secrets. So **a Claude Code signed in only by a key in the shell's environment won't work from
+  the background.** Nobody has tried it.
+- After an upgrade, `githost-runner start` again brings the new version into use. Nothing does that by itself.
+- On Linux it ends at sign-out unless lingering is on. It says so, with the command, and doesn't turn it on.
+- `tests/runner/service.ts` tries all of it on GitHub's machines only, since it changes the account it runs in.
+
+**Nothing is published until `join` takes a code** (runner-lead): otherwise the first version people install would have a `join`
+that stops working days later. The computer's side is written on feat/join-with-code and waits for own-runner's server.
+
+- **With no terminal, or under Claude Code, it refuses,** and no flag says yes instead. Whoever talks somebody into running a
+  command writes the flag too (runner-lead, product-head, access-set). An agent that opens a terminal of its own and clears
+  `CLAUDECODE` could still type yes; only the question's words stand there.
+- What would keep agents from starting is said before the code is used, since a code lasts minutes.
+- An agent's sandbox on a Mac refuses pseudo-terminals, so its tests at a terminal run only on GitHub, and say so elsewhere.
+
+GitHub starts a workflow by hand only once it's on main's copy there, so its first run has to be started another way.
 
 ## Where somebody gets stuck, from a clean computer to an agent at work
 
@@ -371,6 +393,8 @@ Found by reading and by trials, not yet by a person. **Seen** means it happened 
 | `join` on a computer with no Claude Code, an old one, or no sandbox | it said "start it with…", and the first agent was refused later, on the website | `join` says what's missing and how to get it (on the release branch) |
 | **Ubuntu 24.04 and later** (seen on GitHub's) | bubblewrap is installed and can't start. Claude Code's page gives a fix that names `/usr/bin/bwrap`, and Homebrew's is elsewhere, so following the page changes nothing | the message names the path to write (on the release branch) |
 | Claude Code is there, and nobody has signed in | nothing says so before the first agent fails | open: its documentation gives no command that checks |
-| the computer restarts, or the person signs out | githost-runner isn't running, so no agent starts or wakes | open: the question about starting at sign-in |
-| `join` asks for a long credential | it's shown once, and is pasted into a terminal | `join` with a code, after the first release |
-| `--host` | `join` won't go on without the address of githost | open: githost.ai could be what it assumes |
+| the computer restarts, or the person signs out | githost-runner isn't running, so no agent starts or wakes | `join` asks whether to start by itself; built, not yet tried on a real machine |
+| `join` asks for a long credential | it's shown once, and is pasted into a terminal | `join` with a code, before anything is published; the computer's side is written |
+| `--host` | `join` won't go on without the address of githost | githost.ai is what it assumes, on the branch that joins with a code |
+| `join` marks the agents' folder trusted (seen) | it prints the setting's name and two long paths, which reads like a warning | one short line, on the branch that joins with a code |
+| the program is upgraded | the one in the background goes on as the old version | `githost-runner start` again; the docs say so, and nothing reminds them |
