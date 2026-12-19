@@ -33,6 +33,13 @@ objects hadn't woken on it (371 of 439 Accounts, every RunnerQueue). An object o
 outside doesn't start it. So before the fold goes out, every object is woken through its own start by the one-time count, deleted
 repositories that can still be restored included, and the fold waits if one is behind.
 
+2026-12-19 15:47 PT, the wake-up on 64f1f534d0e (agent-programs, `from-agent-programs/wake-1547.json`): all 1,303 objects in
+Cloudflare's list answered, and compared with every entry the fold replaces, not only each aspect's last, none is behind.
+Account 439, Inbox 439, RunnerQueue 221, Repo 100, Tenant 5, Project 4, Keys 95. Five Keys objects built only one of their two
+schemas. Each has recorded all of the schema it has and none of the other's tables, so the fold builds the missing one as it
+would for a new object. Proof 2 passes. Proof 1 still passes after main was merged in again (c3979f4a2e3), apart from the
+RunnerQueue `ran, cut` column order we accepted.
+
 ## Method
 
 Each kind's real list is loaded from its domain and run in node's SQLite. The folded file is generated from what that leaves,
