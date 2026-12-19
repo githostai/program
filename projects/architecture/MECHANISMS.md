@@ -753,9 +753,10 @@ everything an agent makes (requirements.md §3). It keeps whose budget that is, 
 deep it sits, and asks again only when that has changed. What it spends is kept in its own Account. The budget's holder
 keeps one row for each agent spending from it, with that agent's **running total**, and its remaining number is on its own
 row. A total sent twice, or late, changes nothing, so no id is kept for each call to stop a second count. The holder keeps
-the larger of what it has and what it's sent, and still accepts a total after it has retired, since the money is spent.
-Restoring an agent's Account to an earlier time ends the totals it had open, and its next spend starts a new one from zero.
-Otherwise what it spent between the two times would be taken for what it spends next. Each total has a random id, since a
+the larger of what it has and what it's sent. One that has retired, or whose agent has a budget of its own since, says whose
+budget to ask instead and what it already has of each total. It takes no more, and only the rest goes on to the other.
+Restoring an agent's Account to an earlier time ends the totals it had open, and its next spend starts a new one from zero;
+the ended ones are still sent, for what the holder never had. Otherwise what it spent between the two times would be taken for what it spends next. Each total has a random id, since a
 restored counter would hand out one already used.
 
 Retiring an agent returns its unspent remainder up one transfer.
@@ -1106,21 +1107,30 @@ the rows it needs and what each is for, worked out from the code and the stateme
 | The merge check and the pull request's size | "can it merge", without asking the engine on each read | 0 | 3 |
 | Its overlap row | who else is changing the same files | 0 | 2 |
 | **The Repo** | | **17** | **24** |
-| The repository's row, by last push and by last update | lists in those orders; it also carries the bytes stored | 3 | 3 |
+| The repository's row, by last push and by last update | lists in those orders | 3 | 3 |
+| The repository's stored bytes and their order, and the account's total | what an account stores, held to its limit, and its largest repositories when that's reached | 3 | 3 |
 | The feed: the row, by repository, by who did it | activity pages, an agent's included | 3 | 3 |
 | How far the stream was heard, and that search has a change to send | a repeat changes nothing | 2 | 2 |
 | The pull request's listing row, and its orders | lists across repositories | 0 | 4 |
-| **The repository owner's Tenant** | | **8** | **12** |
+| **The repository owner's Tenant** | | **11** | **15** |
 | **The author's Inbox:** the pull request's row and orders, the stream's mark | their own list of pull requests | 0 | **4** |
 | **The pusher's home, when another owner has the repository:** the copy sent, kept and marked | their own activity | 9 | 9 |
 
-So a push is held to **25 W, or 40 with an open pull request, plus 9 where the pusher's home is elsewhere**. Four things get it there:
+So a push is held to **28 W, or 43 with an open pull request, plus 9 where the pusher's home is elsewhere**. Four things get it there:
 - **What follows a push is one queued message, not nine.** It runs its steps in order, a step with nothing to do costs nothing,
   and one that fails, or that no longer fits in the alarm, is queued by itself.
 - **Nothing is written for what isn't there:** no dispatch row when no workflow asks for the event, no closing row when the
   commits close nothing, no search text when no words changed.
-- **The bytes a repository stores are a running total** the Repo sends with its push, so a repeat needs no row to catch it.
-  Room is reserved ahead only where the account has a limit and is near it.
+- **The bytes a repository's pushes bring are a running total** the Repo sends with its facts, so a repeat needs no row to catch
+  it. Beside the bytes it charges, the Tenant keeps the total it last heard, and adds only the difference; a lower total (the
+  Repo was restored to an earlier time) is kept and adds nothing. Room is reserved ahead only where the account has a limit and
+  is near it, and that reservation is then released at 0, so a push is charged one way. Other writes (a merge, an upload, an
+  import) settle their own bytes, and so does a wiki's push, since a wiki sends no facts.
+  *A transfer:* the old owner's Tenant hands over its bytes and the total it last heard, together, and the new one starts from
+  both, so a push it hadn't heard is added by the next facts. The Repo's own total wouldn't do: it can count a push the
+  old owner never charged. A Tenant without the repository ignores its facts. Once the new owner's row is made, the Repo
+  sends its facts again if its total has moved since, so the last push before a transfer doesn't wait for another.
+  *(Being built: projects-api.)*
 - **An index earns its place by a page that reads it.** The orders by owner on the Tenant's repositories stay while an agent
   can own one, since a person's Tenant then holds several owners' repositories; they go when agents own none (§2).
 
@@ -1848,8 +1858,8 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 | **Total** | | | **≤ 1,490** |
 
 A push's 50 is too low. It counted the Repo's rows (20) and upkeep (30), and left the Tenant and the Inbox to the streams
-line at 4 an event. Row by row (§5), a push to a branch with an open pull request needs 40, so 70 with upkeep. At 9 an hour that
-puts the total near **1,630, about 130 over the 1,500**. It isn't settled where that comes from. Upkeep's 30 a push is the
+line at 4 an event. Row by row (§5), a push to a branch with an open pull request needs 43, so 73 with upkeep. At 9 an hour that
+puts the total near **1,660, about 160 over the 1,500**. It isn't settled where that comes from. Upkeep's 30 a push is the
 largest part, so it's the first place to look. Today a push writes 227 before upkeep, about 2,000 an hour by itself.
 
 Reads, at ceilings: page and API reads (600 × 50) are most of it; model calls, pushes with fan-out, fetches, messages,
