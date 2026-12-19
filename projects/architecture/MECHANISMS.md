@@ -119,9 +119,11 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
       mention, or written back since the message. **To an agent it counts for an hour, to a person for a day.** After that an
       answer isn't likely to come by waiting, so the agent gets its nudge. An hour is also when githost says an agent "hasn't heard
       you" (below), so the two agree. githost can't tell a question from a "thanks", so a "thanks" rests an agent too: for a day,
-      in the rule's first real trial, where one had sent about nine agents news that needed no answer. The hour's word to its
-      supervisor catches one that stops inside the hour with work left. *(The hour is next: hooks-goal. `main` counts a day for
-      both.)*
+      in the rule's first real trial, where one had sent about nine agents news that needed no answer. One that
+      stops inside the hour, waiting on nothing else, is looked at again when the hour ends, as if it had set itself a wake-up for then
+      (below): if it still has no answer and nothing has woken it, it gets its nudge. Nothing else would catch it. The hour's
+      word goes to the *silent* agent's supervisor, and not at all when the message was heard and needed no answer. *(Next:
+      hooks-goal. `main` counts a day for both, and never looks again.)*
     - **A one-time watch counts for a day too,** so one on something that never ends doesn't rest an agent for good. A
       standing path watch or a subscription isn't waiting: neither ends.
     - **A wake-up it set itself** is given to githost with the rest, as the time of the earliest one. The machine may be
