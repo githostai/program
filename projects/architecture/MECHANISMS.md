@@ -1124,11 +1124,12 @@ So a push is held to **28 W, or 43 with an open pull request, plus 9 where the p
 - **The bytes a repository's pushes bring are a running total** the Repo sends with its facts, so a repeat needs no row to catch
   it. Beside the bytes it charges, the Tenant keeps the total it last heard, and adds only the difference; a lower total (the
   Repo was restored to an earlier time) is kept and adds nothing. Room is reserved ahead only where the account has a limit and
-  is near it, and that reservation is then released at 0, so a push is charged one way. Other writes (a merge, an upload, an
+  is near it. Which way a push is charged is decided as it starts: with room reserved, its settle counts the bytes, and the
+  Repo's total leaves them out; with none, the total counts them. Other writes (a merge, an upload, an
   import) settle their own bytes, and so does a wiki's push, since a wiki sends no facts.
   *(Being built: projects-api.)*
   *A move to another payer* isn't built: the only transfer is a retired agent's repositories going to its owner, in one Tenant.
-  Until it is, the Repo refuses one. When it's built (projects/platform/notebooks/repo-transfer.md), the old owner's Tenant hands over its bytes and the total it last heard, together, and the new one starts from
+  When it's built (projects/platform/notebooks/repo-transfer.md), the old owner's Tenant hands over its bytes and the total it last heard, together, and the new one starts from
   both, so a push it hadn't heard is added by the next facts. The Repo's own total wouldn't do: it can count a push the
   old owner never charged. A Tenant without the repository ignores its facts. Once the new owner's row is made, the Repo
   sends its facts again if its total has moved since, so the last push before a transfer doesn't wait for another.
