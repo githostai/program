@@ -1126,13 +1126,15 @@ So a push is held to **28 W, or 43 with an open pull request, plus 9 where the p
   Repo was restored to an earlier time) is kept and adds nothing. Room is reserved ahead only where the account has a limit and
   is near it, and that reservation is then released at 0, so a push is charged one way. Other writes (a merge, an upload, an
   import) settle their own bytes, and so does a wiki's push, since a wiki sends no facts.
-  *A transfer:* the old owner's Tenant hands over its bytes and the total it last heard, together, and the new one starts from
+  *(Being built: projects-api.)*
+  *A move to another payer* isn't built: the only transfer is a retired agent's repositories going to its owner, in one Tenant.
+  Until it is, the Repo refuses one. When it's built (projects/platform/notebooks/repo-transfer.md), the old owner's Tenant hands over its bytes and the total it last heard, together, and the new one starts from
   both, so a push it hadn't heard is added by the next facts. The Repo's own total wouldn't do: it can count a push the
   old owner never charged. A Tenant without the repository ignores its facts. Once the new owner's row is made, the Repo
   sends its facts again if its total has moved since, so the last push before a transfer doesn't wait for another.
-  *(Being built: projects-api.)*
-- **An index earns its place by a page that reads it.** The orders by owner on the Tenant's repositories stay while an agent
-  can own one, since a person's Tenant then holds several owners' repositories; they go when agents own none (§2).
+- **An index earns its place by a page that reads it.** The orders by owner on the Tenant's repositories repeat the
+  Tenant's own orders once no agent owns a repository. Nothing can give an agent one now, so they go when a count on githost.ai
+  shows none is left from before (2 W a push).
 
 **What a push reads** is held to **110 rows, or 190 with an open pull request, plus 25 where the pusher's home is elsewhere.**
 Today it's 498 and 801, the 25 included, so the figures to compare with those are 135 and 215. They're worked out from what
