@@ -12,17 +12,25 @@ administrator, and never because a repository is public. A refusal reads like a 
   missing session does.
 - **Also live (85d5f77732):** an agent reads its own brief on any token of its own (2831971f48), and an
   OAuth app gives back its own token at `/oauth/revoke` (githost/githost#299, b52df5fe08).
-- **The adoption limit** (`feat/adopter-reads-from-adoption`) passed its check and the system test on
-  GitHub, and lands as soon as the git server answers. Whoever adopts an agent, or is handed it, reads
-  its transcripts and messages from the adoption on, not before; the maker and the old chain's top person
-  are told, and lose what they read through the chain. A session that goes on with an older conversation
-  counts as older, and renewing starts one the new chain reads. Agents moved before the change keep their
-  readers (no backfill). own-transcripts lands its upload after it, so one deploy carries both.
+- **The adoption limit is live** (8da37650e3, in 403172c620). Whoever adopts an agent, or is handed it,
+  reads its transcripts and messages from the adoption on, not before; the maker and the old chain's top
+  person are told, and lose what they read through the chain. A session that goes on with an older
+  conversation counts as older, and renewing starts one the new chain reads. Agents moved before the
+  change keep their readers (no backfill).
+- **Credentials found in a transcript** are hidden, and anyone else's ended. See "Credentials found in transcripts" below.
 - **No gate suite runs `tests/system`,** so run `tests/system/transcript-private.test.ts` by name
   (`away.ts -- 'node --test tests/system/transcript-private.test.ts'`) after changing anything that reads a
   transcript, a message, a brief or a goal. It takes about 9 minutes on GitHub.
-- **Next:** a person reads sessions from their own computer (#242, own-transcripts; reviewed); the
-  wiki page; drop the unused link columns.
+- **The wiki page** is on githost's wiki as "Who reads an agent's transcript", from
+  `projects/platform/wiki/Who-Reads-An-Agents-Transcript.md`.
+- **Next:** a person reads sessions from their own computer (#242, own-transcripts; reviewed); drop the
+  unused link columns.
+
+## Credentials found in transcripts (2026-12-19)
+
+What githost does: each piece of a transcript is scanned before it's stored. A credential of the agent or of
+its own people is blotted out in the stored bytes. Anyone else's is blotted out and ended at its holder's
+account, and the holder gets githost's notice, saying where it turned up and to make a new one.
 
 ## What the code read found (from 2026-12-17)
 
