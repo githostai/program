@@ -69,7 +69,7 @@ provisional until its counts show whether a nudge gets work going.
 No row is done until it has been used on a running githost and the row says so.
 
 ## Workers and what they land first
-- **hooks-rules:**
+- **hooks-rules** (finished and stopped):
   - On main: the mods bot (4343b215f3), Starts agents here (7d9c6e38f4), a CI job's writes to issue files (38fe829b03,
     used on githost.ai on a scratch repository), and RulesHere drawing nothing when its read fails (747007799b).
   - **Mentions that wake (#156)** are live, and used on githost.ai: a scheduled mod named an idle agent on a pull request, and
@@ -80,7 +80,8 @@ No row is done until it has been used on a running githost and the row says so.
     docs). #156 is closed.
   - On main at c0a3fba720: mods.md's examples guard migrations and runbooks, in place of decision and issue files.
     tests/system/hooks.test.ts reads the migrations example from the page and pushes it; the output shown is from that test's run.
-  - In hand: examples in docs/using/mods.md that guard files people really keep, with the tests that run them.
+  - On main at c0a3fba720, for the next deploy: docs/using/mods.md's examples guard migrations and runbooks, with output a
+    test got from githost.
   - Schedules are used for real on githost.ai, firing on time and commenting as the bot. One that starts an agent has been
     seen in a test run on GitHub with a seeded runner and no Claude running, and not yet on githost.ai.
 - **hooks-mods:** the rebuild onto the backend patterns. Reasons and findings are in notebooks/mods.md.
