@@ -265,3 +265,5 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - The burn-up chart is in the Projects guide and `CHANGELOG.md` (171fbd22aa).
 - *A session's long messages fold, and a run of messages the agent got reads as one line* (agent-page, bd1b5edafa). Too small for an entry. The session pictures in the guide go stale with it, so retake them with the others.
 - *Auto-close issue* is ready (e2767c6087): Undo now reopens the issue. The guide says so. Its words, once it's live and used, in "Plan work in Projects": "Moving an issue to Done can close it, and Undo takes that back."
+
+**Live at 3:45 PM Pacific (64f1f534d0e):** issues are no longer files, checked as in [issue-files-docs.md](issue-files-docs.md). Not yet live: the agents entry's new sentence, which is on main.

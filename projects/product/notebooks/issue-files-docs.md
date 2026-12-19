@@ -96,3 +96,5 @@ lead decided that nothing public should advertise a feature that's going, even f
 ### The removal is on githost main, December 19
 
 It merged at 64f1f534d0. The API page is called "Issues API", and the guides kept their new words through the merge. `docs/api/statuses.md` and `v3.md` still say a status or a spend can name a file's path, which is true until unlanded-pages' part. Once live-ops says it's live, check the docs menu, and see a few imported issues on githost.ai.
+
+**Live at 3:45 PM Pacific (64f1f534d0e).** Opened signed out, by plain request: the docs menu says "Issues API"; `/docs/program/issues` leads to the guide; an imported issue, githost/program#396, opens with its title; an old file address is a 404. The issue files guides and the changelog are done. What's left is unlanded-pages' lines in `statuses.md` and `v3.md`, which go with their code.
