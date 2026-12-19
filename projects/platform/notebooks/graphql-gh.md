@@ -23,8 +23,11 @@ Not yet run with gh; unlanded-platform reruns exercise/lock-reason.ts.
 **On main:** gh from a branch and on an Enterprise host; `gh issue list --search`, `gh issue status`, `gh workflow run`
 (`04aa32fe21`) and `gh pr view --json commits,files` (`f1293493e6`). parity-audit ran all 25 reading commands with real gh
 2.107 on githost.ai after the deploy: every one answers (2026-12-19).
-**Built, waiting to land:** GraphQL reads across and the timeline's omission, branch `feat/graphql-links-across`. See
-"GraphQL reads across: as built".
+**On main at `2bb2032664`, not yet deployed:** GraphQL reads across and the timeline's omission. See "GraphQL reads across:
+as built". Used with real gh 2.107 on a local githost (`tests/gh/run.ts --serve --only issue`, all passed).
+**Next:** search, in parity-audit's order (2026-12-19): an agent's name as gh prints it (`app/githost/pack-upkeep`) finds
+nothing with `-A`/`--app`/`author:`, so it comes first. Then the refused terms: `sort:`, `milestone:`/`no:milestone`, `-label:`,
+`in:title|body|comments`, `base:`/`head:`/`review:`/`status:`, `reason:`. Code: packages/rest/src/search-query.ts `issueQuery`.
 **Still open, smaller:** row ceilings for the dependency routes (the loop walk reads up to ~200×50 rows; they're in
 test/rows-undeclared.json); GraphQL `commits` on a list of pulls answers the head only; the gh walk doesn't run
 `--json commits`.
@@ -619,3 +622,9 @@ gathers the links a level names, once every family read on its way has answered,
 - **Counts:** a blocker the reader can't open stays in `totalCount`; a sub-issue doesn't, as `subIssuesSummary` already
   leaves out those elsewhere.
 - **An issue's links under a list of issues** are still refused, as a read per issue. That's what keeps this bounded.
+- **Past the cap, never silent** (architect): a link not read is counted in every `totalCount`; a nested parent past it is
+  null with an error naming only the issue asked about (access-set's condition). A parent in a repository already found
+  closed is null, as for no parent.
+- **Rows, measured with gh locally:** family 17, a list by number 19 (few issues), `sub-issue-of` 10. Sent to architect for §4.
+- **Landing while main moves every two minutes:** the lead's advice works. If the merge is clean and your own checks have
+  passed, fetch, merge and push in one command, then typecheck straight after.
