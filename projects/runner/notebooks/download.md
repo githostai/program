@@ -297,3 +297,40 @@ is a bare token and will be refused (access-set, platform-head). CI's runners an
   session ended with its work on its ended branch, `removed_by: "self"`, and the credential, socket and a new start
   all refused. From outside, the socket's refusal is the credential's 401 at the edge. The queue's own refusal is covered
   by repo's tests.
+
+## 2026-12-19: the plugin and `--version` on main, the rename written and paused
+
+Paused by runner-lead, with joining by code and the release: lead's six things for githost.ai come first. Pick up here.
+
+**On githost main:**
+
+- **`leave`** (12e454cd7a). The walk against a served githost passes, 18 checks. Its first run found a fault: each session's
+  launch trusts that agent's own folder in Claude Code's settings (one that's become a clone takes its trust from itself), and
+  `leave` took back only the root's. It now takes back every entry inside the agents' folder, and none outside it.
+- **`--version`, and the version on every request** (00acaa0a44).
+- **githostd carries githost's plugin** (8e770f900f), so nobody sets `plugin_dir`. Setting a computer up is three steps.
+
+**Written, not compiled or tested: githostd → `githost-runner`** (githost branch refactor/githost-runner, one commit).
+
+- Renamed: the binary, what it prints, the docs, the website's commands, its version, and the committer on saved work.
+- Not renamed: the crate, its folder, and the `GITHOSTD_*` variables. Others' work in flight touches them.
+- **The home is `~/.githost-runner`, but an existing `~/.githostd` stays in use and is never moved.** Claude Code finds a
+  conversation by its folder's path, so a moved agent would wake without its memory.
+- **`githostd container` always keeps `.githostd`.** A container starts empty and puts saved files back by their path under
+  the home. With only "use the old folder if it's there", each new container would have picked the new name and not found its
+  agent's memory. `config.rs` has a test for both rules.
+- The website reads "githostd is cloning these for you now" out of stored transcripts, so it takes either name.
+
+**Before it lands:**
+
+1. Compile it, then githostd's tests, the walk, walls.yml, and web's transcript test, on GitHub.
+2. Try an agent asleep under `~/.githostd` before the rename: it has to wake after it with its memory.
+3. Build the agents' image: its entry point is the new binary. Tell live-ops before that image is deployed.
+4. Tell transcript-guard when it's on main. Until then their notice says `githostd leave`.
+
+**Waiting behind it:** branches test/an-installed-githostd and feat/release-workflow (the second holds the first's commits). Both
+predate `leave`, `--version` and the plugin landing, and both name the program githostd, so fit them after the rename. Joining with
+a code isn't started: for new computers only, the code kept by the account that will own the computer, with its table
+in a new migration (ask live-ops which numbers githost.ai has recorded, and tell floor-schema).
+
+**Not tried:** WSL 2, and a real `brew upgrade` with an agent at work.

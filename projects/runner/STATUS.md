@@ -73,10 +73,11 @@ Nothing here starts before then, except what's nearly landed: githostd carrying 
   ends none of them, and a later wake is refused without a way on. The computer's queue ends them all and fails its waiting
   starts in one transaction. The page says how many agents that cuts off and offers `githostd leave` first. Then githostd
   itself stops githost's sessions, only when githost plainly says "removed", never on a bare 401, and leaves the folders.
-- **A first release people can install** (runner-download; githost/githost#269, notebooks/download.md). In order: githostd
-  carries its own plugin; the program is renamed `githost-runner`; `join <code>` replaces registering with a token, for new
-  computers (access-set reads it, and its bare-token check waits for it); then a draft release, read here and by lead.
-  `brew install` and the script both worked unsigned on GitHub's Mac; there's no browser download until it's signed.
+- **A first release people can install: paused** for lead's six things (runner-download; githost/githost#269,
+  notebooks/download.md, last entry). On main: `leave`, `--version`, and githostd carrying its own plugin. Written, not compiled
+  or tested: the program renamed `githost-runner` (githost branch refactor/githost-runner). Then `join <code>` replaces
+  registering with a token, for new computers (access-set reads it, and its bare-token check waits for it); then a draft
+  release, read here and by lead. `brew install` worked unsigned on GitHub's Mac; no browser download until it's signed.
 - **A start finds out at once that a computer is gone** (own-runner, after own-online; MECHANISMS §8). It moves to another of
   the owner's computers, at most 3 handovers, and later to the cloud. A start that names a computer can't move: the person
   is told, and it ends after 15 minutes saying why. An idle computer still reports every few minutes; that can go once the
