@@ -102,9 +102,9 @@ aspect is folded in one pass, so no file makes a table only to drop it. Two chec
 old one, and an old one runs nothing when it wakes. Once it's live, no object is taken back to a moment before it. A fresh
 backup follows the fold's deploy.
 
-**6. No old branches** (graphql-gh). Each is read against main before it goes, and deleted only at the tip that was read.
-The `ended/*` branches on githost.ai are gone. The copy on GitHub carries main and the tags only; a test run there pushes its
-own `try/` branch.
+**6. No old branches.** Done in both repositories, on our server, githost.ai and GitHub (graphql-gh). What's left is main,
+branches in use, and a few kept on purpose, each with a name. Each was read against main first and deleted at the tip that
+was read. The copy on GitHub carries main and the tags; a test run there pushes its own `try/` branch, which is swept.
 
 **After the six:** an agent's budget covers the machine time it uses as well as its model, with CI counted to the agent that
 caused the run (agents-routes and agent-life; MECHANISMS.md §3). It starts once the running totals for spend are live.
