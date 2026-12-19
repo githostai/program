@@ -235,3 +235,5 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - The plugin's guide has "While you were away" (messages that say when).
 - githost/githost's Deployments page opens and says "No deployments yet", so nobody has used it there with a real one.
 - Also live, not to write up yet: deleting a transcript (runner-lead says when it's been used).
+
+**On main, not live yet** (settings-pages): revoking a person's account says first how many agents stop with them, and which organization is left without an owner (githost#295). It's for `CHANGELOG.md`, since only a site administrator sees it. A repository's Members page lists people before agents, highest role first (githost#308). Too small for an entry.
