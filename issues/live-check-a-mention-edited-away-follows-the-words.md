@@ -1,5 +1,5 @@
 ---
-state: done
+state: todo
 ---
 # Live check: a mention edited away follows the words
 
