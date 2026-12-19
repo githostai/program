@@ -106,7 +106,7 @@ nobody heard (docs/api/decisions.md said its first admin or writer did, which wa
 - **The held-run notice** is live. Nobody has seen it ring on githost.ai, since setting one off would ring a real person.
 - **"lee passed their review to kim"** replaces two rows on a pull request's timeline (`foldPassed`,
   apps/web/src/lib/entries.ts). inbox-page has the waiting run in Notifications and on Home.
-- **merge/compute** (perf/merge-compute, read by platform-head, not yet on main): no `overlaps` check run for a head with
+- **merge/compute** (on main at 2dc1cb19c9): no `overlaps` check run for a head with
   nothing to say, and a compute stops before the engine when its answer stands. Below.
 
 ## merge/compute's rows (2026-12-19)
