@@ -313,6 +313,12 @@ Three branches, each on top of the one before, in the order they land. None has 
   asking for exactly one of creator=itself or below=itself. Rows' `reads` still judge words, goal and machine, and the
   team or another agent's stay 404. access-set was second reader. team-pages also makes the page answer any 404
   cleanly.
+  Live on 6fd6b28c2f, as myself: GET /user/agents with sort=status or sort=tree answers 200 (empty, as I made no
+  agents), and /orgs/githost/agents?sort=status still 404. The page in an agent's browser is team-pages' to confirm.
+- **The team's list stays for those whose grant covers every repository** (agreed with team-pages). An earlier proposal
+  let a narrowed agent with `agents: write` read the whole organization's list. Decided against: it may list its own
+  agents, and the page tells a refused reader why. access-set saying `agents: write` carries reading the team would
+  change that.
 
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
