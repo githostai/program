@@ -9,7 +9,8 @@ row"; the measured ones are in project/platform's `projects/platform/notebooks/r
 - **The Tenant's and Inbox's deliver** is on main (3c0b0b7498) and live on githost.ai since ca9194318a. Checked there: the
   organization's feed pages back across the deploy, an agent's activity keeps its older pushes in order, and a new push
   shows in both within seconds. The web's activity page, which needs a person's sign-in, wasn't looked at.
-- **`slots/settle`** is on main (1edf855a02), not in ca9194318a. Being measured before and after.
+- **`slots/settle`** is on main (1edf855a02) and live since 43d2ad6899: a message arrived, settled and was marked
+  read within 3 seconds, and older threads kept their read times. Measured below.
 - **`fix/one-retry-line`**: written, types pass. A home that's down gets one line of retries, not one for each item.
 - **`perf/overlap-page-kept`**: written, types pass. The page of open branches' overlap rows is read once a wake.
 - **`perf/repos-one-owner`**: written, no types or tests yet. Drops the four owner indexes on the Tenant's `repos`. Its tests
@@ -56,6 +57,24 @@ row-meter, main 6b924a2e40d. After: a later main with this change ([run](https:/
 With an open pull request the whole push fell by 55, and 54 of that is in these rows. The Repo's alarm wrote 14 fewer too
 (70 to 56) and isn't touched by this change; its row covers pack upkeep, which the push's total leaves out, so the rows of
 the table don't add up to the total.
+
+
+### A line that settles
+
+Both by `ACTIONS='send' ROWS_DETAIL=1 node tests/system/rows-actions.ts` on GitHub, one run each, 3 of each action. Before:
+main 0e6889c5b3 ([run](https://github.com/githostai/githost/actions/runs/50544801583)). After: the change merged with main, d9a7ec7e58
+([run](https://github.com/githostai/githost/actions/runs/50544852550)).
+
+| | Before | After |
+|---|--:|--:|
+| `slots/settle`, the most one run cost | 60 R / 17 W | 42 R / **14 W** |
+| its runs, over the 6 actions | 7 | 5 |
+| The Inbox's alarm, a send and a send that's taken and acked, together | 199 R / 52 W | 125 R / **37 W** |
+
+The second row is why the third fell by more than the first. It may be the queue joining what the mark used to queue again,
+or only when the alarms fell: one run each can't tell. An action's own total isn't compared, since one settle moved from
+one action to the other, and a repository's alarm fell into the first. The ack, 16 W, and the send, 15 W, are now each
+as large as a settle.
 
 ## What changed, and why each is safe
 
