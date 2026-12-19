@@ -24,9 +24,8 @@ Settings › Mirror stays.
 
 **No login lost.** A deploy that has the migrations drops both tables for good, so before it:
 
-- **/2, the old login store.** For each account with a row in ClaudeLogin: everyone who has Remote Control on for one of
-  its agents keeps REMOTE_CONTROL_CREDENTIALS_JSON, a Remote Control session has run on it, and the owner says the old
-  login can go.
+- **/2, the old login store.** Nothing uses it: everyone who has Remote Control on for an agent keeps
+  REMOTE_CONTROL_CREDENTIALS_JSON themselves.
 - **/4, the Claude key.** No account's agents run on a ClaudeKey row or on the operator's token without a
   CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret. Counted again just before it lands.
 
@@ -34,7 +33,7 @@ Why /2 doesn't wait for the table to be empty: a row usually stays once its pers
 goes to the person's secret first (api's `claudeLogin`), and the carry, the one thing that deletes a row, starts only when
 there's no secret. The row also stays when the person isn't a site administrator, when the old login can't be opened, when
 the carry saves the secret and fails before the delete, and when no agent of the account starts under Remote Control. So a
-row says nothing about whether anyone still needs it. Nor does it say whose login it is, which is why its owner is asked.
+row says nothing about whether anyone still needs it, nor whose login it is.
 
 A carry puts an account's old login in the secret of whoever turned Remote Control on. So a start isn't a way to clear a
 row unless that login is theirs.

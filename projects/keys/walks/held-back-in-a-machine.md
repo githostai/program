@@ -10,8 +10,6 @@ goes in at the egress for that host alone, and a deleted secret stops working wi
 - **A person with admin on the scratch repository** does steps 2 and 5. An agent can't set or delete a secret at any
   level (docs/api/codespaces-secrets.md), so this one needs a person.
 - **keys-lead** makes the repository, starts and messages the scratch agent, and cleans up.
-- **Before step 3:** whoever's Claude credential the agent would run on. If that's billed to an API key or to usage
-  credits, it's the owner's call (charter, reserved calls). It's about two turns.
 
 ## Steps
 
@@ -36,8 +34,7 @@ The value is made up, so seeing it echoed back by httpbin leaks nothing.
 
 ## Result
 
-Not run. Steps 2 and 5 need a person, and the scratch agent's turns would run on the owner's Claude credential. lead
-decided not to ask the owner for either for a walk (2026-12-18). Held-back secrets stay "walked with gh and the API, not
+Not run: steps 2 and 5 need a person, and lead decided against it for a walk (2026-12-18). Held-back secrets stay "walked with gh and the API, not
 yet in a machine". They're walked for real the first time someone uses one on githost.ai, and these steps say what to
 look for then: a stand-in in the machine, the value only at the named host, a refusal elsewhere naming the call, and a
 deleted secret refused within 10 seconds.

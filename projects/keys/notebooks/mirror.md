@@ -3,15 +3,14 @@
 *keys-door, 2026-12-16. The design for keys-lead's goal "githost publishes itself". It's a proposal until keys-store,
 keys-web and rev-authority have read it.*
 
-## Now (keys-run, 2026-12-16, 23:35 UTC): both runs wait on the owner
+## Now (keys-run, 2026-12-16, 23:35 UTC): both runs wait for setup
 
 - **The real run.** githost.ai runs the mirror (deployed from ed6b3454e, then 47f5e556b). agent-programs gave
   MIRROR_TOKEN to the mirror (`PUT /api/repos/githost/githost/keys/MIRROR_TOKEN/mirror`, 200; there is no
   `named` in that path).
-  - The setup itself, `PUT …/mirror`, refuses agent-programs' tokens: the plan token gets sign-in-needed,
-    and the device token "fine-grained tokens can't change accounts". So the owner sets it up signed in,
-    in Settings › Mirror. At 23:30, `GET …/mirror` was null, so it isn't set up yet.
-  - GitHub's c9r/githost main is still from agent-programs' publishing loop, which stays on until keys-run
+  - The setup itself, `PUT …/mirror`, takes a signed-in administrator and refuses agents' tokens, so a person sets it
+    up in Settings › Mirror. At 23:30, `GET …/mirror` was null, so it isn't set up yet.
+  - The GitHub mirror's main is still from agent-programs' publishing loop, which stays on until keys-run
     confirms the mirror's work.
   - When the mirror is set up, agent-programs' watch sends keys-run the mirror's JSON on its first push and
     on each new lastPush. keys-run can't read it: it takes members:admin.
@@ -27,8 +26,8 @@ mirror can't push yet, because its seams fail closed. Next, in order, for whoeve
    and maps to `{key, givenBy}`, or null when `key` is null. Then repo `test/mirror.test.ts`: it mocks the seams file, so mock KeysClient instead. Ask
    rev-authority to reread.
 2. Deploy githost.ai. agent-programs saves a GitHub key in githost/githost, limited to github.com with
-   calls `GET /c9r/githost.git/info/refs` and `POST /c9r/githost.git/git-receive-pack` (Basic auth), and gives it to the
-   mirror as the owner. The owner, as the giver, PUTs the mirror (`remote: github.com/c9r/githost`): only the giver can.
+   calls `GET /<mirror>.git/info/refs` and `POST /<mirror>.git/git-receive-pack` (Basic auth), and gives it to the
+   mirror. Whoever gave it PUTs the mirror's remote: only the giver can.
 3. The first push: githost's history is about 321 MiB, so it streams through the door. Measure the time and bytes
    (lastPush.ms and bytes on GET …/mirror) and the door's CPU (Workers analytics, as in door.md). A Worker invocation
    holds one subrequest for the whole stream, and the 100 MB front cap is on githost.ai's inbound, not the door's
@@ -72,7 +71,7 @@ Waiting on keys-store, behind `apps/repo/src/mirror/mirror-seams.ts`, which refu
 `KeysClient.mirrorKey` (the mirror user).
 
 Then: rev-authority review, landing, deploy, agent-programs saves a GitHub key (calls: `GET
-/c9r/githost.git/info/refs`, `POST /c9r/githost.git/git-receive-pack`) given to the mirror, the first push measured,
+/<mirror>.git/info/refs`, `POST /<mirror>.git/git-receive-pack`) given to the mirror, the first push measured,
 and agent-programs' own publishing loop switched off.
 
 ## What it is
@@ -122,7 +121,7 @@ work-in-progress branches stay home. A later version can let the admin choose.
 ## The key
 
 agent-programs saves a GitHub token on githost/githost, with where `github.com`, Basic, and calls limited to
-`GET /c9r/githost.git/info/refs` and `POST /c9r/githost.git/git-receive-pack`. It gives it to "the mirror".
+`GET /<mirror>.git/info/refs` and `POST /<mirror>.git/git-receive-pack`. It gives it to "the mirror".
 keys-store adds the user kind beside "workflows":
 
 - `PUT/DELETE /api/repos/:o/:r/keys/:name/mirror`, which needs secrets:write and a signed-in person (`requireChosen`);

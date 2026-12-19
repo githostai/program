@@ -10,7 +10,7 @@ subject is in [notebooks/](notebooks/).*
 - Held-back secrets (d4e9b50b1d): one rule for names at every level; which of a person's agents use their secret; a
   stand-in in the machine, with the value put in only at the egress. The same choice of agents holds for Claude Code's own
   calls through the gateway, and the Remote Control login takes no such choice: Remote Control is turned on per agent
-  (572f83eb78). Walked with gh and the API, not yet in a machine: that needs a person to set and delete the secret, and an agent's turns on the owner's credential, which lead won't ask the owner for. The first real use on githost.ai walks it ([walks/held-back-in-a-machine.md](walks/held-back-in-a-machine.md)).
+  (572f83eb78). Walked with gh and the API, not yet in a machine: that needs a person to set and delete the secret. The first real use on githost.ai walks it ([walks/held-back-in-a-machine.md](walks/held-back-in-a-machine.md)).
 - Saved keys, which stay: a repository's keys, given to chosen agents, its workflows or its mirror, none of which ever
   hold the value. With them, KeyAsk and the repository's Settings › Keys pages. Settings › Mirror stays too.
 - An agent starts in githost's containers on its person's own Claude secret, CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY,
@@ -41,15 +41,13 @@ In the order they go in. "Read" means keys-lead read the code and agreed.
 | Branch | What | Needs |
 |---|---|---|
 | secrets-held/sealed-put | GitHub's sealed PUT only | the pages on main, which seal in the browser |
-| secrets-fold/2 | auth's old login store goes | not as it stands. It also deletes the agent page's "Holds your Claude login" and Revoke, which read only this store. Nothing on main writes the store now, so they can't appear for anyone. secrets-fold first brings them back from the lease in the person's keys object, as its own change; then /2 removes only the store, once the three answers below are in |
+| secrets-fold/2 | auth's old login store goes | not as it stands. It also deletes the agent page's "Holds your Claude login" and Revoke, which read only this store. Nothing on main writes the store now, so they can't appear for anyone. secrets-fold first brings them back from the lease in the person's keys object, as its own change; then /2 removes only the store, once nothing uses it |
 | secrets-fold/4 | auth's Claude key goes | tests pass. Waits for the start on a secret and the pages to be used on githost.ai. It also removes the route the row measurement (84343504c1, on main) sets its key by, so it moves that to the ANTHROPIC_API_KEY secret |
 
-**Before the old Claude key goes (/4):** no account may depend on an old key alone, the operator's token account included.
-Checked on githost.ai on December 18 and it holds; agent-programs checks it once more just before /4 lands.
+**Before the old Claude key goes (/4):** no account may depend on an old key alone, checked again just before /4 lands.
 
-**Before the old login store goes (/2),** asked of agent-programs: everyone with Remote Control on for an agent whose account
-has a login there keeps REMOTE_CONTROL_CREDENTIALS_JSON themselves, a session has run on it, and the owner says the old
-login can go. Zero rows isn't the test: a person's own secret is used first, so a row beside it is never moved or deleted
+**Before the old login store goes (/2):** nothing uses it. That means everyone who turns Remote Control on keeps
+REMOTE_CONTROL_CREDENTIALS_JSON themselves. Zero rows isn't the test: a person's own secret is used first, so a row beside it is never moved or deleted
 (secrets-fold). A start by someone with no secret would move the old login into theirs, so nobody starts one to clear a row.
 
 Revoking a held-back secret takes 10 s at most rather than §9's 60: within seconds is the promise, a cached answer costs
