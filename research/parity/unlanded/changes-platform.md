@@ -24,7 +24,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `f645013ecb` | wiki: an overlapping save reopens the editor on plat-wiki's draft; the suite checks merge and overlap | 22 of 22 | `platform/wiki-1-walk` and 1 more | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
 | Dec 17 | `5a35142ad9` | Deployments: the repository's page, a deployment's newest status on its row, auto_inactive as GitHub does | 186 of 242 | `platform/parity-7` and 2 more | **to land**: parity-land. GitHub's deployments, from `feat/deployments-whole-commit-id` (branches.md 7) |
 | Dec 17 | `b0022b054b` | wiki: edit a page and start one in the browser (w7, w8), through plat-wiki's save | 196 of 235 | `platform/wiki-1-walk` and 1 more | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
-| Dec 17 | `7cafd33d73` | Parity: a token's name is required, at most 100 and without "/" (A-82, different); citations re-pointed; the stream's mock note through a program | 23 of 28 | `platform/parity-10` and 2 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
+| Dec 17 | `7cafd33d73` | Parity: a token's name is required, at most 100 and without "/" (A-82, different); citations re-pointed; the stream's mock note through a program | 23 of 28 | `platform/parity-10` and 2 more | **on main** in `b794c21b2b` (githost/githost#112) |
 | Dec 16 | `475e97fa05` | Draft: what the viewer may see spent on a repository's issues (program #389; not wired, per-agent asks to be replaced by the bulk check) | 39 of 103 | `proposal/prod-budget/21` | **not wanted**: an unwired draft; an issue's sidebar shows what was spent on it (apps/web/src/components/spend/IssueSpent.astro) |
 
 ## apps/repo (112)
@@ -120,10 +120,10 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `b6f288284d` | Deployments: GitHub's deployments, deployment statuses and environments | 1199 of 1826 | `proposal/plat-deployments/1` and 1 more | **to land**: parity-land. GitHub's deployments, from `feat/deployments-whole-commit-id` (branches.md 7) |
 | Dec 17 | `75806c0e4b` | wiki: a parent narrowed or deleted tells its wiki before it answers; archived travels; a legacy x.wiki is 'taken' | 110 of 164 | `platform/wiki-1` and 4 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `ff18f82500` | A status is GitHub's user status: User.status and changeUserStatus (githost#118) | 509 of 679 | `proposal/plat-userstatus/1` | **to land**: platform. GitHub's user status, `User.status` and `changeUserStatus` (branches.md 11) |
-| Dec 17 | `be3b6286a7` | performed_via_github_app: minted id and node_id, empty permissions and events (githost#112) | 100 of 124 | `platform/parity-10` and 1 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
+| Dec 17 | `be3b6286a7` | performed_via_github_app: minted id and node_id, empty permissions and events (githost#112) | 100 of 124 | `platform/parity-10` and 1 more | **on main** in `b794c21b2b` (githost/githost#112) |
 | Dec 17 | `6c34854e18` | wiki: a repository's wiki is the repository <name>.wiki, decided as for its parent, made on its first page | 518 of 743 | `platform/wiki-1` and 4 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `6491302cd3` | merge: a refused merge's message says what blocks it | 17 of 18 | `platform/agent-containers-1` and 21 more | **on main** in `c90632e021` |
-| Dec 17 | `46448de641` | The record says when a person acted through a program: "{person} via agent-programs" (githost#112, landing 2) | 120 of 153 | `platform/parity-10` and 1 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
+| Dec 17 | `46448de641` | The record says when a person acted through a program: "{person} via agent-programs" (githost#112, landing 2) | 120 of 153 | `platform/parity-10` and 1 more | **on main** in `b794c21b2b` (githost/githost#112) |
 | Dec 17 | `b9b1e6fef2` | wiki: the aspect's types and client, the contract the fronts build on | 69 of 92 | `platform/wiki-1` and 4 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `13fc6dd1d8` | A stalled agent is noticed: what's sent to it untaken five minutes while its session runs tells whoever made it | 365 of 526 | `proposal/plat-watch/1` and 1 more | **to land**: agent-life. Building it into how sessions change state, working from `proposal/plat-watch/2` |
 | Dec 16 | `a1714af283` | Decisions that bear on a repository show on its issues | 889 of 1273 | `proposal/prod-status/9` | **not wanted**: it listed decisions on the issues they bear on; decision files are gone, and the issue's conversation carries them (removals.md) |
@@ -176,7 +176,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `94d758b171` | rows: refreshed for the coalescing queue; its growth is gone | 30 of 43 | `platform/floor-queue` | **to land**: floor-queue. In `coalesce-actor-queue`: one queued message per kind and payload |
 | Dec 17 | `f3b181ecaa` | rows: rows.json after the per-wake schema check (each Repo/Tenant use about 600 R less, Account 430) | 22 of 32 | `platform/agent-containers-1` and 13 more | **on main** in `c90632e021` |
 | Dec 17 | `2b41e66b01` | backup suites: a failed fetch names its request, its wait and its cause | 28 of 37 | `proposal/port-backup-auth/fetch-says` | **on main** (1c470bc2ed): a failed fetch in the backup suites names its request, its wait and its cause |
-| Dec 17 | `915ef40e9b` | Parity: citations re-pointed past landing 2's can() and acting changes | 13 of 46 | `platform/parity-10` and 1 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
+| Dec 17 | `915ef40e9b` | Parity: citations re-pointed past landing 2's can() and acting changes | 13 of 46 | `platform/parity-10` and 1 more | **on main** in `b794c21b2b` (githost/githost#112) |
 | Dec 15 | `cb28e76864` | tests/signin: WebKit presses from the keyboard, since its mouse misses on this macOS | 7 of 9 | `wip/plat-webhooks/signin-webkit-1` | **not wanted**: it pressed from the keyboard in WebKit to get around one macOS machine's mouse misses. The sign-in check would then pass on a button the mouse can't press |
 | Dec 15 | `379bc117f2` | tests/signin: a stalled press says what the page's console said | 5 of 7 | `wip/plat-webhooks/signin-webkit-1` | **on main** as `afbda12219` |
 | Dec 15 | `95b3ac23c9` | tests/web: the system's routes for record, contents, events, repos and org members; forks read where they land | 4 of 75 | `proposal/plat-webhooks/web-serve-system-1` | **on main**: tests/web/run.ts |
@@ -201,18 +201,18 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `d1a4cd1ec2` | Notifications: a failure says its cause plainly and offers its one act | 43 of 155 | `proposal/inbox/2` | **on main**, in a later form: the words and the act for each cause (apps/auth/src/session/ending.ts) and Show all on a long note (apps/web/src/components/NoticeRow.astro) |
 | Dec 17 | `a96a1c30a7` | auth: tellAbout's fold as main has it | 3 of 5 | `platform/delivery-assign-1` and 1 more | **to land**: delivery. Assigning an issue to an agent that isn't running starts it |
 | Dec 17 | `24c6b05388` | An assignment never lifts a stop: its own refusal, told to the assigner | 14 of 32 | `platform/delivery-assign-1` and 1 more | **to land**: delivery. Assigning an issue to an agent that isn't running starts it |
-| Dec 17 | `5ebd415c90` | codespaces: gh codespace ssh and cp's tunnel, relayed to githostd's door | 157 of 230 | `platform/codespaces-3` and 2 more | **to land**: codespaces. In `codespaces-rest` or `codespace-ssh` |
-| Dec 17 | `b72d44c6d8` | GET /apps/{slug}, and a random app id on the token (githost#112) | 283 of 393 | `platform/parity-10` and 1 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
+| Dec 17 | `5ebd415c90` | codespaces: gh codespace ssh and cp's tunnel, relayed to githostd's door | 157 of 230 | `platform/codespaces-3` and 2 more | **on main** in `000235baa3` (#471, the API) or `65537958fd` (#472, ssh and cp), as codespaces compared them |
+| Dec 17 | `b72d44c6d8` | GET /apps/{slug}, and a random app id on the token (githost#112) | 283 of 393 | `platform/parity-10` and 1 more | **on main** in `b794c21b2b` (githost/githost#112) |
 | Dec 17 | `1656875f9b` | assign-start: lint and format | 10 of 16 | `platform/delivery-assign-1` and 1 more | **to land**: delivery. Assigning an issue to an agent that isn't running starts it |
 | Dec 17 | `cbae8fb799` | auth: the assign route's client case and fixture | 18 of 31 | `platform/delivery-assign-1` and 1 more | **to land**: delivery. Assigning an issue to an agent that isn't running starts it |
-| Dec 17 | `c2ed542c43` | codespaces REST: auth's client table covers the codespace routes | 8 of 11 | `platform/codespaces-3` and 4 more | **to land**: codespaces. In `codespaces-rest` or `codespace-ssh` |
+| Dec 17 | `c2ed542c43` | codespaces REST: auth's client table covers the codespace routes | 8 of 11 | `platform/codespaces-3` and 4 more | **on main** in `000235baa3` (#471, the API) or `65537958fd` (#472, ssh and cp), as codespaces compared them |
 | Dec 17 | `668350b410` | A session stuck stopping past the stop bound tells whoever made the agent | 82 of 124 | `proposal/plat-watch/2` | **to land**: agent-life. Building it into how sessions change state, working from `proposal/plat-watch/2` |
-| Dec 17 | `c49710a8d1` | codespaces REST: GitHub's Codespaces API over agents' machines | 909 of 1229 | `platform/codespaces-4` and 3 more | **to land**: codespaces. In `codespaces-rest` or `codespace-ssh` |
+| Dec 17 | `c49710a8d1` | codespaces REST: GitHub's Codespaces API over agents' machines | 909 of 1229 | `platform/codespaces-4` and 3 more | **on main** in `000235baa3` (#471, the API) or `65537958fd` (#472, ssh and cp), as codespaces compared them |
 | Dec 17 | `07b6fdd39e` | spend: a goal a repository refuses stays under its goal, told again at the next report | 15 of 26 | `proposal/plat-walkfix/3` | **on main** (3bb439c757): spend on a goal its repository refuses stays under that goal |
 | Dec 17 | `a9ec6c21c9` | Assigning starts: 👀 on the issue as the agent, and a draft pull request that links back | 30 of 45 | `platform/delivery-assign-1` and 1 more | **to land**: delivery. Assigning an issue to an agent that isn't running starts it |
 | Dec 17 | `59385673a7` | Assigning an issue to an agent that isn't running starts it (program#393 J4) | 346 of 592 | `platform/delivery-assign-1` and 1 more | **to land**: delivery. Assigning an issue to an agent that isn't running starts it |
-| Dec 17 | `eb37a806b3` | A token's name has no "/": "githost/lead, for {person}" never reads as an agent's (rev-auth, githost#112) | 8 of 9 | `platform/parity-10` and 2 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
-| Dec 17 | `f0a09a18a2` | A person's act through a named token says so: "agent-programs, for {person}" (githost#112, landing 1) | 262 of 377 | `platform/parity-10` and 2 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
+| Dec 17 | `eb37a806b3` | A token's name has no "/": "githost/lead, for {person}" never reads as an agent's (rev-auth, githost#112) | 8 of 9 | `platform/parity-10` and 2 more | **on main** in `b794c21b2b` (githost/githost#112) |
+| Dec 17 | `f0a09a18a2` | A person's act through a named token says so: "agent-programs, for {person}" (githost#112, landing 1) | 262 of 377 | `platform/parity-10` and 2 more | **on main** in `b794c21b2b` (githost/githost#112) |
 | Dec 15 | `099ebab488` | budget: tell the agent of every raise, which its plugin needs after stopping just under; tests for that and for who paid | 11 of 42 | `proposal/back-budget/23` and 1 more | **on main**: a raise is told to the agent (apps/auth/src/budget/budget-money-ops.ts) |
 | Dec 15 | `d47312010e` | wip: kept share, tests, docs | 2 of 199 | `proposal/back-budget/1` | **on main**: in a later form, plugins/githost/hooks/register.ts |
 
@@ -260,9 +260,9 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `0b7c7636b9` | Sessions say what started them in a workflow run's names, not started_because | 45 of 64 | `platform/delivery-assign-1` and 1 more | **to land**: delivery. Assigning an issue to an agent that isn't running starts it |
 | Dec 17 | `d0735ab85e` | rest: body_text reads an unholdable character reference as U+FFFD; a preview is a version | 14 of 14 | `platform/agent-containers-1` and 17 more | **on main** in `c90632e021` |
 | Dec 17 | `4522e8380d` | orgs: the audit log refuses as GitHub does: 403 in its words, 401 signed out | 13 of 22 | `platform/agent-containers-1` and 17 more | **on main** in `c90632e021` |
-| Dec 17 | `e704f99947` | codespaces: connection.tunnelProperties and the Dev Tunnels management API | 329 of 423 | `platform/codespaces-3` and 3 more | **to land**: codespaces. In `codespaces-rest` or `codespace-ssh` |
+| Dec 17 | `e704f99947` | codespaces: connection.tunnelProperties and the Dev Tunnels management API | 329 of 423 | `platform/codespaces-3` and 3 more | **on main** in `000235baa3` (#471, the API) or `65537958fd` (#472, ssh and cp), as codespaces compared them |
 | Dec 17 | `c1f3bf9e80` | Record each selfhost deploy as a deployment; Home's last deploy reads it | 422 of 532 | `proposal/plat-deployments/2` | **to land**: parity-land. GitHub's deployments, from `feat/deployments-whole-commit-id` (branches.md 7) |
-| Dec 17 | `c8bb1ac112` | codespaces REST: api's route table covers the codespace routes | 35 of 43 | `platform/codespaces-3` and 4 more | **to land**: codespaces. In `codespaces-rest` or `codespace-ssh` |
+| Dec 17 | `c8bb1ac112` | codespaces REST: api's route table covers the codespace routes | 35 of 43 | `platform/codespaces-3` and 4 more | **on main** in `000235baa3` (#471, the API) or `65537958fd` (#472, ssh and cp), as codespaces compared them |
 | Dec 17 | `fbbb22fb7e` | wiki: api's fake repository carries wikiOf and wikiId; formatting | 3 of 3 | `platform/wiki-1` and 4 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 16 | `dc3dd46f6c` | REST: one comment's body as HTML, an issue file's too | 15 of 24 | `platform/agent-containers-1` and 18 more | **on main** in `c90632e021`: through `withOneBody` (packages/rest/src/rendered.ts) |
 
@@ -271,7 +271,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
 | Dec 17 | `4abded8dce` | A walk: a person and a lead choose the model and effort of the agents they start | 180 of 307 | `feat/unknown-model` and 2 more | **to land**: model-choice (runner). Whoever starts an agent chooses its model and effort |
-| Dec 17 | `3e234fcd92` | githostd: a tunnel's sshd must own its port; why StrictModes is off; say when ssh gets no secrets | 30 of 41 | `platform/codespaces-4` and 1 more | **to land**: codespaces. In `codespaces-rest` or `codespace-ssh` |
+| Dec 17 | `3e234fcd92` | githostd: a tunnel's sshd must own its port; why StrictModes is off; say when ssh gets no secrets | 30 of 41 | `platform/codespaces-4` and 1 more | **on main** in `000235baa3` (#471, the API) or `65537958fd` (#472, ssh and cp), as codespaces compared them |
 
 ## apps/engine (2)
 
@@ -291,7 +291,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
 | Dec 17 | `9a02648658` | queue tests: the setup file sits with lib's workerd tests; seven citations follow their lines | 13 of 17 | `platform/floor-queue` | **to land**: floor-queue. In `coalesce-actor-queue`: one queued message per kind and payload |
-| Dec 17 | `7e040bacb6` | lib: "viaApp" is a known seal key (githost#112) | 1 of 1 | `platform/parity-10` and 1 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
+| Dec 17 | `7e040bacb6` | lib: "viaApp" is a known seal key (githost#112) | 1 of 1 | `platform/parity-10` and 1 more | **on main** in `b794c21b2b` (githost/githost#112) |
 | Dec 17 | `4f22d01aa8` | lib: devcontainer.json read as Codespaces reads it, and the machines list | 604 of 687 | `agent-container-stand-in` and 5 more | **to land**: codespaces. An agent's start reads its repository's devcontainer.json (`devcontainer-on-start`) |
 
 ## packages/rest (2)
