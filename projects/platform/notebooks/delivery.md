@@ -190,6 +190,11 @@ the issue no more. An issue named only by the new text holds nothing yet; its fi
 - **On a running githost** (tests/api/edits.ts): said by someone outside the agent's tree where it only
   takes part, the line waits for a turn (`turn=true`), which hands it over with only the new words.
 
+Checked on githost.ai (2026-12-19): an issue's body named another issue that mentioned an agent, then was edited so
+it no longer did. The agent's notification for the named issue read "You were mentioned", with nothing from the other
+issue's words, before or after the edit. Not checked live: a reader already holding the old words when the edit came;
+the tests cover that.
+
 ## A session asleep before it ever listened (2026-12-19, githost main 9cfa8733b7, live)
 
 Found by hooks-rules on a serve. The runner's `asleep` only updated the wake row a listen makes, and the
