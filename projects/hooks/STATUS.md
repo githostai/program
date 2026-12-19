@@ -87,7 +87,9 @@ No row is done until it has been used on a running githost and the row says so.
   use is tried on a running githost first, a schedule that starts an agent before the rest.
 - **hooks-overlap:** overlaps are done. Now fewer rows written when a push is delivered to its organization and to
   people's inboxes: githost `perf/tenant-deliver-rows`, reviewed, with its checks on GitHub. The rows before and after
-  aren't measured yet. It rebuilds stored tables, so a backup comes before its deploy too.
+  aren't measured yet. It rebuilds four stored tables. Backups leave out an organization's feed, activity and outbox, so
+  what protects those is the trial on old rows. Each rebuild is one transaction, so one that fails keeps the old table.
+  `slots/settle` follows, now that delivery's idle listen is on main.
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
   and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
