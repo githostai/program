@@ -205,3 +205,6 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - *Assigning an issue to an agent that isn't running starts it.* For the changelog page or a guide line only once it's live and somebody has used it.
 - *A repository's Deployments pages* (projects-list): what's running in each environment, with what failed named first, and the history of every deployment. Protection rules aren't there. For an entry once it's live and has been used.
 - *Add item in a Project is ready to type in as soon as it opens* (projects-list). Too small for an entry.
+  - The guide has it: "Show what's deployed" in `docs/using/ci.md`, with a line in `CHANGELOG.md`. I read its example against the code (a workflow has to leave `required_contexts` empty, or the deployment is refused while the workflow itself is pending). Nobody has run the example as a workflow on githost.
+- *An ended session's page says who ended it, and where it was running* (agent-life).
+- *Start an agent on one of your computers by its name, not only its id* (agent-life).
