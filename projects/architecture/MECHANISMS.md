@@ -788,12 +788,11 @@ rows, the record. Usage rows older than the current and previous month go to R2 
 budget, ledger, pace, queue), and 30–40 W in all with 3–5 Account requests up the chain; the ledger deleting and re-inserting a row
 on every spend; the usage in the plugin's per-turn report for a session the egress already meters; five money moves.
 
-**What main does today** (read, not measured, as step 7 starts): reservation and the walk up the chain are gone already, and
-no spend is counted twice. What's left is per call: a ledger row with its order index, deleted again when its day closes; the
-agent's own total; and a queued message that tells the issue's repository after nearly every call. An Account adds up its
-whole ledger each time it wakes, two to three days of single calls among it. The order: tell the issue's repository on the 5-minute
-telling, which changes no stored money; then the totals row and the holder's running totals in place of a row a call.
-That second change leaves the stored ledger rows as they are: they're summed beside the running totals, and the close that
+**What main does today** (read, not measured): reservation and the walk up the chain are gone already, and no spend is counted
+twice. The issue's repository hears what was spent on the 5-minute telling (githost 680c2994d3). What's left is per call: a
+ledger row with its order index, deleted again when its day closes, and the agent's own total. An Account adds up its
+whole ledger each time it wakes, two to three days of single calls among it. Next are the totals row and the holder's running totals in place of a row a call
+*(being built: agents-routes)*. That change leaves the stored ledger rows as they are: they're summed beside the running totals, and the close that
 runs today merges them into day rows, so no sum can come out different. It's one deploy. The reader for the old rows, and
 that close, go once a count shows none are left.
 
