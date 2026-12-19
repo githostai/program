@@ -31,8 +31,8 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
-| Dec 18 | `2b37bf8aa3` | wip: the refusal's test and what the guide says of it | 14 of 25 | `feat/mod-start-credential` | **to land**: hooks-lead. Finished as `751fdbcc03` on that branch: a mod starts an agent only where whoever landed it was signed in, was an agent, or used a token with no limits of its own. It lands once it's known which working mods it would stop |
-| Dec 18 | `29078c54e5` | wip: a mod's start is refused when the credential it landed with couldn't start an agent | 4 of 5 | `feat/mod-start-credential` | **to land**: hooks-lead. In `751fdbcc03`, as above |
+| Dec 18 | `2b37bf8aa3` | wip: the refusal's test and what the guide says of it | 14 of 25 | `feat/mod-start-credential` | **on main** as `0d8bd78419`: a mod starts an agent only where register.ts was put in place with a credential that could start one, and the list of mods says why when it couldn't |
+| Dec 18 | `29078c54e5` | wip: a mod's start is refused when the credential it landed with couldn't start an agent | 4 of 5 | `feat/mod-start-credential` | **on main** as `0d8bd78419`: a mod starts an agent only where register.ts was put in place with a credential that could start one, and the list of mods says why when it couldn't |
 | Dec 18 | `84526c46d0` | hooks: the record says whether a token was limited, and the listing why its hooks couldn't start an agent | 82 of 121 | `hooks/rules-5` and 1 more | **on main** as `24199ebf84`. A repository's list of mods says why the credential a mod was landed with couldn't start an agent |
 | Dec 18 | `783d9d8589` | Repositories have wikis: <name>.wiki, pages saved by name, merged three ways | 1523 of 1921 | `proposal/wiki-pages/1` and 2 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 18 | `4696e6a41b` | projects: views saved whole through the API, and MCP tools for Projects, items and views | 1111 of 1494 | `project-views-api` | **to land**: projects-api. Project views saved whole, and MCP tools for Projects |
