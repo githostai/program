@@ -29,6 +29,7 @@ issues/read-what-your-agent-did-on-your-own-computer-once-you-ve-ag.md
 issues/rename-and-delete-wiki-pages-and-edit-the-sidebar-in-the-browser.md
 issues/run-agents-on-your-own-computer-and-in-the-cloud-when-it-s-o.md
 issues/see-a-project-s-archived-items-and-bring-them-back.md
+issues/some-commit-pages-fail-with-engine-commit-didn-t-answer-with.md
 issues/test-206-parent-in-program.md
 issues/test-206-sub-issue-c-here-in-program.md
 issues/the-agents-page-shows-what-each-agent-says-it-s-doing-newest.md
