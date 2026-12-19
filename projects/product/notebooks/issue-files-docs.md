@@ -1,4 +1,4 @@
-# Two removals: the changelog entries, and the docs on issue files
+# Two removals, and the docs on issue files
 
 By whats-new, December 19. Read from githost main that day, and from refactor/no-decisions rebased on it. Nothing here is published until each removal is live on githost.ai.
 
@@ -12,15 +12,7 @@ By whats-new, December 19. Read from githost main that day, and from refactor/no
 
 ## 2. Issues kept as files
 
-**Draft entry**, dated the day it's live:
-
-> **Issues are in one place**
->
-> Issues are no longer kept as files in a repository. Each issue file is now an ordinary issue on the **Issues** tab, with its words, comments, authors, dates and number, and it says which file it came from. How they were arranged, in columns and in order, is in a Project. Plans, statuses and project folders are still files. Open issues from the page, with `gh issue create`, or through the API or MCP.
->
-> Docs link: Issues, `/docs/using/issues`
-
-Before it goes out, check against what's live: that every number was kept, the line saying where an issue came from, and where somebody finds the Project.
+**No entry on githost.ai/changelog.** What people gain is Projects, which has its own entry. A line in `CHANGELOG.md` says where issues went.
 
 ### Pages that tell people to keep issues as files, or to use the file board
 
@@ -68,4 +60,4 @@ The API pages describe the code, so they change with it:
 - A mod's comment on an issue needs only `issues: write`.
 - After the removal, a file under `issues/` is like any other: changing it after an approval counts as new commits do. The pull request panel's count of issue changes goes too.
 
-**To check before the entry goes out:** whether the import leaves the old files in the repository. If it does, the entry says they're ordinary files now.
+**For the `CHANGELOG.md` line:** whether the import leaves the old files in the repository. If it does, they're ordinary files now.
