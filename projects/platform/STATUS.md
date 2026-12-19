@@ -61,13 +61,16 @@ stay as files.
 **3. Everything on main is on the backend patterns.** What isn't yet:
 - Spend: what a call to Claude costs is added to a running total, not written as a row of its own. Live; agents-routes is
   checking it there. Handing money between budgets already goes through one path, and its rows are being measured.
-- What a push writes and reads. Writes: 119 rows for a plain push and 227 to a branch with an open pull request
-  (notebooks/rows-push.md), where MECHANISMS.md §5 gives a reason for 25 and 40. backup-proof has the Repo's share,
-  hooks-overlap the delivery to Tenants and Inboxes, projects-api the storage accounting (a push's reserve and settle go
-  from 10 rows to 6 on main), and decisions-out working out whether a pull request can merge. Reads grow with open pull
-  requests and branches: 11,173 for a push to a base with 48 open pull requests. decisions-out has the walk that checks
-  again only those the push touches, and hooks-overlap keeps the page of open branches in memory. row-meter measures
-  each again once it lands.
+- What a push writes and reads. Writes, measured on GitHub (githost 5f97138f94): 63 rows for a plain push and 119 to a
+  branch with an open pull request, down from 119 and 227 (notebooks/rows-push.md). MECHANISMS.md §5 gives a reason
+  for 42 and 56. The commit's own queue rows are the largest part left; 82099d68d9d groups them and isn't measured yet. Reads grow with
+  open branches and pull requests: about 1,300 for a plain push beside 144 branches and 48 pull requests, and 11,117
+  for a push to a base those 48 share. backup-proof has the sweep and the ref list, decisions-out the walk when a base
+  moves, hooks-overlap the page of open branches kept in memory. Each cut lowers the push's limit in
+  tests/system/rows-world.ts with it.
+- **A change that grows rows fails a check** (row-meter, #220, on githost main at ab502ada1a1). Every system suite holds
+  each storage use to its row limit. What's over its design figure today is held at that figure in
+  tests/system/rows-over.json, with its owner, and known growth is in rows.json.
 - The old `/api/*` routes that `/api/v3` also serves: outside-watch and settings-pages. The web app's old client is gone
   from main.
 - SQL outside the `-sql.ts` files: projects-api (Projects), codespaces (the record), hooks-mods (mods). The rest is on

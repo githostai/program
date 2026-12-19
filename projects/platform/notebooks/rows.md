@@ -329,6 +329,23 @@ Landed on githost main at 5057035ca4 (plan check, FTS5 count, the list and ceili
 - **A whole push** (one commit to a branch with an open pull request) is an action in rows-world.ts, with pack upkeep
   priced apart (`apart`). Architect's ceiling is 24 W, with queued deliveries at 4 each on top.
 
+## Every suite holds its uses, on main (2026-12-19, evening)
+
+On githost main at ab502ada1a1. What landed, and what it rests on:
+- **Every system suite** holds each storage use to its limit: a route's or message's `rows`, plus the class's floor and a wake's 5
+  reads on an object's first invocation. 216 more routes and messages declare a limit, and the undeclared lists only shrink.
+- **Batches:** a fixed part plus an amount per item, with the most items the batch may have; the handler says how many it was given
+  (`countItems`). Count what was asked for or handed over, never what a scan happened to find.
+- **A failure names the statements**, and which queued message ran them. An action held whole that's over its limit lists what each
+  use and message of it cost, so the plain push's extra reads could be traced (`overlaps/sweep` 439, `git/refs` 248, `merge/compute`
+  146 beside many branches). Growth inside a queued message names its statements too.
+- **Over today's design is listed, not hidden:** `tests/system/rows-over.json` holds a use at its measured figure with its owner's
+  name, and a push's `rows` in rows-world.ts are the cost beside many branches and a fifth, with the design's figure printed each run.
+- **Not covered:** a route no suite reaches is held only to having a declared limit. 260 declared routes aren't reached by the grown
+  round, and the run lists them. Production isn't measured: every figure is from a counting serve on GitHub's machines.
+- **The last full run before landing** was on 5f97138f94. What it found was each given a figure above the measurement, and only the
+  hold tests and the types ran after that. The suites on ab502ada1a1 are running on GitHub.
+
 ## What an audited act writes, and who reads it (2026-12-18)
 
 Measured statement by statement in an Account object (workerd, `cursor.rowsWritten`, the lib's own functions and
