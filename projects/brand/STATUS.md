@@ -23,11 +23,14 @@
   are Projects now, and the area covers both: plans and status in files, issues in Projects. [Pictures](frames/plan-area/): the
   desktop, and on a phone today's words, the sentence changed alone, then both changed, light and dark. It waits for approval.
 - **Nothing public offers issue files or their board.** The front page, /features and the README are live that way, checked
-  signed out at 390 and 1440, light and dark. A Project's board (`project-board`) is the planning picture on /features on
-  githost main at 3c317ef420: look at it live after the next deploy.
+  signed out at 390 and 1440, light and dark. A Project's board is the planning picture on /features, live
+  and looked at the same four ways.
 - **The README's pictures come from docs/shots,** the demo the docs use: a Project's board at the top, then one agent's page, its
   issue, its pull request and a failed run. Home and the Overview can come back once issue files are out of the code and they've
-  been taken again (team-seed, on design-chief's word).
+  been taken again (team-seed, on design-chief's word). The new pictures are in the live page;
+  nobody has looked at them there yet, on a phone or in dark.
+- **Still to look at live:** each picture on the front page beside its approved version, after the Fork button comes out of the
+  "GitHub compatible" one (fix/front-repository-picture in githost).
 - **The front page says a mention wakes an agent that's asleep,** in "Steer agents without derailing them": "@-mention an agent
   and it hears you as it works. If it's asleep, githost wakes it, and it picks up where it left off. Its role and goal stay
   apart from the conversation, so a passing comment changes a detail, not the direction." To approve, with
