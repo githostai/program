@@ -1037,8 +1037,11 @@ check says that's what it compared with. Work that 100 other branches have been 
 again; if it conflicts, the merge check says so (product-head). A row is keyed by ref (a branch, or a fork's
 `refs/pull/<n>/head`) and holds its open pull request's number; its paths are the whole set against the merge base,
 which the engine answers with the push (one call it already makes) and merge/compute rewrites only when they change.
-A branch landed without a pull request leaves no stale row: a push to the default branch queues a step that asks the
-engine, a page of 100 tips per call, which open branches it now contains, and deletes their rows (hooks-overlap). That
+A branch landed without a pull request leaves no stale row: when the default branch moves, the branches in the page that share a
+file with the move are measured again, at most 25 to a step, and one whose work it now holds loses its row. A push that
+brings its whole file list is compared in its own transaction, so one that matches nothing queues nothing. A merge, a forced push or a cut
+list asks the engine once for the files between the two tips, and only a move that isn't forward measures every branch *(being
+built: backup-proof; `main` measures every branch on every move)*. That
 matches product's "right when it matters", and a push no longer writes a row per path.
 
 **When a base moves,** which open pull requests can still merge is worked out again only where it can have changed. Checking
@@ -1162,7 +1165,7 @@ project/platform, measured on githost/githost's shape):
 | Commit search's index: a step of at most 250 commits, per commit indexed (its row, its indexes, the terms of its message's first 16 KiB), plus 60 R / 40 W a step. The full-text index uses 64,000-byte pages: at the default 4,050 a commit of 16 KiB of distinct words wrote 61 rows, at 64,000 the index's part is 10.7, and with the commit row and its three indexes (id, author date, committer date) a commit writes 15.7 (pack-upkeep, counted by total_changes; 286–329 ms a step at the cap; githost main f3d430ddd7) | ≤ 5 | ≤ 17, the full-text index's rows included |
 | …amortized per push | ≤ 5 per commit it brings | ≤ 17 per commit it brings |
 | Overlaps asked for (a push's response, the check run, or the tool and route), per page of open branches | ≤ 100 | 0 |
-| Rows of branches a default-branch push contains, per page of 100 (one engine call each, queued) | ≤ 100 | ≤ 1 per row deleted |
+| Branches measured again when the default branch moves, per step of at most 25 that share a file with it (one engine call each, queued; none when nothing matches) | ≤ 100 | ≤ 1 per row deleted |
 | Archive or expire a ref | ≤ 5 | ≤ 4 |
 
 **What a push writes, row by row.** Measured whole on githost main 6b924a2e40d (row-meter, project/platform
