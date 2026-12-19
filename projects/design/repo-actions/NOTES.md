@@ -9,9 +9,10 @@ What a person does to a repository from its pages. Where each piece stands:
 | Branches: make, delete, restore | 838f2d859e | Yes, as a writer and a reader |
 | Edit and create files; upload | 4a6091c89d | Yes |
 | Releases: draft, edit, publish, delete; a new file's Preview | 30c0596262 | Yes: each by hand at 1440 and 390, light and dark (program `shots/repo-actions`, `releases/`) |
-| Files on a release (githost/githost#313) | Not yet: branch `feat/313-release-files` | Yes, in the walk, 1440 and 390, light and dark; past the write limit too |
+| Files on a release (githost/githost#313) | c943bd4d90 | Yes, in the walk, 1440 and 390, light and dark; past the write limit too |
 | Wrapping, quieter branch rows, upload names who changed a file, Target as a branch picker | c4e651c9be | Yes, in the walk |
-| Larger uploads (githost/githost#286): 25 MiB a file, 100 files | 31e4d3d9f6 | Yes, in the walk against a real engine, 1440 and 390, light and dark |
+| A queued run's words; the release page's details; checkboxes beside their first line | 1ebfd01a5a | Yes, in the walk, four sizes and themes |
+| Larger uploads (githost/githost#286): 25 MiB a file, 100 files | 31e4d3d9f6; 100 at once only since 8cf1c07bf8 | Yes, in the walk against a real engine, 1440 and 390, light and dark |
 
 ## Using the pages: the walk
 
@@ -135,8 +136,12 @@ Walk a limit the page states at that limit.
 
 ## Next
 
-1. `fix/release-page-and-run-words`: in team-pages' second round.
-2. `feat/release-files-and-words` (#313; on githost as `feat/313-release-files`), which holds the first. Land it once that round is in. Its walks have passed except a
-   100-file upload with the commit fix (`WALK_ONLY=upload,upload-large,limits`).
+Nothing of mine is unmerged. Pictures of the last round: `shots/repo-actions`, kept until design-chief has looked.
+
+Open:
+- `.choice` hasn't been looked at on issue types (organizations only), the merge box's bypass box, or the page that unblocks a secret.
+- The release form says sizes in MiB, the release's own page the same sizes in MB (`bytes`, apps/web/src/lib/format.ts).
+- `--all` on main at 6b924a2e40 (2026-12-19) had 9 of 17 parts red, none found to be this work; gate-green fixed most and runs main every hour. unit/8's failing package was never
+  read: the log keeps its last 150 lines.
 
 The overlap notice is shared with the wiki on main (4a244d74f7).
