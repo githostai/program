@@ -665,15 +665,15 @@ From the code as I know it. What I haven't measured says so.
 ## The rebuild onto the backend patterns (hooks-mods, from 2026-12-19)
 
 Three landings, then the issue-file code's removal once the issue files are converted and platform-head says so.
-**As of this entry nothing here is on main, no test of it has run, and no row count is measured:** GitHub's line is
-long and local runs are on hold. Types and lint are clean on both branches.
+**Landing 1 is on main (b66522edee35),** on types alone, with only `mentions`' own tests run before it. Landing 2's
+tests are running. No row count is measured yet.
 
 | Landing | githost branch | What |
 |---|---|---|
 | 1 | `feat/mods-quiet-events` | An event no hook would run on queues nothing. Ceilings still to declare, from its measurements |
 | 2 | `feat/mods-bounded-tables` (on #156 and landing 1) | pushhooks/10: every table bounded; a message removes its own row |
-| 3 | none yet | The files split by concern. First to drop if time is short |
-| after | none yet | Issue files out: `pushhooks/comment-file`, its ten-commit cap, the `selectFilePath` branches, start's front matter |
+| 3 | none yet | The files split by concern, after 2 and the ceilings |
+| after | `feat/mods-no-issue-files` (its tests and docs still to change) | Issue files out, with pushhooks/11, once platform-head says the last files are in: `pushhooks/comment-file`, its ten-commit cap, the `selectFilePath` branches, start's front matter |
 
 `probe/mods-rows-before` is main's code with the new row actions, for the "before" numbers. It never lands.
 
@@ -700,6 +700,17 @@ long and local runs are on hold. Types and lint are clean on both branches.
   it. On 10,000 runs of about 0.8 KB the copy took 225 to 336 ms, in whatever woke the object, to save one counter row
   a recorded run. Leaving it, the migration takes 2 to 11 ms. (node:sqlite on the program's busy machine, three runs each;
   not Cloudflare.) The counter also keeps a run's id from being given twice.
+
+- **`finish` leaves the row when the message was asked for again as it ran** (floor-queue's catch): otherwise that request
+  would have been lost without a word.
+- **`mentionsOf` is in packages/lib (`mentions.ts`),** since mods need it after the record's issue half goes.
+
+### The try
+
+githost branch `try/mods-rebuild`, scripts/try/mods-rebuild.ts, never to land and not run yet. It seeds a githost on main
+as it was before the rebuild (`FROM=<sha>`), uses every kind of mod, leaves an hourly schedule waiting, then moves the
+same state to the new code and checks that the runs and schedules carried, every kind still works, and the waiting
+schedule starts its agent once. Run it with away.ts.
 
 ### To do before this is done
 
