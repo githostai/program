@@ -47,14 +47,16 @@ const changed: string[] = [];
 for (const path of tracked) {
   if (!path.endsWith(".md") || going.has(path)) continue;
   const text = readFileSync(join(clone, path), "utf8");
-  const now = text.replace(/\]\(([^)\s]+\.md)(?:#[^)\s]*)?\)/g, (whole, to: string) => {
+  const now = text.replace(/\[([^\]]*)\]\(([^)\s]+\.md)(?:#[^)\s]*)?\)/g, (whole, says: string, to: string) => {
     if (/^[a-z]+:/i.test(to)) return whole;
     const at = to.startsWith("/") ? to.slice(1) : posix.normalize(posix.join(posix.dirname(path), to));
     const issue = issueOf(at);
     if (issue === undefined) return whole;
     links += 1;
     console.log(`${path}: ${to} -> #${String(numbers.get(issue))}`);
-    return `](${origin}/${repo}/issues/${String(numbers.get(issue))})`;
+    // A link that says the file's path says the number instead.
+    const words = /^`?[^\s]*\.md`?$/.test(says) ? `#${String(numbers.get(issue))}` : says;
+    return `[${words}](${origin}/${repo}/issues/${String(numbers.get(issue))})`;
   });
   if (now === text) continue;
   changed.push(path);
