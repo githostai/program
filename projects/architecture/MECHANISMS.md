@@ -822,13 +822,13 @@ rows, the record. Usage rows older than the current and previous month go to R2 
 budget, ledger, pace, queue), and 30–40 W in all with 3–5 Account requests up the chain; the ledger deleting and re-inserting a row
 on every spend; the usage in the plugin's per-turn report for a session the egress already meters; five money moves.
 
-**What main does today** (read, not measured): reservation and the walk up the chain are gone already, and no spend is counted
-twice. The issue's repository hears what was spent on the 5-minute telling (githost 680c2994d3). What's left is per call: a
-ledger row with its order index, deleted again when its day closes, and the agent's own total. An Account adds up its
-whole ledger each time it wakes, two to three days of single calls among it. Next are the totals row and the holder's running totals in place of a row a call
-*(being built: agents-routes)*. That change leaves the stored ledger rows as they are: they're summed beside the running totals, and the close that
-runs today merges them into day rows, so no sum can come out different. It's one deploy. The reader for the old rows, and
-that close, go once a count shows none are left.
+**What main does** (githost c45079c7a86, not live yet; read, not measured): reservation and the walk up the chain are gone, and no
+spend is counted twice. A call adds to the agent's running total, and to its row at the budget's holder, in place of a ledger row
+of its own. The issue's repository hears what was spent on the 5-minute telling (githost 680c2994d3). The ledger rows stored
+before it stay as they are: they're summed beside the running totals, and the close merges them into day rows, so no sum comes out
+different. What's left *(agents-routes)*: measure a call with its own budget and with a shared one once it's live, and drop the
+reader for the old rows, and that close, once a count shows none are left. Then one transfer *(own-transcripts)*, and machine time
+in budgets.
 
 ### 4. Work and conversation
 
