@@ -26,6 +26,10 @@ subject is in [notebooks/](notebooks/).*
   "Which of your agents", held back, a prefill link, and organization Actions secrets that jobs receive (13682269d6).
   Walked in a browser by each kind of person on GitHub's machine (run 50458113573: 152 checks, screenshots in its
   web-logs-0). Not yet deployed or used on githost.ai.
+- The agent page's start form asks what the start asks and takes no key itself, sending a person or an organization to
+  its Codespaces secret form (3224415928). An agent's page offers "Give it a key…", opening Keys › Save a key in its
+  repository and then giving that key to the agent; the Keys page sends what workflows read to Secrets and variables ›
+  Actions (58d3e0e5ff). Not yet deployed or used on githost.ai.
 - Still to be replaced by Codespaces secrets: auth's Claude key and its old login store.
 - githost.ai holds people's data, so a shipped migration is never edited. One that drops a table says what it held and
   where that is now.
@@ -36,7 +40,6 @@ In the order they go in. "Read" means keys-lead read the code and agreed.
 
 | Branch | What | Needs |
 |---|---|---|
-| fix/start-form-secret | the agent page's start form asks what the start asks, and takes no key itself | read at 348b7cc0ab. After the pages: send an organization to its secret form too, walk that, then secrets-fold lands it |
 | secrets-held/sealed-put | GitHub's sealed PUT only | the pages on main, which seal in the browser |
 | secrets-fold/2 | auth's old login store goes | tests and walk pass. Waits for the three answers below, since any deploy of main would drop the table |
 | secrets-fold/4 | auth's Claude key goes | tests pass. Waits for the start on a secret and the pages to be used on githost.ai. It also removes the route the row measurement (84343504c1, on main) sets its key by, so it moves that to the ANTHROPIC_API_KEY secret |
