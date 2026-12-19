@@ -665,7 +665,7 @@ From the code as I know it. What I haven't measured says so.
 ## The rebuild onto the backend patterns (hooks-mods, from 2026-12-19)
 
 On githost main: landing 1 in b66522edee35, landing 2 in ca9194318a, landing 3 in 57e61f707499, and the SQL's move in
-50e769383536. The issue-file code goes with codespaces' `no-issue-files-record`, once the issue files are imported.
+50e769383536. The issue-file code went with codespaces' removal, 64f1f534d0e, and what was queued for it with b62de54c1f9d. Neither was on githost.ai when this was written.
 
 | Landing | What |
 |---|---|
@@ -673,7 +673,8 @@ On githost main: landing 1 in b66522edee35, landing 2 in ca9194318a, landing 3 i
 | 2 | pushhooks/0010: every table bounded; a message removes its own row in the transaction that records its work |
 | 3 | Every mods route and queued message declares its rows, and none is on rows-undeclared.json |
 | 4 | Every statement is in a `-sql.ts`: the schedules' in pushhooks-sql.ts, the pulls a push touches in pulls-sql.ts |
-| after | Issue files out of mods, with pushhooks/0011 |
+| 5 | Issue files out of mods, with the removal and pushhooks/0011 |
+| 6 | pushhooks/0012: queued `pushhooks/comment-file` messages deleted, since the queue holds a type it doesn't know for good; record/0016 does the same for `record/close` |
 
 ### The tables, and what bounds each
 
@@ -794,7 +795,8 @@ lists reached a hook,** each set off once through the API, and no run failed. Am
 githost.ai: delete, sub-issues, dependencies, a workflow's run and job, check suites and check runs, a fork, a branch protection rule,
 provenance, the repository's description, and `budget.spent`, from a session a label had started that reported spending
 more than its budget. The 24th, a resolved review thread, was never set off: the script asked GraphQL, which here has no such
-mutation and answers 200 with an error, and the script looked only at the 200. A run that uses the REST route is in GitHub's line.
+mutation and answers 200 with an error, and the script looked only at the 200. With the REST route,
+`PUT …/pulls/:n/threads/:id/resolution`, the next run (GitHub run 50550847550) heard all 24, and none of their runs failed.
 
 **On githost.ai, after the deploy of ca9194318a** (pushhooks/0009 and 0010; hooks-lead read these):
 
@@ -845,4 +847,4 @@ In a private scratch repository, with projects/hooks/tools/mods-live-register.ts
 
 ### To do before this is done
 
-The second run; the uses on githost.ai above; then the issue-file code out, with the removal. Only Cloudflare can show how long the migration holds the object with 10,000 runs: not checked.
+On githost.ai once the removal is live: the migrations ran, and githost/program's hooks and runs read as before. Only Cloudflare can show how long the migration holds the object with 10,000 runs: not checked.
