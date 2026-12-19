@@ -125,6 +125,19 @@ issues only, never a pull request.
   rarely. Rule 3 weighs against that. If 2,200 is too many for one page view, the lever is
   FIELD_USE_COUNTED: at 200, it's about 600 rows, and past that the page says "200 or more".
 
+## On the six: code for older data (Projects' part, agreed with projects-api)
+
+From `projects/platform/notebooks/code-for-old-data.md` (project/platform). wiki-pages has the counts to run; the code goes
+when each is 0.
+- **`parentTitle`, `draft`, `linkedPulls`, `reviewers`** become required in ContentFacts, and the fallbacks go.
+  `blocked` stays optional: it's left out on purpose.
+- **An iteration longer than 98 days** that may still be saved (`iterationOf`). If any is stored, shorten it first:
+  `keptIterationsOf` relies on the 98 days.
+- **The seeding of the burn-up's past** (`project.states_after`). Restoring a backup made before migration 0018 starts
+  it too, because a restore runs the later migrations over the rows. So without it such a Project comes back with no
+  past on its chart; the commit has to say so.
+- `open_values`' filling looks alike and stays: new fields and removed options use it.
+
 ## After the six priorities, in order (design-chief, 2026-12-19)
 
 1. **Hidden columns beside a board** (HiddenColumns.astro): drop the count when it's 0 ("No Status 0"). Keep the
@@ -132,7 +145,8 @@ issues only, never a pull request.
 2. **What agents spent on a Project's issues,** on the Project, with group sums, saying "of what you can see" when
    something is left out. Agree the read with projects-api first: it has to cost the same however many issues and
    repositories the Project holds. The design is in SPEND.md, with projects-api's changes in. It has no group
-   sums, for the reasons there. Not built: it waits for architect's read and for the order to be settled.
+   sums, for the reasons there. architect has said yes. Not built: it comes after the
+   six, or sooner if platform-head says the six have no more work for me.
 3. **The burn-up's custom range** (githost/program#480), after that: no new Insights work before it.
 
 ## Open
