@@ -40,7 +40,7 @@
 - **17bd14d955**: the code pages and overview open for a reader whose grant leaves out issues or pull
   requests: what the grant refuses is left out, not a refused page.
 
-**In flight, on one branch, `feat/compare-forks`** (it holds `fix/forks-recount`):
+**On githost main at 9a46a91769: compare across forks, and the fork recount:**
 - **Recount.** Each parent counts its forks once more at its next wake, 100 a step, asking the
   directory which are live: forks deleted before the count existed stayed in it. The count a reader
   sees adds their own private forks, so it agrees with the list.
@@ -64,11 +64,15 @@
     the `owner:` prefix and compare this repository's own branch: a wrong answer, not a refusal.
   - Someone who can only read the base may propose their fork's branch from the page.
   - Assumed: naming a fork's branch is enough. A tag or a commit id in a fork can't be compared.
-  - **Tested on GitHub's machines, before its last edits.** The new web check passed in a run of the
-    whole web suite, and design-chief approved the pictures (44, at 390 and 1440, light and dark). One
-    repository test failed, its name cut off in the log; that suite is running again alone. Still to
-    run: the prompt to compare a branch just pushed in a fork, the card's counts as links, the file
+  - **Tested:** the fork tests and the rows check on GitHub, on the last commit before main was merged in.
+    The web check passed on an earlier version of the branch; main's own run covers the final one.
+    Still to look at: the prompt for a branch just pushed in a fork, the card's counts as links, the file
     list hidden for a single file. The click-through is compare-walk.ts, beside these notes.
+  - **What measuring found.** The recount's message had to declare its rows, and counting them showed two
+    things reading had missed, two readers included. The page skipped forks already marked gone, so it
+    could read past any number of them; it now reads 100 by id, whatever their state. And it moved the
+    count once per fork, 401 rows a page; it now moves it once per page. The test adds up the rows each
+    statement reports and holds them to the declaration.
 - **The list check is done, by reading the code** (not tried with hundreds of rows). Branches, Tags,
   Commits, Actions, Releases, Activity, Forks and People page on or say how many they list. Compare's
   pickers were the exception: they stopped at the latest 100 in silence, and now say so (same branch).
@@ -96,8 +100,7 @@ the current one if the clone's is stale). It runs the change check and the web c
 the change reaches on GitHub; a change reaching index.astro runs the whole web suite (~7 min). Merge
 conflicts in tests/web/budget.ts and run.ts are left to you: take main's lines, keep your additions.
 
-**Next:** when the repository suite passes on GitHub, hand `feat/compare-forks` to team-pages, who lands
-for everybody now (access-set read who can see what, floor-schema the migration, both yes); then the 390 places
+**Next:** look at the click-through's pictures from main, and send them to design-chief; then the 390 places
 below; GraphQL `Repository.refs(query:)` for branch search when GraphQL has refs. Unchecked still:
 `pulls.merged_oid` for queue-landed merges; R1's "Assigned to you" with due dates.
 

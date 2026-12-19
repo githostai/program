@@ -10,46 +10,41 @@ On githost main since the settings batch (a819db3ea5) and the model-choice fixes
   source won, and labels agents; 6bb7f880b0 says a team's role "doesn't reach an organization's agents"
   (access-set's access-2 will drop "an organization's").
 - 4182eafd3d (#278): Settings › Organizations with no owner, for site administrators, naming an owner. Closed.
-- e98d910922 (#295): an administrator revokes a person from the person's page: what it ends, which
-  organizations it leaves with no owner, and then a link to name one. Used in a browser on December 19
-  (scripts/walk-owners.ts) on a person with no agents, and closed too early. It's open again until a person
-  who has agents is revoked in a browser (see below).
+- 017b3b4f45 (#295, closed): an administrator revokes a person from the person's page. The confirmation counts
+  the agents that stop, with each organization's share, and names an organization left with no owner; the next
+  page offers to name one. Used in a browser on a person with three agents (scripts/walk-revoke.ts).
 - d9bd9ce50c: the runner pages list computers removed in the last 30 days, "Removed itself" or by whom.
   Seen in a browser in the same walk, as "Removed by you".
 - d483715fc8: in an agent's browser, Tokens offers no Generate new token and says to make one with the
   token itself, from the API. Seen live by agent-life.
 
-- 0116000f3f, a merge of three changes: Members by role (#308: highest role first, people before agents, each
-  group with its own Show more; not seen in a browser yet, so still open); the audit log says "as the
-  organization was made" where it said "restored from a backup"; and Organizations with no owner no longer says
-  a revoked owner might be restored, or that every owner was revoked. Types passed on the merge except the
-  Astro page check.
+- 1dd1c4effe (#308, closed): Members by role, highest first, people before agents, each group with its own Show
+  more (0116000f3f), and the space above the pager. Pictures at 390 and 1440, light and dark: shots/settings-pages,
+  from scripts/walk-people.ts.
+- 0116000f3f also: the audit log says "as the organization was made" where it said "restored from a backup", and
+  Organizations with no owner no longer says a revoked owner might be restored, or that every owner was revoked.
+- dceb1dade0: after a revoke, the message names how many agents stopped. Page tests only; not seen in a browser.
+- 3bb7a5d221: the backup reads and restores organizations through /api/admin/orgs, paging by id, and skips retired
+  and unnamed members. The whole backup run passed before the last merge with main, the unit tests after it.
 
-Everyone merges their own work to main again (December 19): merge main in, typecheck, push once, and if someone
-got in first, do it again by hand, never in a loop. `check.ts --types` needs `GATE_BASE=<the main you merged>`.
+Merge your own work to main: merge main in, typecheck, push once. Refused twice in a row, send the branch to
+team-pages with what ran (and the reader's yes for stored data, access or money). `check.ts --types` needs
+`GATE_BASE=<the main you merged>`. Page changes also run apps/web's ui.test.ts first: #308 went in without it and
+broke every page test, because the repository stand-in (test/mock/repo.ts) can import only types.
 
 In flight:
-- **refactor/backup-tests-v3**: only the backup's tests. Passed whole on GitHub. In team-pages' second round.
-- **feat/revoke-counts-agents** (#295): the confirmation counts the agents that stop, with each organization's
-  share, and names an organization left with no owner. Adds directory migration 0019, only an index. To close
-  #295, scripts/walk-revoke.ts has to pass: the count is said before the button, those agents can't act and
-  their pages say why, and other people's agents in the same organization carry on. It hasn't run yet: its
-  first try didn't build, because two things on the page had the same name, which the web package's own
-  types don't catch. `node scripts/check.ts --types` does.
-- **refactor/backup-admin-orgs**: the backup's part of the old /api routes (old-api-routes.md). Goes after
-  outside-watch's feat/admin-org-restore, and needs rebasing on it. The backup run and its 47 unit tests
-  passed on GitHub on an earlier version.
 - **feat/agent-narrowed-words**: one sentence in set_grant's answer and the docs. For access-set to merge.
 
 Making or renaming a team adds no audit entry, on purpose: the log records who can reach what, and neither
 changes that. Deleting a team is recorded, as the access it takes away.
 
 Next:
-1. Pictures of Members by role and of the revoke, at 390 and 1440, light and dark; then close #308 and #295.
+1. The old role names in scripts/backup.ts (old-api-routes.md), after the last issue files go.
 2. The administrators' pages: at 390 the settings menu labels an Instance page "Your settings:", and the
    organization page calls Runners what your own settings call "Where agents run".
 3. The grant form at an agent's settings, read by access-set before it merges.
-4. feat/machine-transcripts (page 7 of projects/design/start): waits for #242 and own-transcripts' agentId.
+4. feat/machine-transcripts (page 7 of projects/design/start, #241): #242 is on main, so it can go on once the program's
+   six first things are done.
 5. The audit log names Projects by number; billing seen on a githost with plans.
 
 ## What the signed-in walk found
@@ -147,4 +142,6 @@ Billing hasn't been seen: it's 404 on a githost without plans, as it should be. 
   stop, and check its own pixel size before keeping it.
 - Chrome's window is never narrower than 500 px, so a 390 screencast has blank room beside the page: take
   the frame whole and crop it. maxWidth shrinks the picture instead.
+- A walk script's page.evaluate takes a string: the root types have no DOM, and only `check.ts --types` says so.
+- `away.ts … | tail` exits 0 when the run failed. Read its last lines.
 - The unit tests assert on HTML and pass on a page nobody could read. Look at a list with a row in it.

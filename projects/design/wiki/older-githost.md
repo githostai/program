@@ -1,7 +1,10 @@
 # Code that serves only an older githost
 
-2026-12-19, read on githost `ca9194318a`. Nothing here is deleted yet. The counts are in
-[older-githost-counts.md](older-githost-counts.md).
+2026-12-19, read on githost `ca9194318a`. The counts are in [older-githost-counts.md](older-githost-counts.md).
+
+**Where it stands:** written and typechecked, one commit for each area, on githost's branches `chore/older-shapes` (what was
+counted) and `chore/older-bridges` (nothing stored). Not on main yet: they wait for the issue files' removal, and for their tests.
+Left to write: hidden packs, and the grants once their rows are filled.
 
 **How it was found:** a search of `apps/{api,auth,repo,git}/src`, `packages` and `crates/engine/src` for "from before",
 "an older", "an earlier version", "legacy" and the like: 269 lines, about 35 of them read in place. It finds only code whose
@@ -9,9 +12,8 @@ comment says so. A fallback with no such comment isn't here, and neither are the
 `issues-import.ts`, `record-credit.ts`, `legacy-accounts-ops.ts`, `admin-grants.ts`, the status route, `retired-migrations.ts`).
 Most of the 269 are today's behavior: an older head or seal, a cold engine, GitHub's own `legacy` values.
 
-**Why it can go:** githost.ai's rollback floor is `8d25f8a91b`, so no Worker from before that is expected to answer again. Each
-bridge below is for one change that has been over for longer than that. (Assumed from the comments, not checked one by one against
-the floor: check each with `git log -S` before deleting it.)
+**Why it can go:** a deploy of githost only goes forward now, so no Worker from before today's code answers again. Each bridge
+below is for one change that githost.ai has been past since.
 
 ## 1. Bridges between two versions of githost: nothing stored
 
@@ -24,25 +26,31 @@ the floor: check each with `git log -S` before deleting it.)
 | repo `projects/projects-parse.ts:406` (`extras` left out) | nothing to count: an item's extras are read as they're sent (`project-items-ops.ts` `factsStep`, `offerStep`), so none waits in a queue |
 | directory `project-reads.ts:414` (`listAfter`'s "older"), with its sentences in `graphql-projects.ts:1715` and `projects-ops.ts:577` | a page link from before lists had an order: it becomes an ordinary invalid cursor |
 
-## 2. Waiting messages or stored rows could still have the old shape: count first
+## 2. Stored rows and waiting messages, counted on githost.ai
 
-| Where | What to count on githost.ai |
-| --- | --- |
-| repo `events/words.ts:208` (`sentence`), `tenant/ingest/ingest.ts:491` (`text`), `tenant/reach/reach-grant.ts:103` (`stopped`) | messages still waiting in an object's queue, or refused and kept, without the field (with it, for `sentence`) |
-| auth `agents/agents-sql.ts:552`; directory `read.ts:38`, `:710`; `graphql-resolvers.ts:344` | agents, and id blocks, at 2^40 or above. An id is in people's history, so if there is one this stays |
-| repo `tenant/reach/reach-grant.ts:80`; auth `agents/agents.ts:644` | stored grants without `makesRepos`. In auth it's also the default for someone who leaves it out, and that stays |
-| repo `protection/protection-sql.ts:40` | `protection` rows whose rule lacks a field of today's `Rule`. They decide who may push: any found need a migration that keeps exactly what each does today, and a reader |
-| repo `codespaces/codespaces-sql.ts:57` | secrets with a place and no stored shape, and saved keys (`keys/keys-sql.ts:86`) with none. The shape is made from the value as it's set, so a row can't be filled in without it. If there are a few, platform-head decides whether to ask their holders to set them again |
-| repo `projects/projects-export.ts:219` | items rows, other than drafts, whose `facts` still hold an issue's text |
-| repo `export/export-migrate.ts:11`, `export-sql.ts:426` | open export snapshots whose triggers copy `SELECT rowid, *` |
-| repo `tenant/listing/spend-sql.ts:307`, `export/owner-tables.ts:179` | nothing to count: `agent_spend` is dropped by a migration once the carry is checked against real Tenants |
+Counted 2026-12-19 ([older-githost-counts.md](older-githost-counts.md)). platform-head decided who deletes what; nothing goes before
+the issue files' removal is on main. Each area's owner reads what touches access or stored data.
+
+| Where | Verdict | Why |
+| --- | --- | --- |
+| repo `protection/protection-sql.ts:40`: an old rule filled in | **can go** (tell api-green) | 0 rules lack one of the 11 older fields, in 100 Repos. protection/4 writes the twelfth, `blockCreations`, into every stored rule, and had run in the deploy that was counted |
+| repo `projects/projects-export.ts:219`: issue text left out of an item's `facts` | **can go** | 0 rows; projects/0007 took it out |
+| repo `export/export-migrate.ts`, `export-sql.ts`: triggers that copy `SELECT rowid, *` | **gone** | 0 triggers; taken out with the backup's other older forms |
+| repo `events/words.ts:208` (`sentence`), `tenant/ingest/ingest.ts:491` (`text`), `tenant/reach/reach-grant.ts:103` (`stopped`) | **can go** | 0 waiting. The count covers each place one of these is kept whole on its way: an Account's `StreamEvent`, a Repo's `stream_held`, a Tenant's `views_out` and `rejected`. What a Repo hasn't sent yet is read from its log as it's sent: the text is made then, and events/0003 took `sentence` out of the log |
+| repo `tenant/reach/reach-grant.ts:80`: a grant without `makesRepos` | **fix the rows first** | 7 in Tenants ([older-githost-grants.md](older-githost-grants.md)), and grants still on their way counted at 0 |
+| repo `tenant/reach/reach-actor.ts`: `reach/invited`, the older name of `told/invited` | **count first** | renamed on 2026-12-19, so some may have been waiting when that was deployed. Count `reach/invited` in the Tenants' queues with the grants' recount; it goes at 0 |
+| auth `agents/agents.ts:644`: the same rule | **stays** | it also answers someone who leaves the field out. Only its words about old rows go |
+| auth `agents/agents-sql.ts:552`; directory `read.ts:38`, `:710`; `graphql-resolvers.ts:344`: ids past 2^40 | **stays** | 371 agents have one |
+| repo `codespaces/codespaces-sql.ts:57`: a secret without a shape | **secrets-held's** | the rows are written and a recount says 0 |
+| repo `tenant/listing/spend-sql.ts:307`, `export/owner-tables.ts:179`: `agent_spend` | **goes with its own migration** | dropped once the carry is checked against real Tenants |
 
 ## 3. `githostd` from before
 
 githostd-edge's: `packages/lib/src/failed-turn.ts` (in part: what keeps a transcript's text from leaking out of a failed turn stays),
 `LIMIT_WORDS` in `runner-queue/sessions/sessions-ops.ts`, and githostd's own model and effort settings. Counted on githost.ai on
 2026-12-19: no person's computer has been joined, so nobody is on an old one. It goes once today's githostd is live there and no
-machine from before that deploy is running. The model and effort settings also wait for the count of live sessions without them.
+machine from before that deploy is running. One live session has no model or effort recorded and runs on
+githostd's own settings: githostd-edge records what it runs on today before those settings go.
 
 ## 4. Stays
 
