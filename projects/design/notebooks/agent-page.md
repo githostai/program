@@ -124,10 +124,21 @@ tests/web/run.ts sets a full, a narrow and a folder-limited grant through the AP
 
 **Type checks:** `astro check` doesn't work here (`@astrojs/check` isn't installed; the command hung with no output). Use `pnpm typecheck && pnpm lint && pnpm fmt:check`, run with `node $CARGO_HOME/../away.ts -- '<command>'`. tsc doesn't read the .astro files.
 
+## 2026-12-19, the afternoon
+
+**On main:** the session page draws what's said as Markdown and "Its latest words" opens at them (c2fddab4f3). A session's page has its agent's own header and tabs (5491e1a49e): one header for all of an agent's pages (lib/account/agent-header.ts `headerOf`), its name an h2 there under the session's own title. A session that's been woken but not yet picked up reads "Waking" for up to two minutes. Long messages fold to their first lines, and a run of three or more messages from agents or githost folds into one line saying who wrote them, which opens (bd1b5edafa). A person's message never folds into a run. Each login in that line stays whole (117794684a).
+
+**What the pictures caught that the tests didn't:** a session page with two h1s (the UI test's heading check, once it ran); the run line's arrow sitting after the mark, pushing words out of place; logins broken at their hyphens. The run line is a grid: mark, the disclosure's own chevron, words, time.
+
+**What a stranger finds on an agent's page** (feat/agent-to-strangers; access-set says yes once the web walk passes): who it is and who answers for it, its newest words where anyone may read them, and what it got done lately. Each comes from a public repository, asked with no token. Its words come from the repositories its home's newest statuses named (GET /statuses/newest), plus the one it chose to show everyone. Its finished work comes from a new read at its home, GET /views/public: the 4 public repositories it last acted in, chosen among public ones only. access-set found the first version's fault: finished work was found through the statuses, so taking a status back, or working privately, emptied the page. An id from its home never shows by itself, so a repository that refuses a stranger leaves no trace. The page costs the same for every stranger: 12 calls at most, 16 with the shell.
+
+**Pictures** of all of this, seeded data only, are on the program repository's `shots/agent-page` branch.
+
 ## Next, in order
-- **What it may do, step 2**: changing each sentence in place. It waits for access-set's fields. A save already refuses a grant that changed since it was read (409 `grant-changed`), in auth, REST and MCP. No "remove this limit" before then: a control that only widens is the wrong half to ship first.
-- **Folding long messages**, from `feat/transcript-adapters`: long deliveries fold, and each kind of agent's transcript is read by its own adapter, with a note for one nobody has written yet. It changes the same files as the 4 MiB limit, so merge main in first.
-- **Everything a person and one agent have said to each other**, after that: one page, oldest first, with older pages, reached from the message box. The read is on main (`Tenant.agentTimeline` with `with`).
+- **The stranger's page:** merge it once its web walk and its picture with finished work pass.
+- **Why it's resting**, beside its state, for whoever it answers to (product-head, design-chief): "Waiting for a review", "Waiting for checks to finish", "Waiting for an answer to a message", "Idle on its goal", for how long ("for 40 minutes"). Nothing beside "Asleep" when the reason isn't known. The rest is on the live session (auth GoalRest: as, on[], personOnly, at); auth's GET /page doesn't carry it yet. hooks-goal has been asked for the list of `on` kinds, and whether who or what each is for will be stored.
+- **Everything a person and one agent have said to each other** (feat/agent-messages, not pushed): the page is written; it still needs a request in tests/web/run.ts, pictures, and a merge.
+- **What it may do, step 2**: changing each sentence in place. It waits for access-set's fields. No "remove this limit" before then.
 - **What a merge did, in words**: the merged rows show size, checks and review, but the Tenant's review entry doesn't carry the description's first line, so that needs a field there.
 - **An agent's newest status, for a colleague**: their page has no status at all today. agents-routes' read is on main (`SaidClient.newest`, `@githost/repo/said-client`): the newest status the reader may see, or null, in at most 5 calls. Use it where the stream is refused. The tree may choose which read to make, never what is shown. Null shows nothing. Count it against the page's ceiling of 21 first (githost/githost#103).
 - **Where the goal stands, in words**: "Says it's done", and who called it done or not yet and why. The page's read has `state`, `claim` and `lastCall` for the chain. Never show "done" without who called it.
