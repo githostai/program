@@ -1,9 +1,10 @@
 # Assigning an issue starts the agent (program#393, journey 4)
 
-**Where it stands (wiki-platform, 2026-12-19):** githost/githost#8, on githost's branch feat/8-assign-starts:
-plat-assign's work, rebuilt on main by delivery, then finished here. Not yet type-checked, tested or landed in this
-form. delivery reviews it, since it changes who can start an agent; unlanded-platform has the walk in
-tests/api/plugin.ts and tries it on githost.ai.
+**Where it stands (wiki-platform, 2026-12-19):** githost/githost#8 is on githost's main at 676255ebf1d: plat-assign's
+work, rebuilt by delivery, then finished here. Its own auth, repo and api tests pass on GitHub, and so does
+unlanded-platform's walk in tests/api/plugin.ts against a whole githost (a never-started agent starts as the assigner,
+a running one isn't started twice, a suspended one stays so and the assigner is told why, a canceled one starts on the
+new issue). delivery reviewed it. Left: the deploy, then unlanded-platform tries it on githost.ai.
 
 **What changed in finishing it, and why:**
 - **An assignment has one path to a canceled agent.** A message from its owner or its chain starts a canceled agent
