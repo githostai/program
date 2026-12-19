@@ -1251,7 +1251,7 @@ alarms 7, opening the push 4, the pusher's home 4, the Engine 1.
 | The row for what a push's commits close | the range travels in the message, and a row is written only when it needs a second step; on main since the measurement | 2, and its removal |
 | The Tenant's two orders by owner | a Tenant's repositories are all one owner's (hooks-overlap, its tests running) | 2 |
 | The refs' index by target commit | the index by object and the one by a tag's target answer the same question between them | 1 |
-| The record pass's mark that it's queued | the queue already keeps one message of a kind, and finds it by its key | 2 |
+| The record pass's mark that it's queued | the queue already keeps one message of a kind, and finds it by its key (row-meter, its tests running) | 2 a pass, which a burst of pushes shares: about 0.7 a push as measured |
 
 Asking the Engine whether any message has a `#` isn't worth adding: what it would save is 19 R and one Engine call, no longer any row.
 The pack's and the ref log's counters cost a row each, and stay: a pack's number may never be used again, since what's
