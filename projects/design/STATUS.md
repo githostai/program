@@ -13,7 +13,6 @@
 | Branch | What a person gets | Worker |
 |---|---|---|
 | proposal/plat-web/66 | a very long transcript shown in pages (the other half is on main) | agent-page |
-| proposal/back-page/34 | Stopped agents open on the organization you own when you have no agents of your own; in checks | team-pages |
 
 Then, in order:
 
