@@ -106,7 +106,7 @@ async function claude(dir: string, label: string, url: string, args: string[], k
           (call.refused ??= []).push(JSON.stringify(c.content).slice(0, 900));
     if (e.type !== "assistant") continue;
     for (const c of e.message?.content ?? []) {
-      if (c.type === "text") call.texts.push((c.text ?? "").slice(0, 1500));
+      if (c.type === "text") call.texts.push((c.text ?? "").slice(0, 6000));
       if (c.type === "tool_use") call.tools.push(c.name === "Bash" ? `Bash: ${(c.input?.command ?? "").slice(0, 120)}` : (c.name ?? ""));
     }
   }
