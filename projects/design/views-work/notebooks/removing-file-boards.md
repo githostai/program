@@ -61,3 +61,31 @@ Its first run, reading only, found:
 
 Assumed: an open issue with no file gets no Area, because only lead can say which. The writes were checked against a
 stand-in that printed them, not against a githost.
+
+## Where each thing went (for the parity record)
+
+Rows as in research/parity/record-projects.md. "Walked" means used signed in, on a githost started on GitHub's machines, by
+`tools/projects-walk.ts`. The people who used these were whoever kept issues as files: agents mostly, through MCP's `board`.
+
+| Row | What it was for | What does it now | Lost |
+|---|---|---|---|
+| R2 the folders' board | all a repository's work by state, a lane per person | a Project's board, grouped by Assignees (walked) | It appeared by itself. A Project is made, and issues are added to it, by hand, by auto-add or by an agent |
+| R3 picker, a board per folder | one folder's work | a field for the folder (Area on the roadmap), and a saved view filtered or sliced by it (slice walked). The folder's page stays, for its status and plan | Open counts beside each folder |
+| R4–R10 views | saved ways of looking, kept and changed | a Project's views: New, Save, Discard, Rename, Duplicate, Delete, and moving one left or right (walked) | Their history in git |
+| R11 layouts, group, sort | board, table, roadmap | the same three on a Project, with Group by, Sort by and Then by (walked) | Lanes by parent issue: a Project's page doesn't offer grouping by parent |
+| R12 columns | add, limit, describe, delete | a column's menu on a Project's board: limit (walked), details, delete. A new one is added in the field's settings | Add column on the board itself: planned, see Next in STATUS.md |
+| R13 moving a card | menu, keyboard, drag | the same, and dropping a card in another person's lane assigns it (menu and drag walked) | The commit each move made: an issue's timeline and the Project record it instead |
+| R14 roadmap | zoom, drag, dates | a Project's roadmap (walked) | Nothing known |
+| R15 filter, Display | narrowing a board | the Project's filter and fields menu | "Mine" as one click: `assignee:@me` in the filter, or a saved view. Not checked on a running githost today |
+| R17 Start a project | a folder with its status file | New project folder, on the Projects tab | Nothing. Walk waiting |
+| R19 a folder's overview | status, plan, what's under way | the same page at `/projects/<path>`, with a button to its Project or the repository's Projects. Walk waiting | Cards being worked, the open count, cards changed since, issues assigned to you (the Issues list has those) |
+| R20 board routes, `issues/schema`, `issues/counts` | the board over HTTP | GitHub's Projects and Issues API | Columns changed by a commit |
+| R21 MCP `board`, `schema` | an agent's read of a board, and which words it may write | `project_view`, `issues`, `project_set_item`, or `gh` | One call that answered a repository's whole board without a Project |
+
+**Lost with nothing in its place:**
+- what the agents on a board's issues had spent, summed on the board (an issue still shows its own);
+- an order shared by everyone in the repository (`rank`): each Project has its own order;
+- who put an issue first, when git held it.
+
+**A gap found on the way:** a Project can be tied to a folder in its object and its client (`setFolder`), but nothing in the
+app calls it. So a folder's button leads to the repository's Projects until something ties one.

@@ -3,7 +3,7 @@
 // githost with made-up people, says ok or FAIL per step, and prints its pictures (webp) as base64
 // lines, `SHOT <name> <part>`. Based on projects-api's walk of the Roadmap.
 //
-//   node tests/system/projects-walk.ts [roadmap] [onedate] [touch] [table] [board] [messy] [blocked] [pick] [addrepo] [order] [groups] [fileboard] [reader]
+//   node tests/system/projects-walk.ts [roadmap] [onedate] [touch] [table] [board] [messy] [blocked] [pick] [addrepo] [order] [groups] [folders] [reader]
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
@@ -412,7 +412,54 @@ try {
     check("Add item in a column takes its value", (await page.locator(".pj-slot").filter({ has: page.locator(".pj-col-name", { hasText: "Low" }) }).allInnerTexts()).join(" ").includes("Paint the north pier"));
     await four("board-priority", address);
     await save(page);
+    // A limit on a column and lanes together: a phone's strip of column heads mustn't widen the page.
+    const statusId = String((await api("GET", main.rest + "/fields")).find((f: any) => f.name === "Status").id);
+    await page.goto(BASE + board); await page.waitForLoadState("load");
+    const last = page.locator(".pj-col-top").last();
+    await last.locator(".cm-b").click(); await last.locator(".cm-menu button", { hasText: "Set limit" }).click();
+    await last.locator("input[name=limit]").fill("1"); await last.getByRole("button", { name: "Save limit" }).click(); await page.waitForURL(/done=/); await page.waitForLoadState("load");
+    const limited = board + "?group=" + statusId;
+    const narrow = await context(session, { width: 390 });
+    await narrow.page.goto(BASE + limited); await narrow.page.waitForLoadState("load");
+    const size = await narrow.page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, strip: document.querySelector(".pj-heads.steered") !== null, limit: document.querySelector(".pj-heads .sr-only") !== null }));
+    check("lanes with a column limit fit a phone", size.over <= 0 && size.strip && size.limit, size);
+    await narrow.ctx.close();
+    await four("board-lanes-limit", limited);
     await four("board-lanes", board + "?group=" + String((await api("GET", main.rest + "/fields")).find((f: any) => f.name === "Status").id));
+  });
+
+  // A board in lanes by assignee: a card dropped in another person's lane is assigned to them.
+  await section("people", async () => {
+    await api("PUT", "/repos/rhea/harbor/collaborators/ines", { permission: "push" }).catch(() => undefined);
+    const ic = await context(ines.session); await ic.page.goto(BASE + "/rhea/harbor/invitations"); const yes = ic.page.getByRole("button", { name: /accept/i }).first(); if ((await yes.count()) > 0) { await yes.click(); await ic.page.waitForTimeout(1500); } await ic.ctx.close();
+    for (const [n, who] of [[1, "rhea"], [2, "ines"], [3, "ines"]] as const) await api("POST", `/repos/rhea/harbor/issues/${String(n)}/assignees`, { assignees: [who] });
+    await page.waitForTimeout(3000);
+    const at = await newView(main.path, "board");
+    await choose(page, "vt-group", "Assignees"); await save(page);
+    const on = async (n: number): Promise<string[]> => (await api("GET", `/repos/rhea/harbor/issues/${String(n)}`)).assignees.map((a: any) => a.login);
+    const lane = (who: string) => page.locator(".pj-lane").filter({ has: page.locator(".pj-lane-h", { hasText: who }) });
+    const card = (n: number) => page.locator(".pj-card").filter({ hasText: ISSUES[n - 1]! });
+    check("there's a lane for each person", (await lane("rhea").count()) === 1 && (await lane("ines").count()) === 1, await page.locator(".pj-lane-h").allInnerTexts());
+    await four("board-people", at);
+    const drop = async (n: number, who: string, shot?: string) => {
+      const c = card(n); await c.scrollIntoViewIfNeeded(); const a = (await c.boundingBox())!; const b = (await lane(who).locator(".pj-cell").first().boundingBox())!;
+      await page.mouse.move(a.x + a.width / 2, a.y + a.height - 8); await page.mouse.down(); await page.mouse.move(a.x + a.width / 2 + 12, a.y + a.height, { steps: 3 }); await page.mouse.move(b.x + b.width / 2, b.y + b.height - 12, { steps: 12 });
+      if (shot !== undefined) await picture(page, shot);
+      await page.mouse.up(); await page.waitForTimeout(2500);
+    };
+    await drop(1, "ines", "people-dragging.desk-light");
+    check("dropping a card in another person's lane assigns it to them", same(await on(1), ["ines"]), await on(1));
+    check("and says so", (await flash(page)).some((t) => /assigned it to ines in place of rhea/.test(t)), await flash(page));
+    check("and the card stays there without a reload", (await lane("ines").innerText()).includes(ISSUES[0]!));
+    await picture(page, "people-dropped.desk-light");
+    await page.waitForTimeout(2500); await page.locator(".pj-undo button").first().click(); await page.waitForTimeout(2500);
+    check("Undo gives it back", same(await on(1), ["rhea"]), [await on(1), await flash(page)]);
+    await card(2).locator(".pj-move-b").click(); await picture(page, "people-menu.desk-light");
+    await page.locator(".pj-move-menu:visible button[name=lane]", { hasText: "No one" }).click(); await page.waitForTimeout(2500);
+    check("the menu's No one takes it off them", (await on(2)).length === 0, [await on(2), await flash(page)]);
+    await page.waitForTimeout(2500); await card(3).locator(".pj-move-b").click();
+    await page.locator(".pj-move-menu:visible button[name=to]").last().click(); await page.waitForTimeout(2500);
+    check("moving to a column leaves who it's assigned to", same(await on(3), ["ines"]), [await on(3), await flash(page)]);
   });
 
   // As real work looks: 150 items, names too long for their place, options nobody trimmed, half the dates missing.
@@ -677,168 +724,74 @@ try {
     check("a filter with few groups has no links to more", few > 0 && few <= 100 && (await page.locator(".pj-gpages").count()) === 0, few);
   });
 
-  await section("fileboard", async () => {
-    // A repository that keeps its work as files: .githost/, a schema with a column look and a summed key,
-    // views.yaml with a board by assignee and a table, and four issue files, one in a project folder.
+  // A repository's Projects tab: its project folders, a new one, and a folder's status and plan page.
+  await section("folders", async () => {
     await api("POST", "/user/repos", { name: "tiles", auto_init: true, private: false });
     const put = (path: string, text: string) =>
       api("PUT", `/repos/rhea/tiles/contents/${path}`, { message: `Add ${path}`, content: Buffer.from(text).toString("base64") });
-    await put(".githost/config", "status: STATUS.md\n");
-    await put("issues/schema.yaml", "type: object\nx-githost:\n  columns:\n    doing: {color: yellow, description: Being worked on, limit: 2}\nproperties:\n  state:\n    enum: [todo, doing, done]\n  estimate:\n    type: number\n");
-    await put("issues/views.yaml", "views:\n  - name: Board\n    layout: board\n    group: assignee\n  - name: Everything\n    layout: table\n    fields: [status, assignees, due, estimate]\n    sort: -due\n");
-    const file = (state: string, who: string, est: number, due: string, title: string, start = "") =>
-      `---\nstate: ${state}\nassignees: [${who}]\nestimate: ${String(est)}\n${start === "" ? "" : `start: ${start}\n`}due: ${due}\n---\n# ${title}\n`;
-    await put("issues/warm-tiles.md", file("doing", "rhea", 3, "2027-01-10", "Warm the tile cache", "2027-01-04"));
-    await put("issues/retina.md", file("todo", "rhea", 5, "2027-01-20", "Draw tiles at 2x"));
-    await put("issues/vector.md", file("done", "ines", 2, "2026-12-01", "Switch to vector tiles"));
-    await put("issues/legend.md", file("todo", "ines", 1, "2027-02-01", "A legend for the layers"));
-    const at = "/rhea/tiles/projects/-/views/board";
-    for (let i = 0; i < 60; i++) {
-      await page.goto(BASE + at); await page.waitForLoadState("load");
-      if ((await page.locator(".pj-card").count()) >= 4 && !/latest push/.test(await page.locator("main").innerText())) break;
-      await page.waitForTimeout(500);
-    }
-    const cols = await page.locator(".pj-col-name").allInnerTexts();
-    check("the file board draws its schema's states as the board's columns, in order", same([...new Set(cols)].filter((c) => c !== "No Status"), ["todo", "doing", "done"]), cols);
-    const tabs = await page.locator(".vt-strip a").allInnerTexts();
-    check("its views.yaml views are the tabs", tabs.some((t) => t.includes("Board")) && tabs.some((t) => t.includes("Everything")), tabs);
-    const lanes = await page.locator(".pj-lane-h .pj-hn-name").allInnerTexts();
-    check("the board's group is its lanes, one per assignee", lanes.length >= 2, lanes);
-    check("the board is named by its repository", (await page.locator("h1").innerText()).trim() === "rhea/tiles", await page.locator("h1").innerText());
-    const from = await page.locator(".fb-from a").evaluateAll((as) => as.map((x) => [x.textContent?.trim(), (x as HTMLAnchorElement).href.replace(/^https?:\/\/[^/]+/, "")]));
-    check("it says it's from the repository's issue files, and links schema.yaml and views.yaml", same(from.map((f) => f[0]), ["rhea/tiles", "schema.yaml", "views.yaml"]) && from.slice(1).every((f) => (f[1] ?? "").includes("issues")), from);
-    await four("fileboard-board", at);
-    await page.locator(".vt-strip a").filter({ hasText: "Everything" }).first().click(); await page.waitForLoadState("load");
-    check("a tab is its view's address", new URL(page.url()).pathname === "/rhea/tiles/projects/-/views/everything", page.url());
-    const titles = await page.locator(".pj-t-text a").allInnerTexts();
-    check("the table sorts by due, latest first", titles[0]?.includes("A legend") === true, titles);
-    await four("fileboard-table", "/rhea/tiles/projects/-/views/everything");
-    await four("fileboard-roadmap", "/rhea/tiles/projects/-/views/everything?layout=roadmap");
-    // Writes: each a commit by its author to the issue's file, and the page says so.
-    await page.goto(BASE + at); await page.waitForLoadState("load");
-    check("a writer is told changes here are commits by them", /Changes here are commits to rhea\/tiles by you/.test(await page.locator(".fb-commits").innerText()), await page.locator("header.pj-head").innerText());
-    check("a file board offers no Add item or Archive", (await page.locator(".pj-add, .pj-archive-one, .pj-colmenu, [data-pj-op=archive]").count()) === 0, await page.locator(".pj-add, .pj-archive-one, [data-pj-op=archive]").count());
-    const card = page.locator(".pj-card").filter({ hasText: "A legend for the layers" }).first();
-    await card.locator(".pj-move-b").click();
-    await card.locator(".pj-move-menu button[name=to][value=doing]").click();
-    await page.getByText(/Moved to doing: a commit by you/).first().waitFor({ timeout: 20000 });
-    const said = await flash(page);
-    check("Move to a column is a commit by its author, and the page says so", said.some((t) => /Moved to doing: a commit by you to issues\/legend\.md/.test(t)), said);
-    const legend = Buffer.from((await api("GET", "/repos/rhea/tiles/contents/issues/legend.md")).content, "base64").toString();
-    check("the issue's file says its new state", /state: doing/.test(legend), legend);
-    const commit = (await api("GET", "/repos/rhea/tiles/commits?path=issues/legend.md"))[0];
-    check("the commit is the writer's", commit?.commit?.author?.name === "rhea" || commit?.author?.login === "rhea", commit?.commit?.author);
-    check("after one's own move the page doesn't say it's behind", (await page.locator("[data-board-behind]").count()) === 0);
-    await four("fileboard-written", page.url().replace(BASE, ""));
-    // A table cell (Due) and a roadmap drag: the same write, through their own page code.
-    const fileOf = async (name: string) => Buffer.from((await api("GET", `/repos/rhea/tiles/contents/issues/${name}`)).content, "base64").toString();
-    await page.goto(BASE + "/rhea/tiles/projects/-/views/everything"); await page.waitForLoadState("load");
-    const due = page.locator(".pj-row").filter({ hasText: "Draw tiles at 2x" }).first().getByLabel(/^Due of/i);
-    await due.fill("2027-01-25"); await due.press("Tab");
-    await page.getByText(/a commit by you to issues\/retina\.md/).first().waitFor({ timeout: 20000 });
-    check("a table cell's Due is a commit by its author to the issue's file", /due: 2027-01-25/.test(await fileOf("retina.md")), await flash(page));
-    await page.goto(BASE + "/rhea/tiles/projects/-/views/everything?layout=roadmap"); await page.waitForLoadState("load");
-    const warm = page.locator('[data-bar][data-title="Warm the tile cache"]').first();
-    await warm.scrollIntoViewIfNeeded();
-    const dpx = Number(await page.locator("[data-rm]").getAttribute("data-px"));
-    const wb = (await warm.boundingBox())!;
-    await page.mouse.move(wb.x + wb.width / 2, wb.y + wb.height / 2); await page.mouse.down();
-    await page.mouse.move(wb.x + wb.width / 2 + 6, wb.y + wb.height / 2); await page.mouse.move(wb.x + wb.width / 2 + 3 * dpx, wb.y + wb.height / 2, { steps: 8 });
-    await page.mouse.up();
-    await page.getByText(/a commit by you to issues\/warm-tiles\.md/).first().waitFor({ timeout: 20000 }).catch(() => {});
-    const warmFile = await fileOf("warm-tiles.md");
-    check("a roadmap drag moves its dates 3 days, a commit by its author", /start: 2027-01-07\ndue: 2027-01-13/.test(warmFile), [warmFile, await flash(page)]);
-    await four("fileboard-dragged", "/rhea/tiles/projects/-/views/everything?layout=roadmap");
-    // The views: each change one commit to views.yaml, read back from the file.
-    const views = () => fileOf("views.yaml");
-    let seen = "";
-    const done = async () => { await page.waitForURL((u) => u.href.includes("done=") && u.href !== seen); await page.waitForLoadState("load"); seen = page.url(); };
-    const tabNames = () => page.locator(".vt-tab a").allInnerTexts();
-    await page.goto(BASE + "/rhea/tiles/projects/-/views/everything"); await page.waitForLoadState("load");
-    await choose(page, "vt-group", "Assignees"); await choose(page, "vt-slice", "Labels"); await choose(page, "vt-sort", "Title");
-    await four("fileboard-unsaved", page.url().replace(BASE, ""));
-    await save(page);
-    const kept = await views();
-    check("Save writes the view's group, slice and sort by name to views.yaml", /group: assignee/.test(kept) && /slice: label/.test(kept) && /sort: title/.test(kept), kept);
-    check("the page says whose commit it is, and to which file", (await flash(page)).join(" ").includes("a commit by you to issues/views.yaml"), await flash(page));
-    check("and nothing is left unsaved", (await page.locator(".pj-unsaved").count()) === 0 && (await page.locator(".pj-ghead").count()) === 2, page.url());
-    await four("fileboard-saved", page.url().replace(BASE, ""));
-    await page.reload(); await page.waitForLoadState("load");
-    check("it's the view as saved when it's opened again", (await page.locator(".pj-ghead").count()) === 2 && (await page.locator(".pj-unsaved").count()) === 0);
-    seen = page.url();
-    await menu(page, "vt-rename"); await page.fill("#vt-rename-name", "By who"); await page.locator("#vt-rename button[type=submit]").click(); await done();
-    check("Rename moves it to its new name's address", new URL(page.url()).pathname.endsWith("/-/views/by-who") && /name: By who/.test(await views()), page.url());
-    await menu(page, "vt-dup"); await page.locator("#vt-dup button[type=submit]").click(); await done();
-    check("Duplicate opens the copy, beside the first", (await tabNames()).join() === "Board,By who,Copy of By who", [await tabNames(), page.url()]);
-    await menu(page); await page.locator("#vt-menu button", { hasText: "Move left" }).click(); await done();
-    check("Move left puts it one place left, in the file too", (await tabNames()).join() === "Board,Copy of By who,By who", [await tabNames(), await views()]);
-    await menu(page, "vt-delete"); await page.locator("#vt-delete button[type=submit]").click(); await done();
-    check("Delete takes it out and opens another", (await tabNames()).join() === "Board,By who", [await tabNames(), page.url()]);
-    await page.locator("button[popovertarget=vt-new]").click(); await page.locator("#vt-new button[value=roadmap]").click(); await done();
-    check("New view makes a roadmap and opens it", new URL(page.url()).pathname.endsWith("/-/views/view-3") && (await page.locator("[data-rm]").count()) === 1, page.url());
-    await menu(page, "vt-rename"); await page.fill("#vt-rename-name", "Board"); await page.locator("#vt-rename button[type=submit]").click(); await done();
-    check("a name that's taken is refused in words", (await flash(page)).join(" ").includes("There's a view named Board already"), await flash(page));
-    await four("fileboard-newview", page.url().replace(BASE, ""));
-    // After one's own write the board is already right, and says nothing; behind a push, it catches up by itself.
-    await page.goto(BASE + "/rhea/tiles/projects/-/views/board"); await page.waitForLoadState("load");
-    const legend = await api("GET", "/repos/rhea/tiles/contents/issues/legend.md");
-    await api("PUT", "/repos/rhea/tiles/contents/issues/legend.md", { message: "Reword the legend", sha: legend.sha, content: Buffer.from(file("done", "ines", 1, "2027-02-01", "A legend, pushed")).toString("base64") });
-    await page.reload({ waitUntil: "domcontentloaded" });
-    const behindAtFirst = await page.locator("[data-board-behind]").count();
-    await page.waitForFunction(() => document.querySelector("[data-board-behind]") === null && /A legend, pushed/.test(document.body.innerText), undefined, { timeout: 20000 }).catch(() => {});
-    check("a board behind a push catches up by itself", (await page.locator(".pj-card").filter({ hasText: "A legend, pushed" }).count()) === 1 && (await page.locator("[data-board-behind]").count()) === 0, { behindAtFirst });
-    // The columns: states in schema.yaml, changed from their menus, each a commit; hiding one is the view's.
-    const heads = () => page.locator(".pj-col-h .pj-col-name").allInnerTexts();
-    const schema = () => fileOf("schema.yaml");
-    const column = async (name: string, what: string) => {
-      const top = page.locator(".pj-col-top").filter({ has: page.locator(".pj-col-name", { hasText: new RegExp(`^${name}$`) }) }).first();
-      await top.locator(".cm-b").click(); await top.locator(".cm-menu button", { hasText: what }).click();
-      return top;
+    const tab = "/rhea/tiles/projects";
+    await page.goto(BASE + tab); await page.waitForLoadState("load");
+    check("with no folder yet, the tab offers the first", (await page.locator("#folders").innerText()).includes("New project folder"), await page.locator("#folders").innerText());
+    await four("folders-none", tab);
+    await put("STATUS.md", "# Tiles\n\nServing maps at 1x; 2x is next.\n");
+    await put("render/STATUS.md", "# Rendering\n\nLabels draw twice as fast since Tuesday, and the legend is next.\n\n## Waiting on\n\n- A font that has every script we draw.\n");
+    await put("render/PLAN.md", "# Plan\n\n1. Warm the cache.\n2. Draw at 2x.\n3. A legend for the layers.\n");
+    await put("render/labels/STATUS.md", "# Labels\n\nPlacing them along rivers.\n");
+    const listed = async () => page.locator("#folders li").allInnerTexts();
+    for (let i = 0; i < 60; i++) { await page.goto(BASE + tab); if ((await page.locator("#folders li").count()) >= 2) break; await page.waitForTimeout(1000); }
+    check("the tab lists its project folders, each with where it stands", (await listed()).some((t) => /Rendering/.test(t) && /twice as fast/.test(t)) && (await listed()).some((t) => /Labels/.test(t)), await listed());
+    await four("folders-tab", tab);
+    await four("folders-new", tab, session, async (p) => { await p.getByRole("button", { name: "New project folder" }).click(); await p.locator("#nf-name").waitFor({ state: "visible" }); });
+    await page.goto(BASE + tab);
+    const make = async (name: string, parent = "") => {
+      await page.getByRole("button", { name: "New project folder" }).click().catch(() => {});
+      await page.locator("#nf-name").fill(name);
+      if (parent !== "") await page.locator("#nf-parent").selectOption(parent);
+      await page.getByRole("button", { name: "Add folder" }).click(); await page.waitForLoadState("load"); await page.waitForTimeout(1500);
     };
-    await page.goto(BASE + "/rhea/tiles/projects/-/views/board"); await page.waitForLoadState("load"); seen = page.url();
-    await page.locator("button[popovertarget=pj-add-column]").click(); await page.fill("#pj-add-column-name", "review");
-    await picture(page, "fileboard-addcolumn.desk-light");
-    await page.locator("#pj-add-column button[type=submit]").click(); await done();
-    check("Add column puts a state before the last, in schema.yaml", /doing, review, done|- doing\s+- review\s+- done/.test(await schema()), [await schema(), await flash(page)]);
-    for (let i = 0; i < 40 && !(await heads()).includes("review"); i++) { await page.waitForTimeout(500); await page.goto(BASE + "/rhea/tiles/projects/-/views/board"); }
-    check("and the board shows it there", same(await heads(), ["No Status", "todo", "doing", "review", "done"]), await heads());
-    seen = page.url();
-    let top = await column("review", "Set limit"); await top.locator("input[name=limit]").fill("3"); await top.getByRole("button", { name: "Save limit" }).click(); await done();
-    check("Set limit is a commit to schema.yaml", /limit: 3/.test(await schema()), [await schema(), await flash(page)]);
-    top = await column("doing", "Edit details"); await top.locator("input[name=name]").fill("building"); await picture(page, "fileboard-columndetails.desk-dark"); await top.getByRole("button", { name: "Save details" }).click(); await done();
-    check("a new name is written to the column's issues", /state: building/.test(await fileOf("warm-tiles.md")) && /building/.test(await schema()), [await flash(page), await fileOf("warm-tiles.md")]);
-    for (let i = 0; i < 40 && !(await heads()).includes("building"); i++) { await page.waitForTimeout(500); await page.goto(BASE + "/rhea/tiles/projects/-/views/board"); }
-    seen = page.url();
-    top = await column("building", "Delete column"); await top.getByRole("button", { name: "Delete column", exact: true }).click(); await done();
-    check("a column with issues isn't deleted, and the page says why", /building/.test(await schema()) && /Nothing changed/.test((await flash(page)).join(" ")), await flash(page));
-    top = await column("review", "Delete column"); await top.getByRole("button", { name: "Delete column", exact: true }).click(); await done();
-    check("an empty one is", !/review/.test(await schema()), [await schema(), await flash(page)]);
-    top = await column("No Status", "Hide from view"); await done();
-    check("Hide from view is the view's, in views.yaml", /colhide:/.test(await views()) && (await page.locator(".hc-name").allInnerTexts()).join().startsWith("No Status"), [await views(), await flash(page)]);
-    await four("fileboard-columns", "/rhea/tiles/projects/-/views/board");
-    await page.locator(".hc button").first().click(); await done();
-    check("Show brings it back", !/colhide/.test(await views()) && (await page.locator(".hc").count()) === 0, await views());
-    // Someone with triage: they manage the issues (a card's column, its dates), and the board's setup isn't theirs.
-    const asked = await api("PUT", "/repos/rhea/tiles/collaborators/ines", { permission: "triage" });
-    if (asked?.id !== undefined) await call(ines.session, "PATCH", `/api/v3/user/repository_invitations/${String(asked.id)}`);
-    const t = (await context(ines.session)).page;
-    await t.goto(BASE + "/rhea/tiles/projects/-/views/board"); await t.waitForLoadState("load");
-    check("triage meets no column, view or Save controls", (await t.locator(".cm-b, button[popovertarget=pj-add-column], button[popovertarget=vt-new], button[popovertarget=vt-rename], .hc button").count()) === 0 && (await t.locator(".pj-move-b").count()) === 4, [await t.locator(".cm-b").count(), await t.locator(".pj-move-b").count()]);
-    const mine = t.locator(".pj-card").filter({ hasText: "Draw tiles at 2x" }).first();
-    await mine.locator(".pj-move-b").click(); await mine.locator(".pj-move-menu button[name=to][value=building]").click();
-    await t.getByText(/Moved to building|can't change/).first().waitFor({ timeout: 20000 }).catch(() => {});
-    const by = (await api("GET", "/repos/rhea/tiles/commits?path=issues/retina.md"))[0];
-    check("triage moves a card, as a commit by them", /state: building/.test(await fileOf("retina.md")) && JSON.stringify(by?.commit?.author ?? {}).includes("ines"), [await flash(t), by?.commit?.author, by?.commit?.committer]);
-    await t.goto(BASE + "/rhea/tiles/projects/-/views/everything"); await t.waitForLoadState("load");
-    const when = t.locator(".pj-row").filter({ hasText: "Draw tiles at 2x" }).first().getByLabel(/^Due of/i);
-    await when.fill("2027-01-28"); await when.press("Tab");
-    await t.getByText(/by you to issues\/retina\.md/).first().waitFor({ timeout: 20000 }).catch(() => {});
-    check("and sets its Due", /due: 2027-01-28/.test(await fileOf("retina.md")), await flash(t));
-    const hand = await t.evaluate(async (at) => { const r = await fetch(at, { method: "POST", body: new URLSearchParams({ op: "column-add", name: "sneaky" }) }); return [r.status, decodeURIComponent(r.url)]; }, "/rhea/tiles/projects/-/views/board");
-    check("a column they post by hand is refused", !/sneaky/.test(await schema()), hand);
-    await four("fileboard-triage", "/rhea/tiles/projects/-/views/board", ines.session);
-    const missing = await page.goto(BASE + "/rhea/tiles/projects/-/views/nowhere");
-    check("a view the file doesn't have is not found", missing?.status() === 404, missing?.status());
+    await make("search", "render");
+    console.log("note  after Add folder: " + page.url().replace(BASE, "") + " " + JSON.stringify(await flash(page)));
+    const made = await fetch(BASE + "/api/v3/repos/rhea/tiles/contents/render/search/STATUS.md", { headers: { Authorization: "Bearer " + token } });
+    check("New project folder adds it, under the folder chosen", made.status === 200, made.status);
+    for (let i = 0; i < 60; i++) { await page.goto(BASE + tab); if ((await page.locator("#folders li").count()) >= 3) break; await page.waitForTimeout(1000); }
+    check("and it's listed", (await listed()).some((t) => /search/i.test(t)), await listed());
+    const shut = page.locator("#nf-name"); if (await shut.isVisible()) await page.goto(BASE + tab);
+    await page.getByRole("button", { name: "New project folder" }).click(); await page.locator("#nf-name").fill("search"); await page.locator("#nf-parent").selectOption("render");
+    await page.getByRole("button", { name: "Add folder" }).click(); await page.waitForLoadState("load");
+    check("the same name again says it's there, with the form still open", (await page.locator("#nf-err").isVisible().catch(() => false)) && /already/.test(await page.locator("#nf-err").innerText()), await page.locator("main").innerText().then((t) => t.slice(0, 200)));
+    await picture(page, "folders-taken.desk-light");
+
+    // Its page: the status and plan, and a way to its work.
+    const folder = tab + "/render";
+    await page.goto(BASE + tab); await page.locator("#folders a", { hasText: "Rendering" }).click(); await page.waitForLoadState("load");
+    check("a folder leads to its page", new URL(page.url()).pathname === folder, page.url());
+    const text = await page.locator("main").innerText();
+    check("which shows its status, its plan and the folders in it", /twice as fast/.test(text) && /Draw at 2x/.test(text) && /Labels/.test(text), text.slice(0, 500));
+    const projects = page.locator("main a.btn", { hasText: /^\s*Projects\s*$/ }).first();
+    check("with no Project tied to it, its button leads to the repository's Projects", (await projects.getAttribute("href")) === tab, await projects.getAttribute("href"));
+    await four("folder-page", folder);
+
+    // Addresses from before: an ordinary "not found", never an error.
+    for (const old of ["/rhea/tiles/projects/board", "/rhea/tiles/projects/render/board", "/rhea/tiles/projects/-/views/board", "/rhea/tiles/projects/board?lanes=assignee", "/rhea/tiles/issues/issues/warm-tiles.md"]) {
+      const r = await page.goto(BASE + old); const said = (await page.locator("main").innerText()).slice(0, 160);
+      check(`${old} is an ordinary not found`, r?.status() === 404, [r?.status(), said]);
+    }
+    await four("old-board", "/rhea/tiles/projects/board"); await four("old-file", "/rhea/tiles/issues/issues/warm-tiles.md");
+    const over = await page.goto(BASE + folder + "/overview");
+    check("a folder's older /overview address leads to its page", over?.status() === 200 && new URL(page.url()).pathname === folder, [over?.status(), page.url()]);
+    // Someone who can only read, and someone signed out.
+    for (const [name, who] of [["ines", ines.session], ["signed out", null]] as const) {
+      const r = await context(who); await r.page.goto(BASE + tab); await r.page.waitForLoadState("load");
+      const t = await r.page.locator("#folders").innerText();
+      check(`${name} reads the folders, with no New project folder`, /Rendering/.test(t) && !/New project folder/.test(t), t.slice(0, 200));
+      const p = await r.page.goto(BASE + folder); check(`${name} opens a folder's page`, p?.status() === 200, p?.status());
+      if (who !== null) {
+        const sent = await r.page.evaluate(async (a) => { const f = await fetch(a, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "op=folder&name=sneaky&parent=" }); return f.status; }, BASE + tab);
+        const there = await fetch(BASE + "/api/v3/repos/rhea/tiles/contents/sneaky/STATUS.md", { headers: { Authorization: "Bearer " + token } });
+        check("and a folder they post by hand isn't made", there.status === 404, [sent, there.status]);
+      }
+      await r.ctx.close();
+    }
   });
 
   await section("reader", async () => {
