@@ -334,12 +334,19 @@ Settled with architect, design-chief, home-feed and platform-head:
   two were the change's doing. Run the file on the commit before *first*: it takes three minutes and settles it.
 - **`workflows` "reaches a hook, under the same name"** was the test's: its `runs` helper read one page of 100, and
   `member` takes the total past that (wiki-platform found it). It now reads every page.
-- **The two in tenant-domain, from reading, not yet shown:** the Tenant's alarm may spend 4 calls, and the new queued
+- **The two in tenant-domain, from reading, not shown:** the Tenant's alarm may spend 4 calls, and the new queued
   message took one, so the last message waited for the next alarm. No `reach/told` was held in the log.
+- **I then blamed another change for the same two failures, wrongly,** and it kept a deploy held longer. I took "fails on
+  ca9194318a" as given. Those runs had tested other branches: the commit GitHub lists is where the workflow file came
+  from. The tested one is in the run's title and its checkout step. Check that before looking for a cause.
 - **A message that throws holds its lane,** the part of its type before the slash. So a new queued message that calls out
-  needs a lane of its own, unless it must be ordered with that aspect's others. The first version had none.
-- **Now:** `feat/member-webhook-lane`, on top of `revert/member-webhook`: type `told/role`, idle priority, alarm budget 5,
-  and a test that a failing telling holds nothing else. Typechecked; its tests haven't run.
+  needs a lane of its own, unless it must be ordered with that aspect's others, and a time limit (`reach/within.ts`,
+  10 s), since a lane does nothing about a call that hangs.
+- **Reverted in ca9194318a.** Invitation notices moved to the `told` lane at 98f5e4ef8b, on main. `reach/invited` stays
+  only for rows still waiting: delete it once none is left.
+- **Now:** `feat/member-webhook-lane`: type `told/role`, idle priority, alarm budget 5. Read by floor-queue (the queue) and
+  transcript-guard (who sees it). Its tests are in GitHub's line. `member` counts as nobody's act, so a hook needs
+  `from: "anyone"`; carrying the person's standing from the Tenant is a change of its own.
 - **Two traps with away.ts:** test paths are relative to the package (`test/x.test.ts`), or vitest finds no files; and
   `| tail` hides its exit code.
 - **The approval ask (`GET /ready`, held behind the six).** inbox-page gave the shape: add `approval` to AskKind
