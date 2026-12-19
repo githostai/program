@@ -36,9 +36,22 @@ Design-chief's notes on workflows and New field (`fix/workflow-notes`) are on ma
 - `feat/480-burn-up-chart` (on top of it): Insights opens on Burn up (a URL naming a chart, or
   `?chart=status`, draws that one), BurnupChart.astro and ProjectBurnup.astro, the side list shared
   (InsightsSide.astro), tests/web updated.
+- **Where each stands:** neither is merged. The Domain half's first gate failed on two things of its
+  own, both fixed on the branch, and the two test files that failed pass again: POST /drafts declared
+  one row too few to read (an add now writes an item_states row), and projects-backup.test.ts's
+  pretend export from before projects/11 still carried item_states, which a real one can't. Two more
+  failures look like the main it branched from, not this change: the web suite's upload/file.ts (main
+  has since fixed it) and a row in rows-declared.test.ts (which row isn't confirmed). Next: take in
+  main, run the gate again, ask for the merge. The chart has passed type checks only; nobody has seen
+  it in a browser, and tests/web hasn't run with its changes.
+- **To check in the next gate:** the rows of POST /items, /items/batch and PUT /items/facts, which
+  each write item_states now too. Only /drafts was seen to go over its ceiling, and its written figure
+  (17) is an allowance, not a measurement.
 - Walk: `walk/burn-up` (never merged) backdates item_states in the served system's SQLite
   (GITHOST_STATE_DIR) so the picture has months of history; it also takes New field at both widths
-  in both schemes, which design-chief asked for.
+  in both schemes, which design-chief asked for. It hasn't finished a run yet, so there are no
+  pictures: the first stopped on a name declared twice in the script (`node --check` finds that in a
+  second, so run it before queueing), and the second was stopped before it finished.
 
 **How it's been used:** walk scripts in `$TMPDIR/pt/*.ts` (walk.ts, fields-walk.ts, switch-walk.ts)
 are copied to tests/system/project-tools-walk.ts on a branch that is never merged, and run with
