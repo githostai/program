@@ -334,3 +334,43 @@ a code isn't started: for new computers only, the code kept by the account that 
 in a new migration (ask live-ops which numbers githost.ai has recorded, and tell floor-schema).
 
 **Not tried:** WSL 2, and a real `brew upgrade` with an agent at work.
+
+## 2026-12-19, later: the release is on again
+
+lead's word, through runner-lead: "from a clean computer to an agent working on it through githost.ai, without building
+anything, and a note of every place they got stuck". **That note is the next section, and it's kept as we go.**
+
+Order: the rename, the release build tried as installed, the draft (runner-lead and lead read it before anything is
+published), then `join` with a code.
+
+**The rename** (refactor/githost-runner) is on today's main, compiled, and waits for where-it-runs and the restart fix to land.
+
+- githostd's tests and both walks against a served githost passed on it (GitHub run 50542758995).
+- **An agent put to sleep in a container of main's image woke in the renamed one, with its files and its conversation**
+  (same run). It's an option on the container walk now: `BEFORE=<an earlier image>`, for any later change of image.
+- That run then stopped on a sentence githostd hasn't said since 17 December. Nothing runs the container walk by itself,
+  so nobody had seen it. The walk is fixed, and runs again.
+- **What changed from the plan above:** a person's old `~/.githostd` isn't read any more. Nobody has joined a computer to
+  githost.ai, so there's none to keep. A container's folder stays `.githostd`, because what's saved is put back by its path.
+  The program's own path is in an agent's saved settings too, but each wake writes those again.
+
+**The release build** (feat/runner-release, on top of the rename). Before it drafts anything, the workflow installs the packed
+program with Homebrew on a Mac and a Linux with no Rust. There it runs the walk against a served githost, githostd's own
+tests, and a real Claude Code kept to its own files. `GITHOSTD=<path>` points any of the three at an installed copy.
+**Not run yet.**
+
+**To settle:** starting at sign-in is a question whose answer is no unless they say yes, and `leave` undoes it. It isn't
+built. GitHub starts a workflow by hand only once it's on main's copy there, so its first run has to be started another way.
+
+## Where somebody gets stuck, from a clean computer to an agent at work
+
+Found by reading and by trials, not yet by a person. **Seen** means it happened in a trial.
+
+| Where | What happens | What we did |
+|---|---|---|
+| `join` on a computer with no Claude Code, an old one, or no sandbox | it said "start it with…", and the first agent was refused later, on the website | `join` says what's missing and how to get it (on the release branch) |
+| **Ubuntu 24.04 and later** (seen on GitHub's) | bubblewrap is installed and can't start. Claude Code's page gives a fix that names `/usr/bin/bwrap`, and Homebrew's is elsewhere, so following the page changes nothing | the message names the path to write (on the release branch) |
+| Claude Code is there, and nobody has signed in | nothing says so before the first agent fails | open: its documentation gives no command that checks |
+| the computer restarts, or the person signs out | githost-runner isn't running, so no agent starts or wakes | open: the question about starting at sign-in |
+| `join` asks for a credential of some fifty characters | it's shown once, and is pasted into a terminal | `join` with a code, after the first release |
+| `--host` | `join` won't go on without the address of githost | open: githost.ai could be what it assumes |
