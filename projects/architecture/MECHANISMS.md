@@ -1043,15 +1043,14 @@ project/platform, measured on githost/githost's shape):
     engine read. So the delta goes in a form an older engine refuses, and the engine's report names the base it read and a hash
     of the delta it applied. The swap compares both with what the job was given, and refuses a report without them. This holds
     for any job whose result deletes something: the side that deletes checks what the answer was worked out from.
-  - **Starting this on repositories that already exist.** The checks share their queries with the code before them, so a mistake
-    in those shows only from outside. The first rewrite in each repository replaces nothing: it logs what it would drop, and
-    a later one goes ahead after a day at least, or is held if it would drop clearly more than the last scan found. A pack
-    listed as only kept may also drop what only kept roots reached, since their time ends in the ordinary way; any other
-    pack may not, so a whole kind of root left out of a job's list is still caught. Every pack
-    listed at the change is kept for a week after it's first replaced, and a command puts one back: the engine is asked to take the pack again, and it's listed only once the
-    engine's answer names it, so an engine on older code can't be handed a pack it refuses. What someone asked to have
-    removed is the exception: a kept pack that holds it goes on time, and can't be put back.
-    *(This and the rule above are being built, before step 2b lands.)*
+  - **Starting this on repositories that already exist.** The root queries are the ones today's clean-up already deletes by;
+    what's new is the list kept between jobs and the delta the engine applies. Both are checked at every swap, the list against
+    the database whole and the engine's report against what its job was given, so nothing more guards the first rewrites.
+    A replaced pack is kept for a week before it's deleted. Within it, a person can bring one back by copying it to a new
+    key and listing that, since the engine never fetches a key it was told to forget. What someone asked to have removed is
+    the exception: it goes on time. The whole list is compared at every swap until every repository's first week is past; only
+    then may a swap look up just the ids it dropped.
+    *(Being built: pack-upkeep.)*
   - **The log is folded once it passes a few thousand rows,** so a repository that's pushed to but never needs a rewrite
     doesn't grow one.
 - **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
