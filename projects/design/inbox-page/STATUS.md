@@ -1,8 +1,8 @@
 # inbox-page: Notifications (J5), parity row #21
 
 *2026-12-19, later.* Notifications is on githost main, last at 2a9a7453e5, and has been looked at signed in on
-team-seed's made-up team at 1440 light and 390 dark. The pictures are on this repository's orphan branch
-`shots/inbox-page` (9f06e9ba42).
+team-seed's made-up team at 1440 light and 390 dark. The pictures were reviewed and
+their branch deleted.
 
 ## What it does
 
