@@ -259,6 +259,25 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
 - A landing can fail on a check that main broke and fixed minutes later: look at main's newest commit
   before chasing it, then land again.
 
+## Rules saved before block_creations, one export path, dated deliveries (2026-12-19)
+
+- **A migration that changes an audited table fails, on every object with a row in it.** The audit triggers
+  (protection/0002, reach/0016, repo/0002) write to `audit_log.entry`, NOT NULL, from the act in force, and
+  a migration has none. protection/4 drops the update trigger, writes the field, and puts the same trigger
+  back; nobody changed a rule, so no entry is right. The first version, read and approved, would have kept
+  every repository with a saved rule from opening.
+- The test world (collab-world) has an act in force, so a test of such a migration must empty `audit_act`
+  first. protection.test.ts does, and shows an ordinary change refused before running it.
+- sqlite3 on the command line tried the SQL on a bare table: right answers, and no triggers. Trying a
+  migration means the real schema.
+- `reviews` null means no pull request is asked for; no `reviews` key means the migrated rule, which asks for one.
+- Export, restore and imports answer at `/api/repos/:owner/:repo/…` only (15181a7e0a). The scheduled backup's
+  list (instance-export.ts) allows one spelling, and its image bakes in scripts/backup.ts: the two must
+  deploy together, and roll back together. The suites run main's script on main's API and can't see this.
+- Most ownerless routes were gone already. PUT /api/repos/:repo/teams/:slug waits for outside-watch's
+  /api/admin/orgs routes and backup.ts's move to them.
+- A delivered line is "missed" past 10 minutes (AWAY_MS): a listening session hears within about a minute.
+
 ## Working here, later
 
 - `land.ts --away` (program clone's projects/platform/tools) checks on GitHub and pushes the merged commit.
@@ -267,3 +286,7 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   worktree) gets tested instead. And its file list once came from the checked-out branch: check out what
   you test.
 - A red that isn't yours on a landing: find the commit with `git log -S`, tell its author and gate-green.
+- Settling a parity conflict with `checkout --theirs` takes the whole file and loses your own rows' words:
+  use `git merge-file --theirs`, then scripts/parity-repoint.ts.
+- Say which test failed only from the failure's own lines. A cut log showed source-mapped code from another
+  test, and I reported the wrong one.
