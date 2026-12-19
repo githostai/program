@@ -1,0 +1,89 @@
+# Counting what an older githost left on githost.ai
+
+The counts [older-githost.md](older-githost.md) waits for. Each query only reads, and answers one row of numbers: no names, ids or
+contents. Add the rows up by kind of object.
+
+**Tried on:** objects built in `workerd` by `ca9194318a`'s own migrations (the directory's in SQLite), each holding rows of the old
+shape and the new. Every query counted the old ones alone, answered 0 on an empty object, and wrote nothing.
+
+**If one fails with "no such table" or "no such column",** that object hasn't run its migrations yet. Count it apart: its rows are
+older than any of these. A keys object has the tables of either half, or both.
+
+## The directory (D1)
+
+```sql
+SELECT count(*) AS agents_past_2_40 FROM agents WHERE id >= 1099511627776
+```
+
+An agent's id at 2^40 or above, from before ids were kept under GraphQL's Int.
+
+## Each Account object (auth)
+
+```sql
+SELECT
+  (SELECT count(*) FROM AgentIds WHERE last >= 1099511627776) AS blocks_past_2_40,
+  (SELECT count(*) FROM AgentGrant WHERE limits IS NOT NULL AND json_type(limits, '$.makesRepos') IS NULL) AS grants_without,
+  (SELECT count(*) FROM AgentGrant WHERE chosen IS NOT NULL AND json_type(chosen, '$.grant.makesRepos') IS NULL) AS chosen_without,
+  (SELECT count(*) FROM TreeMove WHERE "grant" IS NOT NULL AND json_type("grant", '$.makesRepos') IS NULL) AS moves_without,
+  (SELECT count(*) FROM StreamEvent WHERE json_extract(event, '$.type') = 'account/grant' AND json_type(event, '$.stopped') IS NULL) AS waiting_without_stopped,
+  (SELECT count(*) FROM Session WHERE state NOT IN ('ended', 'starting')) AS live_sessions,
+  (SELECT count(*) FROM Session WHERE state NOT IN ('ended', 'starting') AND (model IS NULL OR effort IS NULL)) AS live_without_model_or_effort
+```
+
+`live_sessions` is there to read the last number against: live sessions that run on githostd's own model or effort setting. One still `starting` has neither yet, which is normal, so it isn't counted.
+
+## Each Repo object, wikis included
+
+```sql
+SELECT
+  (SELECT count(*) FROM protection WHERE rule IS NOT NULL AND (
+    json_type(rule, '$.reviews') IS NULL OR json_type(rule, '$.checks') IS NULL OR json_type(rule, '$.enforceAdmins') IS NULL
+    OR json_type(rule, '$.linearHistory') IS NULL OR json_type(rule, '$.forcePushes') IS NULL OR json_type(rule, '$.deletions') IS NULL
+    OR json_type(rule, '$.lock') IS NULL OR json_type(rule, '$.conversationResolution') IS NULL OR json_type(rule, '$.bypass') IS NULL
+    OR json_type(rule, '$.bypassTeams') IS NULL OR json_type(rule, '$.mergeQueue') IS NULL)) AS rules_lacking_a_field,
+  (SELECT count(*) FROM stream_held WHERE json_type(item, '$.payload.sentence') IS NOT NULL) AS held_with_sentence,
+  (SELECT count(*) FROM stream_held WHERE json_extract(item, '$.type') = 'review/upsert' AND json_type(item, '$.text') IS NULL) AS held_without_text,
+  (SELECT count(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE '\_x\_%' ESCAPE '\' AND instr(sql, 'SELECT rowid, *') > 0) AS old_triggers
+```
+
+A rule whose column is null is the migrated rule, not an old one, so it isn't counted.
+
+## Each Tenant object
+
+```sql
+SELECT
+  (SELECT count(*) FROM agent_grants WHERE limits IS NOT NULL AND json_type(limits, '$.makesRepos') IS NULL) AS grants_without,
+  (SELECT count(*) FROM rejected WHERE NOT json_valid(event)) AS refused_cut_short,
+  (SELECT count(*) FROM rejected WHERE CASE WHEN json_valid(event) THEN json_type(event, '$.payload.sentence') IS NOT NULL END) AS refused_with_sentence,
+  (SELECT count(*) FROM rejected WHERE CASE WHEN json_valid(event) THEN json_extract(event, '$.type') = 'review/upsert' AND json_type(event, '$.text') IS NULL END) AS refused_without_text,
+  (SELECT count(*) FROM rejected WHERE CASE WHEN json_valid(event) THEN json_extract(event, '$.type') = 'account/grant' AND json_type(event, '$.stopped') IS NULL END) AS refused_without_stopped,
+  (SELECT count(*) FROM views_out WHERE instr(item, '"sentence":') > 0) AS outbox_with_sentence
+```
+
+`rejected` keeps at most 4 KB of an event, so a long one can't be read as JSON: `refused_cut_short` says how many the three after it couldn't look inside. `outbox_with_sentence` looks for the key as text, so it can count one too many, never one too few.
+
+## Each Project object
+
+```sql
+SELECT
+  (SELECT count(*) FROM items WHERE content_type <> 'DraftIssue' AND json_type(facts, '$.body') IS NOT NULL) AS items_with_text,
+  (SELECT count(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE '\_x\_%' ESCAPE '\' AND instr(sql, 'SELECT rowid, *') > 0) AS old_triggers
+```
+
+projects/0007 took the text out of these rows, so this should be 0 wherever it has run.
+
+## Each keys object, its `keys` tables
+
+```sql
+SELECT count(*) AS keys_without_shape FROM keys_saved WHERE shape = ''
+```
+
+Not in the first list: the same question as codespaces secrets, for saved keys (`keys-sql.ts:86`).
+
+## Each keys object, its `codespaces` tables
+
+```sql
+SELECT count(*) AS secrets_without_shape FROM codespaces_secrets WHERE place IS NOT NULL AND shape IS NULL
+```
+
+Only those with a place. Without one there's no stand-in, and no shape is right.
