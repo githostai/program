@@ -125,8 +125,14 @@ Walk a limit the page states at that limit.
 - **Files go up when the form is saved, in three steps** (lib/release-form.ts): the form is saved, a release to be published as a draft;
   each file is sent; then it's published. Nobody hears of a release whose files are missing. If one fails, the page has become the draft's
   editor, says which, and the same button sends the rest. GitHub sends each as it's chosen, to a hidden draft; ours needs a tag first.
-- **Remove and replace go with the save** (`removeAssets` on the release's PATCH), so they work without JavaScript too and can be undone until then. A
-  replaced file is gone while the new one is sent: if that fails on a published release, it's missing until it's sent again.
+- **Remove goes with the save** (`removeAssets` on the release's PATCH), so it works without JavaScript too and can be undone until then.
+- **A replacement goes up beside the old file** (branch fix/replace-release-file). It's begun as `<name> (new <8 hex>)`, stays `uploading`, so only
+  writers see it, and completing it with `as: <name>` removes the old file and takes its name in one transaction. Renaming from the page was the
+  other way: three requests, with the temporary name public between them. Stopped partway, the old file is untouched, and what was sent is deleted by
+  the page, or by Repo's expiry an hour after its last part if the tab was closed. Two costs: both files count against the owner's storage, and
+  against the release's 1,000 files, while the new one goes up.
+- **The page never deletes an upload once it has asked for it to be completed.** If only the answer was lost, the file is already on the release, and
+  deleting it would take the replacement and leave neither.
 - **A request signed out partway is answered 303 to /signin,** which fetch follows to a 200, so the script took it for a success. `send()`
   (lib/file-chooser.ts) reads a redirect to /signin as a 401 and says so.
 - **A drawn checkbox's baseline is its tick's,** 3px above its own edge, where a radio's is its edge. Lined up by baseline, boxes sat 3px low while radios were right;
@@ -140,7 +146,6 @@ Nothing of mine is unmerged. Pictures of the last round: `shots/repo-actions`, k
 
 Open:
 - `.choice` hasn't been looked at on issue types (organizations only), the merge box's bypass box, or the page that unblocks a secret.
-- The release form says sizes in MiB, the release's own page the same sizes in MB (`bytes`, apps/web/src/lib/format.ts).
 - `--all` on main at 6b924a2e40 (2026-12-19) had 9 of 17 parts red, none found to be this work; gate-green fixed most and runs main every hour. unit/8's failing package was never
   read: the log keeps its last 150 lines.
 

@@ -395,8 +395,8 @@ try {
     const files = [bin("chart.bin", 3 * 2 ** 20 + 17), bin("survey.tif", 12 * 2 ** 20)];
     await go(a.page, `/${H}/upload?ref=main&path=charts`);
     await a.page.locator("#up-files").setInputFiles([bin("too-big.bin", 26 * 2 ** 20)]);
-    check("a file past 25 MiB is said so before anything is sent", (await a.page.locator(".up-sum[data-over]").innerText()).includes("25 MiB"));
-    check("its row is marked, and Commit waits with the reason", (await a.page.locator(".up-list li[data-over] .up-over:visible").count()) === 1 && (await a.page.locator("[data-commit-go]").isDisabled()) && (await a.page.locator("#up-blocked").innerText()).includes("25 MiB"));
+    check("a file past 25 MiB is said so before anything is sent", (await a.page.locator(".up-sum[data-over]").innerText()).includes("25 MB"));
+    check("its row is marked, and Commit waits with the reason", (await a.page.locator(".up-list li[data-over] .up-over:visible").count()) === 1 && (await a.page.locator("[data-commit-go]").isDisabled()) && (await a.page.locator("#up-blocked").innerText()).includes("25 MB"));
     await shot(a, "upload-6-too-big");
     await a.page.getByRole("button", { name: "Remove too-big.bin" }).click();
     await a.page.locator("#up-files").setInputFiles(files);
@@ -406,8 +406,8 @@ try {
     });
     await a.page.locator("[data-commit-go]").click();
     await a.page.locator("[data-up-sending]:visible").waitFor({ timeout: 20_000 }).catch(() => undefined);
-    await a.page.waitForFunction(() => /of .*MiB/.test(document.querySelector(".up-list .up-sent")?.textContent ?? ""), null, { timeout: 20_000 }).catch(() => undefined);
-    check("the row being sent says how much has gone", /MiB/.test((await a.page.locator(".up-list .up-sent").first().textContent()) ?? ""));
+    await a.page.waitForFunction(() => /of .*MB/.test(document.querySelector(".up-list .up-sent")?.textContent ?? ""), null, { timeout: 20_000 }).catch(() => undefined);
+    check("the row being sent says how much has gone", /MB/.test((await a.page.locator(".up-list .up-sent").first().textContent()) ?? ""));
     await shot(a, "upload-7-sending");
     await a.page.waitForURL(/\/tree\?/, { timeout: 120_000 });
     await shot(a, "upload-8-large-committed");
@@ -423,7 +423,7 @@ try {
     const phoneSent = phone.page.locator(".up-sent:visible");
     await phoneSent.waitFor({ timeout: 20_000 }).catch(() => undefined);
     const phoneSays = await phoneSent.innerText().catch(() => "");
-    check("on a phone the row being sent says how much has gone", / of 6\.0 MiB$/.test(phoneSays), phoneSays);
+    check("on a phone the row being sent says how much has gone", / of 6\.0 MB$/.test(phoneSays), phoneSays);
     await shot(phone, "upload-10-phone-sending");
     await phone.page.waitForURL(/\/tree\?/, { timeout: 120_000 });
     await shot(phone, "upload-11-phone-committed");
@@ -662,6 +662,15 @@ try {
       await p.getByRole("button", { name: "Remove harbor-chart.zip" }).click();
       check(`${v.tag}: taken off again, the old one stays`, !(await p.getByRole("checkbox", { name: "Remove harbor-chart.zip" }).isChecked()));
       await p.locator("#rel-add").setInputFiles([{ name: "harbor-chart.zip", mimeType: "application/zip", buffer: again.buffer }]);
+      // Sending it fails: the old one is still on the release, whole, with nothing beside it.
+      await p.route("**/releases/assets/*?part=*", (r) => r.fulfill({ status: 422, json: { message: "the walk stopped it." } }));
+      await p.getByRole("button", { name: "Update release" }).last().click();
+      await p.locator("[data-rel-lost]:visible").waitFor({ timeout: 30_000 });
+      const kept = await rel(tag);
+      check(`${v.tag}: a replacement that fails leaves the old one`, kept.assets.length === 1 && Buffer.compare(await bytesOf(kept.assets[0]), chart.buffer) === 0, kept.assets);
+      check(`${v.tag}: and it's still said to be replaced`, (await p.locator(".up-replaces:visible").count()) === 1 && (await p.getByRole("checkbox", { name: "Remove harbor-chart.zip" }).isChecked()));
+      await shot(v, "files-6-replace-failed");
+      await p.unroute("**/releases/assets/*?part=*");
       await p.getByRole("button", { name: "Update release" }).last().click();
       await p.waitForURL(/releases\/tag\//, { timeout: 60_000 });
       const u = await rel(tag);
@@ -736,7 +745,7 @@ try {
     await go(v.page, `/${H}/releases/edit/v4.0.0`);
     await v.page.locator("#rel-add").setInputFiles(big.path);
     await v.page.getByRole("button", { name: "Update release" }).last().click();
-    await v.page.waitForFunction(() => /[1-9][0-9.]* MiB of/.test(document.querySelector(".up-list .up-sent")?.textContent ?? ""), null, { timeout: 20_000 }).catch(() => undefined);
+    await v.page.waitForFunction(() => /[1-9][0-9.]* MB of/.test(document.querySelector(".up-list .up-sent")?.textContent ?? ""), null, { timeout: 20_000 }).catch(() => undefined);
     await shot(v, "files-7-sending");
     await v.page.waitForURL(/releases\/tag\//, { timeout: 120_000 });
     check("70 MiB went in two parts", puts.length === 2, puts);
