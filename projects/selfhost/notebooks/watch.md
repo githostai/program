@@ -216,3 +216,27 @@ Neither has been through a real deploy yet.
 - **Lists there refuse an `after` that names nothing (422).** An empty page reads as the end of the list, so a team
   deleted between two pages would have cut the backup short without a word.
 - *Rests on, unchecked:* that nothing outside githost's own repository calls the old paths.
+- **The admin lists first paged by name, which could skip an organization renamed or made between two pages.** They page
+  by id now (on main at 0e2d18d59d).
+
+## The plain deploy (2026-12-19)
+- **Landed on main at 0dd6969e95.** The deploy tool went from 10,150 lines to 4,929. A deploy now builds every Worker from
+  one commit, applies D1 migrations, uploads in a fixed order, asks sign-in, MCP and `git ls-remote` after each upload, and
+  stops at the first upload that fails. It ends by saying which commit every Worker is on.
+- **Why so much could go:** in the 26 deploys live-ops recorded, none of the old tool's checks ever stopped one. They cost
+  minutes and code on every deploy, and they broke more often than what they guarded.
+- **What went:** the six-minute sign-in watch, the wait for busy objects, the recent-backup and push checks, deploy records,
+  and the flags for part of a deploy (`--plan`, `--only`, `--ref` and others).
+- **Replacing signing keys** is `--new-signing-keys`. It replaces the service and principal rings and never the shared keys,
+  since those read stored data. It hasn't been run against a real instance: the second instance is where to try it.
+- **Tested** with the selfhost suite and the engine's container test on GitHub, before the last merge of main; only types were
+  checked after it.
+- *Rests on, unchecked:* a real upload. The suite stands in for Cloudflare, so the first deploy with this tool is its first
+  real one.
+
+## Next: the age of the newest good backup (2026-12-19)
+- **What it should say:** the newest backup that read back whole is older than about 13 hours, which is two missed runs. One
+  failed run isn't worth waking anyone.
+- **The constraint:** the watch runs on the public mirror, so it gets no bucket key and no administrator's token. It needs
+  something public to read: the time of the last good backup, and not how many repositories it holds.
+- **Done means a drill has shown it** opening and closing a record.
