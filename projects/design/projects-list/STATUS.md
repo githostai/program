@@ -19,17 +19,15 @@ commented, and templates in New project. Next: the Deployments pages.
 | Field settings and Delete field from a heading; an empty select keeps its dot's room; docs for both menus | on main (840991f7b6) | Web-checked |
 | The archive for signed-out visitors, and the "⋯" menu for them (no Make a copy) | on main (1941fef929) | Web-checked |
 | Reviewers who only commented ("Commented", as GitHub's field has them) | on main (dbd70eb3d6) | Domain-tested |
-| Templates in New project, `is:template` (P27) | on main (a6667c5599) | Web-checked; landed through land.ts all green |
-| New project's "Start from" label has room above it | `fix/new-project-gap` | Written, not yet seen in a browser. A label is inline, so its top margin did nothing; the walk's pictures showed it |
-| The Deployments pages: environments with their newest deployment, and the activity log | `feat/deployments-pages` | Written, with a web check and a ceiling of 8 each. The web suite hasn't finished on them, and nobody has looked at them |
+| Templates in New project, `is:template` (P27) | on main (a6667c5599) | Web-checked, and walked in a browser: pick a template, make a Project from it |
+| New project's "Start from" label has room above it | `fix/new-project-gap` | Seen in the walk's pictures; to be merged. A label is inline, so its top margin did nothing |
+| The Deployments pages: environments with their newest deployment, and the activity log | `feat/deployments-pages` | The web suite passes on them, at most 8 subrequests each. Being looked at in a browser before they merge |
 
-**The walk** is `tests/ui/projects-lists-walk.ts` on the branch `walk/projects-tip`, which isn't for merging. It starts its own githost and
-Chrome on GitHub's machine and uses every piece above as an owner, a member who only reads, someone outside and a signed-out visitor, with
-long names, other scripts, and a Project of 260 items. It prints `ok` or `FAIL` for each thing it tries, and its pictures as
-`SHOT <name> <base64>` lines. Run it with the shared `away.ts`. A GraphQL request may make 10 subrequests, so it sends two mutations at a time.
-
-Two things the walk hasn't shown yet: a Project made from a template in a browser (the web suite checks it over HTTP), and the spacing fix
-above. Its templates step is written and ready to run.
+**The walk** is `tools/projects-lists-walk.ts` in this folder. To run it, copy it to `tests/ui/` on a throwaway branch of githost and give
+that branch to the shared `away.ts`; delete the branch after. It starts its own githost and Chrome on GitHub's machine and uses every piece
+above as an owner, a member who only reads, someone outside and a signed-out visitor, with long names, other scripts, and a Project of 260
+items. It prints `ok` or `FAIL` for each thing it tries, and its pictures as `SHOT <name> <base64>` lines. A GraphQL request may make 10
+subrequests, so it sends two mutations at a time. Last run: 106 checks, none failing.
 
 ## Deployments: what's decided, and what's open
 
