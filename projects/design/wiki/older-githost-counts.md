@@ -4,7 +4,8 @@ The counts [older-githost.md](older-githost.md) waits for. Each query only reads
 contents. Add the rows up by kind of object.
 
 **Tried on:** objects built in `workerd` by `ca9194318a`'s own migrations (the directory's in SQLite), each holding rows of the old
-shape and the new. Every query counted the old ones alone, answered 0 on an empty object, and wrote nothing.
+shape and the new. Every query counted the old ones alone and wrote nothing. The Project's
+`old_triggers` was tried only where there are none; it's the Repo's, word for word.
 
 **If one fails with "no such table" or "no such column",** that object hasn't run its migrations yet. Count it apart: its rows are
 older than any of these. A keys object has the tables of either half, or both.
