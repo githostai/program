@@ -121,9 +121,10 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
       you" (below), so the two agree. githost can't tell a question from a "thanks", so a "thanks" rests an agent too: for a day,
       in the rule's first real trial, where one had sent about nine agents news that needed no answer. One that
       stops inside the hour, waiting on nothing else, is looked at again when the hour ends, as if it had set itself a wake-up for then
-      (below): if it still has no answer and nothing has woken it, it gets its nudge. Nothing else would catch it. The hour's
-      word goes to the *silent* agent's supervisor, and not at all when the message was heard and needed no answer. *(Next:
-      hooks-goal. `main` counts a day for both, and never looks again.)*
+      (below): if it's still resting on that, it gets its nudge, as a delivery where its session is still running. Nothing else would
+      catch it. The hour's word (below) goes to the *silent* agent's supervisor, and not at all when the message was heard and
+      needed no answer. *(Next: hooks-goal, the hour first and then the second look. `main` counts a day for both, and never looks
+      again.)*
     - **A one-time watch counts for a day too,** so one on something that never ends doesn't rest an agent for good. A
       standing path watch or a subscription isn't waiting: neither ends.
     - **A wake-up it set itself** is given to githost with the rest, as the time of the earliest one. The machine may be
@@ -175,7 +176,8 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   them, with what the asker went ahead with, and never with its age. Either way the sayer sees "hasn't heard you" where it said it (the heard mark), and nothing notifies it. The
   asker says its best guess when it asks and keeps on with whatever doesn't depend on the answer; it rests only when
   nothing does (requirements.md §1). If it has rested an hour on a person's answer alone, its supervisor hears that it
-  stopped, because stopping there is for the agent and its lead to put right ("Home", read 1).
+  stopped, because stopping there is for the agent and its lead to put right ("Home", read 1). *(Neither word to a supervisor is
+  built: `main` shows "hasn't heard it yet" on a comment at once, and nothing happens at the hour. Product places them.)*
 - **A goal that never finishes** ("keep main green") is never met: the agent rests between events and wakes on them.
 - **Stalling is said, not looped.** Three continues in a row with no tool use stop the loop, set the status "stalled on its
   goal: <the last reason>", and notify its chain (nothing dies silently).
