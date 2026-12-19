@@ -20,8 +20,9 @@
   kernel's boot id, which containers on one machine share. Under Docker a woken agent's new container took itself for the last one, and with
   it a Claude login lease that was already spent. The start is now the boot id and process 1's start time.
   Assumed: it couldn't happen on githost.ai, where each container should be its own VM. I haven't checked that.
-- It was pushed without a finished build here, by runner-lead's order while the machine was overloaded. GitHub ran githostd's tests and the
-  container test on that commit afterward (run 50536740880).
+- It was pushed without a finished build here, by runner-lead's order while the machine was overloaded. githostd's tests passed
+  on that commit afterward, on GitHub (run 50536740880). The container test in the same run was canceled unfinished, to free a machine for a
+  deploy's images: it still has to run on main.
 - `node away.ts --help` isn't help: it starts a run. Read the top of the file instead.
 
 ## 2026-12-19: "deploys kill CI" was a false line of mine
