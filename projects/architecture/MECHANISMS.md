@@ -1287,8 +1287,9 @@ Five things get a push there:
   heard of this head, in the update that moves it, and whatever the check comes to sends the entry and clears the mark: an answer,
   a refusal, or a first try that fails, so a check that never succeeds can't leave the lists a push behind. *(Next: hooks-overlap, with the one feed entry.)*
 - **An index earns its place by a page that reads it.** The orders by owner on the Tenant's repositories repeat the
-  Tenant's own orders once no agent owns a repository. Nothing can give an agent one now, so they go when a count on githost.ai
-  shows none is left from before (2 W a push).
+  Tenant's own orders, since no agent owns a repository: none does in githost.ai's directory, and nothing can give one to an
+  agent now. So they go (2 W a push). *Assumed:* each Tenant's own rows agree with the directory on who owns a repository; they
+  can't be read from outside. *(Built, its tests running: hooks-overlap.)*
 
 **What a push reads** is held to **110 rows, or 190 with an open pull request, plus 25 where the pusher's home is elsewhere.**
 Today it's 498 and 801, the 25 included, so the figures to compare with those are 135 and 215. They're worked out from what
