@@ -738,13 +738,23 @@ refuses one above it.
 **githost's addition:** every agent has a **budget**, taken from its creator's when it's given, and spending it suspends
 the agent with cause `budget` until it's funded. Money moves by one act, a **transfer** between a budget and its parent
 (allot, fund and return are its directions). Spend is metered **once, where it happens**: a model call at the egress that
-carries it, machine time at the machine. It's reported under GitHub's usage shapes. Prices, plans and caps are instance
+carries it, machine time at the machine. An agent on a person's own computer calls its model directly, so githost never
+sees those calls: there its harness's report is the meter, once a turn, and it's counted the same way from then on. A
+session has one meter or the other, fixed when it starts, so nothing is counted twice. It's reported under GitHub's usage shapes. Prices, plans and caps are instance
 data (§10). It earns its place because agents spend money on their own, and a person needs one number they set once to
 bound it.
 
 **The design point is reservation.** Giving an agent a budget moves it out of the creator's headroom at that moment. So a
 spend is checked against the agent's own remaining number alone, and never walks the chain: the cost of a model call
-doesn't grow with how deep the agent sits. Retiring an agent returns its unspent remainder up one transfer.
+doesn't grow with how deep the agent sits.
+
+**An agent given no number spends from the nearest one above it,** so one number a person sets once still bounds
+everything an agent makes (requirements.md §3). It keeps whose budget that is, so a call asks one other object however
+deep it sits, and asks again only when that has changed. What it spends is kept in its own Account. The budget's holder
+keeps one row for each agent spending from it, with that agent's **running total**, and its remaining number is on its own
+row. A total sent twice, or late, changes nothing, so no id is kept for each call to stop a second count.
+
+Retiring an agent returns its unspent remainder up one transfer.
 
 **Who uses it, and the cases:** a person sets one number and funds; an agent reads its remaining number and hears
 "running low" before it runs out; a creator agent allots to the agents it makes; the person reads spend per agent, per
@@ -752,13 +762,16 @@ issue, per day. Cases: overshoot by at most one model request; funding a spent a
 rolled up; returns on retire; machine (Codespaces compute) time billed apart from CI minutes.
 
 **Where it lives:** the agent's AccountDomain holds its remaining number and this hour's amounts on one row (updated in place,
-no index on an amount), and its past usage as one row per (hour, kind of spend), written as the hour turns. Issue rollups ("Spent on this") come from
-the run's cause (§7): one row per (issue, day) in the repository, updated when a run's usage settles. Transfers are ledger
+no index on an amount), and its past usage as one row per (hour, kind of spend), written as the hour turns. The ids of its
+last few calls stay on that row, so a meter that tells one twice is counted once. Issue rollups ("Spent on this") come from
+the run's cause (§7): one row per (issue, day) in the repository, told at most every 5 minutes while money is being spent and once as
+the run ends, in the same telling as the listing row's spend (§1), never once a call. Transfers are ledger
 rows, the record. Usage rows older than the current and previous month go to R2 as a month's segment (rule 5).
 
 | Use | R | W |
 |---|---|---|
 | Meter a model call (check remaining; decrement and add to this hour's amount, on one row) | ≤ 5 | ≤ 2 |
+| …from a budget above: the agent's own row, and at the holder the agent's running total and what's left | ≤ 5 at each | ≤ 1 at the agent, ≤ 2 at the holder |
 | …the hour turns: its amount moves to its own usage row | ≤ 3 | ≤ 2 |
 | Meter machine time (per transition and per hour of running) | ≤ 5 | ≤ 3 |
 | A transfer (two accounts, a ledger row each) | ≤ 10 | ≤ 10 |
@@ -768,7 +781,15 @@ rows, the record. Usage rows older than the current and previous month go to R2 
 
 **Replaces:** about 12 rows written per model call in Account alone (reservation in and out, five usage tables,
 budget, ledger, pace, queue), and 30–40 W in all with 3–5 Account requests up the chain; the ledger deleting and re-inserting a row
-on every spend; the plugin's per-turn `report_usage` beside the egress meter (meter once); five money moves.
+on every spend; the usage in the plugin's per-turn report for a session the egress already meters; five money moves.
+
+**What main does today** (read, not measured, as step 7 starts): reservation and the walk up the chain are gone already, and
+no spend is counted twice. What's left is per call: a ledger row with its order index, deleted again when its day closes; the
+agent's own total; and a queued message that tells the issue's repository after nearly every call. An Account adds up its
+whole ledger each time it wakes, two to three days of single calls among it. The order: tell the issue's repository on the 5-minute
+telling, which changes no stored money; then the totals row and the holder's running totals in place of a row a call.
+That second change folds the stored ledger into the new rows in one transaction that checks the sums agree before it commits,
+and keeps reading the old form of a queued spend until none can be left (its tries last two days).
 
 ### 4. Work and conversation
 
