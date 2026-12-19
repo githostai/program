@@ -27,8 +27,10 @@
 - Its first run failed before timing anything: PUT /user/claude-key was removed the same day. An agent in githost's container now runs on
   the Codespaces secret ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN. A goal's `path` went the same day too; it's words, or an issue's number.
 - **The container test on ca9194318a** (run 50540632491) passed every step up to a turn Claude refuses for good, then failed on old words
-  in the test: the cause is now "The model refused its last turn, and would refuse it again." What comes after that step hasn't been run on
-  today's main. The fix is on `test/unknown-model`, with a case for a mistyped model name, which githostd-edge lands.
+  in the test: the cause is now "The model refused its last turn, and would refuse it again." With the words
+  fixed (d8a192c0c4) all 13 steps pass on 43d2ad6899, with a key and with a token (run 50545479501), the container-start fix included.
+- **A mistyped model's name isn't told to anyone** (same run): an agent started on `claude-opus-55` sleeps with "The model refused its last
+  turn, and would refuse it again." The case is on `test/unknown-model`; githostd-edge is giving it a cause of its own and lands both.
 - **RunnerDomain's removal is on main** (85be4e6fa7). Cloudflare deletes the class's 244 empty objects at the next gh-engine upload. After
   that, `deletes` in config/workers.ts loses the name.
 
@@ -43,7 +45,7 @@
   Assumed: it couldn't happen on githost.ai, where each container should be its own VM. I haven't checked that.
 - It was pushed without a finished build here, by runner-lead's order while the machine was overloaded. githostd's tests passed
   on that commit afterward, on GitHub (run 50536740880). The container test in the same run was canceled unfinished, to free a machine for a
-  deploy's images: it still has to run on main.
+  deploy's images; it passed later the same day (above).
 - `node away.ts --help` isn't help: it starts a run. Read the top of the file instead.
 
 ## 2026-12-19: "deploys kill CI" was a false line of mine
