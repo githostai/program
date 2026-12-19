@@ -264,3 +264,36 @@ author, body HTML, reactions, rights) wherever each came from.
 While a big push's queued step hasn't read a file yet, the page shows the issue as of its last read and
 says so in the Overview's words, adapted: "Reading this issue from the latest push: reload in a moment."
 It never shows a commit id or a step count.
+
+### Relationships, reactions and pushes (2026-12-19)
+
+Each of these was checked by the issue or pull page's web checks on GitHub. The title matches, the
+no-match line and the pressed reaction were also looked at, at 390 and 1440, from seeded data.
+Not yet used on githost.ai.
+
+- **Naming a related issue.** "Parent issue", "Mark as blocked by" and "Mark as blocking" each take a
+  number or words from a title, through one component (components/collab/RelationField.astro). Only
+  titles are matched: the index also matches bodies, so `issuesTitled` reads 30 and keeps those whose
+  titles hold every word. One match is taken; several are offered, each a button that marks it, last in
+  the form. The form's own button comes before them in the page, because Enter presses a form's first
+  submit button: with the matches first, Enter marked the top one. A refusal is said beside its field,
+  with what was typed kept, and the post is answered with the page (422).
+- **A reaction you gave is drawn pressed,** and pressing it again takes it back. A walk once failed to
+  see it pressed; the page was right, and the walk had read it before it settled.
+- **Pushes in a row are one line.** One person's pushes with nothing said between fold into "pushed 3
+  times, up to abc1234 · Compare", the link spanning the head before the first push and the last
+  (lib/entries.ts, foldPushes). A force push keeps its own line, because it rewrote what was there. A run
+  that crosses a Load more row stays in two.
+- **In progress: an issue in another repository, named on the timeline.** The line says and links
+  "owner/name#n" where the reader can open that repository, and otherwise "an issue in another
+  repository". The names come from the one read the page already makes for its cross-references
+  (`sourceRepoIds`), so it adds no request. Its web check hasn't passed yet.
+
+What I learned landing these:
+- **A web check can match HTML too exactly.** One looked for `class="side-err` and broke when the classes
+  changed order; another missed a link because Astro adds a scoping attribute to every element in a
+  component with styles. Match the parts that matter, and have the failure print what it found.
+- **A failed web run stops early,** so a check that isn't listed as passed may not have run at all. Look
+  for its PASS line.
+- **When a check you didn't touch fails,** run the same set of checks on main alone before deciding
+  whose it is.
