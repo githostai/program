@@ -652,9 +652,13 @@ judged on githost#145 (comments 369, 375 and 386, and liveness.md):
     elsewhere begins a new one, and the message says so beside the unpushed work. Starting or renewing it offers the
     computers that are left, never the removed one.
   - A person who started them hears in one Inbox line however many agents there were, with a way to start them on another
-    computer. Its count may grow for a few seconds as they end, but an email never goes out with a count that's still
-    growing. An agent that started several may get a notice for each, as long as they reach it in one turn.
+    computer. Its count may grow for a few seconds as they end, but a phone notification leaves the count out, because it
+    can't be corrected. An agent that started several hears in a turn or two, never one for each.
   - A start already queued for it fails at once with that reason, instead of waiting out its deadline.
+  - The computer stops them too. Otherwise Claude Code goes on working there, on its owner's Claude login, with nothing on
+    githost to show for it. githostd stops githost's agents only, never the person's own sessions, and only when githost
+    says the computer was removed, never because githost can't be reached. It leaves their folders, and says where they
+    are. One that's offline does it when it next connects, so the page says to stop `githostd run` there too.
   - The computer's own queue holds its sessions, sleeping ones included, and takes no more than 200, so it ends them in one
     step and the agents' accounts hear afterwards (own-runner).
 
