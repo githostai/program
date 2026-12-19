@@ -32,7 +32,7 @@ githost/githost and off for githost/program.
 
 A new piece goes in githost/githost. A sub-issue has to be in its parent's repository, so one under a githost/program
 line starts as a checklist line on the parent and is made an issue with `promote`. An issue opened directly in
-githost/program is saved as a file until the removal in 2 is live, and a file can't go on a Project. Few of platform's workers have accounts on
+githost/program is an ordinary issue now. Few of platform's workers have accounts on
 githost.ai, so the body says who's on it.
 
 **Old issues:** issue-triage.md says what each of the 185 is worth doing about, with the sets that go together at the top
@@ -49,14 +49,14 @@ Six things are to be true on githost.ai before anything else starts. One is done
 **2. Issues aren't kept as files.** An issue is a conversation, and MECHANISMS.md §4 says why. All 429 of githost/program's
 files are ordinary issues under the same numbers. The other repositories with issue files are trials and copies, and theirs
 stay as files.
-- The code for them is off main (64f1f534d0e, about 47,000 lines) and not live yet. It goes out in a deploy of its own, once
-  main's full run on it passes. Until then an issue opened in githost/program still becomes a file, so nobody opens one there.
-- Just before that deploy, every repository on githost.ai is counted once more, since nothing can import a file
-  afterwards (agent-programs).
-- Then, on a copy first: the links between issues, closing times, and the few stored goals and spend entries that name a
-  path (unlanded-pages, comment-author, delivery, agents-routes). Then the files leave githost/program (comment-author).
-- Last, the importer and whatever else still says "issue file": about 160 lines on main, each with an owner. This is done
-  when a search of main finds none. Project folders, statuses and plans stay.
+- The code for them is gone and live since 64f1f534d0e (about 47,000 lines). The last count before it found all 429 files
+  imported, none left over. The importer is off main too (8fa12b6326).
+- Now, from that deploy, in the hour after it: the links between issues and closing times, on a copy first, each compared
+  by parity-record; the few stored goals and spend entries that name a path; and stored notifications that name a file,
+  each made its issue's or marked done, none deleted (agent-programs runs them). Then the files leave githost/program
+  (comment-author).
+- Last, the code that still reads a path or `imported_from`, each piece with an owner, going the day its rows are fixed
+  (notebooks/code-for-old-data.md). This is done when a search of main finds none. Project folders, statuses and plans stay.
 
 **3. Everything on main is on the backend patterns.** What isn't yet:
 - Spend: what a call to Claude costs is added to a running total, not written as a row of its own. Live; agents-routes is
@@ -137,7 +137,6 @@ caused the run (agents-routes and agent-life; MECHANISMS.md §3). It starts once
 - The sentence that mentions an issue is copied to that issue's timeline, and stays after its source is edited
   (delivery, `referenced`, after githost/program#459). Fixed on main (e714b14cd3): the named issue's subscribers hear
   the words as they stand, or nothing once the text no longer names it. Live; nobody has watched it there yet.
-- Closing an issue kept as a file as "not planned" records it as completed. It ends when the removal in 2 is live.
 - A Project with more than 10,000 open items can't be served a filtered, field-sorted, grouped (a board by Status
   included) or summed view, on main since 2c284a547e: the copy a view is
   cut from is 60 MB of JSON at 50,000 items (projects-api's measurement). Such a view answers 422 saying so. The fix is a
