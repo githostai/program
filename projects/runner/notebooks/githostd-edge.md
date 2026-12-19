@@ -311,6 +311,8 @@ and nothing has listened since) is delivery's, on main as its own change. The re
    - The dates (agent-programs, 2026-12-19): 134 manifests, saved between 2026-12-16 05:21 and 2026-12-17 20:34 UTC. None is
      new enough to clear either piece. Waking the agents to save them again is out: it would start 134 containers.
    - So each manifest is asked directly: tools/saved-folder-check.ts answers yes or no for each piece and prints no names.
+   - Result (agent-programs, every manifest): processes=yes 0, so that cleanup is out (fix/older-githostd-cut). history=yes 19,
+     so clones.rs stays until none says yes. Deleting those folders would drop the only copy of their clones' unpushed work.
    - Process records could be taken out of a manifest once, by hand. A clone without history can't be mended that way: its
      objects have to be fetched. Rewrite a manifest only with something that keeps 64-bit integers: its times are in
      nanoseconds, past what JavaScript's numbers hold, and a rounded one makes every file look changed.
