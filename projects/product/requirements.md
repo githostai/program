@@ -590,6 +590,24 @@ own or another's run; a program's workflows.
   does work that needs a machine: build, test, deploy. A comment or a label
   shouldn't cost a machine run, with its minutes and its start time, so mods do all of these. A mod acts under its own identity
   with the repository's grant, and starts an agent only if whoever answers for the mod could start it by hand (access.md).
+- **An agent works in one place at a time** (Dec 19). It has one conversation, one goal and one thing it says it's doing.
+  In two places, a message would reach one of them and not the other, and the two would remember different things under
+  one name. Somebody who wants two things done at once has two agents, which costs nothing extra to make.
+  - **On a person's own computer, the window they last typed in is the one that's live.** Opening a second window moves
+    the agent there, and typing in the first moves it back, with nothing to press. An agent nobody is typing to is
+    where it last started.
+  - The window it left keeps working and loses nothing. It only stops receiving, and says so once: "builder-7 is in
+    another window now. Type here to bring it back." Its page says it moved, when, and when it last sent something.
+- **Where an agent runs is a person's choice, in three** (own-runner builds it; Dec 19):
+  - **On my computer.** It uses their Claude plan. When the computer is off or full, a start waits and says so.
+  - **On githost.** It uses a saved Anthropic key, and that's money.
+  - **On my computer, or on githost when it's off or full.** Settled at each start and never moved afterwards.
+  - **Someone who has joined a computer gets "On my computer" unless they choose otherwise,** because the third spends
+    money they didn't ask to spend, at a moment they aren't looking. It's offered beside the first, in a line that says
+    what it costs and what it takes: a saved key and a spending limit. Without those it says what's missing.
+  - A start on githost begins a new conversation, and what the last one hadn't pushed is still on the computer. The
+    agent's page says where each session ran and why it ran there.
+  - An agent started by an agent runs where its starter may, so "On my computer" holds for everyone below it.
 - **A transcript is never lost,** even when the machine ends abruptly, **and an agent's session transcript is kept for
   good**, like the commits it explains. Every act links to its session (#127), and "why is this here?" is asked a year
   later as often as a day later: a link from an old commit that opens nothing breaks the record's promise. Evals read
