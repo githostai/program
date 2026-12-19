@@ -6,21 +6,22 @@
 selfhost capability in parity-audit's inventory (research/parity/branches.md on audit/parity, rows #31–34) is on
 githost main in the current design. Each has been used for real, and its row says so.
 
-## Where it stands (December 19, 2:20 PM Pacific)
+## Where it stands (December 19, 3:30 PM Pacific)
 
 | Row | What | State |
 |---|---|---|
 | #31 | Outside watch | Working. The drill passed, and its issue opened and closed by itself (githost#195) |
 | #32 | Backups that prove themselves | Done. A run started by itself and was read back whole |
-| #33 | Restore | **Not proven.** Single repositories and accounts come back; a whole instance hasn't yet (githost#300) |
+| #33 | Restore | **Not proven.** A site administrator's restore by a Container beside the instance is on main (githost#300, e9453e88f3); a whole restore onto a second instance hasn't run yet |
 | #34 | A merge is one event | Done |
 
 Every selfhost entry in research/parity/unlanded has a name and a state. Two are still open, both restore-proof's, after #300.
 
 **Next, in this order**
-1. Restoring by a Container beside the instance (githost#300), on main. Its access has been read, and its round trip passed
-   on GitHub. It lands when the rest of that run passes on today's main.
-2. The migrations fold (floor-schema), then one more backup by hand, since the folded code refuses every earlier one.
+1. pack-upkeep's clean-up of old packs goes out alone, after a backup by hand that selfhost-lead reads. Then agent-programs
+   checks every repository after the first replaced pack, and daily for a week.
+2. The migrations fold (floor-schema): every object woken first, a backup by hand before and one after, since the folded
+   code refuses every earlier backup. Then access-1, which raises the accounts format to 3 so older backups are refused.
 3. A whole restore of that backup onto a second instance. That closes #33.
 4. One repository brought back from a backup into the running instance (restore-proof). It brings the content, private and
    with its owner, and lists who had access instead of letting them back in.
