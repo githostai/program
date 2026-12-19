@@ -78,7 +78,7 @@ No row is done until it has been used on a running githost and the row says so.
     had never listened to its Inbox, not because of the change.
   - Schedules are used for real on githost.ai, firing on time and commenting as the bot; one that starts an agent hasn't been seen.
 - **hooks-mods:** the rebuild onto the backend patterns, with rows per use, beside mentions. Its findings go in
-  notebooks/mods.md.
+  notebooks/mods.md, which ends with what looks removable in pushhooks and isn't.
 - **hooks-overlap** (done, stopped): the check run, then per-branch rows with the push line and `commit_files`' line, then the tool,
   route and `e.work` repointed, then the old index and notifications removed.
 

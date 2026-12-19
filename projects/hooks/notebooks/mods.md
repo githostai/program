@@ -629,3 +629,35 @@ mention's issue labeled alone, the notice's 30 s later. harbor/bounds-audit asle
 - label `tell` → the same for the hook's `$.notify`: cover, `woke`, one line `hook, in_it, "A labeled issue waits for
   you"`.
 Log: away's run of 25289b592b (scripts/try/try-mods.ts), kept only on this machine.
+
+### For whoever rebuilds pushhooks: what looks removable and isn't (hooks-rules, 2026-12-19)
+
+From the code as I know it. What I haven't measured says so.
+
+**Keep, whatever the files become:**
+- **The directory and role calls come before the transaction in `receiveEffects`, and everything else is inside it.** It
+  looks like one function doing two jobs. `takePushed` inside the transaction is what makes a redelivered message do
+  nothing the second time, so counting (`spend`, `insertWakes`) has to be in there with it. Moved out, a retry counts twice.
+- **Three counts that look like one:** effects for each cause (EFFECTS_PER_CAUSE), commits for each cause over every hook
+  (COMMITS_PER_CAUSE), and wakes for each hook an hour (WAKES_PER_HOUR). The first two stop one event fanning out. Only
+  the third stops two agents and a hook answering each other, since each answer is a new cause.
+- **"Never the agent that set it off" on top of the hourly limit.** It ends the one-agent loop at once, not after ten wakes.
+- **`pushhooks/comment-file` as a message of its own.** A commit costs far more calls than the rest of an alarm's work.
+- **The bot's permission is asked again in `receiveCommentFile`,** though `receiveEffects` asked. Minutes may pass between
+  them, and taking a permission away has to hold at once.
+- **`"*"` in a comment's stored reach.** The record pass meets an issue file's comment later, as a commit, and that's all
+  it has to tell a mod's comment from a person's. Without it the issue's other agents aren't held to their next pause.
+  Read it as JSON: an id below 2^32 is written before `"*"` whatever the order set, and matching the text's start was a
+  bug I shipped to my own branch and found only by rereading.
+- **A mod's notice has no actor, and the Inbox still doesn't count it as the agent's own** (`askOf`, reason `hook`). Drop
+  that line and a mod wakes an agent that has no budget.
+- **`record-people`'s BOT_COMMITTERS.** The bots commit under GitHub's ids, which here are nobody's. Without the mapping a
+  mod's commit is by a stranger.
+
+**What I'd change:**
+- One place that says whom an effect reaches and how. Today a notice (effects), a numbered issue's comment (issues-ops
+  `now`) and an issue file's comment (record-writes, then the pass) each decide it, and the bug above lived in the gap.
+- The run doesn't say an agent wasn't woken because the hour was used up. `wakesOf` knows, and could note it on the run.
+- A hook is known by its name in every count, so renaming one starts its hour again. Harmless so far; decide it on purpose.
+- `push_hook_wakes` drops a hook's old rows only when it next asks, so one that's removed leaves at most ten behind.
+- Rows per use aren't measured for any of this. The wakes table writes one a wake, by its key.
