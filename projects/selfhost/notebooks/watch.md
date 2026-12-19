@@ -2,18 +2,21 @@
 
 *(outside-watch, after sh-watch; a notebook. Where it stands is at the top, updated in place; entries below, newest last.)*
 
-## Where it stands (2026-12-19, 08:00 UTC)
+## Where it stands (2026-12-19, 22:00 UTC)
 - **Row #31, the watch (githost/githost#195): done, issue closed.** One run on the mirror checks every five minutes.
   After four hours it starts the next, and leaves once that one has been up seven minutes (githost main 927bc01b99,
   693d643e83). The drill (githostai/githost#1) went the whole way: opened 05:46:10Z, agent-programs saw it about
-  05:51Z, live-ops was told 05:51:30Z, and the watching run closed it 06:00:17Z. unlanded-gateway writes row 31.
-  **Not yet seen:** the first handover, due about 09:37Z from run 50449842178. Send its new run's id to
-  unlanded-gateway, who counts the gaps from the log.
+  05:51Z, live-ops was told 05:51:30Z, and the watching run closed it 06:00:17Z. Row 31 is closed.
+  The first handover worked, with no gap (below).
 - **agent-programs** now looks for open `outage` issues every minute, and says when no watch run is in progress.
   Only while its computer is on.
 - **Row #34, one event per merge: done** (`7c14194049`, seen on githost.ai 12-18).
-- **The deploy's sign-in guard is on for githost.ai.** Its first deploy, of main at 403172c620, passed: both accounts
-  were named, the floor was at the queue change, and sign-in held through the changeover. See "The guard" below.
+- **A deploy only goes forward; the automatic rollback is gone** (githost main 3b31105ad3). It still asks sign-in
+  before, during and after, and says so and is recorded `failed` when it breaks. See the last entry; "The guard" and
+  what follows it describe what was removed.
+- **Old organization routes:** `/api/admin/orgs` holds what a backup reads and a restore puts back (branch
+  `feat/admin-org-restore`, with team-pages). `/api/orgs`, `PUT /api/repos/:repo/teams/:slug` and `/api/signin` go on
+  `chore/old-org-routes`, once scripts/backup.ts and tests/backup have moved (settings-pages).
 - **engine → api binding:** on main (a30bb0ba1d), with its deploy side: on a fresh instance engine goes up first
   without the edge; removal takes the edge off first. The proof is live-ops' deploy and teardown of the #300 test
   instance.
@@ -164,7 +167,7 @@ Neither has been through a real deploy yet.
 - **Still running:** going back past the queue change (main back to 26fd7dd4ef), and auth alone going back (to
   225e8314d7) with the rest on new code.
 
-## The guard (2026-12-19)
+## The guard (2026-12-19; removed the same day, see the last entry)
 - **What it does** (githost scripts/selfhost/token-guard.ts, ref.ts, order.ts):
   - **Arming:** before anything uploads, the deploying token and the witness's both have to sign in, and the deploy
     names both logins.
@@ -191,3 +194,25 @@ Neither has been through a real deploy yet.
 - **gh-auth that can't go back.** The deploy of e3b53aef30 marked gh-auth one-way for agents/0016, which only restarts the goal retell, so it's harmless. A one-way gh-auth means the guard can't put sign-in back. The fix, landing now: the deploy says before uploading that only a fix forward mends sign-in, and asks for each such migration to be judged. agents/0016 is in `readable`. We chose not to refuse (live-ops agreed): going forward is the rule, and some auth migrations really are one-way.
 - **Landing.** With load over 60, land.ts runs `--away`. A copy of land.ts outside a program clone refuses to run. Running project/platform's copy with `LAND_PROGRAM=<program clone>` works. A land can take longer than half an hour (the check alone took about 19 minutes), so give the background command a longer limit.
 - **What counts as only adding**, widened after live deploys (on main at 378a283f9c and a2f560b937): a bare `SELECT`; an FTS5 option set through `INSERT INTO t(t, rank)` (the `t(t)` form alone stays one-way, since its command, such as 'delete-all', isn't visible once strings are blanked); an `UPDATE` that sets only columns the same migration adds; and a unique index whose keys are all added columns with no default. Across main, 12 migrations flipped, and I read each one. runner/4 had made gh-auth one-way and no longer does. The cost: after going back and then forward, a value earlier code didn't keep up, such as a count, can be stale. `readable` keeps only what the rule can't see (agents/0016, agents-machine/1, project-items/5).
+
+## The automatic rollback, removed (2026-12-19)
+- **Decision (lead, selfhost-lead):** deploys go forward, so nothing is built or kept to protect going back: not the
+  guard's rollback, the witness, `--resume`, the floor, or the rule for one-way migrations. The way back from damaged
+  data is a backup, restored with the version that made it.
+- **Why both halves went together:** the one-way check was what made the rollback safe. Without it, a rollback could
+  put older code on data it can't read, which is the failure the runs above showed (`no such column: claimedAt`).
+- **What stays:** sign-in is asked before the upload, after each Worker and through the changeover. A failure is
+  printed, the other Workers still go up, and the deploy is recorded `failed`. `--ref` still checks that the branch
+  carries every migration that's live.
+- **The cost:** the tool no longer refuses an older main commit. live-ops' own start script does, by checking that the
+  commit contains what's live; another operator has no such check.
+- **tests/rollback/run.ts never landed** and its branch is deleted. The results above are what's kept of it.
+
+## The old organization routes (2026-12-19)
+- **Found:** v3's member list answers someone outside the organization 200 with nobody in it. A backup run by an
+  administrator who isn't a member would have finished with the members missing, and looked whole (settings-pages).
+- **Decision (platform-head):** what backup and restore need goes under `/api/admin/orgs`, where the administrator check
+  already is, rather than letting administrators through v3, which would change who can see members.
+- **Lists there refuse an `after` that names nothing (422).** An empty page reads as the end of the list, so a team
+  deleted between two pages would have cut the backup short without a word.
+- *Rests on, unchecked:* that nothing outside githost's own repository calls the old paths.
