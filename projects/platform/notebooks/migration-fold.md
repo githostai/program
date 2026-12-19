@@ -1,0 +1,48 @@
+# The migration fold (floor-schema, 2026-12-19)
+
+Every Durable Object aspect's migrations up to one deployed commit become one file that makes today's tables.
+Where it stands: rehearsed on cfa28abc0c, on githost's branch `fold/v3`; not landed.
+
+## What was decided, and why
+
+- **One pass, after the last drops are live.** Folding in a column that's about to be dropped would only need another file to
+  drop it. The order: last drops deployed, every object woken and counted, a backup, the fold from that deployed commit,
+  its deploy, and another backup straight after.
+- **A folded file keeps its aspect's highest number** (`reach/0022-tables.sql`). An object that recorded 22 runs nothing. The next
+  change is 23. Starting again from 1 would have made every live object think it was done, and then skip real changes.
+- **A column or index belongs in its table's file, whichever aspect added it.** 53 aspects existed only to change another's
+  table, and they leave the list. Their names, and `decisions`, must not be used again: live objects have them recorded.
+- **A trigger stays with the aspect whose table it writes to.** `views` has triggers on reach's tables. They're views' upkeep, and
+  that aspect has a file anyway.
+- **Plain `CREATE`, and no new guards.** The one thing that could go wrong is an object taken back to before the fold, so the rule is that
+  nobody does that. docs/selfhost/backup.md says so.
+- **Older exports are refused.** They name migrations that are gone. That's why there's a backup straight after the deploy.
+- **An aspect whose one file is already clean is left as it is,** byte for byte (39 of them).
+
+## The two proofs
+
+1. A new object of every kind, built from the old list and from the folded one, has the same tables, columns in the same order, indexes,
+   triggers and seeded rows. Eight kinds of object: Account, Inbox, Project, Repo, RunnerQueue, Tenant and the two Keys schemas.
+2. No live object is missing a number the folded list starts from. This comes from the count of what each live object has recorded.
+
+On cfa28abc0c: 556 files become 110, and proof 1 finds no difference. Proof 2 needs the count taken on that deploy.
+
+## Method
+
+Each kind's real list is loaded from its domain and run in node's SQLite. The folded file is generated from what that leaves,
+so it isn't written by hand from the old files. The comments on columns are by hand, merged three ways when a table moves.
+The scripts are throwaway and aren't in either repository.
+
+## Dead ends
+
+- Keeping about 60 cross-aspect files, with a guard that refused an object from before the fold. It kept the files the fold was meant to
+  remove, for a case nobody will have.
+- A command for administrators to count their objects first. githost.ai is the only githost.
+- Parsing the tests with TypeScript to remove those that ran an old migration: TypeScript 7 has no parser to import. Matching
+  indentation works, since oxfmt formats everything. It must treat `it(…, () =>` without braces separately, or it cuts into the next test.
+- Running the generator on an extracted copy of the tree: paths into packages/lib then point outside it.
+
+## What else changed on the way
+
+- cfa28abc0c dropped ten columns and one table that nothing read (agents/17, transcript/4, agent-spend-gone/1).
+- `checkMigrations` took only lists that start at 1. In the fold, an aspect may start at its folded number.
