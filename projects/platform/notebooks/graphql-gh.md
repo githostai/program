@@ -629,3 +629,28 @@ gathers the links a level names, once every family read on its way has answered,
 - **Rows, measured with gh locally:** family 17, a list by number 19 (few issues), `sub-issue-of` 10. Sent to architect for §4. Still to measure (architect, row at program main 848c5b23af): one issue with 100 sub-issues in one other repository, through `gh issue view`; tell architect if that repository reads more than ~120 rows.
 - **Landing while main moves every two minutes:** the lead's advice works. If the merge is clean and your own checks have
   passed, fetch, merge and push in one command, then typecheck straight after.
+
+## Search's `sort:` and `milestone:`: what building them takes (sized 2026-12-19, not started)
+
+platform-head's rule for each new term: a search's rows must not grow with the number of issues. Where a term would make
+them grow, it stays refused, and its row says why.
+
+**`sort:created-asc|desc`, `sort:updated-asc`.** Today every search reads newest update first: the Tenant's
+`reviewsPage` (apps/repo/src/tenant/reviews/reviews-sql.ts) orders by `updated_at DESC`, on index `reviews_updated`. An
+order is a whole chain, and each link needs it:
+1. An index on `reviews (created_at, repo_id, number)`: a new migration under reviews (tell floor-schema). An ascending
+   update order reuses `reviews_updated`.
+2. `ReviewOrder` in reviews-sql.ts, with its keyset `WHERE` and `ORDER BY`, and the cursor in reviews-ops.ts (`WAITING`
+   shows how a second order prefixes its cursor).
+3. The Tenant's `sort` parameter (tenant-domain.ts `case "reviews"`), and the merged read's: reads-service.ts
+   `case "reviews"` (one repository's path and the merge), and an `Order` in reads-merge.ts beside `REVIEWS` and `WAITING`.
+4. reads-client `ReviewsQuery.sort`, rest search.ts's search, GraphQL's search source, and search-query.ts parsing `sort:`.
+`sort:comments` and `sort:reactions` would need indexes on counts that change on every comment. Leave them refused.
+Estimate, from how big the `waiting` order was: one agent, roughly $15. Not measured.
+
+**`milestone:` and `no:milestone`.** The Tenant's `reviews` row has no milestone. It takes a column, filled when an issue's
+milestone changes (ingest), and a filter in `reviewsWhere`. A narrowing filter on a page read by index stays bounded, as
+`label:` is.
+
+**`-label:`, `in:title|body|comments`, `base:`/`head:`/`review:`/`status:`, `reason:`:** not sized. `in:title` is close
+to free, since words already match titles. `in:body` and `in:comments` need the text in the index, so they stay refused.
