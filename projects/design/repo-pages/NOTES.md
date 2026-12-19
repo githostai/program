@@ -2,7 +2,7 @@
 
 *repo-pages, 2026-12-17. Goal: program#392; journeys program#393 (2: issue; 5: commit and PR).*
 
-## Where it stands (2026-12-19, 18:30 UTC)
+## Where it stands (2026-12-19, 20:30 UTC)
 
 **On githost main:**
 - 3b33e0a035: the branch picker (latest pushed first, says where it stops), Load diff in place, the
@@ -64,15 +64,30 @@
     the `owner:` prefix and compare this repository's own branch: a wrong answer, not a refusal.
   - Someone who can only read the base may propose their fork's branch from the page.
   - Assumed: naming a fork's branch is enough. A tag or a commit id in a fork can't be compared.
-  - **Not tested yet.** Types, lint and rest's unit tests pass. The new repository test (forks.test.ts),
-    the web check ("compare across forks: …") and the recount's test ("recounts once: …") have
-    never run, and nobody has looked at the page. The click-through runs as `tests/ui/compare-walk.ts`,
-    kept beside these notes (compare-walk.ts), off the branch: the card's counts, choosing a fork, proposing, a missing branch, signed out.
+  - **Tested on GitHub's machines, before its last edits.** The new web check passed in a run of the
+    whole web suite, and design-chief approved the pictures (44, at 390 and 1440, light and dark). One
+    repository test failed, its name cut off in the log; that suite is running again alone. Still to
+    run: the prompt to compare a branch just pushed in a fork, the card's counts as links, the file
+    list hidden for a single file. The click-through is compare-walk.ts, beside these notes.
 - **The list check is done, by reading the code** (not tried with hundreds of rows). Branches, Tags,
   Commits, Actions, Releases, Activity, Forks and People page on or say how many they list. Compare's
   pickers were the exception: they stopped at the latest 100 in silence, and now say so (same branch).
   A branch past the 100 is still compared by its name in the address; the pickers don't search.
   The repository choice lists the first 30 forks and doesn't say so yet.
+
+**Also written, on `refactor/web-old-client`: the old API client leaves the web app** (about 3,000
+lines), part of removing the `/api/*` routes v3 already serves.
+- No page called it. lib/api.ts held a gateway that refused every request, and only the middleware
+  set `locals.api`. Found by following imports from every page, not by the names: the loaders looked
+  alive because newer functions in lib/account/ have the same names.
+- What stays in lib/{api,agents,orgs,users,sessions,record,collab}.ts is shapes and wording the
+  pages import.
+- The `githost_bookmark` cookie went with it, since only that client set it. So a page after a form post
+  would read the directory from a D1 copy that may not have the write yet, if read replication were
+  on. It's off for githost.ai's directory (live-ops read the setting on 2026-12-19). Before anyone
+  turns it on, each write's bookmark has to reach the browser from auth's and repo's answers.
+- The tree page's link to the old tree route was dead. The page now names the API's `git/trees`.
+- Checked here: types and three text-only tests. The whole check hasn't answered yet.
 
 **Landing, as it works now:** `node <program clone>/projects/platform/tools/land.ts --away` from the
 githost clone, on project/platform's current copy (it refuses a copy run from elsewhere, and swaps in
@@ -80,7 +95,7 @@ the current one if the clone's is stale). It runs the change check and the web c
 the change reaches on GitHub; a change reaching index.astro runs the whole web suite (~7 min). Merge
 conflicts in tests/web/budget.ts and run.ts are left to you: take main's lines, keep your additions.
 
-**Next:** run those tests and the click-through, look at the pictures, land the branch; then the 390 places
+**Next:** read those runs, then land `feat/compare-forks` and `refactor/web-old-client`; then the 390 places
 below; GraphQL `Repository.refs(query:)` for branch search when GraphQL has refs. Unchecked still:
 `pulls.merged_oid` for queue-landed merges; R1's "Assigned to you" with due dates.
 

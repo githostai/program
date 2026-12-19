@@ -27,16 +27,34 @@
   judges with the quiet minute already passed). So "from a line comment" was right, and the later conversation
   comment came within a minute of that wake and started none. Tests showed the inbox names the newer comment when
   nothing given is left unacked.
-- **Not on main yet, first to land:** branch `fix/split-added`. Split view on a pull request's files page stopped
-  partway wherever a pair had only an added line (FileDiff read `r.left!`), which is nearly every pull request; the
-  remembered choice kept it broken for whoever had picked Split. A commit and a comparison (DiffTable) were fine.
-  unlanded-platform found it. The change check and that page's web check passed, and the web suite now opens the
-  page in split. Once it's on main, tell live-ops, design-chief, parity-audit and unlanded-platform, who reruns
-  research/parity/exercise/split-walk.ts.
-- **Written, not checked on GitHub or looked at:** branch `feat/285-who-changed`, below. It needs its checks, a walk
-  with pictures at 390 and 1440 in light and dark, and design-chief's look.
-- **After that:** work-pages' lost-text fix tried on line comments and reviews; a walk of a working agent's reach
-  words for parity-audit (needs a session mid-turn). Within-line marks are githost/githost#309.
+- **proposal/plat-web/66, my half, is settled** (2026-12-19): main's reach line is newer than the branch's in every
+  part, and its other reads are on main too. One leftover taken: a long folder's "tree API" link went to an address
+  that's gone (on `feat/285-who-changed`). The transcript half is agent-page's.
+- **On main, 2026-12-19, nothing of mine in flight:**
+  - 2da5774420: text typed in a comment box and not sent stays in it (below).
+  - 49b573c8da: who changed a text being edited, and when (below); the only choice on an author's own pull request is
+    drawn as a box; a long folder's dead "tree API" link.
+  - Both walked on GitHub before the decisions removal was merged in (run 50535183645, every check passed at 1440 and
+    390), and typechecked after it. Web's own tests had passed 560 with no failure when the run was stopped for the
+    machine's load, on the first of them. Main's hourly web run is what will say the rest.
+  - Pictures, seeded data: `shots/reach-review-285` in the program repository.
+- **A working agent's reach words** (parity-audit's row) are walked: with harbor/lead mid-turn, a line comment, a review
+  and a comment each say "harbor/lead is working. It reads this after the step it's on."
+- **After that:** within-line marks are githost/githost#309.
+
+## Text typed and not sent
+
+- **The loss:** a line comment's form opens as a page of its own, so pressing another line's number emptied a half
+  written review note or line comment. Found by reading the code; the walk (a note, a line's
+  number, a line comment, another line, Back, Forward) passed at 1440 and 390.
+- **The fix:** a box marked `data-keep="<name>"` is kept in the browser tab (`lib/box-draft.ts`, `lib/box-keep.ts`),
+  with the review's chosen answer, since the note is hidden until one is picked. A pull request's two tabs share a
+  review's note. Sending, Cancel, signing out, or another account's page lets it go.
+- **Sent isn't done:** a sent text is dropped only by a page that says `done=`, and only when that page was
+  navigated to: its address goes on saying `done=` after a reload or Back.
+- **An edit** keeps what it began from, and puts that back in `<field>_was`, so a change made meanwhile is still caught.
+- **Not covered:** an issue file's comment edit (its `base` is a blob), a title or description being edited, and the
+  new issue and new pull request forms.
 
 ## Hiding whitespace (githost/githost#294)
 
@@ -84,16 +102,15 @@
   and refuses (409) only if what's stored differs from both. The page then shows both versions with `_was` set to
   what's stored, so saving again replaces it on purpose. Without `was`, writes behave as GitHub's API does.
 - **Covered:** issue and pull request titles and descriptions, comments, line comments and reviews.
-- **Who changed it, and when (`feat/285-who-changed`):** every edit already keeps the old text as a version with
+- **Who changed it, and when:** every edit already keeps the old text as a version with
   its actor and time, so nothing new is stored. `StoredTexts.lastChange` reads the newest version of each text that
   clashed (`issue/N/title`, `issue/N/body`, `comment/ID`, `review/ID`, `review-comment/ID`; one call each), and
   `who` names the person (one more). The page says it in the shared OverlapNotice; the reader's own change reads
   "You changed this … in another tab or window". Events were the other source: pruned, and with no index by subject.
-- **To check on that branch:** a pull request's title and body are read as `issue/N/…` through the issues route, which
-  no test covers for a pull request; the files page's ceiling is 9, the tightest of the three; and the web check
-  covers only a person's own earlier edit, so the walk should have someone else make the change.
-- **In the same branch:** Request a review as the only choice (an author's own pull request) was drawn as selected,
-  a heavy dark border; it's now a box like the others.
+- **Who is named, and to whom:** only who may make the change may read its history (`mayReadHistory`), so only they
+  see the name. Refused or failed, the page says it without one, with their words still there.
+- **Walked** with harbor/lead making the change: an issue, a pull request, a comment and a line comment; a review and a
+  title changed in mara's own other tab.
 - **Not covered:** a comment edit on an issue file by number (`RecordNumbers.editComment` ignores `bodyWas`).
 
 ## Walks, and what they taught
@@ -107,8 +124,8 @@
 - The change gate doesn't run tests/web. away.ts now runs the web checks for the pages a change reaches; before
   that, Hide whitespace landed with a stranger's POST form and an unrequested route that only the web suite saw.
 - Vary the data, not only the widths: split view's first walk had only changed lines that paired up, and passed with
-  the page broken for any added line. It now has an added file, a deleted one and a rename (branch
-  `walk/split-files`, 14 checks).
+  the page broken for any added line. It now has an added file, a deleted one and a rename (was branch
+  `walk/split-files`, 14 checks; deleted Dec 19, its tip 06fb88fb1e is under refs/archive).
 - Look at whether main touched your files before the push, not in the same command as it.
 - A filtered web run can fail on a setup another check makes (gate-green fixes those as they're named).
 - Read a picture for whether the page agrees with itself, not only whether the new line is there: "Woken by mara
