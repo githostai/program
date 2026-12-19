@@ -269,6 +269,31 @@ all that's unacknowledged, and a take ran both before the lease and again in it.
   counts as delivered. The slots table is being reworked by hooks-overlap, so agree it with them.
 - An edited push scanned `push_queue`; it's now found by device and subject, through the primary key.
 
+## The acknowledgment, part one (2026-12-19, perf/inbox-ack-rows, not landed)
+
+- **The outbox and the wake judge each keep one queued message** through `QueueSql.ensure`, as hooks-overlap's settle
+  does. Their marks go, and the outbox loses its second key. A judgment works from what's stored, so running early is
+  harmless. `QueueSql.waits` says whether one is still to run: without it every long-poll's close would bring the
+  "gone" judgment forward, and one running for its last time must not count, or nothing would follow it.
+- **An acknowledgment writes each line once.** Three updates became one, the lines are found by a range of the lease's
+  index where they were scanned for, and an hour's counters take one write.
+- **Checked:** 182 of 182 Inbox tests; a reader's yes on the stored tables (hooks-overlap). **Not measured:** the rows
+  suite is in line. Before it an acknowledgment was 16 W; reading the statements, about 8 is expected.
+
+### Part two: the lease goes, and callers change nothing
+
+Item 1 below had callers name what they hold (`holding`). Dropped: a session keeps the plugin it started with, so every
+session open today would get its unacknowledged delivery back at each poll, at once, again and again. Intended instead:
+- **What's handed out is remembered in the Inbox's memory,** with what each line said, for the two minutes a lease lasts.
+  An open channel's socket attachment carries the lines' hashes and the time, so it survives hibernation. Neither is a
+  row write.
+- **The delivery's id names its lines:** one short hash a line, of its key, its ring and what it said. An acknowledgment
+  after an eviction finds them among what's unacknowledged. `DELIVERY_ID` in packages/rest takes the longer id.
+- **The cost:** if the Inbox was evicted and a line changed between the take and the acknowledgment, the agent hears that
+  line again whole. Today it would hear only the rest. Taken as rare enough; not measured.
+- **To check first:** that a socket's attachment holds 20 lines' hashes within its limit, and that an edit or a deletion
+  of somebody's words reaches the copy in memory, as it reaches `leased_facets` now.
+
 ## Next
 
 0. **A session that holds its channel open and never acknowledges is told to nobody** (found 2026-12-19; access-set
@@ -282,7 +307,7 @@ all that's unacknowledged, and a take ran both before the lease and again in it.
    (`deliveryIdOf`), so the ack can find them by the id's lines without a lease row. What was offered and not acked is
    simply unacked, and a reconnect's hello offers it again. The plugin's long-poll needs one thing in exchange: a poll
    mustn't get back at once what the plugin already holds unacked (its in-it lines wait up to a minute). So
-   `take_delivery` takes `holding: [delivery ids]` and the Inbox leaves those out (0 W, the id is a hash of the slots'
+   `take_delivery` takes (superseded, see part two above) `holding: [delivery ids]` and the Inbox leaves those out (0 W, the id is a hash of the slots'
    rings). Under §6 a message's copy lives in both ends' Inboxes (events-log's part), so the Tenant
    timeline hop goes once the agent page reads the Inbox copy; the ack writes the heard mark once onto the sender's
    copy (delivery's part).
