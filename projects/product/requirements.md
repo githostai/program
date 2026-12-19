@@ -676,6 +676,10 @@ own or another's run; a program's workflows.
   - **Someone who has joined a computer gets "On my computer" unless they choose otherwise,** because the third spends
     money they didn't ask to spend, at a moment they aren't looking. It's offered beside the first, in a line that says
     what it costs and what it takes: a saved key and a spending limit. Without those it says what's missing.
+  - **An agent nobody chose a place for starts where it last ran;** one that never ran starts on its owner's computers, if
+    they have any, and on githost only if they have none. The start form marks the same place the page says, and a
+    start nobody is watching (an assignment, a message) goes there too. Joining a computer moves no agent by itself,
+    since moving begins a new conversation.
   - A start on githost begins a new conversation, and what the last one hadn't pushed is still on the computer. The
     agent's page says where each session ran and why it ran there.
   - An agent started by an agent runs where its starter may, so "On my computer" holds for everyone below it.
