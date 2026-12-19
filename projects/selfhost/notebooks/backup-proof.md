@@ -4,14 +4,16 @@
 and image tags are named beside them. An image tag hashes file contents, so a rewrite doesn't change it.)*
 
 ## Where it stands
-*(12-19, 18:15Z)*
+*(12-19, 21:20Z)*
 - **Row #32 is proven.** The schedule started a backup by itself at 15:17:52Z on 12-19 on 2a867dc970, and it ended at
   15:32:32Z with exit 0: 89 of 89 repositories, 0 failed, 89 read back and verified, 4 Projects ("The scheduled run", below).
 - **Live on githost.ai:** checksums on every write, the read-back, every 6 hours, Projects (8059d9808a), the engine → api
   binding (a30bb0ba1d), the parallel export (de08d1cf6f).
 - **On feat/access-set, landing with access-1:** what each agent holds now, and "all of an owner's repositories".
-- **On branches:** fix/backup-readback-bytes (the read-back's byte count), fix/ownerless-org-audit (an organization's
-  audit log says whether a backup restored its base role).
+- **With team-pages to land:** fix/backup-readback-bytes (the read-back's byte count, and the backup page: a backup is
+  restored with the version that made it). An organization restored with no owner already says so in its audit log on main
+  (08016499b7).
+- **With the fold of the migrations:** docs/after-the-fold, on recovery and upgrades.
 - **Not proven:** restoring a whole githost.ai backup onto another instance (restore-proof, #300).
 - **Next:** statuses in the backup (githost/githost#190), githost/githost#197, the event segments (Open).
 - **Engine and image have to change together.** An old Container states no sha256 on its writes, so the new engine refuses
