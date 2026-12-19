@@ -1,3 +1,5 @@
+*Not being built. The reasons, and what happens to each part, are in removing-file-boards.md. What follows is how the board was made, for whoever takes it out.*
+
 # The file board and the database Project: one or both?
 
 *views-work, 2026-12-19. Written at lead's request, before anything is removed. The removal is on hold.*

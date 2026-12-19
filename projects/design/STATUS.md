@@ -8,12 +8,19 @@
 
 ## The order
 
-**First, the work from December 14 and 15 that never reached main.** The list is research/parity/unlanded/ on `audit/parity`: one name and a plain state on every row. Design has these left:
+**First, ahead of everything below, until they're true on githost.ai:** issues aren't kept as files, the features left from the old version are on main or say why not, and old branches are gone. Design's parts:
+
+- **Issue files:** views-work takes out the board and work-pages the issue pages; both are being written. team-seed retakes the two pictures that show a file board, from a Project's board. project-tools adds closing an issue when its Status is set to Done, and views-work adds dragging a card to another person's lane, because the file board did both.
+- **Old branches:** 116 are design's. ui-green and inbox-page read the older ones, and each author answers for their own.
+- **The pages move off the old `/api` routes** so those can go: repo-pages, wiki-pages, settings-pages and machine-page, with platform-head.
+
+Nothing new starts until then. Work that's already being checked still merges.
+
+**The work from December 14 and 15 that never reached main.** The list is research/parity/unlanded/ on `audit/parity`: one name and a plain state on every row. Design has these left:
 
 | Branch | What a person gets | Worker |
 |---|---|---|
 | proposal/plat-web/66 | a very long transcript shown in pages (the other half is on main) | agent-page |
-| proposal/back-page/34 | Stopped agents open on the organization you own when you have no agents of your own; in checks | team-pages |
 
 Then, in order:
 
