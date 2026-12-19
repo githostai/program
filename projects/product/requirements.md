@@ -509,6 +509,11 @@ clients.
   maintenance.
 - **Clone and fetch stay fast as a repository grows:** a fetch of a day's work in seconds; a clone of a large repository
   no slower than the transport allows *(the targets are the battery's; I'd keep them where the battery set them)*.
+- **One act is one entry in an activity feed** (Dec 19, not built). A push to a branch with an open pull request is the
+  push, naming and linking its pull request (the first three, and how many more). "Updated the pull request" stays only
+  where no push says it: a pull request from a fork, and one whose base moved. Filtered to pull requests, or to what
+  involves a reviewer, the push still shows. Webhooks, notifications, mods and the pull request's timeline don't change
+  (architect checked main).
 - **Nothing is lost:** a deleted or force-pushed branch tip can be found until it expires, and removing something for good
   is a visible act of its own.
 - **An agent hears about an overlap while its work is still a branch,** when changing course costs least. Every push answers on its `remote:` lines: "also
