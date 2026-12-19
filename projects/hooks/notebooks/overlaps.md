@@ -24,7 +24,7 @@ open branch changes the same files. Every read answers from the same rows, one p
   watch and GraphQL API tests, and tests/system/overlaps.test.ts (real use, and 500 branches open).
 - **The refs paging fix** it needed: on main at 3595db0460.
 - **The AGENTS.md watch on the rows:** on main at bf0eeb666, live since the deploy of f44d1535a1, and used: adding
-  AGENTS.md to githost/hk-attack-1's main (752cf1e) told hooks-lead's session "AGENTS.md changed on main (752cf1e)".
+  AGENTS.md to a scratch repository's main (752cf1e) told hooks-lead's session "AGENTS.md changed on main (752cf1e)".
   Its link was by repository id (/repos/36/commits/…), which asks someone signed out to sign in; a delivery line now
   links any by-id subject by name, and a commit at /commit/<sha>. A change to AGENTS.md, CLAUDE.md,
   .github/AGENTS.md or CODEOWNERS on the default branch, pushed or merged, queues one overlaps/watched step. It reads
@@ -99,7 +99,7 @@ run after it.
   `RefsSql.selectMany` gave SQLite two lower bounds on the name, and it seeks with one, the prefix, so each page
   read every earlier one again. Every ref listing by name used it. fix/refs-page-reads makes the bounds one.
 
-## Used on githost.ai (2026-12-19, githost/hk-attack-1)
+## Used on githost.ai (2026-12-19, a scratch repository)
 
 - **The backfill:** the repository's first read after the deploy, the tool by path on `overlap-try.txt`, already
   had a row for the branch open before rows were kept (try-overlap-first). Its push time and pusher were empty

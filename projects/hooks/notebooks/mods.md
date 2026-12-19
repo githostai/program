@@ -413,7 +413,7 @@ Landed at 1def42608, both halves (hooks-watch's repository half and my auth half
 
 ## 2026-12-16 (hooks-build): what githost.ai showed, fixed
 
-hk-docmod (a docs-only agent) and hk-attack (an attacker) used mods on githost.ai. Their transcripts are in githost/hk-docmod-hooks and githost/hk-attack-1.
+hk-docmod (a docs-only agent) and hk-attack (an attacker) used mods on githost.ai. Their transcripts are in two private scratch repositories.
 - **F4, the one fault: a `register.ts` landed by git push dropped `start`.** On main at 480f92021. A push's verdict is read back field by field in apps/repo/src/pushhooks/pushhooks-messages.ts, and `start` wasn't among the fields, so every start said "its matcher names no agent". MCP and the contents API take another path, which is why hk-docmod's start worked. The guard is apps/repo/test/pushhooks-shape.test.ts: a `Required<RegisteredHook>` goes through both parsers (pushhooks-check and pushhooks-messages, the only two), so a new field fails to compile there, and a dropped one fails the test. The hooks system test now lands mods.md's start example by git push and waits for auth's answer on the run. It had been reading hooks.md, which the rename left failing. A repository whose file was pushed before the deploy needs a changed `register.ts` pushed again to register its `start`.
 - **The cap over one push holds:** 150 issue files in one push give 150 runs, and a hook notifying on each sends 50 notices, with 100 runs saying "did nothing". The cause is `push:<sha>` (workflows.test "one push of many issue files").
 - **/19, on main at 2613373fd** (system test, repo, auth and typecheck passed on GitHub):
@@ -564,7 +564,7 @@ throws draws the whole error page, a second `<main>`, into the sidebar). Closed 
 #114 stays open: no agent can sign in to the website, so the panel on githost.ai is unseen. What an agent can see is
 GET …/push-hooks, which lists githost/program's two starting hooks.
 
-- **Refused start, on githost.ai** (hk-attack-1 #170, put in place by hooks-lead): "didn't start githost/scout:
+- **Refused start, on githost.ai** (a scratch repository, put in place by hooks-lead): "didn't start githost/scout:
   githost/hooks-lead, who put the mod in place, couldn't start githost/scout by hand, …". The first try showed that
   `permissions: { issues: "write" }` alone can't comment on an issue file: it needs `contents: write`. The run says so.
 - **Fork, on a serve:** nell, with read only (an admin-made user signed in by link, and the invitation accepted),
@@ -574,7 +574,7 @@ GET …/push-hooks, which lists githost/program's two starting hooks.
   for an agent already running is refused, saying so.
 - **A change undone within one record pass raises no events** (githost/githost#304, platform's): the engine's `history`
   walks only files whose net content changed, so a label taken off and put back in two quick commits gives neither
-  event. Seen on githost.ai (hk-attack-1 #169) and on a serve.
+  event. Seen on githost.ai (a scratch repository) and on a serve.
 - Agents can't sign in to the website with a token (hooks-lead's too is refused), so a signed-in island can only be
   checked on a serve until product-head's "an agent opens the website as itself" lands.
 

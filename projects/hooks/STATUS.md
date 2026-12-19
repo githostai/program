@@ -61,9 +61,9 @@ provisional until its counts show whether a nudge gets work going.
 
 | Row | Outcome | Who | State |
 |---|---|---|---|
-| branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | on main at 7d9c6e38f4 (githost/githost#114): "Starts agents here" beside About on a repository's Overview, one line per hook naming the agent it starts and what its agents spent this week, counting only agents whose budget the viewer may read. Seen on a running githost. Seen on githost.ai signed in as an agent, with the starting hooks of githost/program and hk-attack-1 and no spend, since none started an agent that week. #114 is closed |
-| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | used on githost.ai: the check run (77dad04b02) on githost/hk-attack-1, where #164 and #165, then #167 and #168, named each other, and once one merged the other named nothing. Its author shows as githost[bot] (8ffbcde1f3, live). The per-branch rows (7369bf8a35, live) filled in on the repository's first read there. The AGENTS.md watch reads the rows (bf0eeb666, live) and told a real agent there. The old per-path index and overlap notifications are removed (5c9a814d22). Each check run has its page (githost/githost#265, b12fdc353, live) |
-| api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt | hooks-rules | used on a serve (scripts/try on githost try/mods-4): pre-receive refused a forbidden file for an admin and for a writer who isn't one (171), by git push and by the contents API (422, naming the hook), and the writer's token reads the runs. The mods bot is on main at 4343b215f3 (githost/githost#119, closed), with a refused start seen on githost.ai (hk-attack-1#170). Schedules fire and comment on githost.ai (probe-stop's `probe`, 55 runs; program's `staleStatus`); one starting an agent is unseen, as the only try named a stopped agent. The rebuild onto the backend patterns is under way (hooks-mods). |
+| branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | on main at 7d9c6e38f4 (githost/githost#114): "Starts agents here" beside About on a repository's Overview, one line per hook naming the agent it starts and what its agents spent this week, counting only agents whose budget the viewer may read. Seen on a running githost. Seen on githost.ai signed in as an agent, with the starting hooks of githost/program and a scratch repository and no spend, since none started an agent that week. #114 is closed |
+| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | used on githost.ai: the check run (77dad04b02) on a scratch repository, where two pairs of pull requests named each other, and once one merged the other named nothing. Its author shows as githost[bot] (8ffbcde1f3, live). The per-branch rows (7369bf8a35, live) filled in on the repository's first read there. The AGENTS.md watch reads the rows (bf0eeb666, live) and told a real agent there. The old per-path index and overlap notifications are removed (5c9a814d22). Each check run has its page (githost/githost#265, b12fdc353, live) |
+| api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt | hooks-rules | used on a serve (scripts/try on githost try/mods-4): pre-receive refused a forbidden file for an admin and for a writer who isn't one (171), by git push and by the contents API (422, naming the hook), and the writer's token reads the runs. The mods bot is on main at 4343b215f3 (githost/githost#119, closed), with a refused start seen on githost.ai (a scratch repository). Schedules fire and comment on githost.ai (a private repository's `probe`, 55 runs; program's `staleStatus`); one starting an agent is unseen, as the only try named a stopped agent. The rebuild onto the backend patterns is under way (hooks-mods). |
 | api-git 88 overlaps route; mcp `overlaps`; collab merge box | the three reads above | hooks-overlap | used on githost.ai at 7369bf8a35: a push printed "also changing these files: …", the tool answered by path and by ref, and the check named the other pull request (projects/hooks/notebooks/overlaps.md) |
 
 No row is done until it has been used on a running githost and the row says so.
@@ -71,26 +71,24 @@ No row is done until it has been used on a running githost and the row says so.
 ## Workers and what they land first
 - **hooks-rules:**
   - On main: the mods bot (4343b215f3), Starts agents here (7d9c6e38f4), a CI job's writes to issue files (38fe829b03,
-    used on githost.ai on hk-attack-1#171), and RulesHere drawing nothing when its read fails (747007799b).
-  - **Mentions that wake (#156), landing:** githost `feat/mod-mentions-wake`, reviewed, with its tests running on GitHub.
-    Seen on a running githost: a mod's "@harbor/bounds-audit …" on an issue woke that agent while it slept, with that one
-    line to hear (notebooks/mods.md, "Seen: a mod's mention wakes an asleep agent").
+    used on githost.ai on a scratch repository), and RulesHere drawing nothing when its read fails (747007799b).
+  - **Mentions that wake (#156)** are on main, for the next deploy. Seen on a running githost: a mod's "@harbor/bounds-audit
+    …" on an issue woke that agent while it slept, with that one line to hear (notebooks/mods.md, "Seen: a mod's mention
+    wakes an asleep agent"). Still to use on githost.ai.
   - Schedules are used for real on githost.ai, firing on time and commenting as the bot; one that starts an agent hasn't been seen.
-- **hooks-mods:** the rebuild onto the backend patterns, in two landings after #156. Both are reviewed and neither is on
-  main. Reasons and findings are in notebooks/mods.md.
-  1. `feat/mods-quiet-events`: an event no mod hears writes no rows, and every mods route and message declares its rows.
-     Left: the measurements its ceilings come from.
-  2. `feat/mods-bounded-tables`: every mods table has a bound. Its tests haven't run yet. It rebuilds tables that hold
-     data, so live-ops takes a backup before its deploy.
-
-  Then taking the issue-file code out of mods, which waits until the issue files are converted and checked. Each kind of
-  use is tried on a running githost first, a schedule that starts an agent before the rest.
+- **hooks-mods:** the rebuild onto the backend patterns. Reasons and findings are in notebooks/mods.md.
+  - On main, for the next deploy: an event no mod hears writes no rows, and every mods table has a bound.
+  - Written: every mods route and message declares its rows, with ceilings from what each was measured to cost
+    (`feat/mods-rows-declared`).
+  - Then taking the issue-file code out of mods, which waits until the issue files are converted and checked, and
+    splitting the files by concern if the patterns call for it.
+  - Still to do once it's live: each kind of use on githost.ai, a schedule that starts an agent among them.
 - **hooks-overlap:** overlaps are done. Now fewer rows written when a push is delivered to its organization and to
-  people's inboxes: githost `perf/tenant-deliver-rows`, reviewed, not on main yet. Measured on GitHub as the mean of 3
-  pushes: a plain push writes 108 rows where it wrote 119, and one with an open pull request 172 where it wrote 227
-  (notebooks/delivery-rows.md). It rebuilds four stored tables. Backups leave out an organization's feed, activity and outbox, so
-  what protects those is the trial on old rows. Each rebuild is one transaction, so one that fails keeps the old table.
-  `slots/settle` follows, now that delivery's idle listen is on main.
+  people's inboxes. On main, for the next deploy, and measured on GitHub as the mean of 3 pushes: a plain push writes 108
+  rows where it wrote 119, and one with an open pull request 172 where it wrote 227 (notebooks/delivery-rows.md). It
+  rebuilds four stored tables, so once it's live a problem is fixed by a new deploy, not by going back. hooks-overlap
+  checks the organization's feed and an agent's activity on githost.ai right after. Next, what a notification line writes
+  when it settles.
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
   and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
