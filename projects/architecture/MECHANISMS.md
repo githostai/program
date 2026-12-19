@@ -1026,7 +1026,10 @@ packs and indexes in R2; the engine computes.
 **Overlaps, redesigned:** each open branch keeps one row holding the set of paths it changes against its base (a compact
 encoded set, capped; past the cap it's marked "wide"). A push rewrites only its branch's row. Overlaps are computed when
 asked (each push's response, and when a pull request opens, its head moves, or it's about to merge, the `overlaps`
-check run is recomputed), by reading the open branches' rows in a page. A row is keyed by ref (a branch, or a fork's
+check run is recomputed), by reading the open branches' rows in a page. **The page is the 100 open branches pushed to most
+recently, for every use,** the pull request's check included, so a push costs the same at 5 branches and at 500. Past 100, the
+check says that's what it compared with. Work that 100 other branches have been pushed past isn't named until it's pushed to
+again; if it conflicts, the merge check says so (product-head). A row is keyed by ref (a branch, or a fork's
 `refs/pull/<n>/head`) and holds its open pull request's number; its paths are the whole set against the merge base,
 which the engine answers with the push (one call it already makes) and merge/compute rewrites only when they change.
 A branch landed without a pull request leaves no stale row: a push to the default branch queues a step that asks the
@@ -1236,8 +1239,10 @@ each part has to look at, not measured:
 **Two things still make it grow** (row-meter, on githost e2342f7f5b: 144 more branches and 48 open pull requests). A push to a
 base those 48 share reads 11,173 and writes 600, since each is checked again; the walk when a base moves (above) leaves the 3 it
 touches. And a push reads the page of open branches' overlap rows in several places: 196 of the 349 a commit through the API
-reads, 60 a pull request checked. The Repo is those rows' only writer, so it can hold that page in memory while it's awake,
-changed with each write, at most 100 rows: read once a wake, not once a use. *(Next: hooks-overlap.)*
+reads, 60 a pull request checked. The Repo is those rows' only writer, so it holds that page in memory while it's awake, read once
+a wake and not once a use: at most 101 rows, about 5 MB by estimate, and bounded by size too. A write names the branch it
+touched, and reads take that row again by its key until the write's transaction has ended, so a rollback can't leave the copy
+wrong. *(Built, its tests running: hooks-overlap.)*
 
 On top of that come one row a pack where the packs are listed, and at most 100 a page of open branches for the overlaps in a push's
 answer (both in the table above). Nothing else may grow with the repository. At 9 pushes an hour this is about 2,000 of the
