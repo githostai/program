@@ -4,30 +4,16 @@
 and image tags are named beside them. An image tag hashes file contents, so a rewrite doesn't change it.)*
 
 ## Where it stands
-*(12-19, 05:15Z)*
-- **A scheduled run was seen verified:** started by the tick at 03:17Z on 12-19 on aa993a6396, ended 04:12Z, exit 0, 89 of 89
-  repositories, `backups/20261219T035936Z-aa993a639662`. On that commit exit 0 means nothing failed to export, every file
-  read back from the bucket matched its sha256, every repository passed its export's checks, and the index entry was
-  written. Then downloaded from the bucket with githost's own download: 89 of 89 repositories verified, all 10,928 listed
-  files present and nothing more. Its readback.json says 89 of 89, 10,928 files, 2.51 GB, 0 problems; no repository is
-  marked damaged, 137 accounts. The selfhost-check pack damaged in the 12-17 copy came out sound, so Open's first item is
-  closed by this run.
-- **A run started by hand at 05:48Z on 12-19** (`force=1`, on 26fd7dd4ef, the first on the new engine and backup images).
-  A run by hand moves the schedule: the next is due six hours after it ends, at the first tick past that.
-- **To prove row #32:** that next run starting by itself, about 12:17Z if this one ends near 06:50Z. 26fd7dd4ef holds
-  90c1955a97 and aa993a6396.
-- **Live:** checksums on every write, the read-back, every 6 hours, row zero (4e02e04ddc), tables githost doesn't know
-  (ddbeb925ed), packs reused between repeat backups (3fa2d059d3), wikis (365798ddc9), a failed start said and tried again.
-- **On main, needing a new engine and backup image together:** 90c1955a97. A cut-off download is asked for again, a run that
-  ended unseen is judged by its report, `storeDamaged` in the report, and published log lines name no account or team.
-- **githost/githost#190:** every Tenant and Project table is sorted, and a test fails on a new one (09e503a8de). Projects out
-  and back are on feat/190-projects-in-backup, reviewed, and land when their full run is green. A Project came back the same
-  on a second instance in the round trip, before the rebase onto the wiki restore.
-- **Good runs read from the engine's log:** 14:17Z → 15:21Z and 20:17Z → 21:15Z on 12-18. Their reports weren't read.
-- **Next:**
-  1. A run on the live images with 0 failed, its read-back whole, and the next one starting on schedule. Then row #32, and
-     the backup's folder name to restore-proof for its whole restore.
-  2. Projects out of a backup and back into an instance, then statuses.
+*(12-19, 18:15Z)*
+- **Row #32 is proven.** The schedule started a backup by itself at 15:17:52Z on 12-19 on 2a867dc970, and it ended at
+  15:32:32Z with exit 0: 89 of 89 repositories, 0 failed, 89 read back and verified, 4 Projects ("The scheduled run", below).
+- **Live on githost.ai:** checksums on every write, the read-back, every 6 hours, Projects (8059d9808a), the engine → api
+  binding (a30bb0ba1d), the parallel export (de08d1cf6f).
+- **On feat/access-set, landing with access-1:** what each agent holds now, and "all of an owner's repositories".
+- **On branches:** fix/backup-readback-bytes (the read-back's byte count), fix/ownerless-org-audit (an organization's
+  audit log says whether a backup restored its base role).
+- **Not proven:** restoring a whole githost.ai backup onto another instance (restore-proof, #300).
+- **Next:** statuses in the backup (githost/githost#190), githost/githost#197, the event segments (Open).
 - **Engine and image have to change together.** An old Container states no sha256 on its writes, so the new engine refuses
   them; a new Container gets no sha256 from an old engine's HEAD and stops. Either way the backup fails and says so. One
   deploy does both, since the engine starts the image its own Worker version pins. A deploy that changes what the two say to
@@ -233,8 +219,7 @@ the Container would have been stopped as idle in the middle of proving its copy.
 - Exit 0 alone already says it: backup-scheduled.ts exits 0 only when nothing failed, the copy read back whole and the
   index entry was written. The report's counts were read to cover what exit 0 doesn't (store-damaged packs).
 - It was the way back past the queue change. It holds no Projects (26fd7dd4ef predates them).
-- A hand-started run moves the schedule: the next can start only on the :17 tick at least 6 h after this one ended, so
-  about 11:17Z (not 10:45Z, as I first said).
+- A hand-started run moves the schedule: the next starts on the first :17 tick at least 5.5 h after this one's start.
 
 ## Where a backup's time goes (2026-12-19)
 - **restore-proof's split of the 12-19 03:17Z run,** from the copy's own timestamps (manifests, index, verify,
@@ -306,7 +291,25 @@ the Container would have been stopped as idle in the middle of proving its copy.
 - **Reading:** about 13% off the export by taking the front door out, while the run did more (Projects). Upload and read-back
   barely moved: those go to the bucket, not to api. The export is still one repository at a time; the parallel export is
   the next change, measured alone on the run after it deploys.
-- The hand start moves the schedule: the next scheduled run is the first :17 tick at least 6 h after 1:57:47 AM.
+
+## The scheduled run, on the parallel export (2026-12-19, from R2)
+- 7:17:52 to 7:32:32 AM Pacific on 2a867dc970, `backups/20261219T152510Z-2a867dc970b3`. Started by the schedule.
+
+| Phase | 1:12 AM, one repository at a time | 7:17 AM, four at once |
+|---|---|---|
+| Export | 35.5 min | 7 min 18 s |
+| Upload | 4 min | 4.5 min |
+| Read-back | 5 min | 2 min 36 s |
+| Total | 45 min | 14 min 40 s |
+
+- 11,651 files, 3,428.1 MB: 204 packs (197 named as in the 1:12 run, 7 new), 7,010 table files (about 278,900 rows),
+  4,437 others. 196 accounts, 4 Projects. verify.json and readback.json: 0 problems.
+- **The schedule counts from the last good run's start** (backup-start.ts notDue: `now - last.startedAt`), not its end: 5.5 h
+  after 1:12:40 is 6:42, so the 7:17 tick took it. I had expected 8:17, counting from the end.
+- **readback.json's `bytes` is wrong** (330 MB of 3,428; the 1:12 run's 2,415 MB was short too). `out.bytes += await fetch()`
+  reads the total before the fetch, so fetches ending side by side lose each other's additions. `files` has no await in it
+  and is right. Every file was fetched and held to its sha256. The fix counts after the await, and a read-back with no
+  other problem whose bytes fall short of files.json's is now a problem, so the number checks itself.
 
 ## The access set in the backup (2026-12-19; designing, on feat/access-set-backup from feat/access-set)
 A backup carries what an agent holds now, never the withdrawal marks: a mark lives only while its cascade runs, and a
