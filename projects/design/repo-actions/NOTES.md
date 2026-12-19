@@ -9,7 +9,7 @@ What a person does to a repository from its pages. Where each piece stands:
 | Branches: make, delete, restore | 838f2d859e | Yes, as a writer and a reader |
 | Edit and create files; upload | 4a6091c89d | Yes |
 | Releases: draft, edit, publish, delete; a new file's Preview | 30c0596262 | Yes: each by hand at 1440 and 390, light and dark (program `shots/repo-actions`, `releases/`) |
-| Files on a release (githost/githost#313) | Not yet: branch `feat/313-release-files` | Not yet |
+| Files on a release (githost/githost#313) | Not yet: branch `feat/313-release-files` | Yes, in the walk, 1440 and 390, light and dark; past the write limit too |
 | Wrapping, quieter branch rows, upload names who changed a file, Target as a branch picker | c4e651c9be | Yes, in the walk |
 | Larger uploads (githost/githost#286): 25 MiB a file, 100 files | 31e4d3d9f6 | Yes, in the walk against a real engine, 1440 and 390, light and dark |
 
@@ -110,6 +110,13 @@ The walk covers it: too big, 3 + 17 + 12 MiB sent one by one, the API's sha and 
 git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begins shows 0 of its size, so the row says
 `0 B of N` from the start.
 
+**100 files never worked until 2026-12-19**, though the page offered them and this said it was walked: nobody had sent more than 3. Two faults, one hiding the other:
+- Every request a page sends to change something is a content write, 80 a minute and 500 an hour (`pageMeter`, apps/web/src/lib/services/identity.ts), so small files were
+  refused at about the 80th. What carries a file's bytes (`sendsFile`) now counts against `core` alone. Deleting a release's file is still a write.
+- Finding the uploads for their commit used a SQL parameter for each id and two more; a statement takes 100. The ids go as one JSON value.
+
+Walk a limit the page states at that limit.
+
 ## Files on a release (#313)
 
 - **Not #286's staging.** That makes git packs. Releases already had uploads in parts, straight to storage (`/releases/:id/assets/uploads`,
@@ -128,13 +135,8 @@ git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begi
 
 ## Next
 
-Two branches. team-pages lands them: push the branch and send it one line, rather than pushing to main.
-
-1. `fix/release-page-and-run-words`, pushed and handed to team-pages: a queued run's words, the release pages' details, and the shared `.choice` rule. Still
-   to be looked at: `.choice` on new issue, an issue, a pull request, New field and copying a Project (the walk's `choices`).
-2. `feat/release-files-and-words` (#313), local: held back. Attaching, replacing, removing and Preview work at four sizes and themes, and the releases tests
-   pass. **Publishing from `/releases/new?tag=…` with no title or notes fails,** with "Not everything went through", and so does trying again. The cause isn't
-   known: the form is answered with a page that has no form in it, or with nothing. The walk now logs refusals, failed requests and console errors, and tries a release
-   with a tag and a file alone, with and without `?tag=`.
+1. `fix/release-page-and-run-words`: in team-pages' second round.
+2. `feat/release-files-and-words` (#313; on githost as `feat/313-release-files`), which holds the first. Land it once that round is in. Its walks have passed except a
+   100-file upload with the commit fix (`WALK_ONLY=upload,upload-large,limits`).
 
 The overlap notice is shared with the wiki on main (4a244d74f7).
