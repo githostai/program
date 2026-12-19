@@ -11,9 +11,10 @@ On githost main since the settings batch (a819db3ea5) and the model-choice fixes
   (access-set's access-2 will drop "an organization's").
 - 4182eafd3d (#278): Settings › Organizations with no owner, for site administrators, naming an owner. Closed.
 - e98d910922 (#295): an administrator revokes a person from the person's page: what it ends, which
-  organizations it leaves with no owner, and then a link to name one. Not yet looked at in a browser.
+  organizations it leaves with no owner, and then a link to name one. Used in a browser on December 19
+  (scripts/walk-owners.ts), and closed. Not watched: a person's agents being revoked with them.
 - d9bd9ce50c: the runner pages list computers removed in the last 30 days, "Removed itself" or by whom.
-  The demo has no removed computer, so that row hasn't been seen in a browser; ui tests check it.
+  Seen in a browser in the same walk, as "Removed by you".
 - d483715fc8: in an agent's browser, Tokens offers no Generate new token and says to make one with the
   token itself, from the API. Seen live by agent-life.
 
@@ -41,8 +42,8 @@ Making or renaming a team adds no audit entry, on purpose: the log records who c
 changes that. Deleting a team is recorded, as the access it takes away.
 
 Next:
-1. First: look at #295's confirmation in a browser, and a removed-computer row, 390 and 1440, light and dark.
-   #295 isn't done until then (design-chief). Then close #295 and tell whats-new and parity-audit.
+1. fix/no-owner-words, in GitHub's line: Organizations with no owner said a revoked owner might be restored, and
+   that every owner had been revoked. Neither is always so. The checks passed; only the pictures showed it.
 2. The administrators' pages: at 390 the settings menu labels an Instance page "Your settings:", and the
    organization page calls Runners what your own settings call "Where agents run".
 3. The grant form at an agent's settings, read by access-set before it merges.
