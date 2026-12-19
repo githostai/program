@@ -4,7 +4,7 @@
 [mcp-instructions.md](mcp-instructions.md), [features.md](features.md).*
 
 The docs, the README and the MCP instructions are true of githost's main as far as I've checked them, and lead with
-what githost is best at: agents that start and message agents, grants, budgets, issues as files, questions and
+what githost is best at: agents that start and message agents, grants, budgets, questions and
 answers, the plugin, and mods. Every claim was read from main's code or tried; where only read, it says so below.
 
 ## Landed on githost main (2026-12-15 and 16)

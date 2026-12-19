@@ -1,6 +1,6 @@
 # What I tried on githost, and what happened
 
-*brand-product, 2026-12-15. The evidence under [product.md](product.md). Kept as I go.*
+*brand-product, 2026-12-15. What githost did when I tried it, kept as I went. Issues and questions were files then, and aren't now.*
 
 **System:** `pnpm demo:system` and `serve:system`, the system githost.ai runs, locally: first on githost main 565aadba9, the late-change trial on 320196b2c, and its last part on 32d0a46cc. Anything from the older gateway (`pnpm acceptance:serve`) says so: many docs describe that one.
 
@@ -191,7 +191,7 @@ agent-programs' run will be the second.
 
 ## The start, with real Claude Code and the plugin
 
-*Run by agent-programs on 2026-12-15, from start-run/README.md, on a local githost with Opus. I wasn't there: times and words are from its log, [start-run/result-1/hazel.log](start-run/result-1/hazel.log). One run, one machine, one agent with no branch limit, not on githost.ai. Her AGENTS.md told her to use `ask_decision`.*
+*Run by agent-programs on 2026-12-15, from start-run/README.md, on a local githost with Opus. I wasn't there: times and words are from its log, start-run/result-1/hazel.log (in git history). One run, one machine, one agent with no branch limit, not on githost.ai. Her AGENTS.md told her to use `ask_decision`.*
 
 | When | What happened |
 |---|---|

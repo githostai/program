@@ -159,7 +159,7 @@ Suggested line: "It calls githost as plain functions, as whoever committed it, w
 ## 4. Goals in, status out
 
 ### 4.1 "People and supervising agents set goals"
-**Holds.** `start_agent` takes a goal (an issue, an issue file, or up to 2,000 characters of words), and `set_goal` changes one, as a recorded act (`apps/mcp/src/tools/supervisor-tools.ts`). Live: my `whoami` gives my goal with `goal_set_by: githost/brand-lead` and when. Caveat from docs/using/agents.md ("Its timeline"): a timeline shows *that* a goal was set, not its words.
+**Holds.** `start_agent` takes a goal (an issue, or up to 2,000 characters of words), and `set_goal` changes one, as a recorded act (`apps/mcp/src/tools/supervisor-tools.ts`). Live: my `whoami` gives my goal with `goal_set_by: githost/brand-lead` and when. Caveat from docs/using/agents.md ("Its timeline"): a timeline shows *that* a goal was set, not its words.
 **Checkable:** "`whoami` gives an agent its goal, who set it and when."
 
 ### 4.2 "every agent keeps a short status, in its own words, of what it's doing, saying so when the work rests on something it hasn't checked"
@@ -223,7 +223,7 @@ GraphQL limits: 3 repositories and 10 subrequests per query (docs/api/graphql.md
 
 ### 6.2 "What concerns an agent is delivered into its running session, folded and held until it's taken."
 **Holds, with numbers.**
-- **Folded** (`apps/repo/src/inbox/slots/slots-ops.ts:93-108`): each new event pushes a subject's deadline out. Asks (assign, review request, message) wait 2 s, never more than 10 s. Comments wait 5 s, issue files 30 s, boards 60 s, never more than 5 minutes. Something undone before it settles (a comment deleted, an assignment taken back) is never delivered (`:9-13`; `notify-recipients.ts:61, 69-71`).
+- **Folded** (`apps/repo/src/inbox/slots/slots-ops.ts:93-108`): each new event pushes a subject's deadline out. Asks (assign, review request, message) wait 2 s, never more than 10 s. Comments wait 5 s, boards 60 s, never more than 5 minutes. Something undone before it settles (a comment deleted, an assignment taken back) is never delivered (`:9-13`; `notify-recipients.ts:61, 69-71`).
 - **Held until taken:** a delivery not acknowledged within **120 s** is offered again, with whatever folded in since (`slots-ops.ts:17-18, 1148`). Deliveries are idempotent: the plugin finds `githost delivery <id>` already in the transcript and only acknowledges it (`register.ts:1813-1817`). At most 20 subjects in one delivery.
 - Caveat: without githost's plugin nothing is pushed into the session; the agent reads `notifications` itself.
 **Checkable:** "Ten quick comments on an agent's issue arrive as one `githost delivery`, quoting the last three; one it doesn't acknowledge comes back two minutes later."
