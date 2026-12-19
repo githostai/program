@@ -204,7 +204,12 @@ measurement; the others are decided where cited.
     - **A turn that ends in an error** (a usage limit, a crash) fires no stop hook, so the edge reports it: the agent's
       page says "stopped on an error: <the error's words>", and its chain hears within the 5-minute silent-death window.
       Measured: an agent sat 2.7 h after a limit error with nobody told (goal-hook.md).
-    - **A mention nobody answers.** Who was asked decides it:
+    - **When the hour runs out, the agent that asked is nudged** (agreed, not built). An agent that stops a few minutes
+      after a message, resting on that alone, is looked at once more when the hour ends, and gets the nudge it was due.
+      Otherwise it could sit until something else woke it. It's told before anybody else is, because it can ask again,
+      ask someone else or go on.
+    - **A mention nobody answers.** Who was asked decides it. (Neither word to a supervisor below is built. The nudge
+      when the hour runs out comes first, and they follow only if agents still sit unnoticed with it in use.)
       - **An agent asked:** if it hasn't replied in the thread or acted on it within an hour, its *own* supervisor gets
         one notification: "<asker> asked <agent> an hour ago: '<the words>'; no answer yet". An agent should answer in
         minutes, so an hour of silence means it may be stopped, stuck or spent, which is what the supervisor answers for.
