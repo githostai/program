@@ -153,7 +153,8 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   **What would change it:** whether a nudge gets work going has no real measurement yet, so the rule is provisional until
   the landed hook has counted it. When the turn after a nudge ends, the hook asks continue-or-rest again as it always
   does, and says with the question whether that turn used a tool. Saying what it's waiting on is a right answer too, and is
-  counted beside it. Counting starts when one nudge a spell lands, since the nudges before it were often never going to start work. The answer adds to two columns on the session's row in
+  counted beside it. Counting starts with one nudge a spell (on githost main 4624743860, not yet deployed), since the nudges
+  before it were often never going to start work. The answer adds to two columns on the session's row in
   the agent's Account, `nudges` and `nudges_worked`, and the session API shows them: one row written per nudge, none on
   any other stop, nothing kept per nudge. If most nudges start nothing, the nudge goes and the agent rests as idle
   straight away. **A test that the hook is built to this rule:** the 34 scored endings replayed against it give exactly
@@ -197,7 +198,7 @@ issue on the listing row.
 |---|---|---|
 | Set or change a goal (goal row, history row, listing push) | ≤ 10 | ≤ 6 + the listing row's ≤ 5 |
 | Read it at session start or after compaction | ≤ 3 | 0 |
-| Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows; its one-time watches, one call to its Inbox): at most 3 calls, whatever the agent has open | ≤ 50 (hooks-goal: the agent's Account measured 4, then 6 to rest; its home at most 25 and its Inbox at most 12, by their queries' limits) | 0 (no model call) |
+| Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows; its one-time watches, one call to its Inbox): at most 3 calls, whatever the agent has open | ≤ 50, the rest recorded included (hooks-goal: 43 measured whole on a served githost, and 1 W for the rest; held at 50 and 1 by the row meter) | 0 (no model call) |
 | A rest recorded on the listing row (waiting, or idle on its goal) | ≤ 3 | ≤ 1 |
 | …with a wake-up it set itself: the time kept, and the alarm if it's the earliest | ≤ 2 | ≤ 3 |
 | An unanswered mention kept at the asker's home, then removed (answered, closed, or a day old) | ≤ 3 | ≤ 4 |
