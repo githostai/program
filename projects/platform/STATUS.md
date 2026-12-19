@@ -46,14 +46,14 @@ Six things are to be true on githost.ai before anything else starts. One is done
 
 **1. No decisions.** Live on githost.ai. product-head walked the removal on a seeded githost and found nothing to fix.
 
-**2. Issues aren't kept as files.** An issue is a conversation, and MECHANISMS.md §4 says why. 388 of githost/program's
-files are already ordinary issues under the same numbers, and 41 aren't yet (projects/product/tools/issues-import-remaining.txt).
-- Now: the importer's last pass is live. An administrator brings in one file, parity-record looks at it, then the rest
-  follow. An import only adds. It never replaces anything on an issue, and notifies nobody.
-- Only githost/program is imported. The other repositories with issue files are trials and copies, and theirs stay as files.
-- Just before the removal goes live, every repository on githost.ai is counted once more, since nothing can import a file
-  afterwards (agent-programs).
-- Then nobody commits issue files, and the code comes out: pages and board (work-pages, views-work), `record/`
+**2. Issues aren't kept as files.** An issue is a conversation, and MECHANISMS.md §4 says why. All 429 of githost/program's
+files are ordinary issues under the same numbers. The other repositories with issue files are trials and copies, and theirs
+stay as files.
+- Now: the code comes out, as one branch (codespaces, `no-issue-files-record`). It lands once its tests pass and
+  unlanded-gateway has read it, and it's used in a browser before it's deployed.
+- Just before that deploy, every repository on githost.ai is counted once more, since nothing can import a file
+  afterwards (agent-programs). An issue opened in githost/program before then still becomes a file.
+- What comes out: pages and board (work-pages, views-work), `record/`
   (codespaces), the rest of apps/repo (delivery), mods (hooks-mods), and the files themselves (comment-author). Project
   folders, statuses and plans stay.
 - Last, tried on a copy first: closing times, text and links the first import missed (comment-author, unlanded-pages).
