@@ -790,7 +790,8 @@ In a private scratch repository, with projects/hooks/tools/mods-live-register.ts
   at 21:47:11Z. A mod's comment on the same pull request at 21:42 named nobody and waited for the agent's next pause.
   Not covered: that agent runs on its own machine with githost's plugin. Waking a session githost itself put to sleep
   has been seen only on a local githost.
-- **A schedule** ran on time, within the second it was due.
+- **A schedule** ran on time, within the second it was due. One due at 21:54Z sent a `$.notify`, which began its idle
+  reader's turn, marked "asked you to look now" as the mention was.
 - **Heard and logged, each on its first try:** push, create, issues.labeled, issue_comment.created,
   pull_request.opened, pull_request_review.submitted, pull_request_review_comment.created, status, release (created,
   published, prereleased), milestone.created, label.created.
