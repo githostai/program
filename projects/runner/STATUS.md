@@ -50,12 +50,13 @@ It lands before anything new. Every row, with its name and state, is in research
   names the right setting (`fix/claude-daemon-own-folder`).
 - **cold-start:** the timed walk of waking an agent with a large clone, on codespaces' container stand-in once that's on main.
 - **own-transcripts:** an agent's acts from a person's own computer link to the run they came from, as its own change after
-  githost/githost#242. Never to the wrong run: with two windows open on one agent, an act that can't be placed links nothing.
+  githost/githost#242. Never to the wrong run: with two windows open on one agent, an act that can't be placed links nothing,
+  a git push and `gh` included.
 - **settings-pages:** the page where a person chooses what happens to transcripts from their computer (githost/githost#241),
   after #242 and transcript-guard are live.
 
-`fix/container-start-id` (model-choice's, two commits: a new container on the same kernel is a new start) isn't in the list
-and isn't on main; cold-start is asked to judge it.
+`fix/container-start-id` (model-choice's, two commits: a new container on the same kernel is a new start) isn't in the list.
+cold-start is landing it: it matters wherever containers share a host's kernel, which means Docker.
 
 ## Next
 
@@ -74,6 +75,11 @@ and isn't on main; cold-start is asked to judge it.
   the owner's computers, at most 3 handovers, and later to the cloud. A start that names a computer can't move: the person
   is told, and it ends after 15 minutes saying why. An idle computer still reports every few minutes; that can go once the
   settings page reads the socket.
+- **One agent, two Claude Code windows on a person's computers** (own-transcripts, after #242 and the links). The second start
+  ends the first run while its window may still be working: its page says it ended, a message goes to whichever window asks
+  first, and the first one's listening can keep a dead second one "running". No transcript is lost. From reading the code,
+  not yet walked. The plan is one live run, told truthfully: the older window hears the agent moved, stops taking its
+  messages and says so, with a way back. Whether an agent may work in two places at once is product-head's question.
 - **A session whose process dies** says so on its agent's page, with a way to start it (githostd-edge, agent-life).
 - **An agent outside the sandbox on a person's own computer,** by that person's choice at that computer's terminal. Designed,
   not built; the next version goes to access-set first. Its commands still run in the sandbox unless it asks, which guards
