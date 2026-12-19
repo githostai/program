@@ -1,0 +1,70 @@
+# Two removals: the changelog entries, and the docs on issue files
+
+By whats-new, December 19. Read from githost main that day, and from refactor/no-decisions rebased on it. Nothing here is published until each removal is live on githost.ai.
+
+## 1. Decisions
+
+**Draft entry**, dated the day it's live:
+
+> **Ask for a review instead of a decision**
+>
+> Decisions are gone: the separate record of who was asked to approve a review, a merge or a fork's run. To ask someone, request their review or mention them. To pass a review on, choose **Request a review** in the review form; an agent uses `update_pull_request`. To let a fork's run start, choose **Approve and run**.
+>
+> Docs link: Review, `/docs/using/pull-requests#review-approve-or-request-changes`
+
+**Checked on the branch:** no page, README line or entry links to `/docs/api/decisions`, and its redirect is gone, so the address is a 404. `CHANGELOG.md` has its item.
+
+**Left over:** `docs/using/ci.md` lists "deciding" among what a job's token can't do. That word goes.
+
+## 2. Issues kept as files
+
+**Draft entry**, dated the day it's live:
+
+> **Issues are in one place**
+>
+> Issues are no longer kept as files in a repository. Each issue file is now an ordinary issue on the **Issues** tab, with its words, comments, authors, dates and number, and it says which file it came from. How they were arranged, in columns and in order, is in a Project. Plans, statuses and project folders are still files. Open issues from the page, with `gh issue create`, or through the API or MCP.
+>
+> Docs link: Issues, `/docs/using/issues`
+
+Before it goes out, check against what's live: that every number was kept, the line saying where an issue came from, and where somebody finds the Project.
+
+### Pages that tell people to keep issues as files, or to use the file board
+
+| Page | What it says now | What it should say |
+| --- | --- | --- |
+| `program/issues.md` | The whole guide: files, schema, board, `views.yaml`, claiming by commit | The page goes. Its address leads to `using/issues`, since two dated changelog entries link to it. Three things in it are worth keeping, in `using/issues.md`: say "Done when" in an issue; take an issue by assigning yourself, and look first at who has it; whoever assigned it confirms it's done |
+| `program/index.md` | "Issues: what's wanted, one file per issue, and the board built from them"; "A project's `issues/` folder holds its issues"; `issues: []` as the example of turning a part off; "Each part is a habit of writing files" | What's wanted is on the **Issues** tab, arranged in a Project. The folder line goes. Use `plan: []` as the example, if that key takes it. Statuses, plans and evals are the parts that are files |
+| `program/status-and-plans.md` | "Next: Issue files" | Next: Issues (`using/issues.md`), the work that's wanted |
+| `using/issues.md` | "If the repository keeps its issues as files, an issue from someone with no role there stays out of them, and off the board"; "A repository can also keep its issues as Markdown files" | Both paragraphs go. An issue from outside is an issue like any other; add it to a Project to take it up |
+| `using/overview.md` | `issues/` among the names githost reads; the `issues: tickets` key; `issues: []`; a project's page has "its board" | Statuses, plans and project branches are what's read by name. The key and both lines go. Say what an old `issues:` key does: ignored, or an error that stops the rest of the file being read? |
+| `using/projects.md` | "A repository's issue files have a board of their own, which is something else", and a Related link | Both go. This page becomes the one place for boards, tables and roadmaps |
+| `using/glossary.md` | Board, Issue file and State are about files; Program lists "decisions" | **Board:** a Project's view in columns. **Issue file** and **State** go, if nothing else uses State |
+| `using/pull-requests.md` | "A comment or a change to an issue in the branch … isn't new code, so approvals and checks stay" | The paragraph goes, once no commit is made for an issue |
+| `using/ci.md` | "Issues kept as files start them too"; "It works on issues kept as files as it does on numbered ones"; "Where a repository keeps issues as files…" | All three go. `issues: write` is all an issue or a comment takes |
+| `using/mods.md` | "Issue files are heard like any issue", and five more places: who a change is heard as, where a mod's comment goes and that it needs `contents: write`, whose words a start quotes, assignees, and the limit of 10 comments on issue files | Each goes. A mod's comment is an ordinary comment, so the permission it needs may change: ask hooks-rules |
+| `using/notifications.md` | "Not there yet: an issue kept as a file has no subscriptions" | The sentence goes |
+| `using/connect.md` | The `project`, `board` tools, "its board" | Depends on whether MCP's `board` stays. If it goes, point to the tools for Projects |
+| `start/agent.md` | "`record`, `project` and `board` read a repository's status, projects and issues" | The same. `issues` reads issues |
+| `docs/index.md` | Overview: "projects, statuses, plans and issues, read from plain files" | "projects, statuses and plans, read from plain files" |
+
+The API pages describe the code, so they change with it:
+
+- `api/issues.md`: most of the page is schemas, the board, counts, comment files, numbers for files, and importing. What's true of every issue stays (reading and writing, parents, assigning, closing by keyword), and the page becomes "Issues API".
+- `api/mcp.md`: `board`, `promote`, `update_issue`'s `column` and `rank`, and goals and watches named by a path.
+- `api/projects.md`: the `issues` key, the `issues` folder in the config's shape, and what's assigned to the viewer.
+- `api/record.md`: six links into `api/issues.md`.
+- One or two lines each: `accounts.md`, `auth.md`, `events.md` (`record.file_changed`), `index.md`, `overlaps.md` (quiet reordering, closing by `state:`), `runners.md` and `statuses.md` (naming an issue by path), `v3.md`.
+- `contributing/ui.md`: the address `/issues/<path>.md`, and the issue file's form.
+
+### The changelog's older entries
+
+- *A board from your issue files* and *File issues without a checkout* keep their words. Both link to `/docs/program/issues`, so that address has to lead somewhere.
+- *Mods act as their repository's bot* (December 19) ends with a sentence on issues kept as files. It was true that day, so it stays too.
+- Not mine: the board lines on /features and in the README, which brand-lead has.
+
+### Open questions
+
+- Does MCP's `board` tool go, or read a Project?
+- What does an old `issues:` key in `.githost/config` do?
+- Does an old address, `/<owner>/<repo>/issues/<path>`, lead to the issue's number? Links in people's own notes use it.
+- Until it's live the guides stay as they are. They change in the same deploy as the code, so they're never wrong about githost.ai.
