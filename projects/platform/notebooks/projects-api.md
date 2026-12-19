@@ -552,17 +552,34 @@ Step 3, a board grouped by a select or iteration that pages past 10,000 open ite
 - **Measurements for §4:** the adversarial case at 10,000 and 50,000 items with k = 3, with 10,000 moves all to one spot: total W / 10,000, and the worst single move. Also a column page at 1,000 and 10,000.
 - **Order:** migration, writes and the queued fill, with the derivation test; then the board's column page; then the select filter.
 
-### open_values: where the draft stands
+### open_values: the first part landed (githost 8db018c039)
 
-githost branch `feat/open-values`: **neither typechecked nor run** (written while local builds and tests were stopped for the disk). It has Project migration 0017, the fill, and the local respread. Where it departs from the agreed design, and why:
+Project migration 0017, its triggers, the paged fill, and the local respread. **Nothing reads it yet:** a board grouped by a select still answers 422 past 10,000 open items until the column page lands.
 
-- **Triggers keep it, not calls in each write path**, as 0011 does for items_open. They cover every writer, including a restore that puts rows back in any order.
-- **No index on item_id.** A trigger knows the item's old position and value, which is the row's whole key. With the index, setting a value would cost about 6 W rather than 4 (reasoned, to measure).
-- **The alarm fills it, not a queue:** the Project object has none. One page of 500 items per alarm, which sets itself again while a field is `filling` or `clearing` (a deleted field's rows).
+Where it departs from the agreed design, and why:
+- **Triggers keep it, not calls in each write path**, as 0011 does for items_open. They cover every writer, including a restore.
+- **No index on item_id.** A trigger knows the item's old position and value, which is the row's whole key.
+- **The alarm fills it:** the Project object has no queue. One page of 500 an alarm, which sets itself again while anything is pending (openValuesPending).
+- **Removing an option, iteration or field** marks the field. Reads skip the values at once (valueGone), and the alarm deletes them a page at a time. A field is marked only when an id really went, so a rename scans nothing.
+- **A restore** drops values naming something gone, in case the export was taken partway through a clearing, and makes the columns again from the items.
 
-Still to do before it can land:
-1. Removing an option or iteration still clears item_values in one statement (writeOptions, writeIterations), and its triggers now move each row to ''. Page it: every reader must then treat a value naming a missing option as none until it's cleared. deleteField's item_values delete is one statement too.
-2. The derivation test, after every kind of write, with writes between fill pages, and a restore.
-3. Check that a restore of an export with migration 0017 fills open_values, since the export leaves the three tables out.
-4. Measure: W per write against the budgets, 10,000 moves to one spot at 10,000 and 50,000 items, and a fill page.
-5. Then the board's column page, and the select filter.
+Measured on workerd:
+
+| Use | Read | Written |
+|---|---|---|
+| Set a value | 6 | 4 |
+| Move, one select field | 7 | 4 |
+| Archive / restore an item, one select field | 8 / 5 | 6 / 5 |
+| 10,000 moves to one spot, 3 fields, 10,000 items, a move | 86 | 36 (worst 774) |
+| The same at 50,000 items | 118 | 50 (worst 1,542) |
+| A fill page (500 items) | 2,004 | 1,002 |
+| A clear page, a removed option (500 values) | 2,503 | 2,002 |
+| A clear page, a deleted field's open_values (500 rows) | 1,501 | 1,000 |
+
+The fill and clear pages are over architect's 500 + 10 W; asked whether to keep 500.
+
+Found on the way:
+- moveItem's next-neighbor read had an OR that scanned every item before the spot: 23,817 R a move on average at 50,000. It's a row-value range seek now.
+- A harness with no `project` row makes countItems answer 0, and the respread then goes to the whole Project at once. Call insertProject in any test of moves.
+
+Not checked: the filling on githost.ai. Next: the board's column page, then the filter on one select value.
