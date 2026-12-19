@@ -225,3 +225,5 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **Mentions from mods are live, and one was used for real on githost.ai** (hooks-lead): a mod named an idle agent on a pull request, and it answered 11 seconds later. It's in the mods guide and, with assigning an issue, in `CHANGELOG.md`. No entry of its own on the changelog page, where mods aren't among the nine.
 
 **Assigning an issue, the entry:** parity-audit and wiki-platform are content for it to go out. Still held until a real agent has started this way on githost.ai; so far only a stand-in has.
+
+**On main, not live yet:** an agent's conversation on its session's page shows bold, lists, tables, code and links as they were meant, and "Its latest words" opens right at them (agent-page, c2fddab4f3). Seen on seeded pages only. The docs need no change. If it gets a mention, it's in "See what your agents are doing".
