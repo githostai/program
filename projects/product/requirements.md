@@ -369,7 +369,8 @@ the six sentences, both themes and both widths.
 
 **Nobody notices:** per-call rows. People read spend per agent, per issue and per day; an agent reads its remaining
 number. Recording each model call as its own ledger movement, or moving a row out and back on every spend, buys nothing a
-person sees. Spend shown a minute behind is fine; a stop that waits for a minute's batch is not, so the stop's check is
+person sees. Spend shown a few minutes behind is fine while an agent works (up to five on an issue's "Spent on this"), and it's
+right once the agent stops; a stop that waits for a minute's batch is not, so the stop's check is
 the one place that has to be current.
 
 **Judged by:** an agent with a small budget is driven past it locally. It stops within one request of the number, its
@@ -478,17 +479,28 @@ clients.
 
 **Must keep:**
 - **Plain git works unchanged** from any client: clone, fetch and push with no special options (PRINCIPLES.md).
-- **Work can be kept in the repository, as files, and githost makes a board of it** (decided 2026-12-19). A project's
-  status, plan and issues are files in a folder, and githost shows them as one page and one board. It's on the front
-  page, and it's how this program works every day (about 425 issue files in githost/program). What it gives that
-  numbered issues don't: the plan is cloned, branched, reviewed and reverted with the code; every change is a commit by
-  its author; an agent reads it with a checkout and no API.
-  - **One board, two sources.** A repository's file board is drawn with the same parts as a Project, so people learn one
-    board. Every change on it is a commit by whoever made it, and the page says so.
-  - **An issue file is an issue everywhere else too,** so there's one kind of issue to learn: it has a number, `gh
-    issue` reaches it, mentions and assignment reach people from it, and it notifies as a numbered issue does, with no
-    rules of its own. Where that isn't true today, the gap is the work, not a reason to remove the files.
-  - **A copy never stands in for the files.** Copying file states into a Project drifts within hours.
+- **An issue is a conversation, never a file** (MECHANISMS.md, "Why an issue isn't a file"). Plans, statuses, notes and
+  project folders are files in the repository, and a project's page is drawn from them. A folder of every closed issue
+  is unwieldy, and keeping only the open ones gives up the reason to use git. An issue that differs between branches is
+  one more thing to hold in mind. What people and agents need from an issue is that it reaches whoever it concerns,
+  wakes an agent, is found with `gh`, and works with nothing to set up, and files do none of that by themselves.
+  - **Somebody who has issues in files today finds all of them afterwards,** looking where anybody would: the Issues
+    tab, search, `gh issue`, and a Project for how they were arranged. Each has its words, state, labels, assignees,
+    comments, authors and dates. An agent's words are still the agent's. A number people already use is kept. The
+    Project holds the column, the order, the dates, the estimate and the folder it was in.
+  - **Nobody hears about it.** No notification, no mail, no agent woken, and no issue that looks new because it was
+    moved: each is dated when it was written, and lists sort it there.
+  - **Each issue says where it came from,** in one line at the start of its timeline, with the file's path and the commit
+    it was read from. Its earlier versions are in git's history, and that line is the way to them. It also means
+    searching for the old path finds the issue.
+  - **Links people follow are changed to the number:** in issues, comments, statuses and the repository's own Markdown.
+    Old commit messages keep theirs.
+  - **There's no moment when two ways work.** New issue, agents' tools and `gh` stop making files in the same deploy. What
+    was written to the files in between is taken over too.
+  - **Judged by:** every file compared with its issue, then product-head walking it as somebody with files: finding an
+    issue remembered by its title, one remembered by its path, and one closed long ago; reading a long conversation
+    with two agents and a person in it; opening the Project and finding the order as it was left; opening a new issue;
+    and an agent finding its own work with `gh`. Nothing is removed until both are done.
 - **What's taken away is judged on its own merits** (MECHANISMS.md, "Taking away what people or agents use"): what it's
   for, who uses it, and what they'd do without it. "GitHub doesn't have it" is never the reason, and a promise on the
   front page or in the docs is changed before the thing it promises goes, never after.

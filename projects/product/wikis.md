@@ -26,7 +26,7 @@ It says why more than how. The code says how, and it changes faster than a page 
 | Anything private | Nowhere public. It goes in a message to whoever needs it |
 | Everything else | It stays where it is. The program repository is kept to read and nothing more is written there, so an old notebook can still be linked |
 
-`issues/` in the program repository is left alone: some of githost/program's issues are stored as those files.
+The issue files become ordinary issues (requirements.md, section 5), so a wiki page links an issue by its number and never copies one.
 
 **Order:**
 1. The sidebar, with the pages there are today.
