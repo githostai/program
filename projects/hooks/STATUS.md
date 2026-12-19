@@ -78,6 +78,8 @@ No row is done until it has been used on a running githost and the row says so.
     wakes an asleep agent"), which hasn't been seen on githost.ai.
   - Live, and seen on githost.ai: a mod's run names whom the hourly limit held back (the other two limits are in the
     docs). #156 is closed.
+  - On main at c0a3fba720: mods.md's examples guard migrations and runbooks, in place of decision and issue files.
+    tests/system/hooks.test.ts reads the migrations example from the page and pushes it; the output shown is from that test's run.
   - In hand: examples in docs/using/mods.md that guard files people really keep, with the tests that run them.
   - Schedules are used for real on githost.ai, firing on time and commenting as the bot. One that starts an agent has been
     seen in a test run on GitHub with a seeded runner and no Claude running, and not yet on githost.ai.
