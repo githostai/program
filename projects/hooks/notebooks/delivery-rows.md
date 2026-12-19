@@ -6,20 +6,27 @@ row"; the measured ones are in project/platform's `projects/platform/notebooks/r
 
 ## Where it stands (2026-12-19)
 
-Written on githost's branch `perf/tenant-deliver-rows`, not on main. Read and approved by hooks-lead, once its
-checks pass. The change's check and the measured push are in GitHub's line. **Every "after" below is a
-count from the code until that run answers.**
+Written and measured on githost's branch `perf/tenant-deliver-rows`, not on main: it lands when the Tenant's and the
+Inbox's own tests pass. Read and approved by hooks-lead. What a settling line writes is a second change,
+`perf/slots-settle-rows`, written and not yet typechecked or tested.
 
-## Before, measured by row-meter on main 6b924a2e40d (mean of 3 pushes)
+## Rows written, before and after
 
-| Use | Plain push | With an open pull request |
-|---|--:|--:|
-| Tenant `POST /replication/deliver` | 19 | 64 |
-| Tenant `POST /views/receive` | 7 | 13 |
-| Tenant alarm | 6 | 7 |
-| Inbox `POST /replication/deliver` | not reached | 14 |
+Both by `ACTIONS='git push' ROWS_DETAIL=1 node tests/system/rows-actions.ts` on GitHub, each the mean of 3 pushes. Before:
+row-meter, main 6b924a2e40d. After: a later main with this change ([run](https://github.com/githostai/githost/actions/runs/50536167695)).
 
-Measured there with `ACTIONS='git push' ROWS_DETAIL=1 node tests/system/rows-actions.ts`, on feat/rows-every-suite.
+| Use | Plain, before | after | Open pull request, before | after |
+|---|--:|--:|--:|--:|
+| Tenant `POST /replication/deliver` | 19 | **14** | 64 | **28** |
+| Tenant `POST /views/receive` | 7 | **4** | 13 | **7** |
+| Tenant alarm | 6 | **3** | 7 | **4** |
+| Inbox `POST /replication/deliver` | not reached | not reached | 14 | **5** |
+| These together | 32 | **21** | 98 | **44** |
+| The whole push | 119 | **108** | 227 | **172** |
+
+With an open pull request the whole push fell by 55, and 54 of that is in these rows. The Repo's alarm wrote 14 fewer too
+(70 to 56) and isn't touched by this change; its row covers pack upkeep, which the push's total leaves out, so the rows of
+the table don't add up to the total.
 
 ## What changed, and why each is safe
 
@@ -53,6 +60,9 @@ Measured there with `ACTIONS='git push' ROWS_DETAIL=1 node tests/system/rows-act
   one to an agent. Without them, a list for any other owner must not walk the Tenant's order.
 - **Two feed entries for one push to a pull request** (the push, and the pull request's update): MECHANISMS.md
   allows one. Dropping one changes what activity pages show, so it needs product-head.
-- **`slots/settle`, 14 rows when someone is told.** A push doesn't reach it. It waits for delivery's
-  `an-idle-listen-writes-nothing` to land. delivery's notebook has two candidates under "Next": the lease written per slot,
-  and one wake judgment for each class of cause.
+- **The Tenant's `repos` row, 5 rows on a plain push,** is now the largest statement in its deliver: the row and its
+  indexes, the two owner indexes among them.
+- **`slots/settle`, when someone is told.** A push here doesn't reach it. Written on `perf/slots-settle-rows`: the table
+  is its key, a change no longer writes the repository's index, the mark goes (the queue joins its messages), and
+  threads lose their index by time alone. `MIN(due)` had no `WHERE due IS NOT NULL`, so it read the whole table, not
+  the partial index. delivery has the rest: the lease written per slot, the ack, and the wake judgment.
