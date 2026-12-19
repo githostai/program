@@ -124,4 +124,7 @@ git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begi
 
 ## Next
 
-Land #313 once its gate and walk pass. The overlap notice is shared with the wiki on main (4a244d74f7).
+1. #313 is one commit, not pushed. Types and lint pass on it; its gate and its walk (sections `release-files`, `upload`, `upload-large`:
+   the upload page changed too) haven't run. Land it once they pass.
+2. Every suite on main with this work in it (`away.ts --gate -- --all`) has no result yet.
+ The overlap notice is shared with the wiki on main (4a244d74f7).
