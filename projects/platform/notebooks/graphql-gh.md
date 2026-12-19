@@ -25,8 +25,9 @@ Not yet run with gh; unlanded-platform reruns exercise/lock-reason.ts.
 2.107 on githost.ai after the deploy: every one answers (2026-12-19).
 **On main at `2bb2032664`, not yet deployed:** GraphQL reads across and the timeline's omission. See "GraphQL reads across:
 as built". Used with real gh 2.107 on a local githost (`tests/gh/run.ts --serve --only issue`, all passed).
-**Next:** search, in parity-audit's order (2026-12-19): an agent's name as gh prints it (`app/githost/pack-upkeep`) finds
-nothing with `-A`/`--app`/`author:`, so it comes first. Then the refused terms: `sort:`, `milestone:`/`no:milestone`, `-label:`,
+**On main at `7dbf0155e0`, not deployed:** an agent named as gh prints it (`app/owner/name`) finds its issues, in search,
+GraphQL's filterBy and REST's issue list (search-query.ts `accountLogin`). Not yet run with real gh.
+**Next:** search's refused terms, in parity-audit's order: `sort:`, `milestone:`/`no:milestone`, `-label:`,
 `in:title|body|comments`, `base:`/`head:`/`review:`/`status:`, `reason:`. Code: packages/rest/src/search-query.ts `issueQuery`.
 **Still open, smaller:** row ceilings for the dependency routes (the loop walk reads up to ~200×50 rows; they're in
 test/rows-undeclared.json); GraphQL `commits` on a list of pulls answers the head only; the gh walk doesn't run
