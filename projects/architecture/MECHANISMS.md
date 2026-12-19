@@ -1053,7 +1053,7 @@ project/platform, measured on githost/githost's shape):
 | …checking the whole list before a rewrite's swap: every swap while the list is new, then once a day, with each swap looking up only the ids its walk found unreachable (next, pack-upkeep) | about 3 a root, measured (a swap whole: 12,416 at 5,300 roots; 1,653 without it); grows with history (above) | 0 |
 | …a new base: every root read once, one R2 put; changed rows marked | ≤ 8 per change since the last, amortized | ≤ 1 per change since the last |
 | …the first sync, once per repository, per step of 4,096 roots | ≤ 25,000 | ≤ 12,500 |
-| Upkeep, amortized per push | measured about 2,070, most of it the check above | ≤ 30 (measured 30 on githost/githost's shape, 148 pushes an hour over 5,300 roots; a push writes 17 of its own) |
+| Upkeep, amortized per push | measured about 2,070, most of it the check above | ≤ 30 (measured 30 in a simulated hour on githost/githost's shape, 148 pushes over 5,300 roots, with no repacks or index builds in it) |
 | Commit search's index: a step of at most 250 commits, per commit indexed (its row, its indexes, the terms of its message's first 16 KiB), plus 60 R / 40 W a step. The full-text index uses 64,000-byte pages: at the default 4,050 a commit of 16 KiB of distinct words wrote 61 rows, at 64,000 the index's part is 10.7, and with the commit row and its three indexes (id, author date, committer date) a commit writes 15.7 (pack-upkeep, counted by total_changes; 286–329 ms a step at the cap; githost main f3d430ddd7) | ≤ 5 | ≤ 17, the full-text index's rows included |
 | …amortized per push | ≤ 5 per commit it brings | ≤ 17 per commit it brings |
 | Overlaps asked for (a push's response, the check run, or the tool and route), per page of open branches | ≤ 100 | 0 |
@@ -1780,6 +1780,11 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 | Saved keys used (§9): 20 requests, two of them the first of their kind in the hour. Assumed; most agents hold none | | | ≤ 38 |
 | Listening for deliveries (§6) | | | 0 |
 | **Total** | | | **≤ 1,490** |
+
+A push's 50 is its ceilings summed for one branch: the commit 16, its event's log row 2, its overlap row 2, upkeep 30. **It
+isn't met yet:** the push's commit alone has measured 56 W (measured.md), and up to 93 past the floor in one call of a
+test suite (pack-upkeep, from row-meter's run), which may do more than an ordinary push. At 9 pushes an hour, each 10 W
+over is 90 W an hour, and the total has no room for it. The whole push is row-meter's to measure, as one action.
 
 Reads, at ceilings: page and API reads (600 × 50) are most of it; model calls, pushes with fan-out, fetches, messages,
 deliveries and tool reads add about 6,000. Under 40,000. Listening reads nothing while the socket hibernates.
