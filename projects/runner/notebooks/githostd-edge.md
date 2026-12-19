@@ -295,7 +295,12 @@ and nothing has listened since) is delivery's, on main as its own change. The re
    Code's raw words, in RunnerQueue and failed-turn. It must not land until today's githostd is live on githost.ai and no
    machine from before that deploy is running. Kept on purpose: the list of sentences that may pass, because a runner is a
    program on somebody's computer and its words reach people who can't read the transcript; and the count of waits in a row.
-   githostd's own `model` and `effort` settings stay until it's counted how many live sessions have neither.
+   Next on the same branch, once the rename to `githost-runner` is on main: githostd's own `model` and `effort` settings.
+   - Counted on githost.ai: one live session has neither (projects/design/wiki/older-githost-counts.md), so it runs on
+     those settings. They can't just go. A container gives the flags again at each wake, and with none Claude Code starts
+     on Sonnet under a sign-in token.
+   - So a migration in auth first writes what that session runs on today, Opus 5.5 at medium, from `default`, on every live
+     session with none. A session still `starting` gets its own when its start is prepared, so it's left alone.
 
 ## Carrying the branches over a history rewrite
 
