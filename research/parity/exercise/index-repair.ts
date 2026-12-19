@@ -110,7 +110,7 @@ for (const k of kinds) {
 const full = (k: Kind): string => made[k]?.full ?? "";
 const look = async (k: Kind, word: string): Promise<string> => {
   const s = await api("GET", `/api/v3/search/code?q=${encodeURIComponent(`${word} repo:${full(k)}`)}`);
-  const body = s.status === 200 ? `${String(s.json.total_count)} found, incomplete_results ${String(s.json.incomplete_results)}` : s.text.slice(0, 200);
+  const body = s.status === 200 ? `${String(s.json.total_count)} found, incomplete_results ${String(s.json.incomplete_results)}${s.json.unindexed === undefined ? "" : `, unindexed ${JSON.stringify(s.json.unindexed)}`}` : s.text.slice(0, 200);
   const i = await api("GET", `/api/v3/search/index/${full(k)}`);
   const tip = await api("GET", `/api/v3/repos/${full(k)}/git/ref/heads/main`);
   return `${String(s.status)} ${body}; index ${i.json?.indexed === tip.json?.object?.sha ? "current" : "behind"}, ${String(i.json?.segments)} segment(s)`;
@@ -180,6 +180,15 @@ say("the search page, index missing:", page.status, words.slice(words.indexOf("p
 // A search asks for a build at most every 10 minutes, and a failed build is tried again after 5.
 await wait("pelican", 13);
 say("what the instance said:", [...new Set(heard)].slice(0, 12));
+
+heard.length = 0;
+say("## an administrator asks for a rebuild");
+const path = `/api/v3/search/index/${full("control")}`;
+const asked = await api("POST", path);
+say("asked:", asked.status, asked.text.slice(0, 300));
+say("signed out:", (await fetch(B + path, { method: "POST" })).status);
+say("at once:", await look("control", "pelican"));
+await wait("pelican", 4);
 
 heard.length = 0;
 say("## a push to each");
