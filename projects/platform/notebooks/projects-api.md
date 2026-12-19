@@ -616,7 +616,7 @@ githost/3 (lead's roadmap) held 423 of githost/program's issues on December 19, 
 
 Measured by row-meter (rows-push.md): reserve 3 W, settle 7 W.
 
-**Step 1, githost branch `perf/usage-rows`, written and not run:** 6 W by count.
+**Step 1, githost branch `perf/usage-rows`, its own tests pass:** 6 W by count.
 - The reservation is what makes a repeated settle a no-op, so `usage_applied` is written only for a change without one. Read for this: every caller of reserve and settle. No two settles name one reservation.
 - "Gone" had to mean "settled", so an expired reservation's row is kept KEEP_MS (45 days) and holds nothing.
 - Ids are `r<random>`, so no counter's row is written. One given before the deploy still finds its row.
@@ -631,3 +631,15 @@ Measured by row-meter (rows-push.md): reserve 3 W, settle 7 W.
 ### Landing, December 19
 
 Branches go to team-pages, which merges and pushes them together. `land.ts --tests none` still ran four fixed test files for a change in apps/repo; gate-green is changing that. Project migration 0017 is live on 8d25f8a91b: githost/3 opens (569 items). Whether its index has finished filling can't be seen until the board reads it.
+
+### Step 2 as built, and what the first runs on GitHub said (December 19, 1:30 PM Pacific)
+
+githost branch `perf/pushed-bytes`, on top of `perf/usage-rows` and `perf/push-rows`. architect read it and says yes once its tests pass, with a wiki's push tested too (added).
+
+- **Simpler than proposed.** No refusal in a transfer, and no migration to add missing `usage_repos` rows: a listed repository's first count starts one. Where the Tenant holds no room it answers an empty reservation id, and that alone says the push is counted and not settled.
+- **Accepted:** below 80%, pushes arriving together don't see each other's bytes until the facts land. The next push does.
+- **Every test it adds passes**, except the wiki's, which hasn't run yet.
+
+Two failures in tenant-domain.test.ts showed on both steps at 85045fd534 ("unsources an outside collaborator…" and "counts the owner's agents' events…"). Neither is in code these change. Being compared with main before either lands.
+
+**The board's column page, first run:** two of its tests were wrong, not the board. A signed-out reader gets 404 from a private Project, so the 51-column test asks as a person now. And a repository's new visibility reaches its owner's Tenant on the repository's alarm, so a test that changes it must run the alarm before reading (this second one is the likely cause, and the next run says). A third failure, "leaves assigning to who may…", is being compared with main.
