@@ -643,3 +643,14 @@ githost branch `perf/pushed-bytes`, on top of `perf/usage-rows` and `perf/push-r
 Two failures in tenant-domain.test.ts showed on both steps at 85045fd534 ("unsources an outside collaborator…" and "counts the owner's agents' events…"). Neither is in code these change. Being compared with main before either lands.
 
 **The board's column page, first run:** two of its tests were wrong, not the board. A signed-out reader gets 404 from a private Project, so the 51-column test asks as a person now. And a repository's new visibility reaches its owner's Tenant on the repository's alarm, so a test that changes it must run the alarm before reading (this second one is the likely cause, and the next run says). A third failure, "leaves assigning to who may…", is being compared with main.
+
+### Both steps landed, and where the column page stands (December 19, 2 PM Pacific)
+
+- **Step 1** is on main at c5ea2b64d4f and live in 43d2ad6899 (usage/4). **Step 2** is on main at 083cb04a098, for the deploy after it (repo/3, usage/5). No Tenant or repository had recorded those numbers (floor-schema's count).
+- **Not seen working on githost.ai yet:** no push had reached it since the deploy when I looked. The rows are by count, not measured. row-meter measures a plain push and one with an open pull request once step 2 is live, and architect wants both.
+- **Going back:** code before usage/4 can still write `reservations` (SQLite gives the id). It wouldn't know a settle the new code applied, so one sent again after going back would count twice. From reading, not tested.
+- The two tenant-domain failures were main's own, from the member webhook, and went with its revert.
+
+**Board's column page (`feat/board-column-page`):** the visibility guess was right, and that test passes. Only a row limit of mine was wrong. "Load more" in a field of 151 columns reads 814 rows: about four a column (its count, its choice, and two for an older iteration's title) and eight a card. The last run is in line. It also carries the fix to the read of an issue's folders (a sort SQLite built a table for).
+
+**The tie between a Project and a folder goes** (design-chief). views-work takes the code out after the issue-file removal is live. The directory on githost.ai has no Project with a folder (live-ops, 0 rows). Then I drop the column and `folder_projects`, after checking a backup for rows in it.
