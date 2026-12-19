@@ -43,34 +43,36 @@ serve:system); runner uses it rather than building another.
 It lands before anything new. Every row, with its name and state, is in research/parity/unlanded/ on audit/parity
 (machines.md and the per-commit changes-*.md); that list is the one to keep true. Still to land, in order:
 
-- **own-runner:** githost knows when a person's computer connects or is gone (`feat/computer-online`, read; its walk is in GitHub's
-  line). Its first deploy puts auth up before repo, since the old auth drops a message it doesn't know. Then where
-  each agent runs (`runner/own-1`): on my computer, on githost, or on githost when my computer is off or full. Someone with a
-  joined computer gets the first, since the others spend money; agents that exist already stay where they are
-  (requirements.md §7 on project/product).
-- **githostd-edge:** Claude Code's daemon is looked for only in githostd's own folder, and the "socket path too long" error
-  names the right setting (`fix/claude-daemon-own-folder`).
-- **cold-start:** the timed walk of waking an agent with a large clone, on codespaces' container stand-in once that's on main.
-- **own-transcripts:** deleting a transcript for good (githost/githost#242), waiting for its check. Links from an agent's acts on a
+- **own-runner:** githost knows when a person's computer connects or is gone (`feat/computer-online`, read, with team-pages to
+  land). Its first deploy puts auth up before repo, since the old auth drops a message it doesn't know. Then where
+  each agent runs (`feat/where-it-runs`, read; its database tests and pictures are left): on my computer, on githost, or on
+  githost when my computer is off or full. Someone with a joined computer gets the first, since the others spend money;
+  agents that exist already stay where they are (requirements.md §7 on project/product).
+- **githostd-edge:** three together. Claude Code's daemon is looked for only in githostd's own folder, and the "socket path too
+  long" error names the right setting (seen on Linux). An agent goes on when its computer restarted mid-turn: one wake
+  says it was cut off, with none after the third cut in a row, and a stop, a spent budget and a closed goal each win over
+  it. The same holds for a computer off for more than five minutes.
+- **cold-start:** the timed walk of waking an agent with a large clone passes on codespaces' container stand-in (3.1 to 3.4 s),
+  and lands once the stand-in is on main.
+- **own-transcripts:** deleting a transcript for good, and a choice per agent (githost/githost#242). Read whole; three test
+  files are left. Links from an agent's acts on a
   person's computer to their run aren't landing: the old way could name the wrong run. They come with the two-window change
   below, from the MCP connection, which githost knows without being told. A git push still gets none.
 - **settings-pages:** the page where a person chooses what happens to transcripts from their computer (githost/githost#241),
   after #242 and transcript-guard are live.
 
-`fix/container-start-id` (model-choice's, two commits: a new container on the same kernel is a new start) isn't in the list.
-cold-start is landing it: it matters wherever containers share a host's kernel, which means Docker.
+On main, with one thing still to run: a new container on the same kernel counts as a new start, which matters under Docker.
+githostd's tests passed with it; the container test waits for the images (cold-start).
 
 Old branches go too: cold-start reads runner's, about 75, and graphql-gh deletes them everywhere.
 
 ## Next, once that's live on githost.ai
 
-Nothing here starts before then, except the restart branch, which is nearly landed. runner-download is helping platform-head
-meanwhile.
+Nothing here starts before then. runner-download is helping platform-head meanwhile, and cold-start runs the full suites on
+main's tip.
 
-- **An agent goes on when its computer restarted mid-turn** (githostd-edge, `runner/restart-machine-stopped`). It looks
-  peacefully asleep today and nothing wakes it. One wake says it was cut off, and none after the third cut in a row. Before
-  it lands, tests show that a stop, a spent budget and a closed goal each win over that wake.
-- **Removing a computer ends its sessions** (own-runner; requirements.md §8 on project/product). Today the website's button
+- **Removing a computer ends its sessions** (own-runner has the server half, on `fix/removed-computer-ends-sessions`; nobody
+  has githostd's half yet; requirements.md §8 on project/product). Today the website's button
   ends none of them, and a later wake is refused without a way on. The computer's queue ends them all and fails its waiting
   starts in one transaction. The page says how many agents that cuts off and offers `githostd leave` first. Then githostd
   itself stops githost's sessions, only when githost plainly says "removed", never on a bare 401, and leaves the folders.
@@ -125,9 +127,10 @@ Nobody starts an agent on githost.ai only to look: what's still open there waits
 The goal check is hooks-goal's, in the plugin; what decided it is notebooks/goal-hook.md. model-choice and goal-hook are
 done; model-choice can be resumed when a real turn on githost.ai has something to read.
 
-How runner lands: platform-head handed runner's landings to runner-lead. A worker sends the branch once it has walked,
-runner-lead reviews it, and the worker lands it with land.ts. Plugin changes go to hooks-lead. Landing waits for what the
-change could break and for the thing being used, not for a full run: gate-green runs the full suites on main, and a bug
+How runner lands: team-pages lands for everybody, and nobody else pushes to githost's main. A worker pushes its branch and
+sends team-pages the branch, what it ran and what that showed. A change to stored data, to who can see or do something, or
+to money also needs a reader's yes first, usually runner-lead's. Plugin changes go to hooks-lead. Landing waits for what the
+change could break, not for a full run: cold-start runs the full suites on main, and a bug
 there is fixed there. When something people or agents would
 notice lands, runner-lead tells lead the SHA and what was used, and tells whats-new in one plain sentence what they can now
 do. Run your own checks with the shared `node $CARGO_HOME/../away.ts -- '<command>'`, never a copy: an
@@ -139,5 +142,5 @@ names until they land; what's on one isn't on main.
 
 ## Budget
 
-$959, of which about $65 is unassigned. own-runner $163, own-transcripts $145, runner-download $125, githostd-edge $95,
-cold-start $79. model-choice, goal-hook and runner-local are finished.
+$959, of which about $45 is unassigned. own-runner $163, own-transcripts $145, runner-download $125, cold-start $99,
+githostd-edge $95. model-choice, goal-hook and runner-local are finished.
