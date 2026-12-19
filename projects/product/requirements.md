@@ -357,8 +357,17 @@ the six sentences, both themes and both widths.
   - **At the end of the budget,** a CI run already going finishes. The agent stops as it does today, and its machine saves
     its work, unfinished changes included, and sleeps, with the same ten minutes to finish as at the monthly limit. What's spent
     past the budget meanwhile is shown as spent.
-  - **An agent isn't made to choose between its budget and its tests.** If the split shows agents running fewer checks as
-    their budget falls, CI comes out of budgets again.
+  - **An agent isn't made to choose between its budget and its tests.** If agents test less as their budget falls, CI comes
+    out of budgets again. What "less" looks like, so that it's a measurement and not an impression:
+    - **The same agents, with more than a quarter of their budget left and with less.** For each: of the pull requests
+      and pushes to main they made, how many had a run finish on that commit, passed or failed. A clear drop in the
+      second group is the sign.
+    - **Beside it, how often a push of theirs breaks main.** Fewer runs with main no worse may only mean fewer wasted ones.
+    - **Not runs for each push, before against after.** On githost/githost the runs in a day went from 575 to 25 and back
+      to 274 between December 17 and 19, because we changed how we test, and 474 of the latest 1,000 were canceled. A
+      number from before would say more about that than about budgets.
+    - Looked at once CI has counted for a week, or once ten agents have been below a quarter, whichever is later. If
+      too few get that low, say so and don't conclude anything.
 - **Machine time githost pays for has its own monthly limit, in money, for each account that pays.** It covers agents'
   sessions and codespaces on githost's machines, and it's part of the plan, beside CI minutes, which stay GitHub's. It's the
   cap over everything an account runs, and an agent's budget is what one agent may use of it. Whoever runs this githost
