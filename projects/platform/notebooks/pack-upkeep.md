@@ -723,3 +723,45 @@ again anyway.
 right after a push doesn't wait for a cover. It can: a duplicate object from a shallow push keeps the
 packs from being streamed as they are until a repack. The assertion is gone. Twelve of twelve runs
 with server logs passed; the cause is partly inferred from them.
+
+## The cut as built, and what the 401 was (2026-12-19, evening)
+
+**The week is a reason, not a table.** A pack a rewrite replaced goes to pack_garbage with the reason
+'rewritten', and collect takes it a week after `at`; everything else keeps its 15 minutes. A removal
+someone asks for turns those into 'rewritten for a removal', which go at the ordinary time, and a
+rewrite while one is asked for writes that reason straight away.
+
+- *Only rewrites.* The decision said every replaced pack. A repack merges packs and drops no object,
+  so its inputs hold nothing the output lacks, and keeping them would double a busy repository's
+  storage for nothing. The engine takes every id in the inputs' indexes but those another listed pack has
+  (main.rs `repack`), so no judgment about roots enters it. It doesn't count its output against that
+  afterward: if a merge could lose an object some other way, the keep wouldn't cover it.
+- *A fault found on the way.* Collect has one due time for the repository. With a kept pack's week in
+  it, ordinary garbage listed afterward would have waited the week too. insertGarbage now brings the
+  time forward (collect.test.ts).
+
+**Branch moves come from ref_log.** Reclaim remembers the last ref_log row it folded and takes the old
+and new tips of every row after it, beside what the triggers log. A push writes no row for it. Left
+to the triggers: what a tag peels to, a kept tip's end, and a pull's head (two rows where the branch
+has an open pull request; under architect's 40, and reading it from ref_log too wouldn't cover a
+fork's push). This rests on every write to `refs` going through applyRefCommands. Eight tests wrote
+the table directly and failed for it, which is how I know the list notices nothing of such a write;
+the comparison before a swap does.
+
+**Getting a pack back by hand** is in docs/selfhost/backup.md (On a bad day): copy the kept object to a
+new key, list that, and run the check.
+
+**The 401 behind githost/program#485.** The Repo grants a read for exactly ten minutes by its clock. The
+engine refused any grant that ended more than ten minutes from its own, with no allowance, where the
+seal beside it allows five seconds. So a Repo a few milliseconds ahead of an engine was refused. The
+refusal is a 401, the API passed it on, and a signed-out page shows a 401 as "Page not found".
+
+- Evidence: floor-queue's two captured answers have the shape only the engine's Worker gives; what
+  fails is random, at any commit, short or long id; and since the fix went live, parity-audit's 150
+  signed-out reads came back whole, where about 4 in 110 hadn't.
+- Not shown: no log ever recorded the refusal itself, since that path logged nothing. It does now
+  ("refused a grant"), and none has been logged since.
+- The fix: the same five seconds, the engine logs any grant it refuses, and its client reports one as
+  the engine's failure (502 `engine-grant`), never as the reader's.
+- My miss: seven engine tests expected the old 403, and I hadn't run that file. cold-start and
+  gate-green found them in the full run.
