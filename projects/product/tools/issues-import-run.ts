@@ -5,6 +5,7 @@
 //     [--mapping <file.yml>]  (the owner's identity mapping as committed or about to be, for the plan)
 //     [--run]                 (do it; without it, a dry run that prints the plan and writes nothing)
 //     [--path <file>]...      (an issue file that isn't on --ref, as on a project's own branch; as many as needed)
+//     [--only <file>]         (just the issue files this lists, a path a line)
 //     [--numbers <file>]      (with --run: every file and its issue's number, `path<TAB>number`, a line each)
 //     [--max-calls 400]       (the most API calls one run makes; a rerun resumes: imported files answer as is)
 //
@@ -76,7 +77,14 @@ const issuesDir = ((): string => {
 })();
 const all = git("ls-tree", "-r", "--name-only", ref).split("\n").filter((p) => p !== "");
 const issueRe = new RegExp(`(^|/)${issuesDir}/[^/]+\\.md$`);
-const files = all.filter((p) => issueRe.test(p) && !/\/README\.md$/i.test(p));
+const onlyFile = argv("only");
+const only =
+  onlyFile === undefined
+    ? undefined
+    : new Set(readFileSync(onlyFile, "utf8").split("\n").map((l) => l.trim()).filter((l) => l !== ""));
+const files = all.filter(
+  (p) => issueRe.test(p) && !/\/README\.md$/i.test(p) && (only === undefined || only.has(p)),
+);
 const byPath = new Set(files);
 
 /** A file's parent, by githost's rule: the link from the file, else the same path from the top. */
