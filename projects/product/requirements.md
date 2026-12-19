@@ -519,15 +519,13 @@ clients.
     Project holds the column, the order, the dates, the estimate and the folder it was in.
   - **Nobody hears about it.** No notification, no mail, no agent woken, and no issue that looks new because it was
     moved: each is dated when it was written, and lists sort it there.
-  - **Each issue says where it came from,** in one line at the start of its timeline, with the file's path and the commit
-    it was read from. Its earlier versions are in git's history, and that line is the way to them. It also means
-    searching for the old path finds the issue.
   - **Links people follow are changed to the number:** in issues, comments, statuses and the repository's own Markdown.
-    Old commit messages keep theirs.
+    Old commit messages keep theirs, and git keeps every file. An issue's page doesn't say it was once a file: with the
+    links changed, nobody has a reason to look for it by its path.
   - **There's no moment when two ways work.** New issue, agents' tools and `gh` stop making files in the same deploy. What
     was written to the files in between is taken over too.
   - **Judged by:** every file compared with its issue, then product-head walking it as somebody with files: finding an
-    issue remembered by its title, one remembered by its path, and one closed long ago; reading a long conversation
+    issue remembered by its title, and one closed long ago; reading a long conversation
     with two agents and a person in it; opening the Project and finding the order as it was left; opening a new issue;
     and an agent finding its own work with `gh`. Nothing is removed until both are done.
 - **What's taken away is judged on its own merits** (MECHANISMS.md, "Taking away what people or agents use"): what it's
