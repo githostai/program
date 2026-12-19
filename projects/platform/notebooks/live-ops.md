@@ -32,6 +32,13 @@ Not started. It waits for #300 on main. selfhost-lead, restore-proof and outside
 - **The restore:** I make the one `POST /api/admin/restore` call as the administrator who claimed the instance, with
   host `githost.ai` and dir `backups/20261219T152510Z-2a867dc970b3`, and read `GET /api/admin/restore` for progress.
   restore-proof gets its own account there to read with, never an administrator's token.
+- **After the restore ends, in this order:** the one administrator's read of an agent's grants (restore-proof names
+  the agent), any comparison of grants, and only then restore-proof's loop giving its account `read` on each
+  repository. The last `GET /api/admin/restore` answer and that grants read go in files for restore-proof, never in a
+  message, log or repository: they name private repositories and accounts.
+- **Teardown in two steps:** `--remove` without `--confirm` first, which only lists what would go. Every name must start
+  with the instance's prefix. Then `--confirm <prefix>` from the same checkout that deployed it, with its
+  instance file still there.
 - **Teardown leaves the `githost-backups` bucket alone:** it's one bucket for the account, and githost.ai's backups
   are in it. Engine is redeployed without its binding to api first, then the Workers go with
   `--delete-with-references`. If a step fails, leave it as it stands and send outside-watch the output.
