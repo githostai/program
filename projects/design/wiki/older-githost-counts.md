@@ -16,8 +16,8 @@ Counted by agent-programs on githost.ai, 2026-12-19 at about 2:35 PM Pacific, on
 
 | Objects | Found | What it means |
 | --- | --- | --- |
-| Account (439) | `blocks_past_2_40` 1 | one owner's id block is from before ids fit an Int. |
 | Directory | `agents_past_2_40` 371 | their ids are in people's history, so the code stays |
+| Account (439) | `blocks_past_2_40` 1 | one owner's id block is from before ids fit an Int. |
 | | `grants_without` 7 | nothing to change: in auth the same rule also answers someone who leaves the field out, so it stays |
 | | `live_sessions` 1, `live_without_model_or_effort` 1 | the one live session runs on githostd's own settings: githostd-edge has it |
 | Tenant (5) | `grants_without` 7 | fill them in ([older-githost-grants.md](older-githost-grants.md)), then `reach-grant.ts:80`'s fallback goes |
