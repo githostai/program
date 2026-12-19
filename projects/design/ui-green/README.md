@@ -66,7 +66,7 @@ On githost main:
 - **Pagers have sides.** Previous is at the left and Next at the right, also when only one of them shows (`.pager` in `components.css`).
 - **On a phone, search's top bar says "Search",** not the words searched for. The bar's name comes from the first part of the page's title, and search's title starts with the query, so `Layout.astro` takes a `barTitle` where the two should differ.
 
-The last three landed together in 90404c513a. They passed their types and their own web tests; nobody has looked at the pagers or the phone's bar on a page yet.
+The last three landed together in 90404c513a. Looked at on search's first and last page in Chrome, at 1440 in light and 390 in dark; not in Safari, and the other lists' pagers not at all.
 
 Three things that cost time:
 
