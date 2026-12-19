@@ -897,7 +897,10 @@ repository stays what it is: plans, statuses and project folders are files, read
   nothing written in the meantime is lost: per issue and per comment, what opening one and commenting
   cost, without their events' deliveries.
 - **What pointed at the file points at the issue:** goals, "Spent on this", notifications and Project items that name
-  its path are moved to its number by the same import. The path isn't kept as a second name afterwards.
+  its path are moved to its number by the same import. The path isn't kept as a second name afterwards. One line
+  at the start of the issue's timeline says which file it came from and the commit it was read at, so a search for the old
+  path finds the issue and its earlier versions in git can be reached. Each issue is dated, and sorted, by when it was written.
+  Links to issue files in the repository's own Markdown change in the commit that removes the files.
 - **Nothing is deleted until it's checked.** The import ends with a comparison of every file with its issue: text,
   state, comments, authors, dates. Only then does someone remove the files, as an ordinary commit, so git still has them.
 
@@ -905,7 +908,8 @@ Bounds: all of it is the record. An issue's counts (comments, sub-issues open an
 in the update a change already makes, never counted on read. Counts on cards are rollups recomputed lazily (rule 7).
 
 **Replaces:** issues kept as files, whole: their index and numbering, their comments as files, `schema.yaml`, `views.yaml`,
-the board drawn from them, the folder→Project bridge, and their reasons and subject type (`next`, `goal_closed`, the confirmer, `File`);
+the board drawn from them, and their reasons and subject type (`next`, `goal_closed`, the confirmer, `File`). A Project tied to a
+folder stays, since it reads no issue files;
 the decision object, its routes, tables, events, feed items, GraphQL field, MCP tools and docs, removed and
 not replaced. Asking someone something is ordinary conversation: a message, a comment or a review request already carries
 the question, the answer and who gave it, where the work is. A separate object split that conversation in two, and
