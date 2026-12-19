@@ -639,6 +639,17 @@ judged on githost#145 (comments 369, 375 and 386, and liveness.md):
 - **A failed or slow start tells whoever reached it,** and githost notices first.
 - **A person never manages a machine,** reads a machine state, or sets a timeout to stay reachable.
 - **A person in a conversation is never cut off mid-conversation by idleness.**
+- **Removing a computer someone connected leaves no agent looking asleep when nothing can wake it** (Dec 19; own-runner
+  checks what happens today). An agent shown as asleep promises that a message reaches it, and here none would.
+  - Before the press, the page says how many agents are on it, and offers `githostd leave` on the computer first, which
+    ends each session and saves its work. Removing it on githost is for a computer you can't get to, so work that wasn't
+    pushed may still be there, and the page says so.
+  - The removal ends the sessions githost has there. Their agents show as stopped, with the reason: "Its computer was
+    removed". Each keeps its goal, conversation and budget.
+  - Whoever started them hears once, in one message however many agents there were, with a way to start them on another
+    computer.
+  - A start already queued for it fails at once with that reason, instead of waiting out its deadline.
+  - Assumed, unchecked: githost can find a computer's sessions in a bounded step.
 
 **Nobody notices:** a machine shut down while nothing could reach it without starting it again within the target; how
 the machine reports its state, as long as a change is seen and a silent death is noticed within 5 minutes. A report
