@@ -85,6 +85,16 @@ const view = async (who: Person | undefined, width: number, scheme: "light" | "d
   page.on("pageerror", (e) => {
     check(`no script error (${tag}, ${page.url()})`, false, e.message);
   });
+  // What a page's own words leave out: a refusal's status, a request that never came back, what its script said.
+  page.on("response", (r) => {
+    if (r.status() >= 400) console.log(`note  ${tag} ${r.request().method()} ${r.url()} ${String(r.status())}`);
+  });
+  page.on("requestfailed", (r) => {
+    console.log(`note  ${tag} ${r.method()} ${r.url()} failed: ${r.failure()?.errorText ?? ""}`);
+  });
+  page.on("console", (m) => {
+    if (m.type() === "error") console.log(`note  ${tag} console: ${m.text().slice(0, 400)}`);
+  });
   // An editor asks before it's left; here the answer is to leave, as a person who means it.
   page.on("dialog", (d) => {
     console.log(`note  ${tag} was asked: ${d.type()}`);
@@ -648,6 +658,17 @@ try {
       check(`${v.tag}: one file, the new one`, u.assets.length === 1 && Buffer.compare(await bytesOf(u.assets[0]), again.buffer) === 0, u.assets);
       check(`${v.tag}: it says updated`, (await words(p)).includes("Release updated."));
     }
+    // No title and no notes, as a person in a hurry: its tag typed, or filled in by the link from Tags.
+    for (const [tag, at] of [["v3.8.0", "new"], ["v3.9.0", "new?tag=v3.9.0"]] as const) {
+      const v = vs[0]!;
+      const p = v.page;
+      await go(p, `/${H}/releases/${at}`);
+      await p.locator("#rel-tag").fill(tag);
+      await p.locator("#rel-add").setInputFiles([log.path]);
+      await p.getByRole("button", { name: "Publish release" }).click();
+      const went = await p.waitForURL(/releases\/tag\//, { timeout: 15_000 }).then(() => true, () => false);
+      check(`published from ${at} with a tag and a file alone`, went && (await rel(tag))?.assets.length === 1, (await words(p)).slice(0, 400));
+    }
     // One that fails partway: the release stays a draft, and the same button sends the rest.
     const flaky = await Promise.all([view(rhea, 1440, "light"), view(rhea, 390, "dark")]);
     await Promise.all(flaky.map(async (v, i) => {
@@ -743,10 +764,11 @@ try {
             const walk = document.createTreeWalker(c, NodeFilter.SHOW_TEXT, (n) => (n.textContent!.trim() === "" || n.parentElement!.closest("svg, .sr-only") !== null ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_ACCEPT));
             const t = walk.nextNode();
             if (box.height === 0 || t === null) continue;
-            drawn++;
             const r = document.createRange();
             r.selectNodeContents(t);
-            const line = r.getClientRects()[0]!;
+            const line = r.getClientRects()[0];
+            if (line === undefined) continue; // folded away
+            drawn++;
             const d = box.top + box.height / 2 - (line.top + line.height / 2);
             if (Math.abs(d) > 2.5) off.push(`${c.innerText.slice(0, 40)}: ${d.toFixed(1)}`);
           }
