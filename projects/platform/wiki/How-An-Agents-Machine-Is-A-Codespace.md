@@ -43,7 +43,19 @@ statuses, since what an agent works on is as private as what it says.
   list says `Shutdown` within seconds.
 - **Start** wakes a machine whose agent is asleep. With no agent to wake, it answers 409 `no-machine`.
 
+## A shell and files: `gh codespace ssh` and `cp`
+
+gh connects to a githost codespace exactly as it does to GitHub's: it reads the codespace with `?internal=true`,
+which names this githost as the Dev Tunnels service, and opens SSH through the tunnel's relay. The relay carries
+it to githostd, the program in the agent's container, which serves that SSH itself. No SSH port is open on the
+machine, and no key of yours is stored. The relay opens only with a token minted when you read the codespace,
+good for two minutes and only for you, and it asks again every few minutes while the connection is open, so
+losing access to the machine closes it.
+
+githostd's SSH server is a released library (russh) with one change: gh asks the server to refresh its ports
+and gives up unless it says yes, and the library refuses requests it doesn't know. It's kept beside githost
+with that one change until the library takes it.
+
 ## Not yet
 
-- `gh codespace ssh` and `cp`, through githostd's tunnel (githost/program#472).
 - A person approving a repository once, so its devcontainer.json applies to their agents there.
