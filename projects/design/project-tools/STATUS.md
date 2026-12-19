@@ -85,26 +85,28 @@ they've been seen.
   after this. A Project past MAX_COPIED_ITEMS open items answers 422, which the Insights page doesn't
   yet say in words (the current charts have the same gap).
 
-## Next: closing an issue when its Status is set to Done (designed, not written)
+## Landing: closing an issue when its Status is set to Done (`feat/close-on-done`, written, nothing run yet)
 
 GitHub's "Auto-close issue", asked for by design-chief through views-work. Main has only the other direction
-(item_closed sets Done). views-work is having GitHub's docs read for its wording, its default and whether it
-touches pull requests; those three wait for that.
+(item_closed sets Done). It counts toward issue files going. It's off for every Project, new ones included, until an
+admin turns it on (design-chief: GitHub's docs name the two that start on, and it isn't one), and it closes
+issues only, never a pull request. Stacked on `feat/480-item-states`, whose 0018 comes before its 0019.
 
 - **Where the close happens:** in the call a Status write already makes to the issue's repository
   (projects-ops.ts tellStatus, PUT /project-items/:n/:projectId). It carries the person's seal, so the Project
   adds `close: true` when the Status became the workflow's option, and the repository closes the issue
-  in the same transaction that keeps the Status. The Project makes no extra call; the repository's route
+  once the Status is kept, through the same edit as the Close button (project-items-http.ts autoClose). The Project makes no extra call; the repository's route
   goes from 0 subrequests to can()'s 2. The table, the item panel and a board drag should all get it through
-  patchItem. Not checked: other writers of Status (an import, a batch add, GraphQL).
+  patchItem, and so do REST, GraphQL and MCP. Adding items with a Status (POST /items/batch) doesn't close.
 - **Who may close:** the person who set the Status, by the repository's own rule (its author, or triage and
   above; a path-limited caller by mayWriteIssue). Writing a Project doesn't give anyone a way to close issues
-  in a repository where they couldn't. Where they may not, the Status still changes and the issue stays open.
+  in a repository where they couldn't. Where they may not, the Status still changes, the issue stays open, and the
+  web and MCP say so (ChangedItem.autoClose). An issue they can't read gets no such word, since the Project hides it.
   The close is theirs in the timeline. This decides who can do something, so it gets a reader before merging.
 - **Not from a workflow's own Status:** only a person's write closes, so item_added or item_closed setting Done
   never does, and the two directions can't loop.
 - **When the two name different options:** closing at "Shipped" would come back through item_closed and move the
-  item to "Done". item_closed is to leave a Status alone when it's already the one that closed the issue.
+  item to "Done". item_closed leaves a Status alone when it's already the one that closed the issue.
 - **A migration, projects/0019:** the workflows table's CHECK names the four kinds, so it's rebuilt to take a fifth,
   its rows carried across. Ask live-ops whether 19 is free, and tell floor-schema when it lands.
 

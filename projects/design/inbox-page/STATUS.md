@@ -1,8 +1,8 @@
 # inbox-page: Notifications (J5), parity row #21
 
-*2026-12-19, later.* Notifications is on githost main, last at 7803351fed, and has been looked at signed in on
-team-seed's made-up team at 1440 light and 390 dark. The pictures are on this repository's orphan branch
-`shots/inbox-page` (9903c9b733).
+*2026-12-19, later.* Notifications is on githost main, last at 2a9a7453e5, and has been looked at signed in on
+team-seed's made-up team at 1440 light and 390 dark. The pictures were reviewed and
+their branch deleted.
 
 ## What it does
 
@@ -13,7 +13,8 @@ team-seed's made-up team at 1440 light and 390 dark. The pictures are on this re
    reason (a spent budget comes as reason `budget`). The list has no count beside it, because it's an offer and not a
    backlog.
 2. **Your agents' pull requests** come from the review index (`waitingOnYou` in `lib/inbox/read.ts`: 3 calls, ceiling 17
-   in `tests/web/budget.ts`). They fold into one line per repository and act, naming the longest waiting.
+   in `tests/web/budget.ts`). They fold into one line per repository and act, naming the longest waiting. Where the read hit its
+   size, the line says "30 or more" instead of giving the page's size as a count.
 3. **Hidden from Unread and Participating, shown under All:** agents' bookkeeping, and anything from a retired agent.
 4. **Folding:** messages fold by sender, and a repeated subject folds into one line with a count.
 5. **One action per line:** Review, Open #n, Fund, Sign it in again, See your open work, Open them.
@@ -45,9 +46,6 @@ Found by looking at the seeded team's page. Each is a case the page gets wrong o
 
 ## Not done
 
-- **Two small fixes are written and not merged yet** (branch `fix/ready-count-and-dot`): the folded count says "30 or
-  more" where the read hit its size (checked on the seeded page), and at 390 the separator dot ends the item before it
-  rather than starting a line (not yet looked at in a picture).
 - **Ready to merge doesn't show for something you approved.** `isReady` now lets your own approval through when the
   pull request waits on a merger. But approving restarts the wait, so behind a long run of older pull requests (the
   seed's 100 trials) it falls out of the read of the 30 longest waiting. A second read by `involvedId` was tried and

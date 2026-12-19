@@ -8,19 +8,15 @@
 
 ## The order
 
-**First, ahead of everything below, until they're true on githost.ai:** issues aren't kept as files, the features left from the old version are on main or say why not, and old branches are gone. Design's parts:
+**First, ahead of everything below:** issues aren't kept as files, the features left from the old version are on main or say why not, and old branches are gone. Design's parts:
 
-- **Issue files:** views-work takes out the board and work-pages the issue pages; both are being written. team-seed retakes the two pictures that show a file board, from a Project's board. project-tools adds closing an issue when its Status is set to Done, and views-work adds dragging a card to another person's lane, because the file board did both.
-- **Old branches:** 116 are design's. ui-green and inbox-page read the older ones, and each author answers for their own.
+- **Issue files:** views-work takes out the board and work-pages the issue pages; both are being written. team-seed retakes the two pictures that show a file board, from a Project's board. githost/program's issues are already nearly all on the organization's roadmap Project with the right Status, so the last 46 are added there and no second Project is made. project-tools adds closing an issue when its Status is set to Done, and views-work adds dragging a card to another person's lane, because the file board did both.
+- **Old branches:** design's older ones are all answered, with a reason each, and graphql-gh deletes them. What's left belongs to people still merging it.
 - **The pages move off the old `/api` routes** so those can go: repo-pages, wiki-pages, settings-pages and machine-page, with platform-head.
 
-Nothing new starts until then. Work that's already being checked still merges.
+The removal waits only for the last 40 issue files to be imported. Nothing new starts until these are done; what's written merges as soon as it typechecks, and GitHub tests it on main.
 
-**The work from December 14 and 15 that never reached main.** The list is research/parity/unlanded/ on `audit/parity`: one name and a plain state on every row. Design has these left:
-
-| Branch | What a person gets | Worker |
-|---|---|---|
-| proposal/plat-web/66 | a very long transcript shown in pages (the other half is on main) | agent-page |
+**The work from December 14 and 15 that never reached main.** The list is research/parity/unlanded/ on `audit/parity`: one name and a plain state on every row. Design's are all on main or turned down with a reason, except the page that says what an agent may do in plain sentences (agent-page, feat/what-it-may-do, in place of proposal/plat-web/67's grant form).
 
 Then, in order:
 
@@ -52,7 +48,7 @@ Live on githost.ai: every group can be reached, no empty groups, the Roadmap's d
 |---|---|---|
 | /agents, /agents/tree | team-pages | the new /agents is live, and pictures of it as live are in [agents-page/built/live/](agents-page/built/live/). The tree counts an agent out of budget as stopped, as /agents does, and both say "It hasn't said anything yet." The organization's Agents tab (#258) is on main |
 | Links in a status; "landed" becomes "merged" everywhere people or agents read it | status-prose (stopped, can be resumed) | all on main except the front page's "merged" set, githost branch docs/front-page-merged, which waits on the owner's yes (the variant on top can be dropped alone). On a yes: merge main in, then land.ts --away. Its README's "Where it stands" has the rest |
-| An agent's page | agent-page | on main: the goal above the status, with each reader shown what they may read of it, and only the buttons the reader may use. Written, not on main: changing and answering the goal on the overview whether or not the agent is in a session (after team-pages' `feat/goal-forms`), and plainer words where a goal is held back from a colleague. Next: the newest status for colleagues outside its chain (githost/githost#103), then What it may do |
+| An agent's page | agent-page | on main: the goal above the status, with each reader shown what they may read of it, and only the buttons the reader may use. A goal held back from a colleague says so in plain words, and a session page holds 4 MB of the conversation with a link to its latest words. Written, not on main: changing and answering the goal on the overview whether or not the agent is in a session. Next: what it may do, in plain sentences (branch feat/what-it-may-do, never run), folding long messages and runs of messages it heard into one row (feat/session-page-folds), the newest status for colleagues outside its chain (githost/githost#103), and a page with everything a person and the agent have said to each other, oldest first, reached from the message box (the read is on main: Tenant.agentTimeline with `with`) |
 | Home | home-feed | on main: what's gone wrong, the Projects, one Ready for you, spend last. 21 calls, 53 ms at the median with 206 agents. Its look is approved, and failing default branches are on main. What merged: 10, and whether there are more. A total counts only what the reader can see and hints at nothing else. A member's Home shows what their own agents merged in that organization, never its total. Next, the order of what comes first, and Ready for you from events-log's read |
 | Notifications | inbox-page | on main and seen: worst first, one action per line, messages folded; a reply stays after a reload. Home and Notifications share one Ready for you rule (lib/ready-list.ts) |
 | Settings, org People and Teams | settings-pages | Members has a group per role in GitHub's order, and says what a grant limited and where a team's role doesn't reach agents (githost/githost#302, on main at 0edeb7bf32; team-seed retakes repo-people for #216). Joining says so on the org's page. Next #295, then the administrators' page (githost/githost#278) once floor-schema's change is on main |
