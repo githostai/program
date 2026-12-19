@@ -27,7 +27,7 @@ subject is in [notebooks/](notebooks/).*
   Walked in a browser by each kind of person on GitHub's machine (run 50458113573: 152 checks, screenshots in its
   web-logs-0). Not yet deployed or used on githost.ai.
 - The agent page's start form asks what the start asks and takes no key itself, sending a person or an organization to
-  its Codespaces secret form (3224415928). An agent's page offers "Give it a key…", opening Keys › Save a key in its
+  its Codespaces secret form (784e4355e3; walked on main in full, run 50521549107). An agent's page offers "Give it a key…", opening Keys › Save a key in its
   repository and then giving that key to the agent; the Keys page sends what workflows read to Secrets and variables ›
   Actions (58d3e0e5ff). Not yet deployed or used on githost.ai.
 - Still to be replaced by Codespaces secrets: auth's Claude key and its old login store.
