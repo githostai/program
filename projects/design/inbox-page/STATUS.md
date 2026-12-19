@@ -46,6 +46,12 @@ Found by looking at the seeded team's page. Each is a case the page gets wrong o
 
 ## Not done
 
+- **A fork's run waiting for approval** (reason `approval_requested`) had no button. Written and typechecked, not on main
+  yet: the line reads "‹who› has a run waiting for your approval on ‹title›" with "Open #n", and any other ask in a
+  repository (a key, a failed build) gets "Open" too. Branch `fix/waiting-run-action`, with gate-green to land. Its
+  test is on `test/waiting-run-line` and hasn't run; the line hasn't been looked at in a browser.
+- **Home doesn't show that run.** It reads only the review index, and the ask exists only in the Inbox. It comes with
+  `GET /ready`, which needs a kind for it (events-log is adding `approval`); home-feed agreed not to add an Inbox read.
 - **Ready to merge doesn't show for something you approved.** `isReady` now lets your own approval through when the
   pull request waits on a merger. But approving restarts the wait, so behind a long run of older pull requests (the
   seed's 100 trials) it falls out of the read of the 30 longest waiting. A second read by `involvedId` was tried and
