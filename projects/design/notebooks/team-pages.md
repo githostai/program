@@ -9,8 +9,10 @@
 - An organization's Agents tab (/orgs/<org>/agents) shows the same list, on main since 8f5bbf03c7 (githost/githost#258). The list is one component, components/agents/AgentsSaid.astro, for both pages. Members read it; owners also get the stops and "Manage agents". Managing moved to the organization's Settings › Agents. An outsider signed in gets "Only <org>'s members see its agents" (403). Pictures in projects/design/agents-page/built/org/.
 - Goals beside statuses (githost/githost#282) are on main since be482737b0: one grey line with a target under the words, on /agents and an organization's tab (components/agents/GoalBeside.astro), from the listing's `held_goal` (agents-routes), no extra read. When the agent says it's done and the reader may answer, the question opens on the row: Done, or Not yet… with a reason. The answer posts to the page and goes to auth's POST /goal/calls with the goal's version, and comes back to the row. The version, the seeded goals and the fixes below merged at d5d987afde. Pictures in projects/design/agents-page/built/goals/.
 
-- Since then (main c5c78f5de4): Done's button says "Mark the goal met", and Not yet's says "Send it back". /agents never answers 500 to an agent: a listing refused (404) tells it that its access doesn't reach the list and points to Who started whom. Since agents-routes' c0effb1ae6, an organization's agent gets the list of those it made. Neither has been seen on githost.ai; agent-life said it would look once they're deployed.
-- **Not merged yet: `feat/goal-forms` on githost (2ece8e054c).** It moves the forms out of GoalBeside.astro into components/agents/GoalForms.astro, so the agent's own page can use them. The change's checks, the pages' web checks and the walk all passed on it. Whoever merges it: the change is that one commit, "Agents: a goal's forms are their own component, for the agent's page too".
+- Since then (main c5c78f5de4): Done's button says "Mark the goal met", and Not yet's says "Send it back". /agents never answers 500 to an agent: a listing refused (404) tells it that its access doesn't reach the list and points to Who started whom. Since agents-routes' c0effb1ae6, an organization's agent gets the list of those it made. Seen on githost.ai as an agent: /agents and /agents/tree answer 200.
+- The goal's forms are a component of their own, components/agents/GoalForms.astro, on main since c8640e3bf6, so the agent's own page can use them. The walk passed on them, signed in. The brief's box (`goal.body`) hasn't been used on a real page yet: /agents never passes it.
+- /agents/stopped, on main since c2183d9836 and 0cf671100e: a person with no agents of their own opens on an organization they own ("Yours" is `?mine=1`), and a list with no agents says so, where it said every agent was running. An agent sees those it started and those below them, as on /agents/tree; it was refused before, since the page asked for its owner's whole tree. auth's listTree enforces who may read what. Tested; not yet seen in a browser.
+- An organization's own agent whose grant names only some repositories is refused the organization's Agents tab on purpose: the team is for those whose grant covers every repository. The page says so and points to /agents, where that agent's own are.
 - Next, agent-page's: GoalForms in place of the agent page's Change goal, which shows only while a session runs. agent-page has the shape. It passes `goal.body` (a string makes the brief editable), `cancel` and `open="change"`, reads the POST's form once, and gives it to `goalAnswer(s, form, url, back, at)`.
 
 ## Decided for goals, and why
@@ -64,8 +66,8 @@ The owner's listing in tree order, one read. Before 0f5831d5ab it read the 100 n
 
 ## Open
 
-- Signed in on githost.ai, nobody has looked yet.
-
+- Nobody has looked at these pages on githost.ai as a person, goals included.
+- Next: steering an agent from /agents (githost/githost#266), drawn in projects/design/steer/.
 - `homeStops` counts an agent whose own budget is spent whatever its session is doing (agents-routes). The page still adds one from its newest page where no budget stop is counted yet for that owner, which now never happens on the seeded team; it can go once that's sure.
 - The API hides the fixture organization `acceptance`, so the page test can't draw an organization's view; pictures with the seeded organization cover it.
 - Odd openings (a list, a heading, "v2.1 is out") are covered by unit tests; the seeded team has none.
