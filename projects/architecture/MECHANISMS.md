@@ -844,12 +844,15 @@ reader for the old rows, and that close, once a count shows none are left. Money
 measured *(agents-routes)*.
 
 **A budget's books still grow with time.** An Account that wakes adds up its whole ledger: every transfer, and an entry for each day,
-session, goal and model it ever spent on. And a funding sent again reads all of that to answer as it did the first time. *(Next:
-agents-routes.)* Each month that's over leaves one carried row for each agent and each part of the budget, and its entries go to R2 as
-usage does, so a wake reads this month, the last, and what was carried. A budget many agents share grows faster, and may need to
-close each day: one entry for each agent and day, with the detail in that agent's own Account. The real ledgers' sizes decide
-which, and whether it's needed yet: an entry is a row read at a wake, so 1,200 at 20 a day for 60 days. A repeat answers with the budget as it stands now, and
-that it was a repeat. Then machine time in budgets.
+session, goal and model it ever spent on. It's slow: of 439 ledgers on githost.ai, two or three days old, the largest comes to 18
+entries with a call no longer a row, so about ten months to reach 2,700 at the fastest (agent-programs). **Later, and only if a count
+shows it's needed,** next in about a month: each month that's over leaves one carried row for each agent and each part of the
+budget, and its entries go to R2 as usage does. A budget many agents share might close each day instead, one entry for each agent
+and day, with the detail in that agent's own Account. The transfers' ids stay in SQL either way, since they're what stops money
+counting twice.
+
+A funding sent again reads the ledger up to that entry to answer as it did the first time. *(Next: agents-routes.)* It will answer with the
+budget as it stands, and that it was a repeat. Machine time in budgets comes after it.
 
 ### 4. Work and conversation
 

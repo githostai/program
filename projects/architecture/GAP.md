@@ -37,7 +37,7 @@ Rewritten to product's access set (MECHANISMS.md §2, projects/product/access.md
 
 | Case | Maps onto | Plan | Owner |
 |---|---|---|---|
-| A budget's whole ledger read at each wake, and again to answer a repeated funding | This month, the last, and what was carried | Money already moves by one act on `main`. What's left is the ledger's growth (MECHANISMS.md §3). | platform (agents-routes) |
+| A budget's whole ledger read at each wake, and again to answer a repeated funding | This month, the last, and what was carried | Money already moves by one act on `main`. The ledger grows slowly, so closing it by month waits for a count in about a month (MECHANISMS.md §3); a repeated funding is next. | platform (agents-routes) |
 | The same spend metered twice (plugin `/session/usage` per turn, engine `/usage/claude` per call) | Meter once, where it happens | The egress meter is the record. The plugin's report becomes a display hint or goes. Check for double counting meanwhile. | platform + runner |
 | Agent container time charged to CI minutes | Codespaces compute, billed apart from Actions | A separate meter and allowance under GitHub's Codespaces usage names. | platform |
 | Prices (`usage/prices.ts`), plans (`PLANS` env), caps (`DEFAULTS`/`CEILINGS`), rate limits (`LIMITS`) in code or env | Instance settings as data (§10) | Move to the admin API's settings, read by each Worker. Caps `agents`/`repositories` duplicate plan limits (422 then 403): keep one. | platform + selfhost |
