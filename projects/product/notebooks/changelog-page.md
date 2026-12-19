@@ -1,6 +1,10 @@
 # The changelog page, December 18 and 19 rewritten
 
-About thirty entries become nine, each with a light and a dark picture and few words. product-head agreed these titles on December 19. It starts once decisions and issue files are gone, and pictures wait until the machine is quiet.
+About thirty entries become nine, each with a light and a dark picture and few words. product-head agreed these titles on December 19. The words are on githost main at 4ff6e9b44c.
+
+**Still to do: pictures.** 1, 2 and 3 have theirs. The one for 3 is the old Agents page, so it needs a new one that shows Done and Not yet. 4 to 9 have none. They're taken when the machine is quiet (its load was 233 when the words went in), from team-seed's new seed once that's on main.
+
+**Left out:** Project templates, until projects-list has used them on githost.ai. Nobody has run the web tests on this change, only the link check.
 
 | | Title | One line | Takes in |
 | --- | --- | --- | --- |
