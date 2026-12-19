@@ -619,8 +619,15 @@ Measured by row-meter (rows-push.md): reserve 3 W, settle 7 W.
 **Step 1, githost branch `perf/usage-rows`, written and not run:** 6 W by count.
 - The reservation is what makes a repeated settle a no-op, so `usage_applied` is written only for a change without one. Read for this: every caller of reserve and settle. No two settles name one reservation.
 - "Gone" had to mean "settled", so an expired reservation's row is kept KEEP_MS (45 days) and holds nothing.
-- Ids are `r<tenantId>-<random>`. The old `r5` was unique only within a Tenant, and a push that outlives a transfer settles at the new owner's, where it could release another's hold. An id in the old form, in flight across the deploy, counts by its settle's id, and its hold lapses in a day.
+- Ids are `r<random>`, so no counter's row is written. One given before the deploy still finds its row.
+- A commit whose receive expired between two tries now fails: its reservation was already released, so what it stored would have been taken for a repeat.
 
 **Step 2, proposed to architect and hooks-overlap:** a count of bytes pushed on the Repo's `repo` row, the last one heard on the Tenant's `repos` row, and the difference added: 3 W, no settle message, and a reservation only past 80% of a limit. The Repo has no total of all it stores (`stored` leaves out packs, assets, artifacts and caches), which is why it's a count from 0 and not the total. Open: what a transfer hands over.
 
-**What a transfer hands over (proposed to architect, not written).** On main a transfer moves no bytes: routeTransfer passes 0, so the old owner's Tenant drops what it counted and the new owner's adds nothing (read, not tried). The old Tenant holds both figures, its bytes and the last count it heard, so its "gone" settle answers them and the new one starts from them. The last count is kept in usage_repos, since a deleted repository's `repos` row goes and a restore would count every push again. A Tenant with no usage_repos row ignores a count, and the next one brings what was missed. An export's restore has to start the Repo's count at 0.
+**A transfer between two payers can't happen today.** The only caller of `POST /transfer` is auth, giving a retired agent's repositories to its owner at the same Tenant (architect; checked). routeTransfer passes 0 bytes, so one between payers would lose what was counted, but nothing reaches it and no repository went uncounted. Step 2 refuses it, and the hand-over for when it's built is in MECHANISMS.md §5. For the same reason step 1's ids are plain random numbers, with no Tenant in them.
+
+**architect's points for step 2, kept:** a wiki sends no facts, so its pushes keep settling; every listed repository has a usage_repos row (step 1 makes one at a create, step 2's migration adds the missing ones); after a create's settle, the facts go again if pushes came first; a push is charged one way only, by its settle where room was held and by the count otherwise; the 80% and 100% notices come from the facts path too; a late settle never makes a row again. From backup-proof: a count lower than the last one heard is kept and adds nothing.
+
+### Landing, December 19
+
+Branches go to team-pages, which merges and pushes them together. `land.ts --tests none` still ran four fixed test files for a change in apps/repo; gate-green is changing that. Project migration 0017 is live on 8d25f8a91b: githost/3 opens (569 items). Whether its index has finished filling can't be seen until the board reads it.
