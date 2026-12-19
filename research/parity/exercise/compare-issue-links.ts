@@ -3,12 +3,13 @@
 // and holds every text to the one change expected: a path to an issue file becomes its issue's number, and
 // [the plan](issues/plan.md) becomes the plan (#12). Code stays as it was, and so do authors and times.
 //
-//   node compare-issue-links.ts --before <folder> --after <folder> --map <path<TAB>number lines> --repo owner/name [--ticks] [--list]
+//   node compare-issue-links.ts --before <folder> --after <folder> --map <path<TAB>number lines> --repo owner/name [--files <list>]
 //
-// Code stays as written. With --ticks, a path alone in `backticks` is expected to become its number too, without them.
-// The links call looks for a path from the repository's root, the importer beside the issue's own file as well, so a text
-// may keep a path that only resolves beside it: counted, not a fault. A path behind another repository's name stays.
-// With --list, each backticked path that has a number is printed with its sentence, for a person to read: a sentence about the file itself ("moved", "committed") reads wrong with a number. Its output quotes texts, so
+// Code stays as written.
+// A path from the repository's root must become its number. A shorter one, meant beside the issue's own file or from its
+// project's folder, may stay as written: counted, not a fault. --files names every issue file there was, one a line, so a
+// path to a comment's file is told from a README beside it. A path behind another repository's name stays.
+// Its output quotes texts, so
 // keep it to yourself for a private repository.
 import { readdirSync, readFileSync } from "node:fs";
 const opt = (n: string) => { const i = process.argv.indexOf(`--${n}`); if (i < 0) throw new Error(`--${n} is needed`); return process.argv[i + 1]; };
@@ -24,40 +25,46 @@ const read = (dir: string) => {
   }
   return out;
 };
-/** The issue a path names: from the root, else beside the file the text came from. A comment's file is its issue's. */
-const resolve = (named: string, n: number | null, beside = true): number | undefined => {
+/** Comments' files, when --files lists every issue file there was: a path to one names its issue. */
+const files = process.argv.includes("--files") ? new Set(readFileSync(opt("files"), "utf8").split("\n")) : null;
+const own = (p: string) => number.get(p) ?? (files === null ? p.includes("issues/") : files.has(p)) ? number.get(p) ?? number.get(p.replace(/\/[^/]+\.md$/, ".md")) : undefined;
+/** The issue a path names, and whether it says so from the root; else beside the file the text came from, or from its project's folder. */
+const resolve = (named: string, n: number | null): { hit: number; root: boolean } | undefined => {
   const full = /^([\w.-]+\/[\w.-]+):(.*)$/.exec(named); if (full && full[1] !== repo) return undefined;
   const path = full ? full[2] : named.startsWith(`${repo}/`) ? named.slice(repo.length + 1) : named;
-  const clean = path.replace(/#.*$/, ""), at = [clean.replace(/^\/+/, "")]; const base = n === null || !beside ? undefined : from.get(n);
-  if (base) at.push(new URL(clean, `x:/${base}`).pathname.slice(1), new URL(clean, `x:/${base.replace(/\.md$/, "/x.md")}`).pathname.slice(1));
-  for (const p of at) { const hit = number.get(p) ?? number.get(p.replace(/\/[^/]+\.md$/, ".md")); if (hit !== undefined) return hit; }
+  const clean = path.replace(/#.*$/, ""), root = own(clean.replace(/^\/+/, "")); if (root !== undefined) return { hit: root, root: true };
+  const base = n === null ? undefined : from.get(n); if (!base) return undefined;
+  for (const b of [base, base.replace(/\.md$/, "/x.md"), base.replace(/issues\/[^/]+$/, "x.md")]) { const hit = own(new URL(clean, `x:/${b}`).pathname.slice(1)); if (hit !== undefined) return { hit, root: false }; }
   return undefined;
 };
-const ALONE = /^(?:\.{0,2}\/)*(?:[\w.-]+\/)*issues\/(?:[\w.-]+\/)?[\w.-]+?\.md(?:#[\w-]+)?$/;
 const CODE = /(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]+`)/;
-const LINK = /\[([^\]]*)\]\(([^()\s]*issues\/[^()\s]+?\.md(?:#[^()\s]*)?)\)|((?:[\w.-]+\/[\w.-]+:)?(?:\.{0,2}\/)*(?:[\w.-]+\/)*issues\/(?:[\w.-]+\/)?[\w.-]+?\.md(?:#[\w-]+)?)(?![\w/])/g;
-/** One text as it should read after: `#n` standing for either way of writing the number. */
-const expected = (t: string, n: number | null, inline: boolean, beside: boolean) => t.split(CODE).map((part, i) => {
-  if (i % 2 === 1) { if (!inline || part.startsWith("```") || part.startsWith("~~~")) return part; const path = part.slice(1, -1).trim(), hit = ALONE.test(path) ? resolve(path, n, beside) : undefined; return hit === undefined ? part : `#${hit}`; }
-  return part.replace(LINK, (whole, label, a, b) => { const hit = resolve(a ?? b, n, beside); return hit === undefined ? whole : label === undefined ? `#${hit}` : /^`?[^\s]*issues\/\S+\.md`?$/.test(label) ? `#${hit}` : `${label} (#${hit})`; });
-}).join("");
+const LINK = /\[([^\]]*)\]\(([^()\s:]+?\.md(?:#[^()\s]*)?)\)|((?:[\w.-]+\/[\w.-]+:)?(?:[\w.-]+\/|\/)*[\w.-]+\.md(?:#[\w-]+)?)(?![\w/])/g;
+/** Each place a text names an issue file: what may stand there after. A path from the root must be its number; a shorter one may stay. */
+const places = (t: string, n: number | null): (string | string[])[] => t.split(CODE).flatMap((part, i): (string | string[])[] => {
+  if (i % 2 === 1) return [part];
+  const out: (string | string[])[] = []; let end = 0;
+  for (const m of part.matchAll(LINK)) {
+    const to = resolve(m[2] ?? m[3], n); if (to === undefined) continue;
+    const want = m[1] === undefined || /^`?\S+\.md`?$/.test(m[1]) ? `#${to.hit}` : `${m[1]} (#${to.hit})`;
+    out.push(part.slice(end, m.index), to.root ? [want] : [want, m[0]]); end = m.index + m[0].length;
+  }
+  return [...out, part.slice(end)];
+});
 const short = (t: string) => t.replaceAll(`${repo}#`, "#");
 
-const before = read(opt("before")), after = read(opt("after")); let same = 0, rewritten = 0, left = 0; const faults: string[] = [], ticked: string[] = [];
-/** The sentence around each backticked path, as it was and with its number. */
-const sentences = (t: string, n: number | null) => t.split(CODE).flatMap((part, i, all) => { if (i % 2 === 0 || !part.startsWith("`") || part.startsWith("```")) return []; const path = part.slice(1, -1).trim(), hit = ALONE.test(path) ? resolve(path, n) : undefined; if (hit === undefined) return []; const a = all.slice(0, i).join("").split(/(?<=[.!?:])\s|\n/).at(-1) ?? "", b = all.slice(i + 1).join("").split(/(?<=[.!?])\s|\n/)[0] ?? ""; return [`#${n ?? "?"}: ${a}${part} (#${hit})${b}`]; });
+const before = read(opt("before")), after = read(opt("after")); let same = 0, rewritten = 0, kept = 0; const faults: string[] = [];
 for (const [key, b] of before) {
   const a = after.get(key); if (!a) { faults.push(`gone: #${b.number} ${key}`); continue; }
   if (a.who !== b.who) faults.push(`author changed: #${b.number} ${key}`);
   if (a.at !== b.at) faults.push(`time changed: #${b.number} ${key}`);
-  const got = short(a.text), ticks = process.argv.includes("--ticks"), want = short(expected(b.text, b.number, ticks, true)), other = short(expected(b.text, b.number, ticks, false));
-  if (got === want) { a.text === b.text ? same++ : rewritten++; ticked.push(...sentences(b.text, b.number)); continue; }
-  if (got === other) { left++; ticked.push(...sentences(b.text, b.number)); continue; }
+  const got = short(a.text), parts = places(b.text, b.number), want = short(parts.map((p) => typeof p === "string" ? p : p[0]).join(""));
+  const escaped = (p: string) => short(p).replace(/[\\^$.*+?()[\]{}|\/-]/g, "\\$&"), shape = new RegExp(`^${parts.map((p) => typeof p === "string" ? escaped(p) : `(${p.map(escaped).join("|")})`).join("")}$`);
+  const fit = shape.exec(got);
+  if (fit) { const stay = parts.filter((p) => typeof p !== "string").filter((p, i) => fit[i + 1] !== short(p[0])).length; kept += stay; a.text === b.text ? same++ : rewritten++; continue; }
   let at = 0; while (got[at] === want[at]) at++;
   faults.push(`text: #${b.number} ${key}\n    should be: ${JSON.stringify(want.slice(Math.max(0, at - 50), at + 70))}\n    reads:     ${JSON.stringify(got.slice(Math.max(0, at - 50), at + 70))}`);
 }
 for (const key of after.keys()) if (!before.has(key)) faults.push(`new: ${key}`);
-console.log(`${before.size} texts before, ${after.size} after: ${same} unchanged, ${rewritten} with only their links rewritten, ${left} keeping a path that only resolves beside its file, ${faults.length} faults; ${ticked.length} paths alone in backticks`);
-if (process.argv.includes("--list")) for (const t of ticked) console.log(`  ${t}`);
+console.log(`${before.size} texts before, ${after.size} after: ${same} unchanged, ${rewritten} with only their links rewritten, ${kept} short paths kept as written, ${faults.length} faults`);
 for (const f of faults.slice(0, 40)) console.log(f);
 process.exitCode = faults.length ? 1 : 0;
