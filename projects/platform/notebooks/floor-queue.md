@@ -331,3 +331,17 @@ either. Watches catches inside its switch to re-queue, and rethrows UnknownQueue
 Test: apps/repo/test/queue-unknown.test.ts. The check's source scan refuses `@ts-expect-error`, so the
 missing-case check is a type assertion: `Exclude<union, listed>` is `never` only when every type is
 listed.
+
+## A must-not-be-lost message is kept past its attempts (2026-12-19, githost 6904894c03)
+
+The drain dropped every kind alike at its last attempt. Now:
+- A must-not-be-lost receiver mustn't throw, and a 404 for an Account that doesn't exist is done, not
+  failed.
+- At its last attempt a must-not-be-lost message is kept (queue-ops failQueueMessage →
+  QueueSql.postpone): off its lane's hold, so lane-mates run; tried again every STUCK_HOLD_MS (6 h),
+  once each time; logged `STUCK …` at each failure, which live-ops counts beside NEVER RUNS. The
+  retried-alarm path (its invocations died on it) keeps it the same way. may-be-dropped messages are
+  still dropped and logged DROPPED. Test: apps/repo/test/queue-stuck.test.ts.
+
+A detail that cost a run: lanes are the type's aspect, so a test's may-be-dropped message must be in
+another aspect, or the must-not-be-lost one's hold delays it past the drains the test counts.
