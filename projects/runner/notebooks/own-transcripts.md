@@ -12,13 +12,23 @@ a run on a person's machine sleeping once nothing has listened for five minutes,
 (`tests/system/machine-quiet.test.ts` walks it); a message shown whole on the session page; and a goal's and a
 brief's words quoted as their writers'.
 
-**Also on main, waiting for a deploy (December 19):**
-1. **#242**, in 1ebfd01a5a. Read whole by runner-lead; access-set and transcript-guard approved it.
-2. **Spend on its own run**, 48d86606b85. See the last part of "One agent, two windows".
+**Live on githost.ai since December 19 (43d2ad6899):** #242. Read whole by runner-lead and transcript-guard.
 
-**Next:** once #242 is live, ask whether githost.ai has `SessionMachine` rows with no `askedId`. Fill them once with the
-agent's owner, who is the person asked today, then drop `on.askedId ?? agent.ownerId` in transcript-ops.ts. #315 waits
-until after the release steps.
+**On main, for a later deploy:**
+1. **Who deleted a transcript, and when,** on the session's page, 9fbee0d3880. Read from the session's own record, so it
+   costs no extra call, and shown only to someone whose transcript read answers 410.
+2. **Every session says who is asked,** da5d62930ab (`session-machines`/0004). githost.ai had one row without it, of two.
+   It got the agent's owner, who was the person asked, and the fallback went in the same commit.
+
+**Spend on its own run** is on main too, 48d86606b85. It's in the plugin, so a deploy doesn't carry it.
+
+**Next:** the walk on `test/transcript-deleted-walk` (tests/system/walk-transcript-deleted.ts), in GitHub's line. A person in
+a real browser deletes an ended session's transcript and a running one's, with a second tab watching, and all of
+githost's storage is searched for the words until they're gone. When it passes, close #242. Nobody has used it on
+githost.ai. #315 waits until the first person has joined a computer.
+
+**Who may delete is whoever answers for the session** (product-head, requirements §7), not whoever can read it. They're
+the same people today, so deletion asks `requireReader`. If reading ever opens to more people, deleting needs its own check.
 
 **Not shown yet:** a person choosing on a real page (#241), and a real session's transcript on githost.ai.
 
