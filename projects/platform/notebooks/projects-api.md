@@ -656,3 +656,11 @@ Two failures in tenant-domain.test.ts showed on both steps at 85045fd534 ("unsou
 **The tie between a Project and a folder goes** (design-chief). views-work takes the code out after the issue-file removal is live. The directory on githost.ai has no Project with a folder (live-ops, 0 rows). Then I drop the column and `folder_projects`, after checking a backup for rows in it.
 
 **The column page landed: f9bbea483ca** (2:35 PM Pacific). Its last test run passed, with the limit at four rows a column. Not live yet: after the next deploy, open githost/3 as a board on githost.ai and load more in a column.
+
+### The rows measured, and what's left alone (December 19, 2:50 PM Pacific)
+
+row-meter, on GitHub at b4463f338e and not live: a plain push writes 81 rows where it wrote 116, one to an open pull request 112 where it wrote 234 (everybody's cuts together). usage/reserve writes nothing.
+
+**It still reads 26 rows, and stays that way** (architect: about 5,300 rows an hour for an agent pushing 9 times, of 50,000). If it ever matters, from reading the code: the account's three largest repositories are looked up with their names on every push, for a refusal that rarely happens; the answer's `warnings` has no reader; and three tables are pruned though a push below 80% adds to none.
+
+**The bytes counted on githost.ai aren't confirmed yet.** A push went through at 2:28 PM. live-ops reads `heard` for repositories 23 and 24 from the first backup since: above 0 means the new path works. Still 0 after a push the new version took means it's broken.
