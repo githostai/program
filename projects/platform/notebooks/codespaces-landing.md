@@ -293,3 +293,11 @@ Also on main since #471: start and stop answer 404 when there's no codespace, as
 finding: stop said 409 agent-working for an agent at work elsewhere). Each call checks the machine rule once, so
 start and stop make 3 subrequests, from 5. A read checks no codespace up front: its own answer finds the
 machine, and checking twice read 13 rows against the 12 declared.
+
+### The container stand-in is on main (2026-12-19)
+
+In team-pages' round at ca9194318a, with the fix that a machine whose agent ended cleanly reads Shutdown, not Failed. Before
+it landed, two other walks passed on top of it on GitHub (the cold-start walk and the one for held secrets). team-pages
+retyped one line in `container-domain.ts`: `duplex: "half"` is spread in only when there's a body, instead of a compiler
+directive. Read over: the same behavior.
+
