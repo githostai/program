@@ -27,16 +27,34 @@
   judges with the quiet minute already passed). So "from a line comment" was right, and the later conversation
   comment came within a minute of that wake and started none. Tests showed the inbox names the newer comment when
   nothing given is left unacked.
-- **Not on main yet, first to land:** branch `fix/split-added`. Split view on a pull request's files page stopped
-  partway wherever a pair had only an added line (FileDiff read `r.left!`), which is nearly every pull request; the
-  remembered choice kept it broken for whoever had picked Split. A commit and a comparison (DiffTable) were fine.
-  unlanded-platform found it. The change check and that page's web check passed, and the web suite now opens the
-  page in split. Once it's on main, tell live-ops, design-chief, parity-audit and unlanded-platform, who reruns
-  research/parity/exercise/split-walk.ts.
-- **Written, not checked on GitHub or looked at:** branch `feat/285-who-changed`, below. It needs its checks, a walk
-  with pictures at 390 and 1440 in light and dark, and design-chief's look.
-- **After that:** work-pages' lost-text fix tried on line comments and reviews; a walk of a working agent's reach
-  words for parity-audit (needs a session mid-turn). Within-line marks are githost/githost#309.
+- **proposal/plat-web/66, my half, is settled** (2026-12-19): main's reach line is newer than the branch's in every
+  part, and its other reads are on main too. One leftover taken: a long folder's "tree API" link went to an address
+  that's gone (on `feat/285-who-changed`). The transcript half is agent-page's.
+- **In flight, neither on main yet:**
+  - `fix/285-typed-stays`, to land first: text typed in a comment box and not sent stays in it (below).
+  - `feat/285-who-changed`: who changed a text being edited, and when (below).
+  - Both type check and their unit tests pass as first written; since then nothing has been run on the two branches as
+    they stand. **Not yet seen working in a browser.** The walks are on branch `walk/who-and-words` (tests/back-walk.ts,
+    who-walk.ts, words-walk.ts) and were sent to GitHub with `look.ts --mine`.
+  - To land: walks green and the pictures looked at; then the types and the touched tests, main merged in, types again,
+    and a fast-forward push (gate-green, 2026-12-19: the whole web suite isn't asked for any more). The decisions
+    removal (decisions-out) touches ReviewForm and the pull request page, so expect a merge there.
+- **A working agent's reach words** (parity-audit's row): words-walk names harbor/lead, seeded mid-turn, in all three
+  boxes. Nothing had shown this before.
+- **After that:** within-line marks are githost/githost#309.
+
+## Text typed and not sent
+
+- **The loss:** a line comment's form opens as a page of its own, so pressing another line's number emptied a half
+  written review note or line comment. Found by reading the code; the walk is what will show it's fixed.
+- **The fix:** a box marked `data-keep="<name>"` is kept in the browser tab (`lib/box-draft.ts`, `lib/box-keep.ts`),
+  with the review's chosen answer, since the note is hidden until one is picked. A pull request's two tabs share a
+  review's note. Sending, Cancel, signing out, or another account's page lets it go.
+- **Sent isn't done:** a sent text is dropped only by a page that says `done=`, and only when that page was
+  navigated to: its address goes on saying `done=` after a reload or Back.
+- **An edit** keeps what it began from, and puts that back in `<field>_was`, so a change made meanwhile is still caught.
+- **Not covered:** an issue file's comment edit (its `base` is a blob), a title or description being edited, and the
+  new issue and new pull request forms.
 
 ## Hiding whitespace (githost/githost#294)
 
