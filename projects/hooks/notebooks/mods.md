@@ -852,6 +852,12 @@ schedule (`staleStatus`, next 07:00Z), the same 100 newest runs (3909 to 4008), 
 the new version: an issue opened as an ordinary issue, its label set `labeled` off and its comment came the same second, and
 `noForbidden` refused a commit through the API.
 
+### Used on githost.ai after the removal (2026-12-19, 64f1f534d0e; hooks-lead read it)
+
+githost/program's registration, its daily schedule and its newest 100 runs read exactly the same before and after the removal
+went live, with no failed run. On the new version a label in a private scratch repository set a mod's comment off at once,
+and pre-receive refused. Summary on githost/githost#168. pushhooks/0012 and record-retired/1 go in the next deploy.
+
 ### To do before this is done
 
-On githost.ai once the removal is live: the migrations ran, and githost/program's hooks and runs read as before. Only Cloudflare can show how long the migration holds the object with 10,000 runs: not checked.
+Done, as above. Still unseen on githost.ai: a schedule or event starting a real agent (the status clerk stays stopped). Only Cloudflare can show how long the migration holds the object with 10,000 runs: not checked.
