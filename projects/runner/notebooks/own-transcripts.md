@@ -426,3 +426,18 @@ several live runs, which changes what "the live session" means in some 20 places
     be, with why.
   - Reopening clears the end its transcript's days are counted from.
   - Its transcript deleted or expired, it doesn't reopen onto half a conversation: a new run begins.
+
+**What reopening has to handle in auth** (agent-life, from reading; line numbers will drift):
+- `SessionSql.move` does nothing for an ended run, and that guard stays: it drops a runner's late
+  move. Reopening gets a statement of its own, which checks in the same transaction that the run
+  ended as `moved` and no other is live.
+- It clears `endedAt`, `endedWhy`, `endedBy` and `stoppingAt`.
+- `beginOnMachine` compares the native id with the live run only. It should look for a `moved` run
+  with that id first, and end the live one as `moved` in the same transaction.
+- **To trace:** what undoes `endGrant`, and whether a transcript marked final takes more. A moved
+  run probably shouldn't be marked final.
+- A run already pruned is gone, so a new one begins.
+- The agent's home needs a `resumed` moment, as `wokenOnMachine` sends, or lists keep it as over.
+- The goal is the agent's own held one, not the old run's.
+- **Tests:** A to B and back leaves one page for A, with exactly one live run at each step. A run
+  ended as stopped, retired or renewed never reopens. A repeated prompt with nothing moved writes 0.
