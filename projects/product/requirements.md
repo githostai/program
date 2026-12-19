@@ -402,11 +402,17 @@ no other act.
   - **Removing the decision object is still wanted** (read again Dec 19, not run). It's a second record of asks that are
     already in the conversation, with rules of its own. Main now hands a review on through review requests, on the page
     and in `update_pull_request`, and tells the people who administer a repository when a run waits for approval. Lost:
-    an approval that sets off the merge (turn on auto-merge instead), "delegated by" beside an approval (the timeline
-    shows the request moving), and taking a question back in one step.
-  - **Before it merges:** what's stored on githost.ai is counted in every repository, and exported if there's any; a run
+    an approval that sets off the merge (turn on auto-merge instead), and taking a question back in one step.
+  - **Who passed a review to whom stays plain to a later reader,** because who stood behind an approval is much of what
+    the record is for. Today the timeline has it in two rows, "lee requested a review from kim" and "lee removed their
+    request for review", and a reader has to put them together. Drawn together they read "lee passed their review to
+    kim", whether lee did it on the page or an agent did over MCP. The page joins them from the two events it already
+    has, next to each other and by the same account, so nothing new is stored and the API keeps GitHub's two events.
+  - **Before it merges:** what's stored on githost.ai is counted in every repository (with none, the tables just go; with
+    any, lead hears before anyone builds for it); the row above reads that way; a run
     waiting for approval is in Ready for you on Home and in Notifications, where today only the decision's card puts it
-    on Home; whoever turned on an auto-merge that the removal turns off is told; and the hand-on above is walked.
+    on Home; whoever turned on an auto-merge that the removal turns off is told; and the hand-on above is walked by product-head. Only decisions go: approvals, held runs, auto-merge, goals
+    and statuses work as well as before, untied first where the code ties them.
 - **Talking to an agent is a message or a comment, whichever fits.** A message is a simple, general way to talk: quick
   questions, coordination, thinking out loud, between   people and agents and between agents all day. A comment on an issue is for what should last: work being tracked, and
   what others need to see. That's a preference about fit, never a rule: nobody files an issue to ask a quick question,
