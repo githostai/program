@@ -244,6 +244,13 @@ tight on W and loose on R.
    per-object ceilings still catch a single object going wrong. The whole-action ceiling catches the case where each
    object stays under its own ceiling but together they go over the design's figure.
 
+   **A batch is held per item** (row-meter). One figure sized for the largest batch lets a batch of 3 cost what 100 may. So a
+   route or message that takes a list declares a fixed part, `each` for one item, and the most items it takes; its handler
+   counts the items (`countItems`), and the ceiling for that call is the fixed part plus `each` times the count. What's
+   counted is what the caller sent or the message carried (events, entries, members), never rows found or written: a
+   handler that counted those would raise its own ceiling as it grew, and the growth would pass. The most it takes keeps
+   the whole call bounded.
+
    **When it runs.** The measured round runs on main, periodically, and no landing waits for it: a breach there is
    fixed on main by whoever is closest. Someone changing a route table, a `-sql.ts`, a `-actor.ts` or a migration can run
    it on their branch when that's the risk they see. What every change does get is the part that takes seconds and needs
