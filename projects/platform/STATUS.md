@@ -49,8 +49,8 @@ Six things are to be true on githost.ai before anything else starts. One is done
 **2. Issues aren't kept as files.** An issue is a conversation, and MECHANISMS.md §4 says why. All 429 of githost/program's
 files are ordinary issues under the same numbers. The other repositories with issue files are trials and copies, and theirs
 stay as files.
-- Now: the code comes out, as one branch (codespaces, `no-issue-files-record`). It lands once its tests pass and
-  unlanded-gateway has read it, and it's used in a browser before it's deployed.
+- Now: the code comes out, as one branch (codespaces, `no-issue-files-record`). It has been read whole twice and used in a
+  browser; its last tests are running.
 - Just before that deploy, every repository on githost.ai is counted once more, since nothing can import a file
   afterwards (agent-programs). An issue opened in githost/program before then still becomes a file.
 - What comes out: pages and board (work-pages, views-work), `record/`
@@ -62,8 +62,8 @@ stay as files.
   that label.
 
 **3. Everything on main is on the backend patterns.** What isn't yet:
-- Spend, written several times for each model call: agents-routes (MECHANISMS.md §3). "Spent on this" is on main. One
-  running total for each agent, in place of a ledger row for each call, is written and being tested.
+- Spend: what a call to Claude costs is added to a running total, not written as a row of its own. Live; agents-routes is
+  checking it there. Handing money between budgets already goes through one path, and its rows are being measured.
 - What a push writes and reads. Writes: 119 rows for a plain push and 227 to a branch with an open pull request
   (notebooks/rows-push.md), where MECHANISMS.md §5 gives a reason for 25 and 40. backup-proof has the Repo's share,
   hooks-overlap the delivery to Tenants and Inboxes, projects-api the storage accounting (a push's reserve and settle go
@@ -86,21 +86,20 @@ owner, and 7 aren't wanted.
   a whole githost passes. A real agent hasn't been started that way yet.
 - An idle agent's listening writes nothing, and an acknowledgment covers only what was said: live. One message has been
   sent and read through it there; the rows are measured by the rows suite, not on githost.ai.
-- Each delivered line says when it happened (events-log): on main, not live yet.
-- The rule on who may create matching branches (api-green): read and tested, landing with its migration.
+- Each delivered line says when it happened (api-green): live. Sessions show it once they start with today's plugin.
+- The rule on who may create matching branches (api-green): live, to be tried there once on a scratch repository (hooks-lead).
 - agent-life: an ending names where the agent ran, and a spent budget has its own error type. Then the monthly limit
   (githost/githost#163), which lands as one commit with unlanded-machines and wiki-platform, once its tests pass and its two
   pages have been looked at in a browser.
-- runner-download: a person's status, as GitHub has it.
+- runner-download: a person's status, as GitHub has it, on main.
 - pack-upkeep: the pack clean-up. With floor-queue, commit pages that wait for code coloring (githost/program#485).
 - codespaces: githost's own devcontainer images, after the removal in 2.
 
-**5. Migration files say what the tables are today** (floor-schema). Every stored object was counted and is up to date. A
-trial of the whole fold turned 526 files into 111, with every schema the same. The last drops go live first: old Claude key
-and sign-in tables, the merge queue's, agent spend, issue files. The objects are then woken and counted again, and every
-aspect is folded in one pass, so no file makes a table only to drop it. Two checks: a new object has the same schema as an
-old one, and an old one runs nothing when it wakes. Once it's live, no object is taken back to a moment before it. A fresh
-backup follows the fold's deploy.
+**5. Migration files say what the tables are today** (floor-schema). Every table and column nobody uses is dropped, live at
+cfa28abc0c. Now the stored objects are woken and counted again, and then every aspect is folded in one pass from that
+commit: a rehearsal turned 548 files into 110, with every schema the same. Two checks: a new object has the same schema as
+an old one, and an old one runs nothing when it wakes. Once it's live, no object is taken back to a moment before it. A
+fresh backup comes before and after. It can go live before or after the issue-file removal, each in a deploy of its own.
 
 **6. No old branches.** Done in both repositories, on our server, githost.ai and GitHub (graphql-gh). What's left is main,
 branches in use, and a few kept on purpose, each with a name. Each was read against main first and deleted at the tip that
