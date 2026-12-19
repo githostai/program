@@ -89,6 +89,18 @@ The rule is in MECHANISMS.md, "The goal" (architect's, agreed with product-head)
 - **For counting real nudges:** saying what it's waiting on is a right answer, beside using a tool. Count from when this
   is live, not before.
 
+## The trial on githost.ai (from 2026-12-19, 1:52 PM Pacific)
+
+hooks-lead, on the live plugin, with a goal c9r set: true, unfinished, and waiting on things githost can't see.
+- **First stop: no nudge, and one was due.** It said its goal wasn't met and stopped. The next thing it got was the
+  plugin's question about its status. That question comes after the turn has ended, so it didn't displace the nudge.
+- **Likely cause: the last word in a conversation counts as waiting for a day.** It had sent messages to about nine
+  agents 15 hours before, mostly news. The code and its test say one such message is enough. What githost recorded for
+  that stop hasn't been seen: no read shows it, and the plugin hides `turn_end` from the agent.
+- **The 34 endings couldn't have caught it.** None of them waits on a message.
+- **Put to architect:** an unanswered mention or message to an agent counts for an hour, and to a person for a day.
+- **Nobody can see why an agent rests.** The kind is kept on its session and shown nowhere. Put to product-head.
+
 ## Which goal, and what counts as met
 
 The agent's own (the Account's `Goal` row), never the session's. Only a call of "done" by whoever set it, or someone
