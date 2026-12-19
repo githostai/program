@@ -30,7 +30,12 @@ Design-chief's notes on workflows and New field (`fix/workflow-notes`) are on ma
 - **The burn-up (githost/program#480):** Insights opens on it. A walk on GitHub passed every check, for a full Project
   and one older than its history, at 390 and 1440, light and dark; pictures on `shots/project-tools`, `burn-up/`.
   Still to do: a custom range (GitHub has one; here it's 2 weeks, 1 month, 3 months or Max).
-- **Closing an issue on Done:** below. Its tests pass; its Workflows card and messages haven't been seen in a browser.
+- **Design-chief's notes on the burn-up** (main 32f6e935b5): not planned is gray, the legend has only states something
+  was in, "Closed" says "Closed pull requests", and the reading message is one card. Lines are drawn lowest last, so a
+  state with nothing in it doesn't hide the one below; that order hasn't been seen in a browser yet.
+- **Closing an issue on Done:** below. Its tests pass, its Workflows card has been seen, and a drop that closes was told
+  so on the page. Still to see: the message when the person may not close the issue. `walk/close-on-done` is in line
+  on GitHub for it, and for pictures of both.
 - **Watch:** main's run on GitHub (gate-green sends failures). views-work's test "leaves assigning to who may in
   the repository" failed on main before this landed, and they've been told.
 - The backup suite that serves githost hasn't run to its end with item_states in it: on the branch it stopped on a CI
