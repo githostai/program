@@ -40,7 +40,8 @@ subject is in [notebooks/](notebooks/).*
   Actions (58d3e0e5ff). Live on githost.ai, not yet used there.
 - auth's old login store and the old Claude key are gone from main: agents in githost's containers run only on a
   Codespaces secret, and an agent's page shows its person when it holds their Claude login, with Revoke (ca9194318a). The
-  ClaudeKey table's drop is at 311ecb332a3. Neither is deployed yet. Main's tests and a walk of Revoke there are running.
+  ClaudeKey table's drop is at 311ecb332a3. Neither is deployed yet. Auth's
+  whole suite and a walk of Revoke, on a person's agent and an organization's, pass on ca9194318a (run 50541636222).
 - githost.ai holds people's data, so a shipped migration is never edited. One that drops a table says what it held and
   where that is now.
 

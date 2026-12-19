@@ -177,6 +177,19 @@ that works elsewhere.
 - **Not shown:** a Claude session running on it. serve:system runs no containers, so the walk asks for the login as
   githostd does, on the engine's claim. A real Remote Control session can only be seen on githost.ai.
 
+## Revoke, walked on main
+
+`secrets-walk/login-holder.ts` at ca9194318a, 2026-12-19
+([the run](https://github.com/githostai/githost/actions/runs/50541636222)). Every check passes, for a person's agent and an
+organization's:
+
+- The agent's page says it holds the viewer's Claude login, and Revoke asks first, saying it ends the session and turns
+  Remote Control off.
+- Afterward the agent's container is refused the login, and so is its next start. Signed out, the page says nothing of it.
+- Seen only in the pictures: right after Revoke the header still said "Holds your Claude login", until the container let go
+  of its lease (minutes at most), though the login was already refused. It's to say the agent is giving it back.
+- Not shown: a container that runs. The walk asks for the login as the engine does.
+
 ## Found
 
 - The API refused `"runner": "githost"` on a start and a renewal, though `docs/api/runners.md` documents it and the
@@ -194,7 +207,8 @@ that works elsewhere.
   agent has: opening an agent's page wakes one that's asleep, and a wake already on its way would otherwise start under
   Remote Control and be refused the login.
 - **A GitHub run's listed commit isn't what it tested.** `gh run list` shows the commit the workflow file came from; a
-  job started for a branch checks out that branch, under main's name. Take the commit from the job's checkout step in its
+  job started for a branch checks out that branch, under main's name. The run's title names the agent and the commit;
+  take the commit from there or from the job's checkout step in its
   log before calling a failure, or a pass, main's. Two runs read by their listed commit held a deploy on 2026-12-19.
 - Two changes can merge cleanly and still be wrong together: main began refusing a secret's value in clear while the Claude key's removal sent one in its row
   measurement. After a merge, read main's log for what the branch calls, not only its conflicts.
