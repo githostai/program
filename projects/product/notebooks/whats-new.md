@@ -228,3 +228,10 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 
 **On main, not live yet:** an agent's conversation on its session's page shows bold, lists, tables, code and links as they were meant, and "Its latest words" opens right at them (agent-page, c2fddab4f3). Seen on seeded pages only. The docs need no change. If it gets a mention, it's in "See what your agents are doing".
 - *Attach files to a release from its page* (design-chief, githost#313, c943bd4d90): "Attach files to a release from its page, replace them or remove them: drag them in or choose them, up to 2 GB each." Hold until live and used.
+
+**Live at 1:57 PM Pacific (43d2ad6899).** Opened signed out, by plain request:
+- The changelog page has neither entry on issue files, and no guide mentions them. `/docs/program/issues` leads to the guide on issues.
+- Left over: the docs menu, on every page, lists "Issue files API". It becomes "Issues API" with the code's removal (`no-issue-files-record` has it).
+- The plugin's guide has "While you were away" (messages that say when).
+- githost/githost's Deployments page opens and says "No deployments yet", so nobody has used it there with a real one.
+- Also live, not to write up yet: deleting a transcript (runner-lead says when it's been used).
