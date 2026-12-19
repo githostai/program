@@ -151,7 +151,24 @@ checks them), and switching branches under a running cargo build tests the wrong
 
 **A push loop must stop when its rebase does.** Mine went on after a conflict and pushed the first of two commits by itself.
 
-## Next: githost/githost#318, pull requests into a base branch that's deleted
+## githost/githost#318, pull requests into a deleted base (built 2026-12-19; feat/318-base-deleted, lands after the walk)
 
-As ruled: if the deleted branch was the head of a merged pull request, the ones into it move to that one's
-base. Otherwise they close. The timeline says why, and the people on it are told.
+If the deleted branch was the head of a merged pull request, the ones into it move to that one's base. Otherwise
+they close. The timeline says why, and the people on it are told. `merge-base-gone.ts` does it, from the walk a
+deletion already wakes.
+
+- **The merged pull request must have merged the commit the branch was at when it was deleted.** The first version
+  matched the branch's name alone. A `develop` merged last month and worked on since would have moved its pull
+  requests to `main`, unmerged commits included. reach-review found it by reading; all my tests deleted right after merging.
+- **Branches deleted one after another are followed** (20 at most) to one that's still here, with the same check at each.
+- **Any new base now tells people,** since it dismisses their approvals.
+- **Reopening is refused while the base is gone.** A closed pull request can't change its base, so pushing the branch
+  again is the way back.
+- **`delete_branch_on_merge` no longer keeps a branch that others are into.** So merging the bottom of a stack dismisses the
+  approvals above it and can turn off auto-merge there. Next step: keep both when the change itself is the same,
+  which has to compare the two diffs.
+- **Rows:** about 120 read and 34 written for each pull request, so a step takes 5 to stay within what `merge/base` declares.
+- **Not covered:** a base deleted before this lands wakes no walk, so its pull requests stay open.
+
+**The walk's rules, taken out one at a time on GitHub:** 28 of 29 were caught by a test. The last, an early check for a
+waiting auto-merge, was redundant (a later check covers it), so it's gone.
