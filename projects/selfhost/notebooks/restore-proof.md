@@ -307,3 +307,34 @@ taken back, while one left private is fixed in a minute.
   repo row came back without default_branch. That was the test's fault, not restore's.
 - A test with answers rows *and* record/15 in its migrations can't pass, and shouldn't: record/15 drops
   those tables, so no githost ever wrote that export.
+
+## After the second review of #300, and what comes next (Dec 19)
+
+selfhost-lead read the access part at 68579feb4d and said yes, with one change: `POST /api/principals` now makes a
+restore's agent without a token whatever the body asks, so the claim can't get one. Until then only the script said
+`token: false`. The branch is held until selfhost-lead has the import trial's copy, which uses
+`pnpm backup restore`, the command #300 removes. team-pages lands it.
+
+main moved under it twice: `/api/repos/<owner>/<name>` is two segments now, so RESTORE_CALLS takes that for the
+restore routes, while grants and teams still take `owner%2Fname`.
+
+**After #300, in this order, each landing by itself:**
+1. Whoever lands second of #300 and settings-pages' refactor/backup-admin-orgs moves RESTORE_CALLS to `/api/admin/orgs…`.
+2. The refusal of an export whose migrations this code lacks says "from a newer githost". After floor-schema's fold an
+   older one is refused too, so it should name the version the backup records.
+3. A whole restore checks every manifest before it makes any account. Accounts carry no migrations, so today a
+   backup that can't restore here makes its accounts first and then fails at each repository. Looks cheap; measure it.
+4. scripts/backup.ts stops reading formats nothing in the bucket uses.
+5. **One repository from a backup**, into the live instance. Decided with selfhost-lead:
+   - Its content alone, private, with its owner (made again if they're gone). No grants: someone removed since was
+     removed for a reason, and a restore that lets them back in is a mistake nobody would notice. The result lists
+     who had access in the backup.
+   - A name that's taken is refused, and the administrator can give a new one.
+   - An account that's still there is left alone, so this is about repositories, not accounts.
+   - It never touches the instance's name, join policy or invites, which a whole restore puts back last.
+   - Not checked: whether a deleted account's name can be made again.
+
+**Building an export's tables at its own migrations and bringing them forward stays** (restore-sql.ts). A whole
+instance is restored by the version that made the backup, so it looks like code for old versions. But one repository
+comes back into an instance deployed since, and without this every storage change would make the earlier backups useless
+for that. It reaches back to the fold and no further.
