@@ -11,6 +11,19 @@
 | #6 cold start | On githost main at b9c692c7e5, live on githost.ai since 85d5f77732: the first act no longer waits for the clones, and a restore killed partway loses nothing. Walked on GitHub against a test githost: 4.1, 3.7, 3.8 s from message to first act (7.2 s before). **Not yet timed on githost.ai** | Waits like #228, for the owner: a probe's turns are real Claude turns in githost's containers, on the owner's own Claude secret (lead, tonight). If the owner agrees, with the grant (agents: write, about $3), a probe woken three times on standard-1. Without one, nothing can be read there: the org's agent list answers 403 to githost/cold-start, and I don't borrow anyone's agent. Snapshots: marked removed as written (runner-lead, 2026-12-19), since the first act no longer waits for the home's clones; what was worth keeping is githost/githost#314 |
 
 
+## 2026-12-19: the walk again, on codespaces' stand-in, and the container start
+
+- **The walk** (`tests/system/walk-cold-start.ts`, with a 629 MB clone) runs on codespaces' stand-in for Cloudflare's container,
+  and lands once that is on main. From message to first act: 3.4, 3.1 and 3.2 s, with the clone back at about 4 s. Killed partway through
+  restoring: none of its files missing or changed, and the conversation whole. Still not timed on githost.ai: that's the owner's decision.
+- **`fix/container-start-id` is on main** (93f8541601, mostly model-choice's work). githostd told one container start from the next by the
+  kernel's boot id, which containers on one machine share. Under Docker a woken agent's new container took itself for the last one, and with
+  it a Claude login lease that was already spent. The start is now the boot id and process 1's start time.
+  Assumed: it couldn't happen on githost.ai, where each container should be its own VM. I haven't checked that.
+- It was pushed without a finished build here, by runner-lead's order while the machine was overloaded. GitHub ran githostd's tests and the
+  container test on that commit afterward (run 50536740880).
+- `node away.ts --help` isn't help: it starts a run. Read the top of the file instead.
+
 ## 2026-12-19: "deploys kill CI" was a false line of mine
 
 live-ops saw "The job's machine stopped before the job ended: its runner exited without report", then "its end went

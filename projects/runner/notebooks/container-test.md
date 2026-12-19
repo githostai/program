@@ -4,7 +4,7 @@
 
 ## Where it stands
 
-Fixed on `fix/container-start-id`, reviewed, not on main yet. runner-lead's reading below was right: with
+Fixed on main (93f8541601). runner-lead's reading below was right: with
 only the githostd change, the whole test passes (run 50411760387), and it passes with the gateway's
 listing added (run 50411877838).
 
@@ -43,4 +43,4 @@ box.md records a new boot id after a wake in a new container. Nobody has probed 
 **Beside it:** the stand-in gateway has no route for listing what's saved, so every save spent about 5 s on four tries and
 the sweep went untested. The same branch has it answer the listing.
 
-Where it stands: reviewed, on fix/container-start-id, waiting for its last checks and a turn to land (model-choice).
+Where it stands: on main since 2026-12-19 (93f8541601).

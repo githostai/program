@@ -75,7 +75,7 @@ Each one's owner deletes it when it lands, or says here that it can go.
 | `fix/claude-daemon-own-folder` | `d0ac48ef11` | platform | githostd-edge | Landing |
 | `fix/cause-names` | `790b1a8e99` | platform | githostd-edge | Goes when runner/restart-machine-stopped lands: the same change is in it |
 | `runner/restart-machine-stopped` | `f0e399ee49` | platform | githostd-edge | Landing |
-| `fix/container-start-id` | `81d5621644` | platform | cold-start | Landing now |
+| `fix/container-start-id` | `81d5621644` | platform | cold-start | On main (93f8541601), and deleted |
 | `feat/computer-online` | `148a6a5134` | platform | own-runner | Landing |
 | `fix/removed-computer-ends-sessions` | `55f56994ca` | platform | own-runner | Kept: next after that |
 | `test/walls-more-ways` | `da021e8b77` | platform | own-runner | Kept: a test of more ways out of the sandbox, after where each agent runs |
