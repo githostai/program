@@ -625,6 +625,6 @@ gathers the links a level names, once every family read on its way has answered,
 - **Past the cap, never silent** (architect): a link not read is counted in every `totalCount`; a nested parent past it is
   null with an error naming only the issue asked about (access-set's condition). A parent in a repository already found
   closed is null, as for no parent.
-- **Rows, measured with gh locally:** family 17, a list by number 19 (few issues), `sub-issue-of` 10. Sent to architect for §4.
+- **Rows, measured with gh locally:** family 17, a list by number 19 (few issues), `sub-issue-of` 10. Sent to architect for §4. Still to measure (architect, row at program main 848c5b23af): one issue with 100 sub-issues in one other repository, through `gh issue view`; tell architect if that repository reads more than ~120 rows.
 - **Landing while main moves every two minutes:** the lead's advice works. If the merge is clean and your own checks have
   passed, fetch, merge and push in one command, then typecheck straight after.
