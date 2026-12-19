@@ -34,11 +34,12 @@ Design-chief's notes on workflows and New field (`fix/workflow-notes`) are on ma
 - `feat/480-burn-up-chart` (on top of it): Insights opens on Burn up (a URL naming a chart, or
   `?chart=status`, draws that one), BurnupChart.astro and ProjectBurnup.astro, the side list shared
   (InsightsSide.astro), tests/web updated.
-- **Where each stands:** neither is merged, and the suites haven't passed on either as they are now.
-  The Domain half is project-tools' own to merge (design-chief), with land.ts --away, once its suites
-  are green and projects-api has seen it. It also waits for projects-api's migration 0017 (open_values):
-  a list's versions climb by one, so this is 0017 on the branch and becomes 0018 on top of theirs,
-  with fillItemStates beside fillOpenValues in alarm(), and schedule() due now while either has pages left.
+- **Where each stands:** neither is merged. The Domain half is project-tools' own to merge
+  (design-chief) with land.ts --away. It's rebased on projects-api's 0017, with its migration as
+  projects/0018, and pushed as `feat/480-item-states`. projects-api has read its storage and seeding and has no
+  objection (not the arithmetic in projects-ops.ts). Its Domain, backup and rows-declared tests pass
+  locally (71); the suites that serve githost (web, rows, backup) are waiting for a machine on GitHub.
+  floor-schema, who is folding the migrations, knows 0018 is coming and wants to hear when it's on main.
 - **Seen in a browser once** (both widths, both schemes), and that run found a wrong 2-week chart and
   crowded dates at 390, since fixed and not yet seen again. The existing-Project marker and the
   "being read" page haven't been seen at all.
@@ -70,6 +71,11 @@ they've been seen.
   item whose facts change before its page comes is seeded first (seedBefore), or its first kept change
   would read as its add. Until it's all in, the read answers `reading: true` and no points.
   project.states_from is when full history began, drawn as a dashed line.
+- **When the seeding can go:** once no Project on githost.ai has `project.states_after` set (null is
+  done, and a new Project starts null). Then fillItemStates, seedStates, seedBefore, itemStatesPending,
+  the `reading` answer, the page's "Reading this Project's history" and the column all go together.
+  `states_from` and its dashed line stay: those Projects' earlier history is still partial. Nothing
+  reports `states_after` across Projects yet, so checking means asking live-ops.
 - **An add's rows:** POST /drafts, 31 read measured against 34 declared. An export's and a restore's
   ceilings allow four history rows an item; nothing caps how often one is reopened.
 - **Colors** (dataviz validator, both schemes, stack order): completed purple, not planned aqua,
