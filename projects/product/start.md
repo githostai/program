@@ -6,6 +6,16 @@ Somebody already works in Claude Code. They should get from there to watching th
 
 **The plugin never installs anything on the computer.** A plugin that added software in the middle of a chat would leave people wondering what else it does. So the program is installed openly, by name, with a command they can read first.
 
+
+## Where this stands
+
+**Nobody has joined a computer of their own to githost.ai yet** (counted December 19). What's built for people's own
+computers has been used on test copies only. The likely reason, which nobody has confirmed, is that joining means
+installing Rust and building githostd from source. So the order is: install with one command (githost/githost#269),
+`join` with a code (githost/githost#267), a person joins a real computer and starts an agent on it, and then whatever
+that person ran into. What happens when a computer is removed, one agent in two windows, and choosing where an agent
+runs (requirements.md, sections 7 and 8) wait for that, unless nearly finished.
+
 ## Three steps, each with its own reason
 
 | What you have | What you get | What ends it |
