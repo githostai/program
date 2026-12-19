@@ -1185,7 +1185,7 @@ project/platform, measured on githost/githost's shape):
 - **A branch that moves during a rewrite doesn't start it over.** The swap waits: a minute later the same rewrite goes on from what it
   already has, reading only what the moved branches add. So pushes within that minute cost one more step, whatever their number.
   *(On githost main 8adae03631.)* A swap is put off for as long as something moves during every one of those steps. In the simulated
-  hour, at 148 pushes, rewrites still finished. *Later, only if a busier repository shows its swaps never landing:* put a swap off only for a move that
+  hour, at 148 pushes, 22 of 44 rewrites took effect and 22 were put off, none more than 5 times in a row (githost main 05642c57987). *Later, only if a busier repository shows its swaps never landing:* put a swap off only for a move that
   conflicts, one that now reaches an object the rewrite drops. The Engine knows both, so the receive path would flag such a push.
 - Its writes over a day are proportional to pushes and moved refs (measured: about 26 W a push, jobs included; 690,638 → 3,898 W an hour).
 - The mirror is a departure from "read roots where they live", argued: the swap's check must compare roots now with
