@@ -76,25 +76,26 @@ No row is done until it has been used on a running githost and the row says so.
     it answered 11 seconds later (notebooks/mods.md, "Used on githost.ai"). On a local githost: a mod's "@harbor/bounds-audit
     …" on an issue woke that agent while it slept, with that one line to hear (notebooks/mods.md, "Seen: a mod's mention
     wakes an asleep agent"), which hasn't been seen on githost.ai.
-  - In hand: a mod's run says when the hourly limit held a mention back (the other two limits are in the docs), and the
-    examples in docs/using/mods.md guard files people really keep, with the tests that run them.
+  - On main, for the next deploy: a mod's run says when the hourly limit held a mention back (the other two limits are in
+    the docs). #156 closes once that's been seen on githost.ai.
+  - In hand: examples in docs/using/mods.md that guard files people really keep, with the tests that run them.
   - Schedules are used for real on githost.ai, firing on time and commenting as the bot. One that starts an agent has been
     seen in a test run on GitHub with a seeded runner and no Claude running, and not yet on githost.ai.
 - **hooks-mods:** the rebuild onto the backend patterns. Reasons and findings are in notebooks/mods.md.
   - Live: an event no mod hears writes no rows, and every mods table has a bound. Runs and schedules carried across, and
     most kinds of mod have been used on githost.ai since; the notebook lists those that haven't.
-  - On main, for the deploy after that: every mods route and message declares its rows, with ceilings from what each was
-    measured to cost.
+  - Live: every mods route and message declares its rows, with ceilings from what each was measured to cost.
   - Then taking the issue-file code out of mods, which waits until the issue files are converted and checked, and
     splitting the files by concern if the patterns call for it.
   - Still to see on githost.ai: a mod starting an agent, and the kinds the notebook lists as not tried there.
-- **hooks-overlap:** overlaps are done. Now fewer rows written when a push is delivered to its organization and to
-  people's inboxes. Live, with the feed and an agent's activity read across the change, and measured on GitHub as the mean of 3 pushes: a plain push writes 108
-  rows where it wrote 119, and one with an open pull request 172 where it wrote 227 (notebooks/delivery-rows.md). It
-  rebuilds four stored tables, so once it's live a problem is fixed by a new deploy, not by going back. hooks-overlap
-  checks the organization's feed and an agent's activity on githost.ai right after. On main, for the
-  deploy after that (1edf855a02): a notification line writes fewer rows when it settles; before and after are being
-  measured. In hand: one line of retries for each home that's down, where each new item can now start its own.
+- **hooks-overlap:** overlaps are done. Then fewer rows written when a push is delivered, all measured on GitHub
+  (notebooks/delivery-rows.md):
+  - Live: a plain push writes 108 rows where it wrote 119, and one with an open pull request 172 where it wrote 227 (mean of
+    3 pushes). The feed and an agent's activity were read on githost.ai across the change.
+  - Live: the most one notification line costs to settle is 14 rows written where it was 17 (one run each). Sending,
+    reading and older threads were checked on githost.ai.
+  - These rebuilt stored tables, so a problem there is fixed by a new deploy, not by going back.
+  - In hand: one line of retries for each home that's down, where each new item can now start its own (fix/one-retry-line).
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
   and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
