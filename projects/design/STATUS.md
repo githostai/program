@@ -12,7 +12,7 @@
 
 | Branch | What a person gets | Worker |
 |---|---|---|
-| proposal/plat-web/66 | under a comment box, what a mentioned agent is doing; a long transcript in pages | reach-review, agent-page |
+| proposal/plat-web/66 | a very long transcript shown in pages (the other half is on main) | agent-page |
 | proposal/design-system/second-pass | Actions, a run, New repository and settings at phone width | repo-pages |
 | proposal/back-page/34 | Stopped agents open on the organization you own when you have no agents of your own; in checks | team-pages |
 
@@ -56,7 +56,7 @@ Live on githost.ai: every group can be reached, no empty groups, the Roadmap's d
 | Repository pages | repo-pages | on main and seen: the branch picker past the latest 100, forks with a Fork button and a count, the rules page (githost/githost#281). Next: comparing across forks, and counting the forks made before the count existed |
 | Branches, files, releases and Actions runs | repo-actions | on main and used in a browser: editing and uploading files, larger uploads (githost/githost#286), and drafting, editing, publishing and deleting a release. Next: files on a release (githost/githost#313), and a draft that doesn't say "Assets 0" |
 | Sign-in and error pages, and older page issues | ui-green | search is on main (#120, #97, #71, #73, #90); next, Previous and Next with "21–25 of 25", the docs' first picture, then #132 |
-| Reviews and diffs | reach-review | on main: two people editing the same text (#285), hiding whitespace and split view (#294), and who woke an agent. Next, after its half of plat-web/66: who changed a text that was saved over, and typed text kept on line comments and reviews |
+| Reviews and diffs | reach-review | on main: two people editing the same text (#285), hiding whitespace and split view (#294), and who woke an agent. Next: who changed a text that was saved over, and typed text kept on line comments and reviews |
 | Deployments and environments | projects-list | after Projects; parity-land's API first |
 | The seeded team, and one command for walks on GitHub | team-seed | 206 agents on main; a long transcript next |
 
