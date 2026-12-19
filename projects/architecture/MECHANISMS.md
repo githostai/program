@@ -994,14 +994,22 @@ matches product's "right when it matters", and a push no longer writes a row per
 every one would cost a busy `main` about 50 R and 4 W, and an engine call, for each open pull request on every push. Waiting
 until somebody looks would leave a pull request that a push merged standing open, and a new conflict unsaid. So one walk,
 which a burst of pushes shares, asks the engine once a page of 100 pull requests which files changed between the tip the last
-walk covered and the new one, and which of the page's heads the new tip holds:
-- One that shares a changed file (its overlap row has its files), or whose head the base now holds, is checked again.
-- The rest keep their answer, with nothing written for them. The base keeps one mark, the tip its walk has covered, and a
-  stored check counts when it was made at the base's tip, or when the walk has reached that tip and left it alone.
-- Every one is checked when the base was force-pushed, the push changed CODEOWNERS, or it changed more files than the engine
-  lists; and so is any with no standing check, no overlap row, a row cut at its cap, or no files.
+walk covered and the new one, and each head's merge base with the new tip. A pull request keeps its answer, with nothing
+written for it, only when all of these hold (hooks-overlap found the cases):
+- Its stored check is for its head now and stood until this walk, and its overlap row is for the same head and base, whole and
+  not empty.
+- Its merge base is still the one the check stored. It moves when the base takes in some of the branch's commits, or all of
+  them, which is how a pull request merged by a push is found.
+- No changed file is one of its files, or a folder above one, or inside one: a file `a` and a file `a/b` conflict.
+- Its stored answer isn't "conflict" for a rebase and clean for a merge, since its files wouldn't show when that clears.
+
+Every other one is checked again. So is every pull request when the base was force-pushed, when a changed file is CODEOWNERS or
+a `.gitattributes`, or when the list of changed files was cut. The base keeps one mark, the tip its walk has covered, and a
+stored check counts when it was made at the base's tip, or when the walk has reached that tip and left it alone.
 
 A merge is always made by the engine against the real tip, so an answer that's wrong costs a refused merge and never a bad one.
+One is known to be possible: a branch that edits a file and then undoes it goes on saying it rebases cleanly after the base
+changes that file, because its row holds what it changes in all and not commit by commit.
 *(Next: decisions-out, asked. `main` checks every open pull request into the base.)* It assumes most pushes touch the files of
 few open pull requests, which isn't measured; a file everybody edits brings the whole cost back for that push.
 
