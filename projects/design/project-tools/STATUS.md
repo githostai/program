@@ -120,6 +120,15 @@ issues only, never a pull request.
   rarely. Rule 3 weighs against that. If 2,200 is too many for one page view, the lever is
   FIELD_USE_COUNTED: at 200, it's about 600 rows, and past that the page says "200 or more".
 
+## After the six priorities, in order (design-chief, 2026-12-19)
+
+1. **Hidden columns beside a board** (HiddenColumns.astro): drop the count when it's 0 ("No Status 0"). Keep the
+   column's name and Show.
+2. **What agents spent on a Project's issues,** on the Project, with group sums, saying "of what you can see" when
+   something is left out. Agree the read with projects-api first: it has to cost the same however many issues and
+   repositories the Project holds.
+3. **The burn-up's custom range** (githost/program#480), after that: no new Insights work before it.
+
 ## Open
 
 - GET /access and PUT /base-role should leave out retired or revoked agents (projects-api's
