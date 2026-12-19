@@ -1151,6 +1151,8 @@ So a push is held to **28 W, or 43 with an open pull request, plus 9 where the p
   is near it. Which way a push is charged is decided as it starts: with room reserved, its settle counts the bytes, and the
   Repo's total leaves them out; with none, the total counts them. Other writes (a merge, an upload, an
   import) settle their own bytes, and so does a wiki's push, since a wiki sends no facts.
+  *Accepted:* below 80% of the limit no room is held, so pushes that arrive together don't see each other's bytes until the
+  facts land, and a burst can carry an account past the line where one push would have been refused. The next push sees them.
   *(Being built: projects-api.)*
   *A move to another payer* isn't built: the only transfer is a retired agent's repositories going to its owner, in one Tenant.
   When it's built (projects/platform/notebooks/repo-transfer.md), the old owner's Tenant hands over its bytes and the total it last heard, together, and the new one starts from
