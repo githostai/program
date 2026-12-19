@@ -103,8 +103,8 @@ No row is done until it has been used on a running githost and the row says so.
   githost.ai: a person's own session gets only what their own agents wrote or did, beside their next prompt; the rest is
   counted and left unread on githost. Seen in a real Claude Code against a local githost (the question passed on in 5 of
   5), not yet in a person's own session on githost.ai (projects/hooks/notebooks/person-session.md).
-  On main, for the next deploy: the nudge asks once per spell of work, by the rule in MECHANISMS.md "The goal", and a
-  one-time watch counts as waiting. githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
+  Live on githost.ai (ca9194318a): the nudge asks once per spell of work, by the rule in MECHANISMS.md "The goal", and a
+  one-time watch counts as waiting. No real nudge there yet: the sessions still load a plugin copy without the check. githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
 
 ## Reviewed for others
 - **The plugin's transcript upload** (runner's own-transcripts, githostai/githost#231; design in
