@@ -661,3 +661,65 @@ scans on the live code. Then the roots log's code starts on the same data. Round
 
 Assumption I haven't checked: no repository on githost.ai has anything to put back. The first
 replacement waits a day after the update, so there's nothing for a week's keep to hold yet.
+
+## The clean-up gets smaller, and the 404 on commits that are here (2026-12-19, afternoon)
+
+**The guard comes out.** selfhost-lead read the roots list and was satisfied it loses nothing: the
+list only saves work, and the comparison with every real root before a swap is what protects the
+data. They asked whether the guard (holds, the first-day wait, putting back, /revive) earned its
+size for one update. platform-head and architect agreed it doesn't. Decided:
+
+- Every replaced pack is kept a plain week, removals exempt. No holds, no first-day wait, no
+  put-back, no /revive.
+- Getting one back by hand can't relist the old key: an engine never fetches a key it was told to
+  forget. It has to be a copy of the object under a new key, listed as that. The steps get written
+  down and tried on a local repository before this lands.
+- The whole-list comparison stays at every swap until every repository's first week is past. Reads
+  stay about an eighth of what they were. Bounding it comes after.
+- It lands after the decisions removal (no decisions trigger, no DecisionsSql.ROOTS) and after
+  floor-schema's folding of the migrations.
+- Around the deploy: a backup that verified itself, started after the last deploy; a repository
+  check on githost/githost after the first replacement, and again just before the first week is out.
+
+**The walk on GitHub passed** (upgraded from what was live): the first replacement waited its day,
+four rewrites swapped and were kept, the mirror clone was whole, a restart was accepted, and there
+was one cover in the minute after a clone. It also showed put-back taking 60 s: the first /revive's
+own grant still named the pack in `forget`, so the engine skipped it until the retry. That goes with
+put-back.
+
+**Correction to the rows.** I had quoted 70,267 rows read an hour with the roots list. That left out
+the comparison before each swap. With it, on the githost/githost shape (about 5,300 roots, 148
+pushes in the hour), it's 306,846 read and 4,423 written an hour, against 2,364,552 and 3,749 on
+main. A rewrite that swaps reads 12,416 (53,441 on main). Of that the comparison is most, about 3
+rows a root, so the cost still grows with the number of roots until it's bounded.
+
+**What it adds to a push.** The refs triggers write two rows for a branch moving forward, and two
+more where it's an open pull's head. It needn't: ref_log already has a row with both tips for every
+move. refs-sql.ts has one function that writes refs, it writes ref_log beside it, and nothing
+deletes from ref_log (backup-proof and I each checked). So the sync reads ref_log from where it last
+stopped, and refs needs no trigger for a branch. Not covered by ref_log, so still needing a source:
+a pull's head moved by a fork's push, a tag's peeled commit, and a restore, which seeds the list
+again anyway.
+
+**githost/program#485: a commit that's here answered "Page not found".** Two faults, kept apart:
+
+1. *A swap just before a read.* A rewrite's swap put the old pack in every grant's `forget` at once,
+   and the engine then skips it. A read whose pack list was made just before was answered as if that
+   pack's commits were never pushed. Found by reading; no miss seen on githost.ai had a swap near
+   it. Fix: a grant names a replaced pack only two minutes after the swap (selectForgetNow).
+2. *What was actually seen*, 11:24 to 11:58 Pacific, full and short ids, 0.3 to 1.5 s. No swap, scan
+   or fill near any of them. What was ruled out, or not shown:
+   - The "forget" lines near the misses: there's one every 2.7 s, so chance explains it (floor-queue).
+   - gix, when it can't open a pack's index, only traces the error and answers as if the pack held
+     nothing. That's a real hole, and the engine now fails such a read. Nothing shows it happened.
+   - Best lead (floor-queue): the API answered 401 twice to a signed-out read of a public commit.
+     In that path only the Repo's refusal of the signed claim gives 401, and the web shows a
+     signed-out 401 as "Page not found". Which check refused isn't known yet: the Repo logs each one
+     ("claims: repo refused ..."), and live-ops is looking.
+   The commit page now logs which step answered 404 or 401, and the engine logs what it refused an
+   id by.
+
+**The clone test that failed now and then** (tests/system/git.test.ts): it asserted that a clone
+right after a push doesn't wait for a cover. It can: a duplicate object from a shallow push keeps the
+packs from being streamed as they are until a repack. The assertion is gone. Twelve of twelve runs
+with server logs passed; the cause is partly inferred from them.
