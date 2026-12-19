@@ -661,3 +661,53 @@ From the code as I know it. What I haven't measured says so.
 - A hook is known by its name in every count, so renaming one starts its hour again. Harmless so far; decide it on purpose.
 - `push_hook_wakes` drops a hook's old rows only when it next asks, so one that's removed leaves at most ten behind.
 - Rows per use aren't measured for any of this. The wakes table writes one a wake, by its key.
+
+## The rebuild onto the backend patterns (hooks-mods, from 2026-12-19)
+
+Three landings, then the issue-file code's removal once the issue files are converted and platform-head says so.
+**As of this entry nothing here is on main, no test of it has run, and no row count is measured:** GitHub's line is
+long and local runs are on hold. Types and lint are clean on both branches.
+
+| Landing | githost branch | What |
+|---|---|---|
+| 1 | `feat/mods-quiet-events` | An event no hook would run on queues nothing. Ceilings still to declare, from its measurements |
+| 2 | `feat/mods-bounded-tables` (on #156 and landing 1) | pushhooks/10: every table bounded; a message removes its own row |
+| 3 | none yet | The files split by concern. First to drop if time is short |
+| after | none yet | Issue files out: `pushhooks/comment-file`, its ten-commit cap, the `selectFilePath` branches, start's front matter |
+
+`probe/mods-rows-before` is main's code with the new row actions, for the "before" numbers. It never lands.
+
+### Decided, and why
+
+- **The `pushhooks` aspect, table names, message types and routes stay.** MECHANISMS.md step 10 has an aspect `mods`.
+  An aspect that copies from another's tables fails for a new repository once the other is folded away, and a renamed
+  message needs a retired list so that a waiting schedule tick isn't lost. Nobody sees the names. (hooks-lead agrees.)
+- **The registration isn't held in memory,** which departs from MECHANISMS §7. A push that lands a register.ts matches
+  its own events before its transaction commits, so a held copy could outlive a rollback, and later pushes would be
+  judged by rules nobody landed. Cost: one row read for each event a hook could hear.
+- **Paths rule an event out only where the list is whole.** I first told hooks-lead that a push knows its changed paths.
+  That's only so for the default branch (at most 200 paths, and not cut short) and for API commits on an existing tip.
+  overlap.rs leaves out of any other branch's list what a merge from main brought in, so going by it there would lose
+  events. Those queue as before.
+- **Matching paths against globs has a budget of steps** (`mayCover`). Past it, the event queues as before.
+- **A message deletes its own queue row in the transaction that records its result** (`QueueSql.finish`), in place of
+  `push_hook_pushed`, which wrote a row a hook a run to remember that. A retry queues the next attempt and removes
+  itself in one transaction. Not covered: `comment-file`, which commits first, and a message the old code applied but
+  hadn't removed when the deploy lands, which could run twice.
+- **A limit keeps rows only for a cause many events share** (one commit's builds, one push's issue files). One event's
+  hooks are counted as they're queued. Not in memory: an evicted object would forget an hour's or a day's limit.
+- **The runs table stays as it is, AUTOINCREMENT too,** which departs from the rule against it. I'd written a copy without
+  it. On 10,000 runs of about 0.8 KB the copy took 225 to 336 ms, in whatever woke the object, to save one counter row
+  a recorded run. Leaving it, the migration takes 2 to 11 ms. (node:sqlite on the program's busy machine, three runs each;
+  not Cloudflare.) And run ids must not come round again, next.
+- **Run ids reused after a restore, a bug on main found by reading.** Restoring over a live repository drops the runs
+  table with its counter and puts back the backup's. Auth keeps each start's answer 30 days by `r<repo>.<run>`, so a new
+  start with an old id would get the old answer and start nobody. `repo_events` was already protected; runs weren't.
+  Fixed on landing 2's branch. Not reproduced on a running githost.
+
+### To do before this is done
+
+Declare `rows` for two routes and six messages and take them off rows-undeclared.json; measure an event with no mods, one
+no hook hears and one that runs a hook, before and after; a fresh backup by live-ops before landing 2's deploy; every
+kind of use on a running githost, with a schedule that starts an agent, which nobody has seen.
+hooks-rules' scripts/try/try-mods.ts and use-mods.ts (from try/mods-4) are the start of that.
