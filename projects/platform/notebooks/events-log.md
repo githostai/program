@@ -359,3 +359,8 @@ Settled with architect, design-chief, home-feed and platform-head:
   is approved or the PR closes. Read from the Inbox reason `approval_requested` (on main). This is the "runs waiting for
   approval" the read-4 note above left out. home-feed won't add an Inbox read to Home; Home moves to /ready when the
   six are done.
+- **Archived repositories (`GET /ready`, asked by inbox-page):** leave out what waits in an archived repository, except
+  invitations and key requests, which can still be answered. The web's rule, on main at 4a7db3e640, is `asksWhenArchived`
+  in apps/web/src/lib/ready-list.ts. /ready should decide it once, in the read, so each page needn't.
+- **`fix/blockers-name-who` dropped:** main already names who reported a check and who owns the code (c90632e021). It
+  keeps the reporter's login with the report and the owners as CODEOWNERS writes them, so no directory read is needed.
