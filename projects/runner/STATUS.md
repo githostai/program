@@ -61,6 +61,11 @@ It lands before anything new. Every row, with its name and state, is in research
 - **settings-pages:** the page where a person chooses what happens to transcripts from their computer (githost/githost#241),
   after #242 and transcript-guard are live.
 
+**Nobody has joined a computer of their own to githost.ai** (counted there 2026-12-19: 221 runner records, all githost's own
+machines). So everything here about a person's computer has been used on served githosts only. Joining one takes building
+githostd from source today; the release people can install is in the next section. It also means no older githostd is in
+use, so code that reads one goes once today's is live there (githostd-edge; cold-start takes out the retired `RunnerDomain`).
+
 On main, with one thing still to run: a new container on the same kernel counts as a new start, which matters under Docker.
 githostd's tests passed with it; the container test waits for the images (cold-start).
 
@@ -127,8 +132,7 @@ Nobody starts an agent on githost.ai only to look: what's still open there waits
 The goal check is hooks-goal's, in the plugin; what decided it is notebooks/goal-hook.md. model-choice and goal-hook are
 done; model-choice can be resumed when a real turn on githost.ai has something to read.
 
-How runner lands: team-pages lands for everybody, and nobody else pushes to githost's main. A worker pushes its branch and
-sends team-pages the branch, what it ran and what that showed. A change to stored data, to who can see or do something, or
+How runner lands: each worker lands its own, once the tests of what it changed have run here or on GitHub. A change to stored data, to who can see or do something, or
 to money also needs a reader's yes first, usually runner-lead's. Plugin changes go to hooks-lead. Landing waits for what the
 change could break, not for a full run: cold-start runs the full suites on main, and a bug
 there is fixed there. When something people or agents would
