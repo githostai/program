@@ -5,38 +5,35 @@ research/parity/accounts.md. Earlier notebook: projects/design/notebooks/setting
 
 ## Where it stands
 
-On githost main:
-- a819db3ea5, the settings batch: an old tab can't undo a newer change to an agent's access; an organization's
-  own agent refused on Access with words; removing a computer names who has sessions there (githost/githost#245,
-  closed by design-chief); the audit log in sentences; a checkbox a form didn't send changes nothing; Rename on
-  a repository's General, old name redirecting; joining an organization said on its page, and waiting
-  invitations on /orgs.
-- 000d0e8ed2: the model and effort on New agent, Start and Renew (githost/githost#234), the line following what's
-  picked; the wording of githost/program#125 and #126; "Make member…" on your own row asks first; a repository
-  deleted for good leaves its list at once, and only a real delete may say so.
-- 5964791e25: a start may leave out model and effort (stopped.astro, merged meanwhile, broke types-pages).
+On githost main since the settings batch (a819db3ea5) and the model-choice fixes (000d0e8ed2, 5964791e25):
+- 0edeb7bf32 (#302) and 8d9a5492da: Members groups each repository's people and agents by role, names which
+  source won, and labels agents; 6bb7f880b0 says a team's role "doesn't reach an organization's agents"
+  (access-set's access-2 will drop "an organization's").
+- 4182eafd3d (#278): Settings › Organizations with no owner, for site administrators, naming an owner. Closed.
+- e98d910922 (#295): an administrator revokes a person from the person's page: what it ends, which
+  organizations it leaves with no owner, and then a link to name one. Not yet looked at in a browser.
+- d9bd9ce50c: the runner pages list computers removed in the last 30 days, "Removed itself" or by whom.
+  The demo has no removed computer, so that row hasn't been seen in a browser; ui tests check it.
+- d483715fc8: in an agent's browser, Tokens offers no Generate new token and says to make one with the
+  token itself, from the API. Seen live by agent-life.
 
-All of it walked signed in on the 206-agent team at 390 and 1440, light and dark, and looked at. Not seen in a
-browser: stepping down from owner (the seeded team has one owner).
+In flight:
+- **feat/308-members-by-role** (#308): Members ordered by role, highest first, people before agents, each
+  group with its own Show more; one Tenant call (GET /reach/people/by-role) whatever the count. access-set
+  has approved it. Landing with land.ts after a merge of main.
+- **fix/org-made-not-restored**: the audit log said an organization an administrator made with no owner was
+  "restored from a backup", because both went through the restore route. The route now takes why, and
+  backup.ts says restore: true. Its apps/api test (legacy-accounts) fails on GitHub; being read. Tell
+  unlanded-gateway when it's merged (parity-audit's branches.md row 29).
 
-Ready on branches, each waiting on someone else's work landing first:
-1. **feat/278-no-owner-pages**: Settings › Organizations with no owner for site administrators, naming an owner,
-   "Can't sign in" on People; asks four untold organizations per look. access-set agreed to web's claim on
-   PUT /reach/owners/:id and POST /reach/owners/tell. Waits for floor-schema's fix/orgs-without-owner.
-2. **feat/removed-computers**: Where agents run lists computers removed in the last 30 days, "Removed itself" or
-   by whom (platform-head's call: no audit-log entry). Waits for runner-download's feat/runner-removes-itself.
-3. **feat/machine-transcripts**: page 7 of projects/design/start, whether a computer's transcripts come to githost.
-   Not linked anywhere. Waits for githost/githost#242 (deleting a transcript for good) and own-transcripts'
-   `agentId` on a machine, for the organization's-agent line product-head worded.
-
-Next: githost/githost#295, an administrator revokes a person from their page (floor-schema's order: revoke, then
-name owners from the revoke's own answer; it can't be undone for a person). Then the grant form at an agent's
-settings, read by access-set before it merges.
-
-**The web suite's "settings: your agents" failure** (run 50454218602, "ada-helper's activity: not caught up after
-15 s") passed on its own at the failing commit, at 348f41ea5b and at 7369bf8a35. Most likely a slow machine
-under the whole suite. If it fails again, give the feed longer than an index in `until` (tests/web/run.ts).
-The program's messaging was down when this was found, so it's recorded here first.
+Next:
+1. Look at #295's confirmation and a removed-computer row in a browser, 390 and 1440, light and dark, then
+   close #295 and tell whats-new and parity-audit.
+2. The administrators' pages: at 390 the settings menu labels an Instance page "Your settings:", and the
+   organization page calls Runners what your own settings call "Where agents run".
+3. The grant form at an agent's settings, read by access-set before it merges.
+4. feat/machine-transcripts (page 7 of projects/design/start): waits for #242 and own-transcripts' agentId.
+5. The audit log names Projects by number; billing seen on a githost with plans.
 
 ## What the signed-in walk found
 
