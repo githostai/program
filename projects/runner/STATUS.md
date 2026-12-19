@@ -96,9 +96,11 @@ Each worker writes its rows' outcomes in its notebook here.
   - Now (githostd-edge), an agent goes on when its computer restarted mid-turn (githostd-edge). Today it looks peacefully asleep and
     nothing wakes it. It extends what containers have (boot/cut-ops.ts): one wake that says it was cut off, and none after
     the third cut in a row. A resting agent isn't woken. projects/runner/tools/service-trial shows the fault.
-  - runner/own-online (own-runner): an owner's Account is told when a computer connects or is gone. Reviewed, not walked.
-    While a computer is idle its queue looks at the socket every 15 minutes, or a laptop closed while idle would read as
-    online for good.
+  - **A computer shows online while its githostd is connected** (own-runner): on githost main at c268cf9319. Walk still to be
+    read on main. Its route's and message's row ceilings (1e5c5ab6c1) come from reading the code, not from a measured run.
+  - **Where each agent runs is its person's choice** (own-runner): on githost main at 55c74402ad. A computer, githost, or the
+    computer and githost when that's off or full, settled at each start. Not deployed yet, nobody has looked at it on
+    githost.ai, and the walk is queued. Why it's this shape: notebooks/own-runner.md, 2026-12-19.
   - fix/container-start-id (model-choice): the container test is red on main; notebooks/container-test.md has why.
 - **Earlier runner work that never reached main, wanted** (found by the parity audit; each is refitted to main first):
   - A file put into or taken out of an agent's machine is checked on the way, and one that arrives damaged is sent again,
