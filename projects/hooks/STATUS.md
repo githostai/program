@@ -88,8 +88,9 @@ No row is done until it has been used on a running githost and the row says so.
   - Live: an event no mod hears writes no rows, and every mods table has a bound. Runs and schedules carried across, and
     most kinds of mod have been used on githost.ai since; the notebook lists those that haven't.
   - Live: every mods route and message declares its rows, with ceilings from what each was measured to cost.
-  - On main, for the deploy after next: mods hold nothing about issue files (64f1f534d0e, with pushhooks/0011 and 0012).
-    Once it's live, hooks-lead reads githost/program's runs and schedules again.
+  - Live since 64f1f534d0e: mods hold nothing about issue files. githost/program's registration, schedule and newest 100
+    runs read the same before and after; a label's comment and a refusal ran there on the new version.
+    Summary on githost/githost#168. The queue's leftovers go in the next deploy (pushhooks/0012, record-retired/1).
   - All 24 families of event in the guide have reached a hook on a test githost, with no run failing.
   - Still to see on githost.ai: a mod starting an agent, and the kinds the notebook lists as not tried there.
 - **hooks-overlap:** overlaps are done. Then fewer rows written when a push is delivered, all measured on GitHub

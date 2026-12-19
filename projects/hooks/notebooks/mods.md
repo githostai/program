@@ -845,6 +845,13 @@ In a private scratch repository, with projects/hooks/tools/mods-live-register.ts
 - **Not tried there:** `$.start`, whether by a schedule or an event; sub-issues and dependencies; workflow runs and checks;
   forks; `e.work` with somebody else's branch.
 
+### After issues stopped being files (2026-12-19, 64f1f534d0e; hooks-lead)
+
+githost/program's `push-hooks` read just before the deploy and again after it: the same registration (c8cc63f6e0), the same
+schedule (`staleStatus`, next 07:00Z), the same 100 newest runs (3909 to 4008), none failed. In a private scratch repository on
+the new version: an issue opened as an ordinary issue, its label set `labeled` off and its comment came the same second, and
+`noForbidden` refused a commit through the API.
+
 ### To do before this is done
 
 On githost.ai once the removal is live: the migrations ran, and githost/program's hooks and runs read as before. Only Cloudflare can show how long the migration holds the object with 10,000 runs: not checked.
