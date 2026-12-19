@@ -30,18 +30,20 @@
 - **proposal/plat-web/66, my half, is settled** (2026-12-19): main's reach line is newer than the branch's in every
   part, and its other reads are on main too. One leftover taken: a long folder's "tree API" link went to an address
   that's gone (on `feat/285-who-changed`). The transcript half is agent-page's.
-- **Written, not on main yet (2026-12-19, afternoon); team-pages lands them:**
-  - `fix/review-words` (3bd5a4dabe3): an author who can only ask gets a plain Reviewer field; the suggestion hint shows
+- **2026-12-19, afternoon:** the first two are on main; the third waits.
+  - On main in ca9194318a, review words: an author who can only ask gets a plain Reviewer field; the suggestion hint shows
     only beside a suggestion; notices name the file, not its folders.
-  - `fix/pull-read-failed-404` (cd590431396): a pull request's Files and Commits tabs say they didn't load when a read
+  - On main at 8237d3be2a, a failed read isn't "Not found": a pull request's Files and Commits tabs say they didn't load when a read
     fails after the pull itself was read (lib/already-found.ts). `load()` in web's lib/page.ts turns any 404 inside it
     into "Not found", on every page; only these two tabs are changed, and the rest weren't checked. What failed
     underneath isn't confirmed; pack-upkeep's fix/485-replaced-pack-readable is the likely cause's fix.
   - `feat/285-forms-stay` (ea93d17077e): titles and descriptions, new or edited, stay when half typed. Ticked labels,
     people and milestone don't (design-chief agrees). **It holds work-pages' fix/new-issue-no-files, so it must wait for
     that**, which waits for the last issue files to be imported. design-chief says when.
-  - One walk covers all three: `tests/forms-walk.ts` on the local branch walk/forms, run on GitHub. Its pictures go to
-    `shots/reach-review`.
+  - One walk covered all three (run 50539757222 at 7db3241ab8, every check passed); its 32 pictures are on
+    `shots/reach-review`. The line comment's notice was checked by its address only, and is in no picture.
+  - **Open gap:** an open pull request whose base branch was deleted can't show its files or commits (the page says it
+    didn't load, and trying again won't help). Comparing with `base.oid` instead would show them. design-chief knows.
 - **Read for delivery:** refactor/no-issue-files. Its `insertPull` had 12 placeholders for 11 columns, so no pull
   request could have been opened; types can't see that. Fixed there.
 - **On main, 2026-12-19:**
