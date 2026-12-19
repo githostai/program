@@ -44,7 +44,7 @@ parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team ap
 ## What comes first
 Six things are to be true on githost.ai before anything else starts. One is done when somebody has used it there.
 
-**1. No decisions** (decisions-out). The removal is merged with main and in its last tests.
+**1. No decisions** (decisions-out). The removal is on main and goes out in the next deploy. product-head walks it then.
 
 **2. Issues aren't kept as files.** An issue is a conversation, and MECHANISMS.md §4 says why. 388 of githost/program's
 files are already ordinary issues under the same numbers, and 40 aren't yet.
@@ -57,20 +57,26 @@ files are already ordinary issues under the same numbers, and 40 aren't yet.
 
 **3. Everything on main is on the backend patterns.** What isn't yet:
 - Spend, written several times for each model call: agents-routes (MECHANISMS.md §3). "Spent on this" lands first, then
-  one running total for each agent in place of a ledger row for each call.
-- What a push writes: backup-proof, from row-meter's figures. The ceiling is 24 rows for the whole push.
+  one running total for each agent in place of a ledger row for each call. Both are written. The third part, money moving
+  as one transfer, can be built beside them.
+- What a push writes: 119 rows for a plain push and 227 to a branch with an open pull request
+  (notebooks/rows-push.md). MECHANISMS.md §5 gives a reason for 25 and 40, row by row. backup-proof has the Repo's share,
+  hooks-overlap the delivery to Tenants and Inboxes, projects-api the storage accounting, and decisions-out the message
+  that works out whether a pull request can merge.
 - The record pass, which rewrites every project and reads every branch each time: row-meter.
 - The old `/api/*` routes that `/api/v3` also serves: outside-watch and api-green, with decisions-out. What still calls
   them moves to v3 first: repo-pages, wiki-pages, settings-pages and machine-page.
-- SQL outside the `-sql.ts` files: floor-schema and unlanded-platform (the Tenant's directory, replication,
-  pushhooks-schedule, repo-actor, repo-ops, codespaces-ops), projects-api (Projects), codespaces (the record).
-- One set of access rules (access-set, githost/githost#198): architect is reading it. It lands when the comparison on
-  githost.ai shows nobody's access changes.
+- SQL outside the `-sql.ts` files: unlanded-platform (the Tenant's directory, replication, repo-actor, repo-ops,
+  codespaces-ops), projects-api (Projects), codespaces (the record), hooks-mods (mods).
+- Mods, rebuilt by hooks-mods: hooks-lead has the order.
+- One set of access rules (access-set, githost/githost#198). It lands when architect has no open finding on it and the
+  comparison on githost.ai shows nobody's access changes, even if that's after the rest.
 
 **4. Every feature left from December 14 and 15 is on main, or its row says why not.** The rows, each with a name and its
 state, are in research/parity/unlanded/ (audit/parity).
 - wiki-platform: assigning an issue to an agent that isn't running starts it.
-- delivery: an idle agent's listening writes nothing, and an acknowledgment covers only what was said.
+- delivery: an idle agent's listening writes nothing, and an acknowledgment covers only what was said. On main, not yet
+  live.
 - api-green: each delivered line says when it happened, and the rule on who may create matching branches.
 - agent-life: an ending names where the agent ran, a spent budget has its own error type, then the monthly limit
   (githost/githost#163), with unlanded-machines.
