@@ -370,6 +370,15 @@ call with a budget of its own, 3 across two objects with a shared one.
 - Still up to five minutes behind: an agent's own line when another spent earlier in that quarter hour, and an agent
   already spending just before midnight. The page leaves out a zero.
 
+### 2026-12-19: part 2 is live, and no new call has been counted there yet
+- **Seen live:** the old totals are unharmed and no budget message is stuck. No agent's own total is above what its
+  budgets were charged. **Not seen live:** a call counted the new way, since no agent has spent since the deploy.
+- **The check when one has:** each agent's own running total (SpendTold.own) and what the ledgers charge it must grow by
+  the same amount, with one entry for each agent, session, goal, rule, model and day. agent-programs kept today's
+  differences to compare with.
+- **Why not make one spend:** nobody starts an agent there for a check. Reporting usage goes through the same totals,
+  but needs a session, and beginning one puts a question about the computer in its person's settings.
+
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
   from it, and whoever funded them when their own budgets ran out (session-ops.ts `aboutOf`). One incident can hold both,
