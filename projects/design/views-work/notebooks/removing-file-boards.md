@@ -44,3 +44,20 @@ open or closed, labels, parent, assignees and comments. Nothing there keeps the 
 dates, the order (`rank`), an estimate, or the folder. In this repository's 428 files on 2026-12-19: about 23 in progress, 16
 with a rank, 11 with a start, none with a due date or an estimate, in 15 folders. design-chief's choice is one Project with
 a single-select field for the folder, Status from the column, and the dates and order in its own fields.
+
+## Where the issues go: the Project that's already there (December 19)
+
+The program's roadmap (orgs/githost/projects/3) already holds 423 of githost/program's issues, with Status right and an
+Area for each folder, so nothing new is made. `tools/fill-project.ts` adds what's missing and changes nothing that's set.
+Its first run, reading only, found:
+
+- **Nine issues to add:** 23, 66, 99, 101 and 102, closed as not planned, and 478, 479, 480 and 485, open.
+- **The other 34 closed ones it lacks are earlier copies.** 405 to 437 each end in a comment naming the issue that took
+  their place, and 460 was made again as 461. Adding them would show the same work twice. 482 to 484 were tests.
+- **No Start date to fill in:** the 11 files that have one are all among those copies.
+- **Eight issues whose file says started and whose Status says Todo** go to lead as a list. More may come
+  once the list of path to number is there: 39 files share no title with one issue.
+- No file has a due date or an estimate. The 16 ranks aren't carried over: the roadmap's own order stays.
+
+Assumed: an open issue with no file gets no Area, because only lead can say which. The writes were checked against a
+stand-in that printed them, not against a githost.
