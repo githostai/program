@@ -336,9 +336,8 @@ Settled with architect, design-chief, home-feed and platform-head:
   `member` takes the total past that (wiki-platform found it). It now reads every page.
 - **The two in tenant-domain, from reading, not yet shown:** the Tenant's alarm may spend 4 calls, and the new queued
   message took one, so the last message waited for the next alarm. No `reach/told` was held in the log.
-- **A fault no test caught:** a message that throws holds its lane, the part of its type before the slash. `reach/told`
-  shared `reach/forget`'s, so a repository that didn't answer would have delayed ending a removed member's reads. A new
-  queued message that calls out needs a lane of its own unless it must be ordered with that aspect's others.
+- **A message that throws holds its lane,** the part of its type before the slash. So a new queued message that calls out
+  needs a lane of its own, unless it must be ordered with that aspect's others. The first version had none.
 - **Now:** `feat/member-webhook-lane`, on top of `revert/member-webhook`: type `told/role`, idle priority, alarm budget 5,
   and a test that a failing telling holds nothing else. Typechecked; its tests haven't run.
 - **Two traps with away.ts:** test paths are relative to the package (`test/x.test.ts`), or vitest finds no files; and
