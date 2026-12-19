@@ -14,8 +14,7 @@
 |---|---|---|
 | proposal/plat-web/66 | under a comment box, what a mentioned agent is doing; a long transcript in pages | reach-review, agent-page |
 | proposal/design-system/second-pass | Actions, a run, New repository and settings at phone width | repo-pages |
-| proposal/repo-pages/ci-cancel | on an issue, each agent's status as one line that opens | work-pages |
-| proposal/back-page/31, /33, /34 | an organization's agent reads that organization's agents; a failed read says so; Stopped opens on your organization | team-pages |
+| proposal/back-page/34 | Stopped agents open on the organization you own when you have no agents of your own; in checks | team-pages |
 
 Then, in order:
 
