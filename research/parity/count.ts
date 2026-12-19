@@ -16,7 +16,7 @@ const KINDS: [string, RegExp][] = [
   ["Works", /^works/],
   ["Partial", /^(partial|broken)/],
   ["Missing", /^(missing|never)/],
-  ["On main, not used yet", /^(on main|new)/],
+  ["On main, not used yet", /^(on main|new|not used yet)/],
   ["Not exercised", /^(not exercised|blocked)/],
   ["Gone", /^(removed|n\/a)/],
 ];

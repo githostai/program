@@ -26,11 +26,11 @@ been used again on a later main.
 |---|---|---|---|---|---|---|---|---|
 | Record and Projects | record-projects.md | 52 | 46 | 4 | 0 | 0 | 0 | 2 |
 | Repositories | repo.md | 84 | 76 | 4 | 2 | 0 | 0 | 2 |
-| Issues, pull requests, conversation | collab.md | 65 | 48 | 9 | 3 | 0 | 1 | 4 |
-| People, organizations, agents | accounts.md | 89 | 81 | 1 | 2 | 0 | 2 | 3 |
-| API and git | api-git.md | 91 | 74 | 6 | 1 | 0 | 1 | 9 |
+| Issues, pull requests, conversation | collab.md | 65 | 49 | 8 | 3 | 0 | 1 | 4 |
+| People, organizations, agents | accounts.md | 91 | 81 | 1 | 2 | 2 | 2 | 3 |
+| API and git | api-git.md | 91 | 73 | 7 | 1 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 439 | 374 | 27 | 8 | 0 | 4 | 26 |
+| **All** | | 441 | 374 | 27 | 8 | 2 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row. "Partial" includes rows that are on main but break when used.
 
@@ -42,7 +42,7 @@ was last read at the baseline, so check main before building from it. Older unla
 
 | What | Where it's written | Who has it |
 |---|---|---|
-| The `member` webhook is never delivered. `label`, `milestone` and `branch_protection_rule` are, since `a45d83b505` | api-git.md | events-log |
+| The `member` webhook: on main at `7d44c5793a0`, not used by the audit yet. `label`, `milestone` and `branch_protection_rule` are delivered since `a45d83b505` | api-git.md | events-log |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
 | Rebuilding a repository's search index. A lost or damaged index doesn't repair itself: search fails, or quietly finds nothing, until history is force-pushed. Decided: it repairs itself, notices damage, and an administrator can rebuild one | api-git.md, removals.md | pack-upkeep, after the roots log |
 | A ruleset's link leads to a page that doesn't exist. The rules page is on main (`0508943d7f`), not used by the audit yet | repo.md | repo-pages |
@@ -57,10 +57,10 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Projects:** a chart over time. Auto-archive works at `000235baa3`, archiving a closed item within a minute; auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
 | **Projects:** a pull request's Reviewers and Linked pull requests reach GraphQL and MCP as no value (P15); the page, the reviewers: filter and REST have them, a review that only comments included, at `50e0952ed65`. A public Project's Archived items and ⋯ menu work signed out at `50e0952ed65` (P24) | graphql-gh; projects-api |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
-| **Diffs:** split view works on a commit and a comparison at `680585e2e6`, but a pull request's files page in split view breaks off with no response, signed in or out, and someone who chose Split meets that on every pull request until they switch back (reach-review's fix is landing); marking changed characters within a line is githost/githost#309. Hiding whitespace works on a pull request, a commit and a comparison at `5a978717d5`. Neither path had them (githost/githost#294) | reach-review |
+| **Diffs:** split view works on a commit and a comparison at `680585e2e6`, and on a pull request's files on githost.ai at `8d25f8a91b`, where five public pull requests loaded whole, one with an added-only file. The remembered choice on a pull request, and a comment in split, are still to be used. Read signed out there, a files page now and then answered "Not found" and then loaded (3 of about 50 loads; pack-upkeep may have the cause); marking changed characters within a line is githost/githost#309. Hiding whitespace works on a pull request, a commit and a comparison at `5a978717d5`. Neither path had them (githost/githost#294) | reach-review |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
 | **Repositories:** attaching files to a release from the page (`gh release upload` does it); drafting, two people's edits, publishing, editing and deleting releases work at `61dc267b6a`, as do editing, creating, uploading and a new Markdown file's Preview. A fork's page, the Fork button and the fork count work (at `0508943d7f`, `3ab47388e1` and `680585e2e6`); a private repository's count leaves out its forks, and parents whose forks were deleted before the count was kept still need recounting. Moving to another owner, topics. Renaming from the page works at `348f41ea5b` | repo-actions, repo-pages, platform |
-| **`gh`:** `pr view` and `pr merge` given a branch (as gh does in a checkout) fail at `50e0952ed65`, gh selecting reviews and comments on a list of pull requests, which our GraphQL refuses; by number both work. `issue edit --add-assignee` fails against githost.ai, which gh treats as an older Enterprise host and asks for `assignableUsers`. `search code` still to come. `issue lock` and `pr lock`, with a reason, and their unlocks work at `680585e2e6`, GraphQL reading the reason. `pr view --json commits` works at `000235baa3`, co-authors included; `repo list`, `release list`, `label list`, `pr status`, `repo create` in an organization, and search by owner work at `348f41ea5b` | graphql-gh |
+| **`gh`:** `pr view` and `pr merge` given a branch, as gh does in a checkout, failed at `50e0952ed65`, and `issue edit --add-assignee` failed against githost.ai; both are fixed on main at `a21d316de34`, not used by the audit yet. `search code` still to come. `issue lock` and `pr lock`, with a reason, and their unlocks work at `680585e2e6`, GraphQL reading the reason. `pr view --json commits` works at `000235baa3`, co-authors included; `repo list`, `release list`, `label list`, `pr status`, `repo create` in an organization, and search by owner work at `348f41ea5b` | graphql-gh |
 | **Deployments and environments:** REST is on main and not used by the audit yet; no pages | parity-land; projects-list |
 | **Agents:** a message doesn't wake one whose session was canceled; a runner can't be named when starting one | agent-life |
 | **Teams:** maintainers work at `e3b53aef30`: they add, remove and re-role members and rename the team, while deleting it and granting repositories stay the owners'. Making an agent a maintainer is refused, but the message says it isn't a member (fixed on main at 38a0f0a800). The team's page gives maintainers these controls since 9dbbfbebec. | api-green |
