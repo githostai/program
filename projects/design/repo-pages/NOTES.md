@@ -83,9 +83,9 @@ lines), part of removing the `/api/*` routes v3 already serves.
 - What stays in lib/{api,agents,orgs,users,sessions,record,collab}.ts is shapes and wording the
   pages import.
 - The `githost_bookmark` cookie went with it, since only that client set it. So a page after a form post
-  may read the directory from a D1 copy that hasn't the write yet. That matters only if read
-  replication is on, which live-ops is checking. If it is, each write's bookmark has to reach the
-  browser from auth's and repo's answers.
+  would read the directory from a D1 copy that may not have the write yet, if read replication were
+  on. It's off for githost.ai's directory (live-ops read the setting on 2026-12-19). Before anyone
+  turns it on, each write's bookmark has to reach the browser from auth's and repo's answers.
 - The tree page's link to the old tree route was dead. The page now names the API's `git/trees`.
 - Checked here: types and three text-only tests. The whole check hasn't answered yet.
 
