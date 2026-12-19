@@ -62,20 +62,17 @@ On githost main:
 
 - **A description column on a phone** (program#132, closed). Below 40rem a Markdown table's last column keeps at least 17em, about 35 characters a line, and the table scrolls sideways in its frame. 11em was tried first and changed nothing: the column already had about that. On the MCP server page at 390, the `whoami` row went from 658px to 457px tall in Chrome and from 703px to 479px in WebKit. The cost is about 50px of sideways scroll, so each line is cut at the right until the reader scrolls. The rule goes by position, not by content: a short last column ("Yes") is widened too.
 - **The docs' pictures have their frame** (program#73, closed). None had ever had it. `lib/docs/loader.ts` wrote a lone shot as a bare `<img>` line, which Markdown keeps as an HTML block with no paragraph, and `lib/docs/html.ts` makes a figure only of a paragraph holding an image. The html.ts test passed all along because it was given the `<p>`. The loader now writes the paragraph. The frame is a card, and the picture's last 4rem fade, since a shot is only a page's first screen. Looked at in Chrome at 1440 and 390 in light and dark; not in Safari.
+- **A page that finds nothing answers 404, not 500.** Astro answers 500 for a route named /500 whatever the page sets, so a 404 thrown by a page went out as a 500 with "Page not found" on it. The middleware now rewrites it to /404 (`lib/caught-page.ts`), as it did a 403 to the refusal page. The web test reads it on a real page (`/repos` with a cursor that's gone). A component that throws once the page is streaming still can't be caught.
+- **Pagers have sides.** Previous is at the left and Next at the right, also when only one of them shows (`.pager` in `components.css`).
+- **On a phone, search's top bar says "Search",** not the words searched for. The bar's name comes from the first part of the page's title, and search's title starts with the query, so `Layout.astro` takes a `barTitle` where the two should differ.
 
-Not on main yet:
+The last three landed together in 90404c513a. They passed their types and their own web tests; nobody has looked at the pagers or the phone's bar on a page yet.
 
-- **A page that finds nothing answers 404, not 500.** Astro answers 500 for a route named /500 whatever the page sets, so a 404 thrown by a page went out as a 500 with "Page not found" on it. The middleware rewrites it to /404 (`lib/caught-page.ts`), as it did a 403 to the refusal page. The unit test passes; it hasn't been seen on a running githost. agent-life reported it and is waiting to hear.
-
-Next, from design-chief:
-
-- Previous on the left and Next on the right, on every pager (`.pager` in `components.css` puts both at the right).
-- On a phone, search's top bar says "Search", not the words searched for. `Layout.astro` takes the first part of the title as the page's name, and search's title starts with the query.
-
-Two things that cost time:
+Three things that cost time:
 
 - `oxfmt` on a `.css` file rewrites the whole file. githost's CSS is formatted by hand: run it on TypeScript only.
 - A landing's web failures can come from the main it merged. Twice they were already fixed on a newer main, so look there before debugging.
+- Type errors in `apps/web/src/lib/docs/pages.ts` mean that Astro's generated types (`apps/web/.astro`, not in git) are missing. `node scripts/astro-types.ts` at githost's root writes them; `pnpm typecheck` runs it first, and `tsc` on its own doesn't.
 
 ## Shots (the serve's demo seed, reduced motion)
 
