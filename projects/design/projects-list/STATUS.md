@@ -20,12 +20,26 @@ commented, and templates in New project. Next: the Deployments pages.
 | The archive for signed-out visitors, and the "⋯" menu for them (no Make a copy) | on main (1941fef929) | Web-checked |
 | Reviewers who only commented ("Commented", as GitHub's field has them) | on main (dbd70eb3d6) | Domain-tested |
 | Templates in New project, `is:template` (P27) | on main (a6667c5599) | Web-checked; landed through land.ts all green |
-| The Deployments pages | not started | The API is on main. Source: the web half of `feat/deployments-whole-commit-id` |
+| New project's "Start from" label has room above it | `fix/new-project-gap` | Written, not yet seen in a browser. A label is inline, so its top margin did nothing; the walk's pictures showed it |
+| The Deployments pages: environments with their newest deployment, and the activity log | `feat/deployments-pages` | Written, with a web check and a ceiling of 8 each. The web suite hasn't finished on them, and nobody has looked at them |
 
 **The walk** is `tests/ui/projects-lists-walk.ts` on the branch `walk/projects-tip`, which isn't for merging. It starts its own githost and
 Chrome on GitHub's machine and uses every piece above as an owner, a member who only reads, someone outside and a signed-out visitor, with
 long names, other scripts, and a Project of 260 items. It prints `ok` or `FAIL` for each thing it tries, and its pictures as
 `SHOT <name> <base64>` lines. Run it with the shared `away.ts`. A GraphQL request may make 10 subrequests, so it sends two mutations at a time.
+
+Two things the walk hasn't shown yet: a Project made from a template in a browser (the web suite checks it over HTTP), and the spacing fix
+above. Its templates step is written and ready to run.
+
+## Deployments: what's decided, and what's open
+
+- **Two pages, on the API as it is.** `/deployments` answers "what's running where", a row for each environment with its newest deployment.
+  `/deployments/activity_log` answers "what went out, and when", for one environment or all; it's the address GitHub's API gives an
+  environment's page. At most 4 subrequests of their own.
+- **Nothing is drawn for protection rules** (required reviewers, wait timers, branch limits). The API refuses them, since nothing enforces
+  them yet, and a page that offered them would promise a guard that isn't there.
+- **Open:** whether a repository's front page should say what's deployed, as GitHub's sidebar does. It costs that page a subrequest.
+  Not checked: what a pull request and a commit should say of their deployments.
 
 ## What's built
 
@@ -60,6 +74,9 @@ long names, other scripts, and a Project of 260 items. It prints `ok` or `FAIL` 
 - **An index on another aspect's table goes in that aspect's migrations.** A restore rebuilds a table with its owner's migrations
   only (restore-sql.ts `changers`), so the cross-reference source index lives in issues/0022, not in project-items. A migration that
   writes to the queue writes in its current shape (lib's actor/0003-coalesced.sql: `messageId`, keyed by type and payload).
+- **A change reaches a Project in the repository's next alarm or the one after.** An alarm's budget can go to the event fan-out first, and
+  the Project's message waits for the next alarm, due at once (measured: about 15 ms later). So a test runs alarms until no
+  `project-items/facts` message waits, at most four, and then looks. One that runs a single alarm passes or fails by what else was queued.
 - **A write answers what it changed.** The Domain's `DELETE /items/:id` answers the item as it was, so the web says what went
   without reading it first: one call, not two, and no gap between the read and the delete.
 - An org's private Projects show to its members (readOrg's viewerRole). The repository tab
