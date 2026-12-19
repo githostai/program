@@ -80,8 +80,10 @@ stay as files.
   pass, and the comparison on githost.ai shows no agent gaining anything, even if that's after the rest.
 
 **4. Every feature left from December 14 and 15 is on main, or its row says why not.** The rows, each with a name and its
-state, are in research/parity/unlanded/ (audit/parity).
-- Assigning an issue to an agent that isn't running starts it: on main, and its walk against a whole githost passes.
+state, are in research/parity/unlanded/ (audit/parity). 92 are on main, 8 are being worked on, 6 aren't started and have an
+owner, and 7 aren't wanted.
+- Assigning an issue to an agent that isn't running starts it: live, and its walk against
+  a whole githost passes. A real agent hasn't been started that way yet.
 - An idle agent's listening writes nothing, and an acknowledgment covers only what was said: live. One message has been
   sent and read through it there; the rows are measured by the rows suite, not on githost.ai.
 - Each delivered line says when it happened (events-log): on main, not live yet.
