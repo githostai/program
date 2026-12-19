@@ -199,3 +199,7 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **Live at 12:47 PM Pacific (8d25f8a91b).** Both entries above are in the live changelog, and `/docs/api/decisions` is a 404, unlinked from the API's index (opened signed out, by plain request). The roadmap lines in the guides weren't live yet.
 
 **`CHANGELOG.md` has no "before you upgrade" steps,** unless githost.ai itself needs them (lead); see [issue-files-docs.md](issue-files-docs.md).
+
+**On main, not live yet** (after 12:47 PM Pacific):
+- *Messages in an agent's session say when each thing happened, and what came in while nothing was listening is listed last* (api-green). The plugin's guide already says it, under "What arrives". It's for `CHANGELOG.md`, not the changelog page.
+- *Assigning an issue to an agent that isn't running starts it.* For the changelog page or a guide line only once it's live and somebody has used it.
