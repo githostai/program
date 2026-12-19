@@ -30,12 +30,12 @@ Design-chief's notes on workflows and New field (`fix/workflow-notes`) are on ma
 - **The burn-up (githost/program#480):** Insights opens on it. A walk on GitHub passed every check, for a full Project
   and one older than its history, at 390 and 1440, light and dark; pictures on `shots/project-tools`, `burn-up/`.
   Still to do: a custom range (GitHub has one; here it's 2 weeks, 1 month, 3 months or Max).
-- **Design-chief's notes on the burn-up** (main 32f6e935b5): not planned is gray, the legend has only states something
-  was in, "Closed" says "Closed pull requests", and the reading message is one card. Lines are drawn lowest last, so a
-  state with nothing in it doesn't hide the one below; that order hasn't been seen in a browser yet.
-- **Closing an issue on Done:** below. Its tests pass, its Workflows card has been seen, and a drop that closes was told
-  so on the page. Still to see: the message when the person may not close the issue. `walk/close-on-done` is in line
-  on GitHub for it, and for pictures of both.
+- **The burn-up is done** (main 32f6e935b5), with design-chief's notes in, and they've seen it.
+- **Closing an issue on Done** is on main, and its Workflows card and message are seen and approved. Two things left:
+  - *Undo reopens the issue* (`fix/undo-reopens`). On main, Undo leaves it closed, and once the repository has told the
+    Project of the close, Undo is refused or the card goes back to Done. projects-api has approved the fix. It lands
+    when its tests and `walk/close-on-done` pass.
+  - *The message when the person may not close the issue* hasn't been seen; the same walk covers it.
 - **Watch:** main's run on GitHub (gate-green sends failures). views-work's test "leaves assigning to who may in
   the repository" failed on main before this landed, and they've been told.
 - The backup suite that serves githost hasn't run to its end with item_states in it: on the branch it stopped on a CI
@@ -131,7 +131,8 @@ issues only, never a pull request.
    column's name and Show.
 2. **What agents spent on a Project's issues,** on the Project, with group sums, saying "of what you can see" when
    something is left out. Agree the read with projects-api first: it has to cost the same however many issues and
-   repositories the Project holds.
+   repositories the Project holds. The design is in SPEND.md, with projects-api's changes in. It has no group
+   sums, for the reasons there. Not built: it waits for architect's read and for the order to be settled.
 3. **The burn-up's custom range** (githost/program#480), after that: no new Insights work before it.
 
 ## Open
