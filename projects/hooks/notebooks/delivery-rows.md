@@ -6,15 +6,38 @@ row"; the measured ones are in project/platform's `projects/platform/notebooks/r
 
 ## Where it stands (2026-12-19)
 
-Three changes, each on a branch of its own in githost:
-
-- **`perf/tenant-deliver-rows`** (6818ad6265): measured, tested and approved; with team-pages to land. `export` passed as far
-  as it ran, every Tenant table sorted; its restore tests hadn't finished. After the deploy: check that the githost
-  organization's feed and an agent's activity still show entries from before it, and that a new push appears. Once live-ops
-  says it has held, `config/rollback-floor.ts` moves to it, since older code can't read the changed tables.
-- **`perf/slots-settle-rows`**: written, no types or tests yet. What a line writes when it settles.
+- **The Tenant's and Inbox's deliver** is on main (3c0b0b7498) and live on githost.ai since ca9194318a. Checked there: the
+  organization's feed pages back across the deploy, an agent's activity keeps its older pushes in order, and a new push
+  shows in both within seconds. The web's activity page, which needs a person's sign-in, wasn't looked at.
+- **`slots/settle`** is on main (1edf855a02), not in ca9194318a. Being measured before and after.
+- **`fix/one-retry-line`**: written, types pass. A home that's down gets one line of retries, not one for each item.
+- **`perf/overlap-page-kept`**: written, types pass. The page of open branches' overlap rows is read once a wake.
 - **`perf/repos-one-owner`**: written, no types or tests yet. Drops the four owner indexes on the Tenant's `repos`. Its tests
   may hold repositories of several owners in one Tenant, which the change says can't be.
+
+## The page of overlap rows, kept in memory
+
+architect's request, from row-meter's count: 196 of the 349 rows a commit through the API reads are this page. A copy in memory
+has one danger, which is why the mods' registration isn't kept that way: read inside a transaction that rolls back, it
+would hold what never happened. So a write never changes the copy. It names the branch it touched, and each read takes
+that row again by its key until the write's transaction has ended, which a microtask tells, since `transactionSync` runs
+whole before any. When the page was full and lost a row, it's read again, since one past its end belongs in it.
+
+A check that compares with every open branch goes by name, not by newest, so the copy serves it only when the repository has at
+most 100. Past that it reads SQL as before. Size, reckoned and not measured: 100 branches at the 500-path cap, at 60
+characters a path, are about 3 MB of text, perhaps 5 MB as strings.
+
+## A home that's down
+
+A failed delivery queued its retry under its attempt number, and retries join only at the same number. So each new item
+for that home started a line of its own, and all of them shared the alarm's 4 calls with the homes that answer. It's older
+than the changes above. Now a failed try leaves it to a later one already waiting, found by the queue's key.
+
+## A failure that wasn't there
+
+Two `tenant-domain` tests were reported as failing at ca9194318a, first by me, and the uploads were held about ten minutes.
+The runs had tested other branches: **the commit GitHub lists for a run is where its workflow file came from. What a job
+tested is in its checkout step.** Look there before telling anyone a commit fails.
 
 ## Rows written, before and after
 
@@ -85,9 +108,15 @@ the table don't add up to the total.
   - "Updated" stays where only the base moved (`moveHead` records the same event), so it goes only where this act's push
     moved this pull request's head. And the push takes the pull request's people into who it involves, or a reviewer
     filtering to what involves them stops seeing new commits.
+- **With that change, a push's pull request goes to the lists once, not twice** (architect). merge/compute sends it again
+  seconds later, but not always: not on a refusal, a dropped message, or an answer thrown away (decisions-out). So a mark
+  on the pull request's row, `unsent`, set in the update that moves its head, only when a merge/compute is queued.
+  recordFacts sends when it's set or something a list shows changed, and clears it; a try that throws clears it, sends and
+  rethrows; a stored answer that already stands sends if it's set. Test a refusal, a first try that fails, and a head that
+  moves during the call.
 - **The Tenant's `repos` row, 5 rows on a plain push,** is now the largest statement in its deliver: the row and its
   indexes, the two owner indexes among them.
-- **`slots/settle`, when someone is told.** A push here doesn't reach it. Written on `perf/slots-settle-rows`: the table
+- **`slots/settle`, when someone is told.** A push here doesn't reach it. On main: the table
   is its key, a change no longer writes the repository's index, the mark goes (the queue joins its messages), and
   threads lose their index by time alone. `MIN(due)` had no `WHERE due IS NOT NULL`, so it read the whole table, not
   the partial index. delivery has the rest: the lease written per slot, the ack, and the wake judgment.
