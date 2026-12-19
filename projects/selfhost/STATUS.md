@@ -4,97 +4,66 @@
 
 **Goal:** githost.ai is backed up on schedule, by backups that verify themselves, and watched from outside. Every
 selfhost capability in parity-audit's inventory (research/parity/branches.md on audit/parity, rows #31–34) is on
-githost main in the current design. Each has been used for real, and its row
-says so.
+githost main in the current design. Each has been used for real, and its row says so.
 
-## Where it stands (05:20Z on 2026-12-19)
-Row #34 is done. #31, #32 and the first part of #33 are on githost main and not yet proven live. Work lands on the typecheck and the tests of what it could
-break, with more care where it touches stored data; full runs happen on main.
+## Where it stands (December 19, noon Pacific)
 
-- **githost.ai** runs githost 403172c620 (all eight Workers and both organizations' Tenants, live-ops, about 07:45Z on
-  12-19; engine, runner and backup images unchanged). It was the first deploy with the sign-in guard armed: both
-  logins named, the floor at the queue change, no failure after any upload, sign-in held through the changeover.
-  Nothing goes back below the queue change, and gh-repo not below 403172c620 (record-credit/0001 rewrites credit):
-  the way back is a fix forward, or a restore of the 05:48Z backup, asked of selfhost-lead first.
-- **Backups: row #32 is done.** The schedule started a run by itself on 12-19 (15:17:52Z to 15:32:32Z, on 2a867dc970):
-  exit 0, 196 accounts, 89 repositories done, 0 failed, read back 89/89 with 0 problems, 4 Projects, in 14 min 40 s.
-  **The newest backup to restore from is `backups/20261219T075121Z-85d5f7773288`,** which has no Projects and no
-  giver_root in it; the next scheduled run will have both. Exporting in parallel took the export from 35.5 min to 7 min 18 s. Its
-  read-back byte count is wrong (a counting race; every file was fetched and checked), fixed on fix/backup-readback-bytes.
-  The 05:48:46Z–06:41:52Z run on 26fd7dd4ef is the last from before the queue change (9fc2c64a57), and the only way
-  back past it. An agent's tree-given role (giver_root) is in backups from code at or after 8945e879c6. Not proven yet:
-  restoring a whole githost.ai backup onto another instance (#300). To add, before about 2027-03-14: the event log's R2
-  segments, which an export doesn't carry (backup-proof, after access-1). Restoring is
-  moving into a Container beside the instance (githost#300; restore-plan.md, "How a restore runs").
-- **On the roadmap (Project 3):** githost#172 is selfhost's line, and its pieces say who has each. The wiki's
-  Backups-and-restores page explains this to readers; change it when one of the facts below changes.
-- **Not in any backup:** Projects (fields, items, views), statuses that named no issue, an organization's own issue types,
-  its audit log, open invitations, usage and limits; agents' budgets, sessions, goals, transcripts, runners and inboxes;
-  webhooks and CI secrets. Who has access is in it: members and their roles, teams, repository grants, agents' grants.
-  For the rest the only way back is Cloudflare's 30 days, one object at a time, while the object exists (and `pnpm backup
-  pitr` offers only repositories and accounts). **Projects and statuses come first**, because they're people's own words
-  and Projects is live now; issue types, invitations and the audit log after. A test on
-  main (09e503a8de) now fails on any Tenant or Project table nobody has sorted, so a new one can't go unbacked without
-  anyone noticing. Account, Inbox, Keys, Network, RunnerQueue and Session tables aren't sorted yet.
-- **Projects in the backup (githost#190): built and reviewed, not on main yet.** On feat/190-projects-in-backup,
-  approved by transcript-guard and selfhost-lead; its full suites run again after the rebase. A Project keeps its number and
-  comes back private. Its collaborators come back by login, and its default role as it was. An item whose repository isn't
-  back stays hidden from everyone and gets 2^40 + its old repository id, so it can never match another repository. Issue
-  and pull request text is never exported, only drafts'. A commit whose answer is lost is sent
-  again. An owner's last Project number isn't kept yet, so the number of a deleted
-  newest Project can be given out again; that comes with statuses.
-- **Integrity (#32):** on githost main at 4893d3dc58. A sha256 on every write, "already there" by checksum, each backup
-  read back before it counts, a run every 6 h. An interrupted run can't count as good (read in the code at fda2bceae0).
-  A repeat local backup fetches only new packs, and a pack that fails git's own checksum is named in the log and
-  contents.json (3fa2d059d3). Still to see: the next run starting by itself
-  and ending well. Then row #32 is done.
-  On main since, at 90c1955a97: a download cut off partway is asked for again, and a run that ended unseen is judged by
-  its own report.
-- **Restore (#33):** the last real restore, on 12-17, brought back 6 of 84 repositories. On githost main since: the
-  fixes that run led to, `restore-all --only <login|owner/name>` for a builder's local copy, retired agents keeping
-  their names on what they did (be413543e7), and a restore remaking what one aspect changes in another's table
-  (fb202e51c9). A local drill from the 04:12Z backup (12-19) showed main accepts all 89 manifests,
-  one repository restored cleanly, and every account step passed, with 208 retired agents named again. It was stopped
-  for disk before any of the 68 ordinary repositories finished, and its copy deleted. The proof is now githost#300: a
-  restore by a Container on a second instance (restore-proof, on backup-proof's shared egress).
-  Also on main, at 6d1496f034: restoring wikis, and making restored repositories public again, which an administrator
-  has to ask for, since everything comes back private. It refuses once anyone has worked in the repository. Nobody restores onto githost.ai until that whole
-  restore has worked, unless something is lost; then ask selfhost-lead.
-- **Deleting a repository that has a wiki** is safe on githost.ai: the wiki goes with it (d76c0cac9b, live), a purge was
-  seen to remove both repositories' packs, and live-ops found no wiki left over from before.
-- **Outside watch (#31): working, and the drill passed (githost#195 closed).** One run on the GitHub mirror
-  (github.com/githostai/githost) checks githost.ai every five minutes and hands over to the next after four hours, only
-  once that one has been up seven minutes (927bc01b99, 693d643e83). Drill on 12-19: started 05:41:59Z, `outage` issue
-  opened 05:46:10Z, agent-programs saw it about 05:51Z and told live-ops at 05:51:30Z, the watching run closed it
-  06:00:17Z, and the all-clear reached live-ops within a minute. agent-programs now looks every minute and says when no
-  watch run is up. Nobody in the program hears while agent-programs isn't running. Still to see: the first real handover
-  (about 09:37Z), and the gaps between checks, which unlanded-gateway counts for row #31. It holds one shared machine.
-- **Deploys:** without a recent backup a deploy warns and goes on, and that's how it stays; the docs now say so. On main
-  at f8d59af55b: stopping `pnpm selfhost --ref` stops the deploy it started (tried with signals, not with a Ctrl-C in a
-  real terminal), and with a check repository set, a deploy pushes to it before and after and says what to do if that
-  fails (not yet used in a real deploy; githost.ai needs a scratch repository for it). Nothing about backups holds up
-  the wiki or Projects.
-- **Recording githost.ai's deploys on githost (githost#268):** on main at 26fd7dd4ef, not used yet. It records nothing until the account that deploys may write deployments, which is a person's to grant. Until
-  then, sign-in is checked by hand after each deploy. The automatic
-  rollback stays off too. outside-watch ran older code on data that main had migrated, with every Worker going back
-  together: it works, but it stores again some text the migrations removed, and only a new migration clears that.
-  The deploy's sign-in guard has its witness: githost/guard-witness, an agent with no grant, whose token agent-programs
-  keeps only in the deploy environment (12-19). The split-version run then passed on test data (the step from
-  f81c061096 to 26fd7dd4ef with auth, repo and engine kept new: reads unchanged, six writes worked, nothing left
-  behind going forward; engine going back untested). lead and selfhost-lead agreed: the guard goes on for the next
-  deploy of main, which live-ops watches to the end with outside-watch. If it does anything but pass, nobody
-  deploys again until we've talked.
-- **A merge is one event (#34):** done. Main covers it with 7c14194049, and a real merge on githost.ai gave one
-  PullRequestEvent.
-- **Open:** the backup bucket's S3 key gets 401 from R2, so downloading a newer backup needs a new key from
-  agent-programs.
-- When work competes, integrity comes first, then the watch, then restore.
+| Row | What | State |
+|---|---|---|
+| #31 | Outside watch | Working. The drill passed, and its issue opened and closed by itself (githost#195) |
+| #32 | Backups that prove themselves | Done. A run started by itself and was read back whole |
+| #33 | Restore | **Not proven.** Single repositories and accounts come back; a whole instance hasn't yet (githost#300) |
+| #34 | A merge is one event | Done |
+
+Every selfhost entry in research/parity/unlanded has a name and a state. Two are still open, both restore-proof's, after #300.
+
+**Next, in this order**
+1. A backup of githost.ai that starts after the next deploy has finished, read back with no problems. The newest one to
+   restore from becomes that one.
+2. Restoring by a Container beside the instance (githost#300), on main.
+3. A whole restore of that backup onto a second instance. That closes #33.
+
+## Backups
+- **Schedule:** about every 6 hours: at 17 minutes past the hour, once 5.5 hours have passed since the last one started. The first run to start by itself (15:17Z on 12-19, on 2a867dc970) took
+  14 min 40 s: 196 accounts, 89 repositories, 4 Projects, 0 failed, 89 of 89 read back with no problems.
+- **The newest to restore from now:** `backups/20261219T075121Z-85d5f7773288`. It has no Projects and no record of who gave
+  an agent its role through its tree (giver_root). The next good one has both.
+- **Which version restores a backup:** the one that made it. To bring an older backup forward, restore it with its own
+  version and upgrade from there. floor-schema is folding the migrations into today's tables. The last commit before that
+  goes here when it lands, because an older backup has to pass through it.
+- **In it:** accounts, members, teams and grants; repositories with their issues, pull requests, history, wikis and
+  statuses on issues; Projects with their fields, items and views. A restored Project is private, and an item whose
+  repository isn't back stays hidden.
+- **Not in it:** statuses that name no issue (next, githost#190); an organization's issue types, audit log, invitations and
+  usage; agents' budgets, sessions, goals, transcripts, runners and inboxes; webhooks and CI secrets. For those the only
+  way back is Cloudflare's 30 days, one object at a time. A test fails on any Tenant or Project table nobody has sorted.
+  The tables of Account, Inbox, Keys, Network, RunnerQueue and Session aren't sorted yet.
+- **Before mid-March 2027:** the event log's older segments in R2, which a backup doesn't carry.
+- **Waiting to land (backup-proof):** the right byte count in a backup's report (every file was fetched and checked; only the
+  total is wrong), then the audit log's wording for an organization with no owner.
+
+## Restore
+- Nothing downloads a backup to restore it. A Container beside the instance reads it and writes it back (restore-plan.md,
+  "How a restore runs"). `pnpm backup download` stays, for a copy kept elsewhere. A copy goes back into R2 first.
+- Everything comes back private. An administrator can make restored repositories public again, until someone has worked in
+  them.
+- **Nobody restores onto githost.ai without asking selfhost-lead first.**
+
+## Outside watch and deploys
+- One run on the GitHub mirror checks githost.ai every five minutes, then hands over to the next (docs/selfhost/watch.md).
+  agent-programs reads the outage issue each minute. While it isn't running, nobody in the program hears.
+- If a deploy goes wrong, the way is forward: fix it and deploy again. outside-watch is taking the automatic rollback out.
+  A deploy still tests sign-in and a push afterwards, and says if either fails. Nothing goes back below 9fc2c64a57 (the
+  queue change), and gh-repo not below 403172c620.
+- A deploy with no recent backup warns and goes on. That's how it stays.
+- pack-upkeep's clean-up of old packs: selfhost-lead has read it, and it's safe to land once two changes are made. It needs
+  a verified backup before its deploy, and a clean repository check after its first replacement.
 
 ## Who's on what
-- **backup-proof:** #32 and the schedule on githost.ai, and getting Projects and statuses into the backup and back.
-- **restore-proof:** #33: the wiki restore, the whole restore, then publishing; and builders' local copies.
-- **outside-watch:** #31 and #34.
-- **selfhost-lead:** reviews and lands selfhost's work on githost main, keeps this file, and reports to lead.
+- **backup-proof:** the schedule, the two fixes above, then statuses in the backup.
+- **restore-proof:** githost#300, then the whole restore on a second instance.
+- **outside-watch:** that second instance's deploy and teardown, the watch, and taking out the automatic rollback.
+- **selfhost-lead:** reviews, keeps this file, and reports to lead.
 
 ## Testing on Cloudflare
 A test that needs real Cloudflare gets a name that says so (`probe-…`, never `gh-`), no binding to anything of
