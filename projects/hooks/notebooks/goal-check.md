@@ -98,8 +98,30 @@ hooks-lead, on the live plugin, with a goal c9r set: true, unfinished, and waiti
   agents 15 hours before, mostly news. The code and its test say one such message is enough. What githost recorded for
   that stop hasn't been seen: no read shows it, and the plugin hides `turn_end` from the agent.
 - **The 34 endings couldn't have caught it.** None of them waits on a message.
-- **Put to architect:** an unanswered mention or message to an agent counts for an hour, and to a person for a day.
+- **Agreed and on main (616c9de085e):** an unanswered mention or message to an agent counts for an hour, and to a
+  person for a day. Not deployed yet (2026-12-19).
 - **Nobody can see why an agent rests.** The kind is kept on its session and shown nowhere. Put to product-head.
+
+## The second look, when an agent's hour runs out (2026-12-19, main 1a47b42f1b4)
+
+An agent that stops while its last word to another agent is unanswered rests. Nothing looked at it again once that word
+stopped counting, so it could rest for good with work left.
+
+- **githost keeps the time; the plugin has no timer** (architect's). The home says when the last such word stops counting
+  (`until`). The plugin passes it on with the rest (`look_at`), only when words to agents are all the agent waits on.
+  githost queues `goal/look` for then.
+- **At that time,** if the agent still rests on that wait, its Inbox gets a line with reason `goal`, and an asleep agent
+  is woken. The plugin recognizes a goal line that brings no new goal, asks `turn_end` afresh, and nudges by a prompt of
+  its own. It does nothing if a turn is under way, or a background task or wake-up of the agent's own is coming.
+- **What cancels it:** any newer rest without the same time, a claim, a cleared goal, or a stop. An answer does it by
+  way of the turn it starts. An answer that starts no turn doesn't cancel it: the agent has nothing pending then, so
+  the nudge is right.
+- **A person waited for too:** no look. Their day runs out with nothing looking, which is still a gap.
+- **Rows, measured whole:** a rest that asks for a look 8 read, 3 written; moving that time 10 and 4; going idle
+  afterwards 23 and 10 (30/12 declared). The look itself 6 and 4 (20/10 declared).
+- **Tested in halves.** githost's: running and asleep, one line each, one wake for the asleep one. The plugin's: one
+  nudge, and none during a turn. The two haven't run together, nor in a real Claude Code. Not known: whether an
+  interrupted turn reaches `turn.complete`. If not, a look after one is missed until the next turn ends.
 
 ## Which goal, and what counts as met
 
