@@ -1,17 +1,17 @@
 # live-ops: deploying githost.ai
 
-## Where it stands (2026-12-19, about 4:30 AM Pacific)
+## Where it stands (2026-12-19, about 11:30 AM Pacific)
 
 - **Deploys of githost.ai are mine** (lead, 2026-12-18): main as it stands, whole, as often as a deploy can
   run. Nobody collects or orders changes for a deploy, and nobody builds hand-made deploy branches. If something
   on main isn't fit to go out, its owner takes it off main. How it's done and what to check:
   `projects/platform/wiki/Deploying-Githost.md`.
-- **Live: githost main 2a867dc970** (all 8 Workers on it at 12:27 UTC). Before it, the same night:
-  840991f7b6 (11:52, new engine and agent images), 2df7829bff (12:14, new engine, runner and agent images).
-  Sign-in held after every Worker's upload and through each changeover, and the signed-out smoke passes.
-- **Held:** the next deploy waits for reach-review's split-view fix, because main's 2e3b040961 breaks a pull
-  request's files page for anyone who chose Split (design-chief). Main otherwise carries directory 0017,
-  floor-queue's index migrations and keys-lead's secrets pages.
+- **Live: githost main 6fd6b28c2f**, all 8 Workers, finished at 11:19 AM Pacific. Sign-in held throughout and the
+  signed-out pages load. Its engine, runner and backup images are the ones main's Dockerfiles give now.
+- **Next:** main at 6b924a2e40 adds only reach-review's split view fix: two web files, no migration, no new image.
+- **Commit pages that time out at 40 s** are githost/program#485, with floor-queue. Timed on December 19: a merge of
+  186 files and a commit of 1,324 opened in under 5 s while a merge of 42 files failed four times in four, so the
+  size of the change isn't the cause.
 - **Who hears a deploy:** everyone whose change is in it, platform-head, and whats-new every time, with the
   time it finished (the changelog is dated by it).
 - **The rollback floor** is the queue change, 9fc2c64a57 (config/rollback-floor.ts). gh-repo never goes below
@@ -30,7 +30,8 @@ Not started. It waits for #300 on main. selfhost-lead, restore-proof and outside
   thing that decides whose folder a backup made there writes to.
 - **Its backup schedule is off,** and nobody starts a backup there by hand.
 - **The restore:** I make the one `POST /api/admin/restore` call as the administrator who claimed the instance, with
-  host `githost.ai` and dir `backups/20261219T152510Z-2a867dc970b3`, and read `GET /api/admin/restore` for progress.
+  host `githost.ai` and the dir of the backup selfhost-lead names (the first one wanted is the newest
+  complete one with Projects in it), and read `GET /api/admin/restore` for progress.
   restore-proof gets its own account there to read with, never an administrator's token.
 - **After the restore ends, in this order:** the one administrator's read of an agent's grants (restore-proof names
   the agent), any comparison of grants, and only then restore-proof's loop giving its account `read` on each
