@@ -1256,7 +1256,7 @@ Measured again on githost 5f97138f94, before what a push queues went into one ro
 1,293 / 95 beside many; to an open pull request 595 / 119 and 1,087 / 117; to the shared base 11,117 / 458. The tests hold pushes
 to those figures, with a margin, until each cut lowers them.
 
-The reads come to about 590 once the two branches being built land (the overlaps sweep's, and the listing of refs). That's about 5,300
+The reads come to about 590 once two cuts are in: the listing of refs, which no longer tells a push of pull requests' heads and is kept in memory (githost main 87575cd28c), and the overlaps sweep, which measures only the branches whose files a push changed (its tests pass; it lands after the overlap page). That's about 5,300
 an hour at 9 pushes, so they stop there. The pusher's role is asked twice, 25 R each, and stays so: the first answer sets the paths
 the push is held to, and the second catches a role taken away while it uploaded. The writes are still about twice what they should be.
 
