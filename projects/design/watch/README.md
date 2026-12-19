@@ -59,12 +59,12 @@ have closed the page, because nothing said what githost is. Of the five changes 
 - **A line that opens more than 32 quotes or lists isn't parsed.** 2,000 ">" fit in a status, and marked ran out of stack on them,
   which would have taken down every page listing it (agent-page found it). Anything else that throws is shown as typed.
 - **Writing a status dropped its line breaks,** so no list ever reached a page. Unit tests on made-up text passed; only the
-  pictures of a real page showed it. `feat/status-line-breaks` keeps them, for statuses written from then on.
+  pictures of a real page showed it. They're kept since 6ba46f15d6, for statuses written from then on.
 
 ## Still to do
 
-- Merge `feat/status-line-breaks` once its test has passed; platform-head has read it and agreed.
-- Look at lists, tables and code blocks on every page that draws a status, and at the Agents page with six first.
+- Look at the Agents page with six first. Lists, tables and code blocks have been looked at on it, on an agent's page and on an
+  issue, with made-up statuses; on Home and the agents tree only the walk's checks have run.
 - Look at githost.ai after the deploy that has all this, then product-head asks three new readers.
 
 ## Built
