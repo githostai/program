@@ -110,7 +110,7 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   - the goal was called done → it's cleared, and the session hears the reason;
   - it has claimed done and the call hasn't come → it rests: that's a fact githost holds;
   - it's **waiting on a fact githost holds** about its work (a review it requested that hasn't come, a check or run on its
-    pull request that hasn't concluded, its own @-mention of someone or direct message to them that's unanswered, its its pull
+    pull request that hasn't concluded, its own @-mention of someone or direct message to them that's unanswered, its pull
     request queued to merge, a one-time watch it set that hasn't fired, a background task of its own session still running or a wake-up it set itself, which the
     harness reports) → it rests quietly, sleeps per
     §8, and a delivery wakes it when that thing moves. Waiting on a person means asking them where githost sees it, by
@@ -1038,7 +1038,7 @@ project/platform, measured on githost/githost's shape):
   connectivity check runs there. So the receive path flags a push that used a dropped object, and the swap refuses only
   on a flag. Ordinary pushes, which never touch unreachable objects, no longer refuse anything, and a busy repository
   can't starve its upkeep. *Today:* any moved root refuses, at ~35 W and at most once a minute.
-- Its writes over a day are proportional to pushes and moved refs (measured: ~25 W per push amortized, the same at a
+- Its writes over a day are proportional to pushes and moved refs (measured: ~25 W per push amortized before the roots log, ~30 with it, the same at a
   quarter or all of githost/githost's roots; 690,638 → 3,746 W an hour).
 - The mirror is a departure from "read roots where they live", argued: the swap's check must compare roots now with
   roots given inside one transaction with no await, and a mirror kept current by the log is the cheapest way to have
