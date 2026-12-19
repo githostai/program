@@ -20,7 +20,8 @@ subject is in [notebooks/](notebooks/).*
   administrator's restore (secrets-held, 048f3521e7). Live on githost.ai, not yet used there.
 - Actions and Codespaces secrets are set only sealed, as GitHub's API takes them; a value in clear answers 422 and says how
   to seal it. A saved key still takes a value in clear, since agents save them through githost's own API (1d2a0f5105).
-  Not yet deployed.
+  Live on githost.ai and tried there (2026-12-19): a plain value for an Actions secret answers 422 with how to seal it,
+  and nothing is kept. Codespaces secrets take only a person there, so an agent can't try that one.
 - Push protection for githost's own tokens, as GitHub's: a push holding one is refused with GH013, naming where; its
   pusher alone may allow it on the unblock page or by REST, for 3 hours; `security_and_analysis` turns it off, and a token
   let through is still revoked before the push lands (294a138482, githost/githost#196). Walked on a running githost on
