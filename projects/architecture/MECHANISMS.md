@@ -794,10 +794,8 @@ agent-life for the machine's charges and the stop, unlanded-machines for the pag
   alarm is set for the moment. The engine asks of each running container once a minute, so the end is seen within a minute
   however model calls or funding have moved it. It can run over by the ten minutes it's given to finish, as at the limit, and by
   the runs already going, and the page says so. The dearest size lists at about $0.40 an hour, so ten minutes is about $0.07.
-- **The moments a budget falls below a quarter left, and comes back above, are kept,** one row a crossing at whoever holds it. Any
-  push, with CI or without, then falls in a "low" stretch or not by its time, which is how it shows whether agents short of money
-  test less. What was left at some other moment can't be worked out later, since spending is added to one entry a day. The rows
-  go to R2 with the month's usage.
+- **Whether agents short of money test less** is read from what's kept already: what each budget had left as a day ended, beside
+  the pushes and runs of that day. Nothing is stored for it (product-head).
 
 **Where it lives:** the agent's AccountDomain holds its remaining number and this hour's amounts on one row (updated in place,
 no index on an amount), and its past usage as one row per (hour, kind of spend), written as the hour turns. The ids of its
@@ -814,7 +812,6 @@ rows, the record. Usage rows older than the current and previous month go to R2 
 | Meter machine time, per start, end and hour of running: the Tenant's charge and its message | ≤ 20 | ≤ 7 |
 | …at the agent's Account, and at the holder when the budget is one above | ≤ 5 at each | ≤ 2 at each |
 | What's left, on any read | ≤ 5 + 1 for each container running on the budget | 0 |
-| A budget crosses a quarter left, either way | ≤ 2 | ≤ 1 |
 | Charge a run attempt that an agent caused: the run's charge as now, then the same message | as above | as above |
 | A transfer (two accounts, a ledger row each) | ≤ 10 | ≤ 10 |
 | Running low (once per crossing) | ≤ 5 | ≤ 6 + one notification |
