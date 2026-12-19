@@ -8,16 +8,21 @@ What a person does to a repository from its pages. Where each piece stands:
 | Archiving | 77c435aeb0 | Yes, in the walk |
 | Branches: make, delete, restore | 838f2d859e | Yes, as a writer and a reader |
 | Edit and create files; upload | 4a6091c89d | Yes |
-| Releases: draft, edit, publish, delete; a new file's Preview | 30c0596262 | Yes |
+| Releases: draft, edit, publish, delete; a new file's Preview | 30c0596262 | Yes: each by hand at 1440 and 390, light and dark (program `shots/repo-actions`, `releases/`) |
+| Files on a release (githost/githost#313) | Not yet: branch `feat/313-release-files` | Not yet |
 | Wrapping, quieter branch rows, upload names who changed a file, Target as a branch picker | c4e651c9be | Yes, in the walk |
 | Larger uploads (githost/githost#286): 25 MiB a file, 100 files | 31e4d3d9f6 | Yes, in the walk against a real engine, 1440 and 390, light and dark |
 
 ## Using the pages: the walk
 
-`tests/system/repo-walk.ts` on githost branch `walk/next` (never landed) starts its own githost on a GitHub machine, with three
-made-up people and the web suite's stand-in runner, and prints a picture of each page as SHOT lines:
-`node $CARGO_HOME/../away.ts --keep -- 'node tests/system/repo-walk.ts'`. It always exits 1, since away.ts only
-brings back the log of a command that failed.
+`repo-walk.ts`, beside this file, is never landed on githost. Copy it to `tests/system/` on a local branch off the commit to
+look at, commit it, and run it on a GitHub machine, where it starts its own githost with made-up people and prints each page as SHOT lines:
+`node $CARGO_HOME/../away.ts --keep -- 'WALK_ONLY=releases node tests/system/repo-walk.ts'`. WALK_ONLY names its sections,
+comma-separated; a command each, they run side by side. It always exits 1, since away.ts only brings back the log of a command that
+failed: read its `walk: N failed` line.
+
+`away.ts --gate -- --all` on main itself runs nothing and exits 0, since it tests what a commit changes from main. Give
+it a commit over main that changes one line.
 
 What it found that the HTML suites had passed:
 - **`data-x={false}` in Astro writes `data-x="false"`.** A script asking `hasAttribute` reads that as yes. The
@@ -70,7 +75,7 @@ read from that one path's newest commit (one more subrequest: upload's ceiling i
 `<field>_was` beside each field, as every edit form here: only what changed is sent, and repo refuses (409) a
 field that someone else changed. `neverLatest` is on a release's value so a draft's "latest" box reads back as it was left.
 Target is a picker of branches (plus the current target when it isn't one), not free text: a tag made from a mistyped ref
-was the likeliest mistake. `shortTarget` compares `refs/heads/x` and `x` as the same. Still to do: attaching files to a release.
+was the likeliest mistake. `shortTarget` compares `refs/heads/x` and `x` as the same.
 
 ## Larger uploads (#286)
 
@@ -101,11 +106,22 @@ On main at 31e4d3d9f6. Each file is streamed on its own before the commit, and t
 - A web check that counts on an earlier check's setup fails when run alone (WEB_FOR): the upload check now makes its own
   `editing` branch when `filtered`.
 
-The walk (`walk/286`, never landed) covers it: too big, 3 + 17 + 12 MiB sent one by one, the API's sha and size against
+The walk covers it: too big, 3 + 17 + 12 MiB sent one by one, the API's sha and size against
 git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begins shows 0 of its size, so the row says
 `0 B of N` from the start.
 
+## Files on a release (#313)
+
+- **Not #286's staging.** That makes git packs. Releases already had uploads in parts, straight to storage (`/releases/:id/assets/uploads`,
+  parts of 64 MiB, under Cloudflare's 100 MB a request), so web only passes them on: `releases/assets.ts` and `assets/[id].ts`, 5 subrequests each.
+- **Files go up when the form is saved, in three steps** (lib/release-form.ts): the form is saved, a release to be published as a draft;
+  each file is sent; then it's published. Nobody hears of a release whose files are missing. If one fails, the page has become the draft's
+  editor, says which, and the same button sends the rest. GitHub sends each as it's chosen, to a hidden draft; ours needs a tag first.
+- **Remove and replace go with the save** (`removeAssets` on the release's PATCH), so they work without JavaScript too and can be undone until then. A
+  replaced file is gone while the new one is sent: if that fails on a published release, it's missing until it's sent again.
+- Preview is made in place, since loading a page would lose the chosen files.
+- `components/repo/FileChooser.astro` and lib/file-chooser.ts are the upload page's list of files, now shared by both.
+
 ## Next
 
-Attach files to a release from its page, on the same per-file staging. The overlap notice is shared with the wiki on
-main (4a244d74f7).
+Land #313 once its gate and walk pass. The overlap notice is shared with the wiki on main (4a244d74f7).
