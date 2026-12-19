@@ -86,8 +86,9 @@ No row is done until it has been used on a running githost and the row says so.
   Then taking the issue-file code out of mods, which waits until the issue files are converted and checked. Each kind of
   use is tried on a running githost first, a schedule that starts an agent before the rest.
 - **hooks-overlap:** overlaps are done. Now fewer rows written when a push is delivered to its organization and to
-  people's inboxes: githost `perf/tenant-deliver-rows`, reviewed, with its checks on GitHub. The rows before and after
-  aren't measured yet. It rebuilds four stored tables. Backups leave out an organization's feed, activity and outbox, so
+  people's inboxes: githost `perf/tenant-deliver-rows`, reviewed, not on main yet. Measured on GitHub as the mean of 3
+  pushes: a plain push writes 108 rows where it wrote 119, and one with an open pull request 172 where it wrote 227
+  (notebooks/delivery-rows.md). It rebuilds four stored tables. Backups leave out an organization's feed, activity and outbox, so
   what protects those is the trial on old rows. Each rebuild is one transaction, so one that fails keeps the old table.
   `slots/settle` follows, now that delivery's idle listen is on main.
 
@@ -100,7 +101,8 @@ No row is done until it has been used on a running githost and the row says so.
   githost.ai: a person's own session gets only what their own agents wrote or did, beside their next prompt; the rest is
   counted and left unread on githost. Seen in a real Claude Code against a local githost (the question passed on in 5 of
   5), not yet in a person's own session on githost.ai (projects/hooks/notebooks/person-session.md).
-  Next: the nudge asks once per spell of work, by the rule in MECHANISMS.md "The goal". githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
+  On main, for the next deploy: the nudge asks once per spell of work, by the rule in MECHANISMS.md "The goal", and a
+  one-time watch counts as waiting. githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
 
 ## Reviewed for others
 - **The plugin's transcript upload** (runner's own-transcripts, githostai/githost#231; design in
