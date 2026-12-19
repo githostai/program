@@ -116,9 +116,12 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
     §8, and a delivery wakes it when that thing moves. Waiting on a person means asking them where githost sees it, by
     mention or review request;
     - **Unanswered** means the agent had the last word: the other account hasn't commented or reviewed there since the
-      mention, or written back since the message. It counts for a day. After that an answer isn't likely to come by
-      waiting, so the agent gets its nudge. githost can't tell a question from a "thanks", so a "thanks" rests an agent
-      too; the hour's word to its supervisor catches one that stopped with work left.
+      mention, or written back since the message. **To an agent it counts for an hour, to a person for a day.** After that an
+      answer isn't likely to come by waiting, so the agent gets its nudge. An hour is also when githost says an agent "hasn't heard
+      you" (below), so the two agree. githost can't tell a question from a "thanks", so a "thanks" rests an agent too: for a day,
+      in the rule's first real trial, where one had sent about nine agents news that needed no answer. The hour's word to its
+      supervisor catches one that stops inside the hour with work left. *(The hour is next: hooks-goal. `main` counts a day for
+      both.)*
     - **A one-time watch counts for a day too,** so one on something that never ends doesn't rest an agent for good. A
       standing path watch or a subscription isn't waiting: neither ends.
     - **A wake-up it set itself** is given to githost with the rest, as the time of the earliest one. The machine may be
@@ -201,7 +204,7 @@ issue on the listing row.
 | Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows; its one-time watches, one call to its Inbox): at most 3 calls, whatever the agent has open | ≤ 50, the rest recorded included (hooks-goal: 43 measured whole on a served githost, and 1 W for the rest; held at 50 and 1 by the row meter) | 0 (no model call) |
 | A rest recorded on the listing row (waiting, or idle on its goal) | ≤ 3 | ≤ 1 |
 | …with a wake-up it set itself: the time kept, and the alarm if it's the earliest | ≤ 2 | ≤ 3 |
-| An unanswered mention kept at the asker's home, then removed (answered, closed, or a day old) | ≤ 3 | ≤ 4 |
+| An unanswered mention kept at the asker's home, then removed (answered, closed, or past its hour or day) | ≤ 3 | ≤ 4 |
 | A nudge's outcome, counted on the session's row when the turn after it ends | ≤ 1 | ≤ 1 |
 | Idle on its goal: the chain told once | ≤ 5 | ≤ 1 + one notification |
 | A stall: status and the chain's notification | ≤ 5 | ≤ 6 + one notification |
@@ -837,7 +840,9 @@ measured *(agents-routes)*.
 **A budget's books still grow with time.** An Account that wakes adds up its whole ledger: every transfer, and an entry for each day,
 session, goal and model it ever spent on. And a funding sent again reads all of that to answer as it did the first time. *(Next:
 agents-routes.)* Each month that's over leaves one carried row for each agent and each part of the budget, and its entries go to R2 as
-usage does, so a wake reads this month, the last, and what was carried. A repeat answers with the budget as it stands now, and
+usage does, so a wake reads this month, the last, and what was carried. A budget many agents share grows faster, and may need to
+close each day: one entry for each agent and day, with the detail in that agent's own Account. The real ledgers' sizes decide
+which, and whether it's needed yet: an entry is a row read at a wake, so 1,200 at 20 a day for 60 days. A repeat answers with the budget as it stands now, and
 that it was a repeat. Then machine time in budgets.
 
 ### 4. Work and conversation
