@@ -458,3 +458,15 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
   couldn't be opened from here to check them again today.
 - **Not tried yet:** whether a session under Remote Control stops and is told; a raise during the ten minutes; the whole thing on githost.ai.
 - **Left for me:** sending the 80% and limit notices, once unlanded-machines' message change is in.
+
+**Where it stands, early afternoon (2026-12-19):**
+- **Both of my parts typecheck against today's main** (`feat/machine-limit` in repo, api and auth; `feat/machine-limit-stops` in web and engine
+  too). No test has run on either. They decide who may start a machine, so all their tests run, and somebody else reads them, before they land.
+- **The types found two faults in the stopping part:** an unused import, and Home's line for a stopped agent, which didn't say what a person can do.
+  It now says the agent carries on by itself, and offers nothing to press, since only whoever runs the githost raises the limit.
+- **A start whose Claude secret isn't for the agent is already refused before it's answered,** in the refusal's own words: the pick asks the
+  owner's keys once (`credentialFor`, runner-ops.ts). A start that fails later sends the agent's maker one Inbox line. Not seen yet: a key
+  the engine refuses as the machine comes up.
+- **Starting by a computer's name:** where several share it, only those the asker may start on count. None is refused as a computer
+  they aren't allowed on, so a name doesn't give away ids; exactly one starts there (`fix/runner-name-choices`, not on main yet).
+- **Landing goes through team-pages now,** who merges what's ready and typechecks it once.
