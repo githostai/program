@@ -76,14 +76,18 @@ const issuesDir = ((): string => {
   }
 })();
 const all = git("ls-tree", "-r", "--name-only", ref).split("\n").filter((p) => p !== "");
-const issueRe = new RegExp(`(^|/)${issuesDir}/[^/]+\\.md$`);
+const issueRe = new RegExp(`(^|/)${issuesDir}/.+\\.md$`);
+const there = new Set(all);
+/** Githost's rule: any Markdown file in an issues folder, at any depth, but a README, or a comment (`a/x.md` beside `a.md`). */
+const isIssue = (p: string): boolean =>
+  issueRe.test(p) && !/(^|\/)README\.md$/i.test(p) && !there.has(posix.dirname(p) + ".md");
 const onlyFile = argv("only");
 const only =
   onlyFile === undefined
     ? undefined
     : new Set(readFileSync(onlyFile, "utf8").split("\n").map((l) => l.trim()).filter((l) => l !== ""));
 const files = all.filter(
-  (p) => issueRe.test(p) && !/\/README\.md$/i.test(p) && (only === undefined || only.has(p)),
+  (p) => isIssue(p) && (only === undefined || only.has(p)),
 );
 const byPath = new Set(files);
 
