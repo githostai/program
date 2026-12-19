@@ -43,6 +43,7 @@ SELECT
   (SELECT count(*) FROM merge_checks WHERE json_type(methods, '$.merge.conflictCount') IS NULL OR json_type(methods, '$.squash.conflictCount') IS NULL OR json_type(methods, '$.rebase.conflictCount') IS NULL) AS checks_without_count,
   (SELECT count(*) FROM said WHERE removed_at IS NULL AND (names IS NULL OR visibility IS NULL)) AS said_without_names,
   (SELECT count(*) FROM push_hook_registration r WHERE EXISTS (SELECT 1 FROM json_each(r.hooks) h WHERE json_type(h.value, '$.work') IS NULL)) AS mods_without_work,
+  (SELECT count(*) FROM push_hook_registration r WHERE EXISTS (SELECT 1 FROM json_each(r.hooks) h WHERE json_type(h.value, '$.from') IS NULL)) AS mods_without_from,
   (SELECT count(*) FROM push_hook_registration r JOIN acts a ON a.id = r.act WHERE json_extract(a.credential, '$.kind') = 'token' AND json_type(a.credential, '$.limited') IS NULL) AS mods_landed_without_limited,
   (SELECT count(*) FROM acts WHERE json_extract(credential, '$.kind') = 'token' AND json_type(credential, '$.limited') IS NULL) AS acts_without_limited,
   (SELECT count(*) FROM repo_events WHERE type LIKE 'protection.%' AND json_type(payload, '$.rule') IS NULL) AS events_without_rule,
@@ -78,8 +79,11 @@ SELECT
 -- project
 SELECT
   (SELECT count(*) FROM items WHERE content_type <> 'DraftIssue' AND facts IS NOT NULL AND (json_type(facts, '$.parentTitle') IS NULL OR json_type(facts, '$.draft') IS NULL OR json_type(facts, '$.linkedPulls') IS NULL OR json_type(facts, '$.reviewers') IS NULL)) AS items_lacking_a_field,
-  (SELECT count(*) FROM field_iterations WHERE duration > 98) AS iterations_past_the_cap
+  (SELECT count(*) FROM field_iterations WHERE duration > 98) AS iterations_past_the_cap,
+  (SELECT count(*) FROM project WHERE states_after IS NOT NULL) AS burn_up_to_fill
 ```
+
+`burn_up_to_fill` means something once projects/0018 is live and each Project has woken since: it fills 500 items an alarm.
 
 ## Each Account object (auth)
 
@@ -98,6 +102,12 @@ SELECT
 The last three are money, so they're agents-routes' to read: the numbers only say whether there's anything to compare.
 `waiting_notice_unsaid` can count a notice that has nothing to say about work; agent-life reads it.
 
+## Agents' saved folders (R2)
+
+Not a query. In the engine's bucket of saved folders (binding `folders`), list the objects whose key ends in `/manifest`, by key and
+upload time only. **Don't open one: they name agents' files.** Every save replaces it, so its time is the folder's last save. Wanted: how
+many there are, how many were uploaded before 2026-12-18T00:00Z, and the oldest time. For githostd-edge (`runner.rs` `remember`, `clones.rs`).
+
 ## Not counted
 
 A row that would only look plainer needs no count: its owner takes the code out when they like, and an old row shows without the detail.
@@ -107,4 +117,3 @@ A row that would only look plainer needs no count: its owner takes the code out 
 - `job-poll.ts` (`deadline`), `agent-egress.ts` (`boot`) and `reclaim.rs` (jobs without `visible`): none of them outlives a day, so
   they can go once a deploy has been live for one.
 - githostd's own settings, `failed-turn.ts` and `LIMIT_WORDS`: no person's computer had joined when that was counted on 2026-12-19.
-- `runner.rs`, folders once saved: an agent's saved folder is in R2, which no query here reads. githostd-edge says whether any is old.
