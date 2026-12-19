@@ -293,7 +293,8 @@ the Container would have been stopped as idle in the middle of proving its copy.
   the next change, measured alone on the run after it deploys.
 
 ## The scheduled run, on the parallel export (2026-12-19, from R2)
-- 7:17:52 to 7:32:32 AM Pacific on 2a867dc970, `backups/20261219T152510Z-2a867dc970b3`. Started by the schedule.
+- 7:17:52 to 7:32:32 AM Pacific on 2a867dc970. Started by the schedule. Its figures are below; the newest backup to
+  restore from is `backups/20261219T075121Z-85d5f7773288`.
 
 | Phase | 1:12 AM, one repository at a time | 7:17 AM, four at once |
 |---|---|---|
