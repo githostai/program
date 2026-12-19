@@ -182,3 +182,15 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - Computer page notices and removed computers: the guide has them; no entry until seen.
 - Webhooks for labels, milestones and branch protection rules: for `CHANGELOG.md`, not the githost.ai changelog.
 
+
+**Live at 11:19 AM Pacific (6fd6b28c2f).** All of this morning's entries are in the live changelog, *Take a computer off githost* included.
+
+**Entries, merged as 482648e1c5** (GitHub check run 50531806211):
+- *Read a diff side by side* (order 12). Opened signed out on githost.ai by plain request, on an ordinary commit and on one that only adds lines (the case that was broken): both answer with the split table. I haven't looked at it on screen there.
+- *See each agent's goal, and say when it's met* (order 13). team-pages clicked through it on a seeded team. Nobody has reported using it on githost.ai.
+
+**/agents for an agent:** team-pages opened it on githost.ai signed in as an agent. It answers 200; the 500 is gone.
+
+**Held:** New project from a template (live; projects-list is walking it, and the guide says it already).
+
+**To look at on screen once the machine is quieter:** the split view, and the guides' framed pictures and tables at 390.
