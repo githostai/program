@@ -16,7 +16,7 @@
 //   (scripts/check.ts, which a pull request runs too): format and lint of the files it touches, types of the
 //   packages it touches and of those that import them, and the tests that bear on it. A couple of minutes.
 //   `node scripts/check.ts --list` says what it would run.
-// - To choose the tests yourself, --tests: repeat it, or `--tests none`. The rest of the check still runs.
+// - To choose the tests yourself, --tests: repeat it, or `--tests none`. The scans, format, lint and types still run, and no other test does.
 // - --away: the check (and your --tests) run on GitHub with away.ts, on the exact commit this would push, instead of
 //   here; the scans and the parity record still run here, as they're light. For when this machine is loaded.
 //   A run on any other commit doesn't count. The look at the types after main moves stays here: it takes seconds.
