@@ -1,5 +1,6 @@
 // Walk: a person sees on an agent's page that it holds their Claude login, and takes it back. For an agent of theirs and
-// an organization's: the line, Revoke, what it asks, and that no start of the agent's after it is given the login.
+// an organization's: the line, Revoke, what it asks, and that no start of the agent's after it is given the login. Then
+// the same before a container has it: the line for its next start, and Turn off.
 // Every value is made up. No container runs: this asks for the login as the engine does for one, on the engine's claim.
 //
 //   PORT=8799 node login-holder.ts <githost clone> <output folder>
@@ -123,6 +124,7 @@ try {
     await p.screenshot({ path: join(out, `${String(shot).padStart(2, "0")}-${what}.png`) });
   };
   const HOLDS = /holds your Claude login for Remote Control/i;
+  const NEXT = /runs on your Claude login when it next starts/i;
   const text = async (): Promise<string> => await page.locator("body").innerText();
 
   for (const [name, owner] of [["ines/helper", await idOf("/api/v3/user")], ["lumen/keeper", await idOf("/api/v3/orgs/lumen")]] as const) {
@@ -136,10 +138,11 @@ try {
     await start({ remote_control: true });
     await page.goto(here);
     check(`${name}: no line before its container has the login`, !HOLDS.test(await text()));
+    check(`${name}: its page says it runs on your login when it next starts`, NEXT.test(await text()));
     const given = await ask(agent, owner, crypto.randomUUID());
     check(`${name}: its container is given the login`, given === "given", given);
     await page.goto(here);
-    check(`${name}: its page says it holds your login`, HOLDS.test(await text()));
+    check(`${name}: its page says it holds your login`, HOLDS.test(await text()) && !NEXT.test(await text()));
     await page.locator(".ah-more summary, .ah-more button").first().click();
     await look(page, `${short}-more`);
     await page.getByRole("link", { name: "Revoke", exact: true }).click();
@@ -158,6 +161,25 @@ try {
     await start({ fresh: true });
     const next = await ask(agent, owner, crypto.randomUUID());
     check(`${name}: its next start isn't given the login`, next === "refused", next);
+    await page.goto(here);
+    check(`${name}: and no line says it runs on it`, !NEXT.test(await text()));
+    // On again, and turned off before any container has the login.
+    await start({ fresh: true, remote_control: true });
+    await page.goto(here);
+    check(`${name}: on again, the line is back`, NEXT.test(await text()));
+    await page.locator(".ah-more summary, .ah-more button").first().click();
+    await look(page, `${short}-next-more`);
+    await page.getByRole("link", { name: "Turn off", exact: true }).click();
+    await page.waitForURL(/confirm=release/);
+    await look(page, `${short}-next-asks`);
+    check(`${name}: Turn off asks first`, /Turn Remote Control off for/.test(await text()));
+    await page.getByRole("button", { name: "Turn it off" }).click();
+    await page.waitForURL(/done=/);
+    await look(page, `${short}-next-off`);
+    await page.goto(here);
+    check(`${name}: turned off, the line is gone`, !NEXT.test(await text()));
+    const off = await ask(agent, owner, crypto.randomUUID());
+    check(`${name}: and its container is refused the login`, off === "refused", off);
   }
   // Signed out, nobody is told.
   const anonymous = await (await fetch(`${base}/agents/ines/helper`)).text();

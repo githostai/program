@@ -188,8 +188,14 @@ that works elsewhere.
 - `fix/login-holder` shows a person, on an agent's page, that it holds their Claude login, read from the lease in their
   own keys object (`POST /codespaces/claude/login/holder`, through auth's `GET /claude-login`). It's asked for the viewer,
   since the login is a person's even for an organization's agent. Its walk is `secrets-walk/login-holder.ts`.
-- An agent asleep with Remote Control on holds no lease, so its page has no line, and its next start is given the login.
-  To do, after the removals: the page says so to that person, with a way to turn it off.
+- An agent that isn't running with Remote Control on holds no lease, so its page has no line, and its next start is given
+  the login. Being added: the page says it runs on that person's login when it next starts, with Turn off beside it. Auth's
+  session list says so, to that person alone (`yourLogin`). Turn off does what Revoke does, so it also ends a session the
+  agent has: opening an agent's page wakes one that's asleep, and a wake already on its way would otherwise start under
+  Remote Control and be refused the login.
+- **A GitHub run's listed commit isn't what it tested.** `gh run list` shows the commit the workflow file came from; a
+  job started for a branch checks out that branch, under main's name. Take the commit from the job's checkout step in its
+  log before calling a failure, or a pass, main's. Two runs read by their listed commit held a deploy on 2026-12-19.
 - Two changes can merge cleanly and still be wrong together: main began refusing a secret's value in clear while the Claude key's removal sent one in its row
   measurement. After a merge, read main's log for what the branch calls, not only its conflicts.
 - `CodespacesSql.insertCarried` has no caller now. It's in a file secrets-held is changing, so it's theirs to drop.
