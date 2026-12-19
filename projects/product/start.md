@@ -13,8 +13,16 @@ Somebody already works in Claude Code. They should get from there to watching th
 computers has been used on test copies only. The likely reason, which nobody has confirmed, is that joining means
 installing Rust and building githostd from source. So the order is: install with one command (githost/githost#269),
 `join` with a code (githost/githost#267), a person joins a real computer and starts an agent on it, and then whatever
-that person ran into. What happens when a computer is removed, one agent in two windows, and choosing where an agent
-runs (requirements.md, sections 7 and 8) wait for that, unless nearly finished.
+that person ran into. What happens when a computer is removed and one agent in two windows
+(requirements.md, sections 7 and 8) wait for that, unless nearly finished.
+
+**The packed program worked from start to finish on a clean Mac and a clean Linux,** with no Rust: Homebrew installed it,
+it joined a githost, ran an agent's sessions and left with the work saved (GitHub run 50546248902). Those were GitHub's
+machines, with a made-up githost, model and account, so no person's computer has been tried yet and nothing is published.
+
+**Left before somebody can join, in order:** the rename to `githost-runner`; where an agent starts when nobody has chosen
+(it decides what's billed, so it comes first of the two); joining with a code, whose design is agreed
+(projects/runner/plans/join-with-code.md on project/runner); and the release, published once lead and product-head say yes.
 
 ## Three steps, each with its own reason
 
