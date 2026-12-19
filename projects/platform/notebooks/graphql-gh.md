@@ -15,13 +15,16 @@ between githost/program and githost/githost waits on comment-author's file issue
 **REST ruleset ids unique across githost** (02f74926f4, live at be482737b0). unlanded-gateway re-walked it on :8811
 at ab0576e1d8: rules made before the move came across renumbered with bypass lists, patterns and links, old ids 404,
 two repositories' first rules got different ids, a PUT changing the pattern kept the id.
-**On main at `2a867dc970`, not yet deployed:** blockers across repositories (#187), read by access-set. See
-"Blockers across repositories: as built". The local gh walk passes a check across two repositories.
-**On main at `8b4d32fce8`:** GraphQL `activeLockReason` (Lockable on Issue and PullRequest), `lockLockable`,
-`unlockLockable`, for `gh issue lock`/`unlock` (unlanded-platform's find). Payloads leave out `actor`. Not yet run
-with gh; unlanded-platform reruns exercise/lock-reason.ts.
-**Next:** #187's timeline and webhook entries, GraphQL `blockedBy`/`blocking` (and #206's `subIssues`/`parent`) reads
-across, MCP across; then live use of #187 once deployed.
+**On main and live (`2a867dc970`):** blockers across repositories (#187), read by access-set. Walked locally with gh;
+the live walk between two repositories waits on comment-author's file issues, with #206's.
+**On main at `8b4d32fce8`:** GraphQL `activeLockReason`, `lockLockable`, `unlockLockable` (`gh issue lock`/`unlock`).
+Not yet run with gh; unlanded-platform reruns exercise/lock-reason.ts.
+**On main:** links across on the timeline and in webhooks (`72a9a94f88`), and through MCP (`5a62880512`).
+**Landing, not on main yet:** branch `fix/collab-fixture-away` (the MCP change gave an issue's dependencies `away` and
+left the issue-page fixture without it, so collab-http.test.ts is red on main); branch `fix/projects-reviewer-values`
+(a Project item's Reviewers and Linked pull requests in GraphQL, parity-audit's P15).
+**Written, not landing yet:** branch `fix/gh-enterprise-paths`. See "gh from a branch, and on an Enterprise host".
+**Next:** GraphQL reads across (`blockedBy`/`blocking`/`subIssues`/`parent`), to architect's note below.
 **Still open, smaller:** row ceilings for the dependency routes (the loop walk reads up to ~200×50 rows; they're in
 test/rows-undeclared.json); GraphQL `commits` on a list of pulls answers the head only; the gh walk doesn't run
 `--json commits`.
@@ -518,3 +521,38 @@ this repository's issue of the same number. Rows measured in apps/repo/test/issu
 write 47 read/16 written, a told drop 41/16, a close's fan-out to 50 ends 152/100, a private-turn page of 20
 764/363; ceilings set with margin. REST events/timeline bound: caller + 8.
 Not yet tested: the webhook body for a link across (typed, not exercised).
+
+## gh from a branch, and on an Enterprise host (2026-12-19, branch `fix/gh-enterprise-paths`)
+
+Two faults others found with real gh 2.107, neither visible to tests/gh, which runs gh as `github.localhost`.
+
+- **`gh pr view <branch>`, `gh pr merge <branch>`** (unlanded-gateway). gh asks `pullRequests(headRefName:, first: 30)`
+  and selects reviews, comments and isInMergeQueue on each node; the plan refuses a pull's own reads on a list. Now
+  the first such field makes that list answer one pull, charged once (the plan's `headOne`): an open one first, then
+  in the order asked, which is the preference gh sorts by. A list asked only what a list can answer stays whole
+  (`gh pr list --head`, `gh pr status`). It departs from GitHub, which answers all 30. Not handled: gh also matches
+  the head's owner and the base, so when two pulls share a branch name it can be given the wrong one and say there's none.
+- **`gh issue edit --add-assignee`** (parity-land). gh's feature detection sets actor assignment off for every
+  Enterprise host, whatever `/meta` says, so an `installed_version` wouldn't help. `Repository.assignableUsers` is
+  served: people and agents with triage or more, from rest's listCollaborators (3 calls). Someone who reads the
+  repository only because it's public is refused, where GitHub answers.
+
+Checked: api's 1,525 tests, with gh's assignableUsers text as in its source and a by-branch query written from its
+source. Neither run with gh yet. tests/gh has the by-branch checks, unrun and not in the catalog.
+**An Enterprise host in tests/gh:** gh always uses https there, and Go on macOS ignores SSL_CERT_FILE. gh's
+`http_unix_socket` setting sends https calls as plain HTTP over a socket, but the sandbox refuses to bind one, so that
+case can only run on GitHub's runners. Not written, and the setting not tried.
+
+## GraphQL reads across: architect's and access-set's answer (2026-12-19)
+
+One source, `linksElsewhere`, costing 9, counted once a request if any field needing it is selected, never per
+object. A request-scoped loader gathers a level's pairs (check with 100 issues). The cap is for the whole request, across
+depths: 4 other repositories and 9 calls; later batches reuse what's open. Opened as the reader; by numbers, 100 at
+most, a list each; a parent elsewhere only when both ends agree; heads only, deeper fields through the plan's usual node source.
+Counts keep links the reader can't open. The route's R is 4 × the list's declared R plus the family read. The
+test holds the measured count to 9 at three levels. architect adds the row to §4 when it lands.
+
+## githost/program#458: Projects' copy, template and convert
+
+They pass with real gh locally (tests/gh/cmd-project.ts). Not used on githost.ai by me: my grant lacks
+organization_projects:write, and an agent can't own a Project. lead has the commands and the choice.
