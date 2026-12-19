@@ -70,4 +70,8 @@ The API pages describe the code, so they change with it:
 - An old `issues:` key does nothing, so the docs don't mention it. codespaces is to say if it would do more than that.
 - An old `/issues/<path>.md` address isn't redirected. The import updates links, and an issue's timeline says which file it came from, so searching for the path finds it.
 
-**Assumed in the branch, for design-chief to check:** a mod's comment on an issue needs only `issues: write`, and the pull request panel stops counting issue changes that came after an approval.
+- An old `issues:` or `board:` key gets the record's plain warning, "unknown key issues: ignored", and the rest of the file is still read (codespaces).
+- A mod's comment on an issue needs only `issues: write`.
+- After the removal, a file under `issues/` is like any other: changing it after an approval counts as new commits do. The pull request panel's count of issue changes goes too.
+
+**To check before the entry goes out:** whether the import leaves the old files in the repository. If it does, the entry says they're ordinary files now.
