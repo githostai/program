@@ -1,7 +1,10 @@
 # Code that serves only an older githost
 
-2026-12-19, read on githost `ca9194318a`. Nothing here is deleted yet. The counts are in
-[older-githost-counts.md](older-githost-counts.md).
+2026-12-19, read on githost `ca9194318a`. The counts are in [older-githost-counts.md](older-githost-counts.md).
+
+**Where it stands:** written and typechecked, one commit for each area, on githost's branches `chore/older-shapes` (what was
+counted) and `chore/older-bridges` (nothing stored). Not on main yet: they wait for the issue files' removal, and for their tests.
+Left to write: hidden packs, and the grants once their rows are filled.
 
 **How it was found:** a search of `apps/{api,auth,repo,git}/src`, `packages` and `crates/engine/src` for "from before",
 "an older", "an earlier version", "legacy" and the like: 269 lines, about 35 of them read in place. It finds only code whose
@@ -9,9 +12,8 @@ comment says so. A fallback with no such comment isn't here, and neither are the
 `issues-import.ts`, `record-credit.ts`, `legacy-accounts-ops.ts`, `admin-grants.ts`, the status route, `retired-migrations.ts`).
 Most of the 269 are today's behavior: an older head or seal, a cold engine, GitHub's own `legacy` values.
 
-**Why it can go:** githost.ai's rollback floor is `8d25f8a91b`, so no Worker from before that is expected to answer again. Each
-bridge below is for one change that has been over for longer than that. (Assumed from the comments, not checked one by one against
-the floor: check each with `git log -S` before deleting it.)
+**Why it can go:** a deploy of githost only goes forward now, so no Worker from before today's code answers again. Each bridge
+below is for one change that githost.ai has been past since.
 
 ## 1. Bridges between two versions of githost: nothing stored
 
@@ -31,11 +33,12 @@ the issue files' removal is on main. Each area's owner reads what touches access
 
 | Where | Verdict | Why |
 | --- | --- | --- |
-| repo `protection/protection-sql.ts:40`: an old rule filled in | **can go** (tell api-green) | 0 rules lack a field, in 100 Repos |
+| repo `protection/protection-sql.ts:40`: an old rule filled in | **can go** (tell api-green) | 0 rules lack one of the 11 older fields, in 100 Repos. protection/4 writes the twelfth, `blockCreations`, into every stored rule, and had run in the deploy that was counted |
 | repo `projects/projects-export.ts:219`: issue text left out of an item's `facts` | **can go** | 0 rows; projects/0007 took it out |
-| repo `export/export-migrate.ts:11`, `export-sql.ts:426`: triggers that copy `SELECT rowid, *` | **can go** | 0 triggers |
+| repo `export/export-migrate.ts`, `export-sql.ts`: triggers that copy `SELECT rowid, *` | **gone** | 0 triggers; taken out with the backup's other older forms |
 | repo `events/words.ts:208` (`sentence`), `tenant/ingest/ingest.ts:491` (`text`), `tenant/reach/reach-grant.ts:103` (`stopped`) | **can go** | 0 waiting. The count covers each place one of these is kept whole on its way: an Account's `StreamEvent`, a Repo's `stream_held`, a Tenant's `views_out` and `rejected`. What a Repo hasn't sent yet is read from its log as it's sent: the text is made then, and events/0003 took `sentence` out of the log |
 | repo `tenant/reach/reach-grant.ts:80`: a grant without `makesRepos` | **fix the rows first** | 7 in Tenants ([older-githost-grants.md](older-githost-grants.md)), and grants still on their way counted at 0 |
+| repo `tenant/reach/reach-actor.ts`: `reach/invited`, the older name of `told/invited` | **count first** | renamed on 2026-12-19, so some may have been waiting when that was deployed. Count `reach/invited` in the Tenants' queues with the grants' recount; it goes at 0 |
 | auth `agents/agents.ts:644`: the same rule | **stays** | it also answers someone who leaves the field out. Only its words about old rows go |
 | auth `agents/agents-sql.ts:552`; directory `read.ts:38`, `:710`; `graphql-resolvers.ts:344`: ids past 2^40 | **stays** | 371 agents have one |
 | repo `codespaces/codespaces-sql.ts:57`: a secret without a shape | **secrets-held's** | the rows are written and a recount says 0 |
