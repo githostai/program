@@ -153,6 +153,7 @@ try {
     await page.waitForURL(/done=/);
     await look(page, `${short}-taken`);
     check(`${name}: it says the login won't be given again`, /Remote Control is off/.test(await text()));
+    check(`${name}: and that it's giving it back, not that it holds it`, /is giving back your Claude login/i.test(await text()) && !HOLDS.test(await text()));
     const late = await ask(agent, owner, crypto.randomUUID());
     check(`${name}: its container is refused the login now`, late === "refused", late);
     await page.goto(here);
@@ -180,6 +181,26 @@ try {
     check(`${name}: turned off, the line is gone`, !NEXT.test(await text()));
     const off = await ask(agent, owner, crypto.randomUUID());
     check(`${name}: and its container is refused the login`, off === "refused", off);
+    // Suspended with it on: it can be turned off then too.
+    await start({ fresh: true, remote_control: true });
+    const suspend = await call("PUT", `/api/v3/users/${name}/suspended`, { reason: "a walk" });
+    check(`${name} is suspended`, suspend.status === 202, `${String(suspend.status)} ${suspend.text}`);
+    await page.goto(here);
+    check(`${name}: suspended, its page still says it`, NEXT.test(await text()));
+    await page.locator(".ah-more summary, .ah-more button").first().click();
+    await page.getByRole("link", { name: "Turn off", exact: true }).click();
+    await page.waitForURL(/confirm=release/);
+    await look(page, `${short}-suspended-asks`);
+    check(`${name}: suspended, Turn off asks, and says it stays stopped`, /Turn Remote Control off for/.test(await text()) && /stays stopped/.test(await text()));
+    await page.getByRole("button", { name: "Turn it off" }).click();
+    await page.waitForURL(/done=/);
+    await look(page, `${short}-suspended-off`);
+    check(`${name}: suspended and turned off, the line is gone`, !NEXT.test(await text()));
+    const lift = await call("DELETE", `/api/v3/users/${name}/suspended`);
+    check(`${name} is unsuspended`, lift.status === 204, `${String(lift.status)} ${lift.text}`);
+    await start({ fresh: true });
+    const lifted = await ask(agent, owner, crypto.randomUUID());
+    check(`${name}: started again, it isn't given the login`, lifted === "refused", lifted);
   }
   // Signed out, nobody is told.
   const anonymous = await (await fetch(`${base}/agents/ines/helper`)).text();
