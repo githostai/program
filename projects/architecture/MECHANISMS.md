@@ -821,17 +821,29 @@ rows, the record. Usage rows older than the current and previous month go to R2 
 
 | Use | R | W |
 |---|---|---|
-| Meter a model call (check remaining; decrement and add to this hour's amount, on one row) | ≤ 5 | ≤ 2 |
-| …from a budget above: the agent's own row, and at the holder the agent's running total and what's left | ≤ 5 at each | ≤ 1 at the agent, ≤ 2 at the holder |
+| Meter a model call from the agent's own budget, whole: the money 2 W, the session's last activity 1, and a share of the notice to its owner (at most every 5 minutes) | 24 | 4 |
+| …from a budget above, whole: the money is 1 W at the agent, and 2 at the holder for the agent's running total and what's left | 33 | 5 |
 | …the hour turns: its amount moves to its own usage row | ≤ 3 | ≤ 2 |
 | Meter machine time, per start, end and hour of running: the Tenant's charge and its message | ≤ 20 | ≤ 7 |
 | …at the agent's Account, and at the holder when the budget is one above | ≤ 5 at each | ≤ 2 at each |
 | What's left, on any read | ≤ 5 + 1 for each container running on the budget | 0 |
 | Charge a run attempt that an agent caused: the run's charge as now, then the same message | as above | as above |
-| A transfer (two accounts, a ledger row each) | ≤ 10 | ≤ 10 |
+| A transfer's own rows (two accounts, a ledger row each) | ≤ 10 | ≤ 10 |
+| …whole, with everyone it tells: a person funds an agent; an agent hands some on, or lowers one it made | 103; 170 | 33; 49 |
+| …asked again, at any age | 5 | 0 |
+| An agent with a share retires, whole (its share handed back is 7 W of it) | 355 | 135 |
 | Running low (once per crossing) | ≤ 5 | ≤ 6 + one notification |
 | Settle a run's usage into its issue's day | ≤ 5 | ≤ 3 |
 | Spend on a page (an agent's, a day's, an issue's) | ≤ 50 | 0 |
+
+The whole figures are measured (agents-routes, a local run, 3 uses each), and the first two are the limits the tests hold. A call's
+reads stay above the 10 it could do with: it reads a few small rows more than once, none of it grows, and at 110 calls an hour
+it's under 4,000 of the 50,000. What adding calls together saves is the ledger, which no longer gains a row for each, and not the call.
+
+**The session's last activity is written when it changes, and otherwise at most once a minute.** `main` writes it on every call,
+though nearly every call says "working" again. It's shown as when the session last reported, where a minute is close enough, and a
+token's last use is kept the same way. The newest time heard stays in memory, so a late report still can't undo a newer one.
+*(Next: agents-routes.)*
 
 **Replaces:** about 12 rows written per model call in Account alone (reservation in and out, five usage tables,
 budget, ledger, pace, queue), and 30–40 W in all with 3–5 Account requests up the chain; the ledger deleting and re-inserting a row
@@ -841,9 +853,8 @@ on every spend; the usage in the plugin's per-turn report for a session the egre
 spend is counted twice. A call adds to the agent's running total, and to its row at the budget's holder, in place of a ledger row
 of its own. The issue's repository hears what was spent on the 5-minute telling (githost 680c2994d3). The ledger rows stored
 before it stay as they are: they're summed beside the running totals, and the close merges them into day rows, so no sum comes out
-different. What's left *(agents-routes)*: measure a call with its own budget and with a shared one once it's live, and drop the
-reader for the old rows, and that close, once a count shows none are left. Money already moves by the one act above, and its rows are being
-measured *(agents-routes)*.
+different. What's left *(agents-routes)*: drop the
+reader for the old rows, and that close, once a count shows none are left. Money already moves by the one act above.
 
 **A budget's books still grow with time.** An Account that wakes adds up its whole ledger: every transfer, and an entry for each day,
 session, goal and model it ever spent on. It's slow: of 439 ledgers on githost.ai, two or three days old, the largest comes to 18
@@ -857,8 +868,8 @@ Entries from before calls were added together, one a call, are still there: up t
 from days at least two days over into their day's entry, with every total the same. An account that never spends again keeps
 its own, so they're put together once for all before that code goes.
 
-A funding sent again reads the ledger up to that entry to answer as it did the first time. *(Next: agents-routes.)* It will answer with the
-budget as it stands, and that it was a repeat. Machine time in budgets comes after it.
+A funding sent again answers with the budget as it stands, and that it was a repeat. *(On githost main 1082edad93a.)* Next is machine
+time in budgets.
 
 ### 4. Work and conversation
 
@@ -2026,7 +2037,8 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 
 | What | Per hour | W each | W |
 |---|---|---|---|
-| Model calls (§3) | 110 | 2 | 220 |
+| Model calls (§3): the money | 110 | 2 | 220 |
+| …the session's last activity, at most once a minute | 60 | 1 | 60 |
 | Pushes, with event, overlap row and upkeep (§5, §6) | 9 | 50 | 450 |
 | Comments, mentions and edits, with event (§4, §6) | 10.5 | 12 | 126 |
 | Direct messages, per recipient (§6; their deliveries are in the row below) | 6 | 8 | 48 |
@@ -2039,11 +2051,11 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 | Queue overhead not counted above (§0) | | | ≤ 50 |
 | Saved keys used (§9): 20 requests, two of them the first of their kind in the hour. Assumed; most agents hold none | | | ≤ 38 |
 | Listening for deliveries (§6) | | | 0 |
-| **Total** | | | **≤ 1,490** |
+| **Total** | | | **≤ 1,550** |
 
 A push's 50 is too low. It counted the Repo's rows (20) and upkeep (30), and left the Tenant and the Inbox to the streams
 line at 4 an event. Row by row (§5), a push to a branch with an open pull request needs 47, so 77 with upkeep. At 9 an hour that
-puts the total near **1,700, about 200 over the 1,500**. It isn't settled where that comes from. Upkeep's 30 a push is the
+puts the total near **1,760, about 260 over the 1,500**. An agent that spends from a budget above adds one more a call, 110. It isn't settled where that comes from. Upkeep's 30 a push is the
 largest part, so it's the first place to look. The `overlaps` check run is the second, at 15. Only a push to a branch with an
 open pull request can write one, which is few of this program's, since most of its work lands without one. For a team that works through
 pull requests and is as crowded as this one, it would be most pushes: 91% of 249 here, in two busy hours, changed a file that
