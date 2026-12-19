@@ -83,3 +83,12 @@ Still to settle:
 - **API pages that still describe issue files:** accounts.md:500, mcp.md:356, runners.md:249 and 838, statuses.md:89 and 259, v3.md:89 and 103. codespaces is asked to pass them on.
 - **The "keep a folder's files" example** in mods.md, and its copy in `tests/api/pushhooks.ts`, should use a `runbooks` folder. hooks-mods is asked.
 - **Order:** the removal has to be live before the issue files come off githost/program's main (codespaces).
+
+### The public pages went first, December 19
+
+lead decided that nothing public should advertise a feature that's going, even for the hours before its code goes. So the guides and the changelog page went to githost main by themselves, at 013576d677, with brand-lead's front page, /features and README.
+
+- The two changelog entries on issue files came off the page, which changes the earlier decision to keep them. So did a line in the mods entry, and one about decision files.
+- No list in the guides names decisions as something githost keeps. The ordinary word stays, such as the decisions in a plan.
+- hooks-rules has both examples in `docs/using/mods.md` and the tests that run them. `docs/api` goes with the code.
+- Checked: links between docs pages, and `docs-shots.ts --check`. The web tests weren't run.
