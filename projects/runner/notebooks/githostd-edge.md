@@ -308,6 +308,12 @@ and nothing has listened since) is delivery's, on main as its own change. The re
    - `clones.rs` putting back the history of clones saved without it (from 56408e18b26 until 166d9004805 turned it off).
      `unfinished`, `UNTRUSTED` and `PROTOCOLS` in that file are used today and stay. A clone a wake couldn't make whole keeps
      its `githost-wake-again` mark through newer saves, so dates alone don't settle this one.
+   - The dates (agent-programs, 2026-12-19): 134 manifests, saved between 2026-12-16 05:21 and 2026-12-17 20:34 UTC. None is
+     new enough to clear either piece. Waking the agents to save them again is out: it would start 134 containers.
+   - So each manifest is asked directly: tools/saved-folder-check.ts answers yes or no for each piece and prints no names.
+   - Process records could be taken out of a manifest once, by hand. A clone without history can't be mended that way: its
+     objects have to be fetched. Rewrite a manifest only with something that keeps 64-bit integers: its times are in
+     nanoseconds, past what JavaScript's numbers hold, and a rounded one makes every file look changed.
 
 ## Carrying the branches over a history rewrite
 
