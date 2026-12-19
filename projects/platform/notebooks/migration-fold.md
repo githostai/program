@@ -25,7 +25,10 @@ Where it stands: rehearsed on cfa28abc0c, on githost's branch `fold/v3`; not lan
    triggers and seeded rows. Eight kinds of object: Account, Inbox, Project, Repo, RunnerQueue, Tenant and the two Keys schemas.
 2. No live object is missing a number the folded list starts from. This comes from the count of what each live object has recorded.
 
-On cfa28abc0c: 556 files become 110, and proof 1 finds no difference. Proof 2 needs the count taken on that deploy.
+On cfa28abc0c: 556 files become 110, and proof 1 finds no difference. The count on that deploy, the same afternoon, showed most
+objects hadn't woken on it (371 of 439 Accounts, every RunnerQueue). An object only migrates when its own code starts, and reading its storage from
+outside doesn't start it. So before the fold goes out, every object is woken through its own start by the one-time count, deleted
+repositories that can still be restored included, and the fold waits if one is behind.
 
 ## Method
 
@@ -41,6 +44,15 @@ The scripts are throwaway and aren't in either repository.
 - Parsing the tests with TypeScript to remove those that ran an old migration: TypeScript 7 has no parser to import. Matching
   indentation works, since oxfmt formats everything. It must treat `it(…, () =>` without braces separately, or it cuts into the next test.
 - Running the generator on an extracted copy of the tree: paths into packages/lib then point outside it.
+
+## What the full tests found
+
+- **A restored Project counted its items twice.** projects-restore.ts recounted only where the export named `projects/11`, and after the fold no
+  export does. It recounts always now. It was the only code that named a migration by its number.
+- About 30 tests built an older object by undoing one migration. Most tested a migration that's gone, and went with it. The
+  restore's own behavior (an older export brought forward, one that skips a number refused) is tested with a made-up next migration.
+- One row count differed by a row between the old and the folded tables, on an empty table. The compiled statements are the same but for page
+  numbers: workerd counts a statement's first run differently. Warm a statement before comparing its rows.
 
 ## What else changed on the way
 
