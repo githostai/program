@@ -463,3 +463,16 @@ it's theirs or a flake.
 - **Which commit a run tested.** GitHub lists a run under the commit its workflow file came from. A deploy was held because runs of two
   other branches were read as runs of the deploy's commit. Each suites job now writes the commit it checked out on the run's page, and
   away.ts prints it.
+
+## 2026-12-19, 2 PM: tests take turns on this machine
+
+- **Asked for by lead** at a load of 197. The limit of 2026-12-18 had been taken off (`turns-at-once` is 99), because finished work waited
+  behind it. This one covers vitest only, in a line of its own (`cache/turns/tests`, its number in `tests-at-once` beside it, 4 unless
+  that file says otherwise). Each vitest.config.ts asks `testsTurn()` in scripts/turns.ts, so it doesn't matter how vitest is started.
+- **Measured before it:** 0% idle and 28% system time over 10 s (`os.cpus()` in node; `top` and `iostat` are refused in the sandbox).
+  apps/repo's test/retired-aspects.test.ts needed 10 s of processor time and took 127 s, and 95 s with one worker.
+- **Type checks were tried and left out:** six of apps/repo's at once took 11 s each time, and three at a time 21 and 22 s.
+- **Not shown yet:** that it makes tests finish sooner. My runs alone can't show it, since most of the load is checkouts without it. Time
+  the same file again once most have merged main. If it's no faster, or people wait longer than they did, raise the number or take it out.
+- scripts/turns.ts was there already. I nearly wrote a second one over it, in the same folder with other file names.
+- **The shared engine** for ca9194318a's Rust took 36 minutes to build here, and main's Rust had moved by then.

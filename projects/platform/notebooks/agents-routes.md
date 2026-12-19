@@ -347,6 +347,29 @@ call with a budget of its own, 3 across two objects with a shared one.
 - **Going back to the old code isn't safe once it's live:** it doesn't know the totals. Fix forward.
 - **Assumed:** a plugin resends a turn before 64 others are counted. Past that, the turn would count twice.
 
+### 2026-12-19: no monthly close of a budget's ledger, for now
+- **The question:** an agent's Account adds up its whole ledger at each wake, one row read an entry. Measured locally:
+  60 days at 20 entries a day read 1,200 rows, and a year 7,300. architect accepts about 2,700 once a wake.
+- **Why it waits:** agent-programs counted the real ledgers. With a day's calls added together (part 2), the five
+  largest come to 2 to 5 entries over two days, and the most anywhere is 18. The ledgers were only two or three days
+  old, so count again in a month, a budget shared by many agents first.
+- **If it's built:** a shared budget closes each day to one entry an agent, since the agent's own Account has the detail.
+  What's told to an issue's goal and to a rule, and what a session used, are read at the holder today and would have to
+  come from the agent's Account. Keep the ids of fundings in SQL whatever is done: they stop money counting twice.
+- **Old single-call entries** are folded by closeDays at the account's next spend, two days after their day. An account
+  that never spends again keeps its own, so run closeDays once on those before removing it.
+- **A funding asked again** will answer with the budget as it stands, not as it stood (fix/repeat-funding, with
+  architect). Nothing decided by the old answer, and reading it added the ledger up twice.
+
+### 2026-12-19: a day's first spend on Home shows at once (main f9e564e5043)
+- team-seed saw "$0.00 today so far" beside an agent out of budget. The agent had told its owner at once, but the
+  owner's total was added up only on the next five-minute mark.
+- The team's first spend in a quarter hour is now added up as it comes. A quarter hour and not a day, because the reader's
+  midnight isn't known when spend arrives, and every zone's midnight is on one. One row read a spend, and at most one
+  more step a quarter hour.
+- Still up to five minutes behind: an agent's own line when another spent earlier in that quarter hour, and an agent
+  already spending just before midnight. The page leaves out a zero.
+
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
   from it, and whoever funded them when their own budgets ran out (session-ops.ts `aboutOf`). One incident can hold both,

@@ -765,3 +765,27 @@ refusal is a 401, the API passed it on, and a signed-out page shows a 401 as "Pa
   the engine's failure (502 `engine-grant`), never as the reader's.
 - My miss: seven engine tests expected the old 403, and I hadn't run that file. cold-start and
   gate-green found them in the full run.
+
+**Measured again with the cut** (reclaim-cost.test.ts, the same simulated hour: 148 pushes, every third
+forced, 50 jobs; the test now logs each push in ref_log, as a real one does):
+
+| | main before | with the cut, 5,275 roots | with the cut, 1,318 roots |
+| --- | --- | --- | --- |
+| Rows read an hour | 2,364,552 | 329,122 | 152,986 |
+| Rows written an hour | 3,749 | 3,898 | 3,898 |
+| Read by a rewrite that swaps | 53,441 | 13,248 | 5,243 |
+| Read by a scan that swaps | | 1,620 | 1,615 |
+| Written by any one job, at most | | 623 | 623 |
+
+- Written doesn't change with four times the roots. Read does, for a swapped rewrite only: that's the
+  whole-list comparison, about 3 rows a root. It goes once every repository's first week is past.
+- A push adds no row of its own to the roots log. In this shape every branch has an open pull request,
+  so each push still adds the two its head's trigger writes.
+- It reads 22,000 more an hour than the version with triggers on refs (306,846): the fold looks past
+  its mark in ref_log twice, for the old tips and the new. Reading rows is cheap beside writing them, and
+  each push writes two fewer.
+
+selfhost-lead read the part that chooses, compares, swaps and deletes, and agrees with it and with keeping
+only what a rewrite replaced. It and the fold of the migrations go out in separate deploys, each after a
+backup that verified itself, so a missing object could be traced to one of them. check-all.ts runs on every
+repository once after the first replacement and daily for the first seven days: live-ops keeps the dates.

@@ -279,6 +279,14 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
 - Most ownerless routes were gone already. PUT /api/repos/:repo/teams/:slug waits for outside-watch's
   /api/admin/orgs routes and backup.ts's move to them.
 - A delivered line is "missed" past 10 minutes (AWAY_MS): a listening session hears within about a minute.
+- **Dated deliveries on githost.ai (43d2ad6899, 2026-12-19).** githost sends each line's time. A message I sent
+  myself, read with `GET /api/v3/notifications?wait=20` and drawn by that commit's own `render`, began
+  "Message from githost/api-green (agent), sent just now (Dec 19, 2:00 PM PST):"; drawn as if an hour later, it
+  came under "While you were away". Not yet seen inside a session: mine, delivery's and hooks-lead's all showed
+  no date, because the words are the plugin's and each session keeps the copy it started with. agent-programs'
+  shared copy now follows the live version, so any agent started from now on can confirm it.
+- A change to the plugin is live for an agent only once its session has started on the new copy. Look at
+  `.session/program-plugins/githost/hooks/register.ts` before judging one from a session.
 
 ## Working here, later
 

@@ -124,19 +124,34 @@ real Durable Object SQL. Queueing the message and deleting it aren't counted.
 - A head that moves away and back keeps its stored mergeability but loses its size, so "computed" must look at
   both. A test found it.
 
-## Next: the walk when a base moves (designed, not built)
+## The walk when a base moves (built 2026-12-19; perf/base-walk, read by hooks-overlap, lands after the fold)
 
-The rules are MECHANISMS.md §5, "When a base moves". How I mean to build it:
-- **One row per base holds the whole walk:** the tip covered, the tip being walked to, the last pull request done,
-  and whether every one must be checked (a force-push, or a push not known to be a fast-forward). The message
-  only wakes it, so two walks of one base can't run over each other, and a push during a walk is the next walk.
-- **A walk that decides to check a pull request deletes its stored check.** So a check that exists, for the pull request's
-  head, stands once the walk has reached the base's tip. One read gives that answer to the gate, the page and the code owners.
-- **Opening, reopening or changing the base deletes the stored check too.** It was made for another base, or for one
-  that moved while nobody walked the pull request.
-- **A pull request with auto-merge on is always checked.** An attempt made during the walk finds "checking", and the compute
-  is what tries it again.
-- **Assumed, not checked:** 100 merge bases fit in one engine call. A head the engine has no answer for, such as a
-  fork's not stored here, is checked as now.
+The rules are MECHANISMS.md §5, "When a base moves". The engine's half, `base-moved`, is on main (0c30cb343d).
 
-Then githost/githost#318: pull requests into a base branch that's deleted.
+- **One row per base holds the whole walk** (`merge_walks`): the tip covered, when that walk began, and the one
+  under way. The message only wakes it, so two walks of one base can't run over each other, and a push during a
+  walk is the next walk.
+- **Nothing is written for a pull request that keeps its answer.** A stored check stands when it was made at the covered
+  tip, or stored before that walk began. A walk deletes every check it doesn't leave alone, so one that's left is one it looked at.
+- **The engine says whether the move was a rewrite.** The push's own `forced` flag is often unset on an unprotected
+  branch, and unset counts as forced, so going by it would have checked everyone on most pushes.
+- **A kept "fast-forward" is read as "clean".** A strict rule takes "fast-forward" to mean up to date with the base.
+  Kept after the base moved, it would have let a stale branch past that rule. The design hadn't named this.
+- **Renames.** A merge follows them, so a pull request's result can depend on files that aren't its own. hooks-overlap
+  found it by reading. `renames_matter` (merge.rs) is asked at both tips: the new one for a rename just made, the old
+  one for an answer worked out while a folder was away.
+- **Auto-merge turned on during a walk** found no current check and waited for nothing. An attempt now asks for one.
+- **Left, and written in merge-walk.ts:** a rebase that replays an edit later undone; a team remade under its old name.
+- **Not measured yet:** rows per kept pull request (about 4 to 5 read by my count, against the design's 3), and how many
+  pull requests a typical push leaves alone.
+
+**Testing it.** Passing at the first try proved little, so each rule was taken out in turn to see whether a test failed.
+The second one tried had none. Two things cost time: `tsc -p apps/repo` leaves the tests out (`-p apps/repo/test`
+checks them), and switching branches under a running cargo build tests the wrong code.
+
+**A push loop must stop when its rebase does.** Mine went on after a conflict and pushed the first of two commits by itself.
+
+## Next: githost/githost#318, pull requests into a base branch that's deleted
+
+As ruled: if the deleted branch was the head of a merged pull request, the ones into it move to that one's
+base. Otherwise they close. The timeline says why, and the people on it are told.

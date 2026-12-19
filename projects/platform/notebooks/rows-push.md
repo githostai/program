@@ -5,8 +5,8 @@ Measured by `ACTIONS='git push' ROWS_DETAIL=1 node tests/system/rows-actions.ts`
 meter's own branch. Each is the mean of 3 pushes after one to warm up. Pack upkeep is priced apart and left out of the
 pull request push's total, though `packs/jobs` and the Engine's uses still show among its uses.
 
-**The design's figures, for this pusher, whose home is another owner's: 135 R and 37 W, or 215 R and 52 W with an open pull
-request** (MECHANISMS.md section 5, "What a push writes, row by row", which says what each row is for). The read figures are
+**The design's figures, for this pusher, whose home is another owner's: 135 R and 37 W, or 215 R and 54 W with an open pull
+request, and 15 W more where other work changes the same files** (MECHANISMS.md section 5, "What a push writes, row by row", which says what each row is for). The read figures are
 worked out part by part, not measured.
 
 | | Read | Written |
@@ -14,11 +14,17 @@ worked out part by part, not measured.
 | git push, one commit | 498 | **119** |
 | git push, one commit to a branch with an open pull request | 801 | **227** |
 
-**Cuts, as each lands.** None is on main yet.
+**Cuts, as each lands.** All of these are on main now. The whole push hasn't been measured with them yet; `feat/rows-every-suite`'s next
+run does that. Figures are whole pushes unless a line says otherwise.
 
-| Cut | Plain, W | With a pull request, W | Where |
-|---|--:|--:|---|
-| Tenant and Inbox deliveries (hooks-overlap) | 119 to 108 | 227 to 172 | its branch, measured the same way |
+| Cut | What it saves | Measured by |
+|---|---|---|
+| Tenant and Inbox deliveries (hooks-overlap) | plain 119 to 108 W; with a pull request 227 to 172 W | hooks-overlap, the same way, on its branch |
+| Record passes (row-meter, fix/record-pass-rows and fix/record-tips) | a pass reads the 100 branches pushed last, not every branch | not yet |
+| A push queues nothing for what isn't there (backup-proof, perf/push-rows) | | not yet |
+| `merge/compute` (decisions-out) | the message itself, with no overlap: 23 to 7 W, 98 to 47 R; with one, hardly changed (22 W, 101 R) | decisions-out's own count |
+| A push's bytes go with its facts (projects-api, 083cb04a098) | expected: about 3 W where it was 10 | not yet |
+| `slots/settle` (hooks-overlap) | not reached by these pushes; one settle at most 17 to 14 W | hooks-overlap, one run |
 
 A second run of the same push measured 527 R / 130 W and 802 R / 227 W. The plain one differs mostly because a wiki index and its share
 ran in one push of the three, so read a difference of about ten rows as noise.
@@ -41,8 +47,30 @@ list of packs, about 48 a push: as the code reads, each grant for an engine call
 - **A push to a base branch checks every open pull request into it again** (`merge/base` queues one `merge/compute` each, 51 R
   / 4 W with one open). Fifty would be about 2,500 R and 200 W if each costs the same, and 50 engine calls. MECHANISMS.md section 5, "When a
   base moves", now checks only those sharing a changed file; decisions-out is building it.
-- **More branches or open pull requests** weren't in the grown repository when these were measured. `feat/rows-every-suite`
-  adds 144 branches and 48 pull requests, and prices a push to a base with 48 open, 3 of them on its files.
+- **More branches and open pull requests** do grow it. Measured on githost e2342f7f5b, before any of the cuts above, with 144 more
+  branches and 48 open pull requests:
+
+  | Whole push | R | W | Design |
+  |---|--:|--:|--:|
+  | Plain | 1,537 | 147 | 135 / 37 |
+  | To a branch with an open pull request | 1,429 | 243 | 215 / 54 |
+  | To a base with 48 open pull requests, 3 of them on its files | 11,173 | 600 | 510 / 58 |
+
+- **Why the last one multiplies:** each of the 48 gets a `merge/compute` (139 R on average) and, going by the counts, an
+  `overlaps/check` (60 R), and each of those reads a page of every open branch's overlap row. The walk in MECHANISMS.md section 5 leaves
+  the 3 the push touches (decisions-out). hooks-overlap is asked to keep that page in memory while the Repo is awake.
+- **The plain push's extra 1,000 R,** as backup-proof read it from that run by message: `overlaps/sweep`, which measures every other
+  branch again at 25 to a step (39 R a step on average, about six steps); `git/refs`, 6 to 95 R on average; and `record/compute`, 94 to
+  177. backup-proof is taking the sweep and then `git/refs`.
+
+**How often a push overlaps other open work:** about nine in ten, in this repository. Replayed from its branch pushes
+between 11:40 AM and 2 PM Pacific on 2026-12-19, 249 of them: 91%, or 89% without the changelog, parity lists and other files everyone
+adds to; 78% for changes of 10 files or fewer. A typical push overlapped 14 of about 55 open branches. What that does and doesn't say:
+- It counts branches, not pull requests. Only an open pull request gets the `overlaps` check run (15 W), and githost/githost has
+  4 open, so this program pays it rarely. A team that works through pull requests and is as crowded as this would pay it on most pushes.
+- It's two busy hours with some 480 branches. It leaves out pushes that only added commits, and it knows 26 of main's tips.
+- decisions-out on writing the check only when the overlaps change: a check run belongs to one commit, so a new head
+  without one shows none on GitHub's clients, and a rule that requires it would wait forever. Left as it is.
 
 **What stands out** (from the statements, not from trying a fix):
 - **Search text rewritten when only a time changed: 16 W.** The Tenant deletes and inserts the pull request's `reviews_fts`
