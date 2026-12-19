@@ -549,6 +549,11 @@ clients.
   same shows as an `overlaps` check run, which is where a person meets it. Without the push line an agent learns of a
   collision when it opens its pull request, which for many agents is when the work is done.
 
+- **Overlaps are looked for among the 100 open branches pushed to most recently, everywhere:** a push's answer, the
+  pull request's check, the tool and the API. Hearing of an overlap early helps while both sides are still moving, and
+  work that 100 other branches have been pushed past isn't. If the two really conflict, the merge check says so. Where
+  there are more than 100, whatever names an overlap says it looked at the 100 newest, and the docs say so for a
+  pull request with no check.
 **Nobody notices:** pack layout and how far behind maintenance is; overlaps between pushes nobody is about to land;
 anything rebuilt from history in full. **Maintenance can be as lazy, incremental and slow as it likes,** as long as push,
 fetch and clone hold their targets and storage doesn't grow without bound. A busy repository's maintenance never
