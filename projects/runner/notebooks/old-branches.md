@@ -6,7 +6,7 @@
 Each was read, not only matched by title, where `git cherry` said main lacked something. Where the older audit (research/parity/unlanded)
 said a branch was an earlier copy of one due to land, I checked on main that the behavior is there.
 
-## To delete (49)
+## To delete (50)
 
 | Branch | Tip | On | Why |
 |---|---|---|---|
@@ -59,8 +59,9 @@ said a branch was an earlier copy of one due to land, I checked on main that the
 | `runner-hosted/cap` | `dc5ed0a614` | both | Not wanted: agent-life wrote githost/githost#163 a different way, and hosted.md calls this superseded (platform-head) |
 | `runner/own-online` | `a2b8bf42aa` | platform | Replaced by feat/computer-online (own-runner) |
 | `runner/own-1` | `637a9b68d4` | platform | Rewritten for today's main on feat/where-it-runs (own-runner) |
+| `test/an-installed-githostd` | `6edcf45f5d` | platform | Contained in feat/release-workflow, which stays (runner-download) |
 
-## Not yet: still holding work, or waiting on an answer (19)
+## Not yet: still holding work, or waiting on an answer (18)
 
 Each one's owner deletes it when it lands, or says here that it can go.
 
@@ -78,8 +79,7 @@ Each one's owner deletes it when it lands, or says here that it can go.
 | `feat/computer-online` | `148a6a5134` | platform | own-runner | Landing |
 | `fix/removed-computer-ends-sessions` | `55f56994ca` | platform | own-runner | Kept: next after that |
 | `test/walls-more-ways` | `da021e8b77` | platform | own-runner | Kept: a test of more ways out of the sandbox, after where each agent runs |
-| `feat/release-workflow` | `8ad3103b47` | platform | runner-download | The draft release, stopped for now |
-| `test/an-installed-githostd` | `6edcf45f5d` | platform | runner-download | Its commits are in feat/release-workflow: asked |
+| `feat/release-workflow` | `8ad3103b47` | platform | runner-download | Kept: the release, written and paused; download.md says what's left. So is refactor/githost-runner, the rename |
 | `feat/242-transcript-choice-delete` | `183afa0b8e` | platform | own-transcripts | Landing |
 | `fix/plugin-spend-own-run` | `241c71ae99` | platform | own-transcripts | Open work |
 | `feat/machine-transcripts-who-is-asked` | `59c2db471c` | platform | own-transcripts | Kept until #242 lands, then goes with it |
