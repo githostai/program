@@ -123,7 +123,8 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
       stops inside the hour, waiting on nothing else, is looked at again when the hour ends, as if it had set itself a wake-up for then
       (below): if it's still resting on that, it gets its nudge, as a delivery where its session is still running. Nothing else would
       catch it. The hour's word (below) goes to the *silent* agent's supervisor, and not at all when the message was heard and
-      needed no answer. *(The hour is on githost main at 616c9de085, not live yet. The second look is being built: hooks-goal.)*
+      needed no answer. *(On githost main at 1a47b42f1b, not live yet. Next, asked of hooks-goal: the same look
+      when a person's day ends, and when a one-time watch's does. `main` sets none for those, so an agent rests on past them.)*
     - **A one-time watch counts for a day too,** so one on something that never ends doesn't rest an agent for good. A
       standing path watch or a subscription isn't waiting: neither ends.
     - **A wake-up it set itself** is given to githost with the rest, as the time of the earliest one. The machine may be
@@ -209,6 +210,7 @@ issue on the listing row.
 | Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows; its one-time watches, one call to its Inbox): at most 3 calls, whatever the agent has open | ≤ 50, the rest recorded included (hooks-goal: 43 measured whole on a served githost, and 1 W for the rest; held at 50 and 1 by the row meter) | 0 (no model call) |
 | A rest recorded on the listing row (waiting, or idle on its goal) | ≤ 3 | ≤ 1 |
 | …with a wake-up it set itself: the time kept, and the alarm if it's the earliest | ≤ 2 | ≤ 3 |
+| …with a time to be looked at again: the whole rest, and then the look (its line to the Inbox, and the wake if it's asleep) | 23 + 6 measured (hooks-goal) | 10 + 4 measured |
 | An unanswered mention kept at the asker's home, then removed (answered, closed, or past its hour or day) | ≤ 3 | ≤ 4 |
 | A nudge's outcome, counted on the session's row when the turn after it ends | ≤ 1 | ≤ 1 |
 | Idle on its goal: the chain told once | ≤ 5 | ≤ 1 + one notification |
