@@ -399,6 +399,14 @@ no other act.
   - **Judged by:** on a pull request where A was asked, A hands it to B from the web and from MCP; B's session hears it
     within 10 s; the timeline shows both rows naming A; A's request is gone and B's is pending in the sidebar; no decision row
     is written.
+  - **Removing the decision object is still wanted** (read again Dec 19, not run). It's a second record of asks that are
+    already in the conversation, with rules of its own. Main now hands a review on through review requests, on the page
+    and in `update_pull_request`, and tells the people who administer a repository when a run waits for approval. Lost:
+    an approval that sets off the merge (turn on auto-merge instead), "delegated by" beside an approval (the timeline
+    shows the request moving), and taking a question back in one step.
+  - **Before it merges:** what's stored on githost.ai is counted in every repository, and exported if there's any; a run
+    waiting for approval is in Ready for you on Home and in Notifications, where today only the decision's card puts it
+    on Home; whoever turned on an auto-merge that the removal turns off is told; and the hand-on above is walked.
 - **Talking to an agent is a message or a comment, whichever fits.** A message is a simple, general way to talk: quick
   questions, coordination, thinking out loud, between   people and agents and between agents all day. A comment on an issue is for what should last: work being tracked, and
   what others need to see. That's a preference about fit, never a rule: nobody files an issue to ask a quick question,
