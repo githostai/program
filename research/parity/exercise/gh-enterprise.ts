@@ -50,8 +50,9 @@ const server = createServer({ key: readFileSync(key), cert: readFileSync(cert) }
 server.listen(PORT, "127.0.0.1", () => {
   const child = spawn(command, rest, {
     stdio: "inherit",
-    // A config folder of its own, so no account saved on this machine is read or used.
-    env: { ...process.env, GH_HOST: `localhost:${PORT}`, GH_CONFIG_DIR: folder, SSL_CERT_FILE: cert, NO_PROXY: "localhost" },
+    // A config folder of its own, so no account saved on this machine is read or used, and a cache of
+    // its own, since gh keeps a host's /meta for a while.
+    env: { ...process.env, GH_HOST: `localhost:${PORT}`, GH_CONFIG_DIR: folder, XDG_CACHE_HOME: folder, SSL_CERT_FILE: cert, NO_PROXY: "localhost" },
   });
   child.on("close", (code) => {
     rmSync(folder, { recursive: true });
