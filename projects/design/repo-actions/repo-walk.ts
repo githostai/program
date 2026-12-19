@@ -424,7 +424,10 @@ try {
       if (!r.ok) throw new Error(`${String(r.status)} ${await r.text()}`);
     };
     const step = (name: string, at: number, conclusion?: string) => [{ number: 1, name, status: conclusion === undefined ? "in_progress" : "completed", startedAt: at, ...(conclusion === undefined ? {} : { conclusion, completedAt: Date.now() }) }];
-    await until("dispatch", async () => ((await asking(rhea, "POST", `/repos/${R}/actions/workflows/ci.yml/dispatches`, { ref: "main" })).status < 300 ? true : undefined));
+    // A branch name longer than a phone is wide: it wraps, whole.
+    const LONG = "fix/the-harbor-lights-go-out-when-two-ships-signal-the-gate-at-once";
+    await api(rhea, "POST", `/repos/${R}/git/refs`, { ref: `refs/heads/${LONG}`, sha: (await api(rhea, "GET", `/repos/${R}/git/ref/heads/main`)).object.sha });
+    await until("dispatch", async () => ((await asking(rhea, "POST", `/repos/${R}/actions/workflows/ci.yml/dispatches`, { ref: LONG })).status < 300 ? true : undefined));
     const here = (n: string) => until(n, () => runner.jobs.find((j) => j.job === n));
     const build = await here("build");
     const vs = await four(rhea);
@@ -438,6 +441,13 @@ try {
     const all = async (n: string) => {
       for (const v of vs) await shot(v, n);
     };
+    const times = async (v: View) => (await v.page.locator("dl.sum").innerText()).replace(/\s+/g, " ");
+    for (const v of vs) {
+      const said = await times(v);
+      check(`${v.tag} a queued run says how long it's queued, not started or running`, /Queued for \S/.test(said) && !/Started|Running/.test(said), said);
+      const cut = await v.page.locator("dl.sum .ref-t").evaluateAll((es) => es.filter((e) => e.scrollWidth > e.clientWidth || getComputedStyle(e).whiteSpace === "nowrap").map((e) => e.textContent));
+      check(`${v.tag} the branch's name is whole`, cut.length === 0 && said.replace(/\s/g, "").includes(LONG), { cut, said });
+    }
     await all("run-1-queued");
     const cancel = vs[0]!.page.getByRole("button", { name: "Cancel run" });
     await cancel.focus();
@@ -446,6 +456,10 @@ try {
     for (const v of vs) await until("in progress " + v.tag, async () => ((await state(v)) === "in progress" ? true : undefined));
     console.log(`note  in progress, seen ${String(Date.now() - t)} ms after`);
     check("focus stayed on Cancel run", await cancel.evaluate((e) => document.activeElement === e));
+    for (const v of vs) {
+      const said = await times(v);
+      check(`${v.tag} once it starts, it says so by itself`, /Started/.test(said) && /Running for \S/.test(said) && !/Queued/.test(said), said);
+    }
     await all("run-2-building");
     await says(build, { status: "completed", conclusion: "success", startedAt: t, completedAt: Date.now(), steps: step("Build it", t, "success") });
     const test = await here("test");
@@ -621,9 +635,9 @@ try {
       // Replace one and remove the other.
       await p.getByRole("link", { name: "Edit", exact: true }).click();
       await p.waitForURL(/releases\/edit\//);
-      await p.getByLabel(/^Remove a-very/).check();
+      await p.getByRole("checkbox", { name: /Remove a-very/ }).check();
       await p.locator("#rel-add").setInputFiles([{ name: "harbor-chart.zip", mimeType: "application/zip", buffer: again.buffer }]);
-      check(`${v.tag}: it says it replaces, and ticks the old one`, (await p.locator(".up-replaces:visible").count()) === 1 && (await p.getByLabel("Remove harbor-chart.zip").first().isChecked()));
+      check(`${v.tag}: it says it replaces, and ticks the old one`, (await p.locator(".up-replaces:visible").count()) === 1 && (await p.getByRole("checkbox", { name: "Remove harbor-chart.zip" }).isChecked()));
       await shot(v, "files-5-replacing");
       await p.getByRole("button", { name: "Remove harbor-chart.zip" }).click();
       check(`${v.tag}: taken off again, the old one stays`, !(await p.getByRole("checkbox", { name: "Remove harbor-chart.zip" }).isChecked()));
@@ -656,6 +670,22 @@ try {
       const r = await rel(tag);
       check(`${v.tag}: then published with both`, r?.draft === false && r.assets.length === 2, r?.assets);
     }));
+    // Signed out between choosing and saving a part: it says so.
+    {
+      const v = await view(orla, 1440, "light");
+      const p = v.page;
+      await go(p, `/${H}/releases/new?tag=v5.0.0`);
+      await p.locator("#rel-add").setInputFiles([log.path]);
+      await p.route("**/releases/assets?*", async (r) => {
+        await v.ctx.clearCookies();
+        await r.continue({ headers: { ...r.request().headers(), cookie: "" } });
+      });
+      await p.getByRole("button", { name: "Save draft" }).last().click();
+      await p.locator("[data-rel-lost]:visible").waitFor();
+      const says = await p.locator("[data-rel-lost]").innerText();
+      check("a session that ended says to sign in, and keeps the file", says.includes("you're signed out") && (await rows(p).count()) === 1, says);
+      await shot(v, "files-8-signed-out");
+    }
     // Over one part: two requests, and the bytes whole.
     const big = await made("survey.tif", 70 * 2 ** 20);
     const v = flaky[0]!;
@@ -672,6 +702,71 @@ try {
     check("70 MiB went in two parts", puts.length === 2, puts);
     const whole = (await rel("v4.0.0")).assets.find((a: any) => a.name === "survey.tif");
     check("and came back whole", whole?.size === big.buffer.length && Buffer.compare(await bytesOf(whole), big.buffer) === 0, whole?.size);
+  });
+
+  // Every page whose checks and radios are a .choice: each box on its label's first line, one line or several.
+  await section("choices", async () => {
+    const viewer = (await api(rhea, "POST", "/api/graphql", { query: "{viewer{id}}" })).data.viewer;
+    const made = await api(rhea, "POST", "/api/graphql", { query: `mutation{createProjectV2(input:{ownerId:${JSON.stringify(viewer.id)},title:"Berths"}){projectV2{number}}}` });
+    const project = `/users/rhea/projects/${String(made.data.createProjectV2.projectV2.number)}`;
+    const R = "rhea/ropes";
+    await api(rhea, "POST", "/user/repos", { name: "ropes", private: true, auto_init: true });
+    await grant(R, tomas, "push");
+    for (const name of ["bug", "waiting on the harbor master before anyone can go on"]) await api(rhea, "POST", `/repos/${R}/labels`, { name, color: "336699" });
+    for (const title of ["Spring", "Everything that has to be done before the winter storms come in"]) await api(rhea, "POST", `/repos/${R}/milestones`, { title });
+    await api(rhea, "POST", `/repos/${R}/issues`, { title: "Replace the mooring lines" });
+    const head = (await api(rhea, "GET", `/repos/${R}/git/ref/heads/main`)).object.sha;
+    await api(rhea, "POST", `/repos/${R}/git/refs`, { ref: "refs/heads/splice", sha: head });
+    await put(rhea, R, "SPLICE.md", "# Splicing\n", "splice");
+    const pull = await api(rhea, "POST", `/repos/${R}/pulls`, { title: "How to splice", head: "splice", base: "main" });
+    const pages: [string, string][] = [
+      ["release", `/${R}/releases/new`],
+      ["settings", `/${R}/settings`],
+      ["security", `/${R}/settings/security_analysis`],
+      ["edit", `/${R}/edit?ref=main&path=README.md`],
+      ["new-issue", `/${R}/issues/new`],
+      ["issue", `/${R}/issues/1`],
+      ["pull", `/${R}/pull/${String(pull.number)}`],
+      ["new-field", `${project}/settings/fields/new`],
+      ["copy", `${project}/copy`],
+    ];
+    await Promise.all((await four(rhea)).map(async (v) => {
+      for (const [name, path] of pages) {
+        const st = await go(v.page, path);
+        const seen = await v.page.evaluate(() => {
+          const all = [...document.querySelectorAll<HTMLElement>("main .choice")];
+          for (const c of all) for (let d = c.closest("details"); d !== null; d = d.parentElement?.closest("details") ?? null) d.open = true;
+          const off: string[] = [];
+          let drawn = 0;
+          for (const c of all) {
+            const box = c.querySelector("input")!.getBoundingClientRect();
+            const walk = document.createTreeWalker(c, NodeFilter.SHOW_TEXT, (n) => (n.textContent!.trim() === "" || n.parentElement!.closest("svg, .sr-only") !== null ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_ACCEPT));
+            const t = walk.nextNode();
+            if (box.height === 0 || t === null) continue;
+            drawn++;
+            const r = document.createRange();
+            r.selectNodeContents(t);
+            const line = r.getClientRects()[0]!;
+            const d = box.top + box.height / 2 - (line.top + line.height / 2);
+            if (Math.abs(d) > 2.5) off.push(`${c.innerText.slice(0, 40)}: ${d.toFixed(1)}`);
+          }
+          return { drawn, off };
+        });
+        check(`${v.tag}: ${name}: ${String(seen.drawn)} boxes, each on its first line`, st === 200 && seen.drawn > 0 && seen.off.length === 0, { st, ...seen });
+        // Each group of them, close up.
+        const groups = v.page.locator("main :not(.choice):has(> .choice)");
+        for (let i = 0; i < Math.min(4, await groups.count()); i++)
+          if (await groups.nth(i).isVisible()) shots.set(`choice-${name}-${String(i)}-${v.tag}`, await groups.nth(i).screenshot({ type: "jpeg", quality: 70 }));
+      }
+    }));
+    // The signed-out front page draws none, nor any list the bullets' rule reaches, so neither change can show there.
+    for (const [w, sch] of VIEWS) {
+      const v = await view(undefined, w, sch);
+      const st = await go(v.page, "/");
+      const has = await v.page.evaluate(() => ({ choices: document.querySelectorAll(".choice").length, lists: document.querySelectorAll(".markdown ul").length, title: document.title }));
+      check(`${v.tag}: the front page has none of either`, st === 200 && has.choices === 0 && has.lists === 0, { st, ...has });
+      shots.set(`front-${v.tag}`, await v.page.screenshot({ type: "jpeg", quality: 60 }));
+    }
   });
 
   await section("archiving", async () => {
