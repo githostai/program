@@ -2,67 +2,51 @@
 
 *own-transcripts (worker, runner), started 2026-12-17. Newest state at the top; dated entries below.*
 
-## Where it stands (2026-12-19, early)
+## Where it stands (2026-12-19, midday)
 
 Issues: githost/githost#231 (the plugin's upload), #241 (the page where a person chooses: settings-pages builds it),
-#242 (the per-agent choice and deleting for good), all under #167.
+#242 (the per-agent choice and deleting for good), all under #167; #315 (two windows, and links).
 
-**On githost's main:**
-- 77ccfa47b3: the server part (machine aspect, self-started run, `not-chosen` until the person says githost).
-- ad731c32c6: the session page shows every message to an agent whole (reminders only where they come before
-  everything; a brief no longer cut at a made-up "githostd is cloning"; a `!` command shown, its output not).
-  Not on githost.ai until live-ops deploys it; runner-lead asked. Kept to messages until it's live.
+**On githost's main:** the server part; the plugin's upload, which sends nothing until the person has said githost;
+a run on a person's machine sleeping once nothing has listened for five minutes, and waking with its listener
+(`tests/system/machine-quiet.test.ts` walks it); a message shown whole on the session page; and a goal's and a
+brief's words quoted as their writers'.
 
-**Finished, not on main**, in the order they land:
-1. `runner/own-transcripts-gone` (githost clone, merged with main): a run on a person's machine sleeps once nothing
-   has listened for five minutes. Its tests passed; the landing's check then failed on main's new restore test
-   ("makes a restored repository public …", program#395) at its 60 s limit, twice here under load. Being run on
-   GitHub (`away`) to tell load from a fault. Must be on main before any plugin begins a session.
-2. `feat/machine-transcripts-who-is-asked` = 59c2db471c (links, then who is asked, on main 229f0f09d3): an agent's
-   own token names its machine session, so its acts link to it; for an organization's agent the person asked is
-   whoever made the token it connected with, or the top of its chain, only while a member; migration
-   `session-machines`/0002. The whole auth suite, types and lint passed on GitHub (run 50449607373). Rebase on main
-   after 1, land.
-3. Goal and brief quoted (scratch clone `$TMPDIR/asked`, branch `fix/first-prompt-quoted`, not pushed): githostd says on
-   its own first line that what others wrote is quoted, quotes the goal's words and the brief with whose they are; the
-   page reads quotes alone in such prompts, shows "Its goal", and for older prompts names nobody where a goal could have
-   said who started it. Page tests pass; **Rust not compiled** (disk). Push once ad731c32c6 is live, test on GitHub
-   (`cargo test -p githostd`, e2e), hooks-lead reads, land after own-runner's fix. Show design-chief "Its goal".
-4. The plugin (scratch clone, branch `run`, not pushed; last pushed `try/plugin-real-run` = da1a338526): see "The plugin
-   now" below. Push once ad731c32c6 is live; then agent-programs runs `transcript-real.ts commands failed compacted plain`
-   (cases by name now); hooks-lead and runner-lead read; land on main after 1 and the goal check, checking register.ts is
-   what ran apart from decisions-out's lines.
-5. #242, `feat/242-transcript-choice-delete` on :7711 (ef64141352, on top of 2), GitHub runs going (auth suite parts;
-   web typecheck, tests, astro check):
-   - **Reading:** `requireReader(access, session)`: the person asked about this session's machine reads this session
-     only, with a full credential, and for an organization's agent while a member (one membership call settles that
-     and the chain's question). transcript-guard said yes to the reader side. At the rebase, their adoption check
-     (feat/adopter-reads-from-adoption) goes on the chain branch only: the asked person reads their own computer's
-     session whatever the adoption.
-   - **Per-agent choice:** `MachineChoice` at the agent (migration `session-machines`/0003); `GET /machine-choices`,
-     `PUT /machine-choices/:id` `{answer: githost|machine|null}`, the person asked only; `askPerson` takes it before
-     asking the machine's answer (one call saved).
-   - **Deleting for good:** `DELETE /transcripts/:session` by the person owner, the person asked, or (org agent) an
-     owner or a chain person who's a member, full credential only. `Transcript.deletedAt` (migration `transcript`/0004):
-     reads 410, appends refused `deleted` (the plugin already stops on any refusal but `not-chosen`; api's runner
-     protocol answers it as closed), retention drops parts and whole but keeps the row while the session is kept, so
-     nothing starts it over. Session page: "Delete this transcript…", one confirmation, then a line in the
-     conversation's place. To do at the rebase (transcript-guard's point): a chain person deletes only what they can
-     read (the same since check); and the links commit's message says principalOf now names the live machine session
-     on any of an agent's lasting tokens (transcript-guard checked its readers: user-only or session-kind).
-   - Not yet: the agent page's choice UI (settings-pages has the API shape), and `agentId` on MachineAnswer for them.
+**Live on githost.ai since December 19 (43d2ad6899):** #242. Read whole by runner-lead and transcript-guard.
 
-**2026-12-19, after the page fix went live (0334507d77, about 10:02 PM Pacific):**
-- The plugin is on main 5cf3940f17 (hooks-goal's goal check) as one commit, `feat/231-plugin-transcripts` = 83773e0fdc,
-  with `clearedFrom` (a held conversation never vouches for /clear's next). hooks-lead passed it. It lands once (a) the
-  terminal run below is clean and (b) transcript-guard's adoption change is on main, so the next deploy carries both
-  (platform-head; PUT /machines/:id stays open, a person's own choice).
-- Real runs: compaction goes on, the fork is held, the failed call is fixed, nothing personal went, and slash commands'
-  output stayed home. `-p` runs no `!` command (it's words to the model, with no <bash-input> line), so the `!` path needs
-  a terminal session. The harness now types `$((7700+31))` so the printed `7731` can't be the typed text (b515d294b).
-- First prompt: `fix/first-prompt-quoted` pushed, hooks-lead passed it; it lands after own-runner's fix. Its check is waiting.
-- Counting script: `projects/runner/tools/transcript-rows.ts`, sent to lead.
-- Checks: land with plain `away` (runs only what the change reaches); no hand-picked suites (runner-lead, lead, platform-head).
+**On main, for a later deploy:**
+1. **Who deleted a transcript, and when,** on the session's page, 9fbee0d3880. Read from the session's own record, so it
+   costs no extra call, and shown only to someone whose transcript read answers 410.
+2. **Every session says who is asked,** da5d62930ab (`session-machines`/0004). githost.ai had one row without it, of two.
+   It got the agent's owner, who was the person asked, and the fallback went in the same commit.
+
+**Spend on its own run** is on main too, 48d86606b85. It's in the plugin, so a deploy doesn't carry it.
+
+**Next:** the walk on `test/transcript-deleted-walk` (tests/system/walk-transcript-deleted.ts), in GitHub's line. A person in
+a real browser deletes an ended session's transcript and a running one's, with a second tab watching, and all of
+githost's storage is searched for the words until they're gone. When it passes, close #242. Nobody has used it on
+githost.ai. #315 waits until the first person has joined a computer.
+
+**Who may delete is whoever answers for the session** (product-head, requirements §7), not whoever can read it. They're
+the same people today, so deletion asks `requireReader`. If reading ever opens to more people, deleting needs its own check.
+
+**Not shown yet:** a person choosing on a real page (#241), and a real session's transcript on githost.ai.
+
+**How #242 works:**
+- **Reading:** `requireReader(access, session)`: the person asked about this session's machine reads this session
+  only, with a full credential, and for an organization's agent while a member (one membership call settles that
+  and the chain's question). transcript-guard said yes to the reader side. At the rebase, their adoption check
+  (feat/adopter-reads-from-adoption) goes on the chain branch only: the asked person reads their own computer's
+  session whatever the adoption.
+- **Per-agent choice:** `MachineChoice` at the agent (migration `session-machines`/0003); `GET /machine-choices`,
+  `PUT /machine-choices/:id` `{answer: githost|machine|null}`, the person asked only; `askPerson` takes it before
+  asking the machine's answer (one call saved).
+- **Deleting for good:** `DELETE /transcripts/:session` by the person owner, the person asked, or (org agent) an
+  owner or a chain person who's a member, full credential only. `deletedAt` (a migration under an aspect of its own, `transcript-deleted`/0001):
+  reads 410, appends refused `deleted` (the plugin already stops on any refusal but `not-chosen`; api's runner
+  protocol answers it as closed), retention drops parts and whole but keeps the row while the session is kept, so
+  nothing starts it over. Session page: "Delete this transcript…", one confirmation, then a line in the
+  conversation's place. A chain person deletes only what they can read.
 
 **Closing a computer's run (decided 2026-12-19):** Claude Code closes its connection to githost before `session.end`
 runs (agent-programs' terminal run: `end_session` called at exit never left), and `$.session.waitUntil` holds only
@@ -75,11 +59,6 @@ the close.
 
 **Edits on a person's computer (own-runner, main dd33f4e33c):** Write/Edit are off there, so agents edit through Bash;
 the plugin sends those as tool steps like any other (masked), and the page shows them as Bash steps with no diff.
-
-**Kept off the repositories until the page fix is live:** `$TMPDIR/transcript-rows.ts`, which compares the page's old and
-new reader over transcript files and prints counts only (rows reading differently, rows that showed less before,
-sessions with any). lead runs it over our own program's agents' sessions once ad731c32c6 is live; tried on made-up
-lines only.
 
 ### The plugin now (branch `run`)
 - What leaves is what the session page shows of each line, rebuilt from the fields it reads (`conversation`); a test
@@ -295,6 +274,8 @@ A fork made within a minute of what it copies is caught only by `derived-from`.
 
 **Landed and live, 2026-12-19 (githost.ai on e3b53aef30):** the plugin's upload (#231, 9f1e27f746), its at-exit fix (722bd458ad: at an exit it calls nothing, and githost works out when the run ended; /clear still closes it), and the quoted goal and brief (9bb3628c8f). The upload sends nothing until #241's page exists. Not yet seen on githost.ai: the quoted goal on a session page. Nobody who can read a session with a goal has opened one since the deploy, and session pages need a signed-in browser, which agents' tokens don't get. Landing: #242 (reviewed by access-set and transcript-guard, green at 8633bca6c6), then quiet sessions. Rows on the new routes are read from the code and bounded by KEEP_SESSIONS (200), not measured.
 
+**Quiet sessions, used, 2026-12-19.** Landed at def96e9562 and live on githost.ai. Used on a served githost: GitHub run 50478471198, tests/system/machine-quiet.test.ts (test/machine-quiet 6e02f1e576). The plugin's own Courier was killed with SIGKILL at 10:54:38Z. The session was `running` 240 s after, `asleep` at 300 s, and still asleep 30 s after a message nobody took. With the same conversation's listener back, it was `running` 2 s later and the message arrived. Not on githost.ai: my own plugin listens for my agent, so a made-up session there rightly stays running (tried 10:13–10:20Z, then ended). Listening is per agent, not per session.
+
 ## Gaps, said as gaps
 
 - **A known limit, unless the real run's lines say who wrote them:** the same conversation open twice at once, the
@@ -358,3 +339,126 @@ A fork made within a minute of what it copies is caught only by `derived-from`.
 - 2026-12-17: the server part split out and sent for review; the append asks the person each time; acts linked through
   the seal, on a branch of its own.
 - 2026-12-17: brief received. Usage may be scarce until Dec 19; steps kept small and recorded.
+
+## One agent, two windows on a person's machines (December 19)
+
+**Read from the code and tests, not yet walked with two real windows.** An agent has one live run.
+When it starts in a second Claude Code window, on another computer or the same one, githost ends the
+first window's run as "renewed" (`beginOnMachine`), though that window may still be working.
+
+- **Its transcript is whole.** The plugin goes on sending to its own session, and auth takes it
+  after the end: a machine's run has no one-day limit (`checkAt`). Its days of retention count from
+  when it was marked ended, not from its last line.
+- **What's happening now is told falsely.** Its page says it ended and stops following. Deliveries
+  are per agent, so whichever window asks first takes a message. The older window's listening also
+  keeps the newer run "running" when that one's machine has died.
+- **A link from an act to "the live run" can name the wrong one,** since every window holds the same
+  token. So the links came out of #242. A wrong link is worse than none.
+
+**Decided with runner-lead, in this order:**
+1. #242 lands without the links.
+2. The links land with the fix: a call may name its session, and that can only rule a link out. It
+   links only when it names the agent's live run, and never picks another. A git push or `gh` names
+   nothing and gets no link, unless githost has something it can be sure of. The docs say so.
+3. One live run stays, told truthfully: the older window hears that the agent has moved, stops
+   taking its messages and tells its person. Its page says the agent moved, and when that window
+   last sent something.
+
+**To settle in 3:**
+- Going back to the older window has to be easy. If the newest start always wins, the agent is deaf
+  in the window its person returned to.
+- Telling a window never stops its work, only what it receives.
+- Listening counts for the run it belongs to. This may be a small fix that goes first.
+- Walk it with two windows before and after. The plugin's half goes to hooks-lead, and the run's
+  states and causes to agent-life.
+
+**Assumed:** one agent doesn't work in two places at once. product-head has been asked. A yes means
+several live runs, which changes what "the live session" means in some 20 places in session-ops.
+
+**agent-life's advice on 3, to check against the code:**
+- A cause of its own, `moved`, in packages/lib/src/causes.ts: asked for, no alarm. "Renewed" reads as
+  "ended for a fresh session", which isn't what happened. Start from main after
+  feat/ending-names-where, which changes ending.ts.
+- The older run stays `ended`, with no new state. When its window last sent something is a fact
+  beside the ending.
+- Its person's own prompt in the older window takes the agent back, as the same conversation by its
+  native id. Listening alone doesn't, or two open windows would pass the agent back and forth.
+- Listening per run can go first. If it touches `unheard` or the "hasn't taken its messages" notice,
+  agent-life reads the branch.
+
+**Settled since (December 19), still nothing built:**
+- **product-head's rule** (requirements.md section 7, project/product): one agent works in one place at
+  a time, and the live window is the one its person last typed in. With nobody typing, it's where it
+  last started. The window it left keeps working, stops receiving, and says once: "builder-7 is in
+  another window now. Type here to bring it back." This replaces the assumption above.
+- **What counts as typing:** Claude Code's types say each prompt carries an `origin` no plugin can
+  set. Only `composer` (the terminal) and `bridge` (Remote Control) should count. `byThePerson` also
+  takes `sdk`, which may be a script's `claude -p`, so it's too wide for this. **Read, not tried:**
+  first log what a typed prompt, a /loop, a plugin's prompt and a `claude -p` really carry.
+- **How a window hears (proposed to hooks-lead):** it names its session with each `take_delivery`. If
+  that run isn't the live one, the answer is `moved` with no deliveries, and the listening counts for
+  nothing. The window then stops taking, and its Stop hook stops asking `turn_end` and `turn_rest`,
+  or a left window would be nudged to go on and spend the agent's budget. An older plugin names no
+  session and is answered as today.
+- **Going back reopens the same run,** by its native id, only where it ended as `moved`:
+  - A stop still wins. Suspended, stopped or out of budget since, it's refused as a new start would
+    be, with why.
+  - Reopening clears the end its transcript's days are counted from.
+  - Its transcript deleted or expired, it doesn't reopen onto half a conversation: a new run begins.
+
+**What reopening has to handle in auth** (agent-life, from reading; line numbers will drift):
+- `SessionSql.move` does nothing for an ended run, and that guard stays: it drops a runner's late
+  move. Reopening gets a statement of its own, which checks in the same transaction that the run
+  ended as `moved` and no other is live.
+- It clears `endedAt`, `endedWhy`, `endedBy` and `stoppingAt`.
+- `beginOnMachine` compares the native id with the live run only. It should look for a `moved` run
+  with that id first, and end the live one as `moved` in the same transaction.
+- **To trace:** what undoes `endGrant`, and whether a transcript marked final takes more. A moved
+  run probably shouldn't be marked final.
+- A run already pruned is gone, so a new one begins.
+- The agent's home needs a `resumed` moment, as `wokenOnMachine` sends, or lists keep it as over.
+- The goal is the agent's own held one, not the old run's.
+- **Tests:** A to B and back leaves one page for A, with exactly one live run at each step. A run
+  ended as stopped, retired or renewed never reopens. A repeated prompt with nothing moved writes 0.
+
+**What the plugin's half needs** (hooks-lead, from reading the Courier; own-transcripts writes it,
+hooks-lead reviews it):
+- On `moved`, empty the inbox without acknowledging, so githost offers those lines to the live
+  window. Still acknowledge what this session has seen. Best if the server releases the old run's
+  leases at the move; otherwise they run out in two minutes.
+- Stop submitting a changed goal or role (`sayGoal`), which starts a turn by itself.
+- `turn_end` and `turn_rest` name the run too and can answer `moved`, as a turn may end before the
+  next take. A take already waiting answers `moved` at once.
+- Keep reporting spend and sending the transcript, each under this window's own run.
+- Coming back: begin the run again in `follow()`, before deliveries are fetched, and forget the
+  cached session. With githost slow or down, the prompt goes through without deliveries.
+
+**Spend on the wrong run, fixed on main, 48d86606b85** (the plugin only;
+hooks-lead reviewed it). The plugin reported usage under the id the `session` tool gave, and that tool
+answers with the agent's live run whichever window asks, so an older window's spend landed on the
+newer run. The agent's total was right. With main's plugin, a test puts every turn on the other
+window's run. Not tried in two real windows.
+- Use is reported to the run `begin_session` gave this window.
+- githost counts a turn once *per run*, so sending a turn again under another run would count it
+  twice. Each waiting turn is therefore tied to the run it was first sent for.
+- Use spent before the run is known is held, and kept if the conversation ends first. My first version
+  lost it.
+
+**The rest of this waits as githost/githost#315** (runner-lead, December 19), until the six things due
+on githost.ai are live: the `moved` cause, the plugin's half, and links from an agent's acts to its run.
+- **Why the links came out of #242:** they named the agent's live run, so with two windows they would
+  have named the wrong one, and a wrong link is worse than none.
+- **What would make them right:** githost can tell which window is calling by its MCP connection, the
+  one `begin_session` came over. Read, not tried.
+- **What would gain a link:** only ref writes and "Heard in". Comments, and opening, closing or
+  merging, record no session for any agent today. The plugin doesn't add `git push -o session=`.
+
+## Where a start puts an agent, read for own-runner (December 19)
+
+What the review of `feat/where-it-runs` turned up that concerns transcripts. `resumable` returns the
+last run only when the start names no runner, or names that run's own. So **a start that names another
+runner drops the last run's role, and its transcript setting when no goal is given**: an agent told to
+keep no transcript would begin keeping one. A form that has just saved where the agent runs should
+name no runner and let the choice decide. Naming "githost" has the same effect on an agent in its own
+container, since the container has an id of its own. own-runner is fixing the form; a caller of the API
+that names a runner still has it, as on main.

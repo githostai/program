@@ -264,3 +264,113 @@ people install already joins the one way.
 tests/parity, tests/web, scripts/seed-*). They move in that change to a signed-in session, as the web page registers. That
 means claim.ts's session, its `githostSession` cookie or its raw token as the bearer, never the `ownToken` made from it, which
 is a bare token and will be refused (access-set, platform-head). CI's runners and agents' containers don't use that path.
+
+## 2026-12-19: a removed computer's queue, the name freed, and `leave` built
+
+**On githost main:**
+
+- **A removed computer gets nothing more from its queue** (merged as fb786a7681). The queue hands a removed runner
+  no jobs and refuses its socket. auth queues the queue's close in the same transaction as the removal, and retries it
+  until the queue has it, for a removal by the owner and for one by the computer itself. access-set read both paths.
+  It landed by fast-forward on its own checks. The other failures were main's: four web tests, which access-set has
+  since fixed, and a project route on main that doesn't declare its rows.
+- **crates/runner is `githost-job-runner`** (3ab47388e1), which frees `githost-runner` for the program people install.
+  The first check failed because scripts/build.ts matched the binary by its old name. The second failed on one
+  unformatted test file. Unchanged on purpose: the retired Container's name, and the label inside each job's door
+  secret (changing it would change every running job's secret as it deploys).
+
+**`leave`, as built** (branch feat/githostd-leave, not landed yet):
+
+- `run` and `leave` hold a lock on `<home>/githostd.lock`, so `leave` refuses while githostd runs there.
+- **Each session is ended as a stop ends it** (`Runner::end`, cause `canceled`). Then one report tells githost that each
+  ended "its computer left githost", including the sessions githost lists that aren't on the computer.
+  - **Gap:** a report's ended entry carries only `why`, so githost's session doesn't list the ended branches that `leave`
+    pushed. `leave` prints them. Carrying `kept` in a report would be a change to the queue's parser (platform).
+- Work it can't save stops `leave` before anything is removed, and leaves the computer joined.
+- Then `DELETE /api/runner` (204; 401 reads as "already off"), then the trust entry (only `hasTrustDialogAccepted`,
+  Claude Code's other keys stay), `runner-token`, `config.json`, `state.json` and `sessions/`. The agents' folders stay,
+  and so does `records.jsonl` (the log).
+- `--without-saving` only stops the sessions (`claude stop`, the sweep), and goes on when githost can't be reached. It
+  then says githost still lists the computer and where to remove it.
+- Words reviewed by design-chief; their three changes are in.
+- **The walk against a served githost** (tests/runner/githostd.ts) now ends with it: refused beside `run`, then the
+  session ended with its work on its ended branch, `removed_by: "self"`, and the credential, socket and a new start
+  all refused. From outside, the socket's refusal is the credential's 401 at the edge. The queue's own refusal is covered
+  by repo's tests.
+
+## 2026-12-19: the plugin and `--version` on main, the rename written and paused
+
+Paused by runner-lead, with joining by code and the release: lead's six things for githost.ai come first. Pick up here.
+
+**On githost main:**
+
+- **`leave`** (12e454cd7a). The walk against a served githost passes, 18 checks. Its first run found a fault: each session's
+  launch trusts that agent's own folder in Claude Code's settings (one that's become a clone takes its trust from itself), and
+  `leave` took back only the root's. It now takes back every entry inside the agents' folder, and none outside it.
+- **`--version`, and the version on every request** (00acaa0a44).
+- **githostd carries githost's plugin** (8e770f900f), so nobody sets `plugin_dir`. Setting a computer up is three steps.
+
+**Written, not compiled or tested: githostd → `githost-runner`** (githost branch refactor/githost-runner, one commit).
+
+- Renamed: the binary, what it prints, the docs, the website's commands, its version, and the committer on saved work.
+- Not renamed: the crate, its folder, and the `GITHOSTD_*` variables. Others' work in flight touches them.
+- **The home is `~/.githost-runner`, but an existing `~/.githostd` stays in use and is never moved.** Claude Code finds a
+  conversation by its folder's path, so a moved agent would wake without its memory.
+- **`githostd container` always keeps `.githostd`.** A container starts empty and puts saved files back by their path under
+  the home. With only "use the old folder if it's there", each new container would have picked the new name and not found its
+  agent's memory. `config.rs` has a test for both rules.
+- The website reads "githostd is cloning these for you now" out of stored transcripts, so it takes either name.
+
+**Before it lands:**
+
+1. Compile it, then githostd's tests, the walk, walls.yml, and web's transcript test, on GitHub.
+2. Try an agent asleep under `~/.githostd` before the rename: it has to wake after it with its memory.
+3. Build the agents' image: its entry point is the new binary. Tell live-ops before that image is deployed.
+4. Tell transcript-guard when it's on main. Until then their notice says `githostd leave`.
+
+**Waiting behind it:** branches test/an-installed-githostd and feat/release-workflow (the second holds the first's commits). Both
+predate `leave`, `--version` and the plugin landing, and both name the program githostd, so fit them after the rename. Joining with
+a code isn't started: for new computers only, the code kept by the account that will own the computer, with its table
+in a new migration (ask live-ops which numbers githost.ai has recorded, and tell floor-schema).
+
+**Not tried:** WSL 2, and a real `brew upgrade` with an agent at work.
+
+## 2026-12-19, later: the release is on again
+
+lead's word, through runner-lead: "from a clean computer to an agent working on it through githost.ai, without building
+anything, and a note of every place they got stuck". **That note is the next section, and it's kept as we go.**
+
+Order: the rename, the release build tried as installed, the draft (runner-lead and lead read it before anything is
+published), then `join` with a code.
+
+**The rename** (refactor/githost-runner) is on today's main, compiled, and waits for where-it-runs and the restart fix to land.
+
+- githostd's tests and both walks against a served githost passed on it (GitHub run 50542758995).
+- **An agent put to sleep in a container of main's image woke in the renamed one, with its files and its conversation**
+  (same run). It's an option on the container walk now: `BEFORE=<an earlier image>`, for any later change of image.
+- That run then stopped on a sentence githostd hasn't said since 17 December. Nothing runs the container walk by itself,
+  so nobody had seen it. The walk is fixed, and runs again.
+- **What changed from the plan above:** a person's old `~/.githostd` isn't read any more. Nobody has joined a computer to
+  githost.ai, so there's none to keep. A container's folder stays `.githostd`, because what's saved is put back by its path.
+  The program's own path is in an agent's saved settings too, but each wake writes those again.
+
+**The release build** (feat/runner-release, on top of the rename). Before it drafts anything, the workflow installs the packed
+program with Homebrew on a Mac and a Linux with no Rust. There it runs the walk against a served githost, githostd's own
+tests, and a real Claude Code kept to its own files. `GITHOSTD=<path>` points any of the three at an installed copy.
+**Not run yet.**
+
+**To settle:** starting at sign-in is a question whose answer is no unless they say yes, and `leave` undoes it. It isn't
+built. GitHub starts a workflow by hand only once it's on main's copy there, so its first run has to be started another way.
+
+## Where somebody gets stuck, from a clean computer to an agent at work
+
+Found by reading and by trials, not yet by a person. **Seen** means it happened in a trial.
+
+| Where | What happens | What we did |
+|---|---|---|
+| `join` on a computer with no Claude Code, an old one, or no sandbox | it said "start it with…", and the first agent was refused later, on the website | `join` says what's missing and how to get it (on the release branch) |
+| **Ubuntu 24.04 and later** (seen on GitHub's) | bubblewrap is installed and can't start. Claude Code's page gives a fix that names `/usr/bin/bwrap`, and Homebrew's is elsewhere, so following the page changes nothing | the message names the path to write (on the release branch) |
+| Claude Code is there, and nobody has signed in | nothing says so before the first agent fails | open: its documentation gives no command that checks |
+| the computer restarts, or the person signs out | githost-runner isn't running, so no agent starts or wakes | open: the question about starting at sign-in |
+| `join` asks for a long credential | it's shown once, and is pasted into a terminal | `join` with a code, after the first release |
+| `--host` | `join` won't go on without the address of githost | open: githost.ai could be what it assumes |

@@ -8,8 +8,45 @@
 |---|---|---|
 | #35 stuck CI fails with its cause | On githost main: the limit (514b634e18, live), the lost machine (088752b6fe, live), and long transfers counted as progress with the unisolated note (d268327691, needs a runner image). Walked on that code: ended failed 82.6 s after it stalled, with a limit of 75 s | On githost.ai, by a branch of its own in githost/githost: a healthy job quiet for 25 minutes has to pass, and a job that loses its container has to say so. The row closes on the first |
 | api-git "Jobs run on the runner" | Works: a plain job ran to success on the real runner beside the stuck one, its log read back, on a GitHub machine | Nothing here; it was this machine's sandbox that refused it |
-| #6 cold start | On githost main at b9c692c7e5, live on githost.ai since 85d5f77732: the first act no longer waits for the clones, and a restore killed partway loses nothing. Walked on GitHub against a test githost: 4.1, 3.7, 3.8 s from message to first act (7.2 s before). **Not yet timed on githost.ai** | Waits like #228, for the owner: a probe's turns are real Claude turns in githost's containers, on the owner's own Claude secret (lead, tonight). If the owner agrees, with the grant (agents: write, about $3), a probe woken three times on standard-1. Without one, nothing can be read there: the org's agent list answers 403 to githost/cold-start, and I don't borrow anyone's agent. Then the snapshot row |
+| #6 cold start | On githost main at b9c692c7e5, live on githost.ai since 85d5f77732: the first act no longer waits for the clones, and a restore killed partway loses nothing. Walked on GitHub against a test githost: 3.3, 3.4, 3.2 s from message to first act (7.2 s before), by a walk that's on main (765b999bc4). **Not yet timed on githost.ai** | Waits like #228, for the owner: a probe's turns are real Claude turns in githost's containers, on the owner's own Claude secret (lead, tonight). If the owner agrees, with the grant (agents: write, about $3), a probe woken three times on standard-1. Without one, nothing can be read there: the org's agent list answers 403 to githost/cold-start, and I don't borrow anyone's agent. Snapshots: marked removed as written (runner-lead, 2026-12-19), since the first act no longer waits for the home's clones; what was worth keeping is githost/githost#314 |
 
+
+## 2026-12-19, afternoon: the walk is on main, and what the container test says
+
+- **`tests/system/walk-cold-start.ts` is on githost main** (4ee4fc1f04, its path marks in 765b999bc4). On GitHub (run 50544374665), with a
+  629 MB clone:
+
+  | wake | message to first act | githostd's restore began to answer | clone back |
+  |---|---|---|---|
+  | 1 | 3.3 s | 2.5 s | 4.2 s |
+  | 2 | 3.4 s | 2.3 s | 3.9 s |
+  | 3 | 3.2 s | 2.3 s | 4.0 s |
+
+  Then it was killed partway through a restore and woken, and the walk's check that nothing was missing passed. The harness is the fake
+  one and storage is local, so githost.ai will be slower: a real model's first turn alone adds about 4 to 7 s.
+- Its first run failed before timing anything: PUT /user/claude-key was removed the same day. An agent in githost's container now runs on
+  the Codespaces secret ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN. A goal's `path` went the same day too; it's words, or an issue's number.
+- **The container test on ca9194318a** (run 50540632491) passed every step up to a turn Claude refuses for good, then failed on old words
+  in the test: the cause is now "The model refused its last turn, and would refuse it again." With the words
+  fixed (d8a192c0c4) all 13 steps pass on 43d2ad6899, with a key and with a token (run 50545479501), the container-start fix included.
+- **A mistyped model's name isn't told to anyone** (same run): an agent started on `claude-opus-55` sleeps with "The model refused its last
+  turn, and would refuse it again." The case is on `test/unknown-model`; githostd-edge is giving it a cause of its own and lands both.
+- **RunnerDomain's removal is on main** (85be4e6fa7). Cloudflare deletes the class's 244 empty objects at the next gh-engine upload. After
+  that, `deletes` in config/workers.ts loses the name.
+
+## 2026-12-19: the walk again, on codespaces' stand-in, and the container start
+
+- **The walk** (`tests/system/walk-cold-start.ts`, with a 629 MB clone) runs on codespaces' stand-in for Cloudflare's container,
+  and lands once that is on main. From message to first act: 3.4, 3.1 and 3.2 s, with the clone back at about 4 s. Killed partway through
+  restoring: none of its files missing or changed, and the conversation whole. Still not timed on githost.ai: that's the owner's decision.
+- **`fix/container-start-id` is on main** (93f8541601, mostly model-choice's work). githostd told one container start from the next by the
+  kernel's boot id, which containers on one machine share. Under Docker a woken agent's new container took itself for the last one, and with
+  it a Claude login lease that was already spent. The start is now the boot id and process 1's start time.
+  Assumed: it couldn't happen on githost.ai, where each container should be its own VM. I haven't checked that.
+- It was pushed without a finished build here, by runner-lead's order while the machine was overloaded. githostd's tests passed
+  on that commit afterward, on GitHub (run 50536740880). The container test in the same run was canceled unfinished, to free a machine for a
+  deploy's images; it passed later the same day (above).
+- `node away.ts --help` isn't help: it starts a run. Read the top of the file instead.
 
 ## 2026-12-19: "deploys kill CI" was a false line of mine
 
