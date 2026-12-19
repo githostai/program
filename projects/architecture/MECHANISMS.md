@@ -889,9 +889,12 @@ thing to hold in mind, and rarely tells anyone something. Agents already find an
 matters is what files can't do by themselves: notify people, wake agents, and work with nothing to set up. Markdown in a
 repository stays what it is: plans, statuses and project folders are files, read as files, and none of this touches them.
 - **Moving issues out of files** is an import, once per repository, asked for by someone who can write to it. Each file
-  becomes an ordinary issue with its state, labels, assignees, comments, authors and dates, and its sub-issues and
-  Project items linked. It notifies nobody and starts nobody, since nothing new has happened. It runs from the queue in
-  pages, each file once however often a step is retried: per issue and per comment, what opening one and commenting
+  becomes an ordinary issue with its state, labels, assignees, comments, authors and dates, and its sub-issues
+  linked. It keeps its number where it has one people use, and what an agent wrote stays the agent's, whoever pushed it. What an
+  issue has no place for (its column, start and due dates, order, estimate and folder) goes to fields of a Project. It notifies nobody and starts nobody, since nothing new has happened. It runs from the queue in
+  pages, each file once however often a step is retried, and it keeps the commit it read. New issues stop being made as
+  files in the same deploy; then one more pass takes what changed in the files between that commit and the switch, so
+  nothing written in the meantime is lost: per issue and per comment, what opening one and commenting
   cost, without their events' deliveries.
 - **What pointed at the file points at the issue:** goals, "Spent on this", notifications and Project items that name
   its path are moved to its number by the same import. The path isn't kept as a second name afterwards.
