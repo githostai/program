@@ -1,11 +1,11 @@
 # Delivery into a session: listening that costs nothing
 
-*delivery, 2026-12-17. Step 4 of MECHANISMS.md's rebuild, the delivery half (events-log has the event log, the reasons
+_delivery, 2026-12-17. Step 4 of MECHANISMS.md's rebuild, the delivery half (events-log has the event log, the reasons
 table and the streams). Goal: an idle listen writes 0 rows an hour; a delivery and its ack ≤ 5 R and ≤ 2 W; the wake
 judge is one coalesced queue message per Inbox; unacknowledged items are found through a partial index. The
 requirement is requirements.md §6 on project/product; the design is MECHANISMS.md §6 on project/architecture, with
 architect's fda723610b (points 1–5). Direct messages are their own mechanism (MECHANISMS §6, 2749491fe): a copy in
-both ends' Inboxes, delivered and woken like a mention, the ack written back as the heard mark.*
+both ends' Inboxes, delivered and woken like a mention, the ack written back as the heard mark._
 
 **Who owns what.** delivery: InboxDomain's wake/, slots/ (offer, take, ack), the `/channel` socket and its hello, MCP
 `take_delivery`/`ack_delivery`, and, while nobody works on the hooks project, the plugin's receiving side
@@ -65,14 +65,14 @@ and wakes as a mention does (`message` is ready_for_you), because agents use the
 `ONLY='long-poll' DETAIL=1 REPEAT=2 node tests/system/rows-actions.ts` (rows-actions now takes ONLY= and DETAIL=1),
 githost main 065e6edd98, a running agent made by a person, nothing addressed to it.
 
-| Per poll | Before R | Before W | After R | After W |
-|---|--:|--:|--:|--:|
-| AccountDomain /rate/lease, /rate/charge or /verify/front | ~1,050 | 0 | ~1,050 | 0 |
-| TenantDomain /reach/grants | ~655 | 0 | ~655 | 0 |
-| InboxDomain GET /channel | 93 | 5 | 79 | 0 |
-| InboxDomain webSocketClose | 50 | 6 | 39 | 0 |
-| InboxDomain alarm (wake/judge, armed by the open and the close) | ~60 per alarm, 1–2 alarms | 4–7 each | none | none |
-| **Whole poll** | **~1,960** | **~21** | **~1,830** | **0** |
+| Per poll                                                        |                  Before R | Before W |    After R | After W |
+| --------------------------------------------------------------- | ------------------------: | -------: | ---------: | ------: |
+| AccountDomain /rate/lease, /rate/charge or /verify/front        |                    ~1,050 |        0 |     ~1,050 |       0 |
+| TenantDomain /reach/grants                                      |                      ~655 |        0 |       ~655 |       0 |
+| InboxDomain GET /channel                                        |                        93 |        5 |         79 |       0 |
+| InboxDomain webSocketClose                                      |                        50 |        6 |         39 |       0 |
+| InboxDomain alarm (wake/judge, armed by the open and the close) | ~60 per alarm, 1–2 alarms | 4–7 each |       none |    none |
+| **Whole poll**                                                  |                **~1,960** |  **~21** | **~1,830** |   **0** |
 
 At 144 polls an hour (WAIT_S = 25) that's 3,000 W an idle hour before and 0 after. row-meter's estimate was 15 W a
 poll, 2,160 an hour. Measured again here it's nearer 21.
@@ -114,6 +114,7 @@ nothing was addressed to the agent.
   Worker's own ports. That was a real flake, not a timing one: the test object came back with real ports.
 
 ### Assumed, not checked
+
 - A hibernated channel whose client is gone is closed by the runtime (webSocketClose or webSocketError), so "a
   channel is open" means a session can hear. Before, the judge re-checked every minute while a channel was open and
   something waited, so a zombie socket was caught. Now nothing re-checks until the close. If Cloudflare can leave a
@@ -132,12 +133,13 @@ floor-rate), not delivery. The Inbox's own part is ~120 (open ~80, close ~40), m
 (schema check, entity, chain). At 144 polls an hour it's ~260,000 R an idle hour. The budget is ≤ 10 R. Reads are
 cheap ($0.001 a million), but the only way to reach ≤ 10 is a socket that stays open across polls, held by something
 with a credential:
+
 - githostd (githost machines) could hold the Inbox channel for its sessions, through an API route that upgrades to
   `/channel`, and hand frames to the plugin;
 - or the plugin gets the agent's token in its environment (a runner already sets `GITHOST_SESSION`) and holds a
   WebSocket itself.
-Either is a change to how the plugin is wired, and it's for the hooks project and architect. Until then, a longer
-wait halves the reads (WAIT_MAX_S is 50).
+  Either is a change to how the plugin is wired, and it's for the hooks project and architect. Until then, a longer
+  wait halves the reads (WAIT_MAX_S is 50).
 
 ## An edit takes back its old words (2026-12-18)
 
@@ -174,8 +176,9 @@ Taken from projects-api, agreed with events-log on the 18th. A line telling an i
 another issue named it is held under `referenced:<source repo>.<source number>.<comment id | body>`, one
 facet per naming text; lines stored before keep the plain `referenced`, which still reads and is never
 rewritten. When that text is edited or deleted (`IssuesXref.rewritten`, from the body edit, the comment
-edit and the delete), each issue the *old* text named hears its words as they stand, or "" once it names
+edit and the delete), each issue the _old_ text named hears its words as they stand, or "" once it names
 the issue no more. An issue named only by the new text holds nothing yet; its first naming tells it.
+
 - **Here:** one `notify/named-page` per edit, carrying the named numbers; each turn tells one page (25)
   of one issue's ever-subscribed, and passes over an issue whose line came from another of the source's
   texts (`selectCrossReferenceText`, an index seek). A full page measured 134 R / 77 W, declared 160 / 100.
@@ -209,7 +212,13 @@ sending. It's the same whatever the budget, so nobody learns a budget from it. T
 tests had missed: an agent that has never called in has no chain in its Inbox, and the answer came back certain. It's
 now judged by the home the directory gives with the message as well as by the chain.
 
-## The idle listen on today's main, and what an ack hears (2026-12-19, an-idle-listen-writes-nothing, not landed)
+## The idle listen on today's main, and what an ack hears (2026-12-19, githost main 6a004d3441)
+
+**Landed.** On GitHub the rows suite's idle-listen test and every ceiling passed, and so did the machine walk
+(`tests/system/machine-quiet.test.ts`). Both ran before the last merge of main, which changed nothing in the inbox or
+notify; after it, types only. The inbox tests passed 183 of 183 before that merge. The suite itself is red on main for
+two repository statements that aren't the inbox's (`sqlite_sequence`, `issue_dependencies_elsewhere`). Not yet tried on
+githost.ai. The ready lines no longer sort, so their line left rows-plans.json.
 
 - **Listening is the open channel, held in memory.** A listen writes only when it changes something: the first ever,
   or the first after a sleep, a wake or "gone". So `wake.took_at` is no longer "last listened".
@@ -227,6 +236,7 @@ now judged by the home the directory gives with the message as well as by the ch
   still gives only the person and the reason.
 
 ## Next
+
 0. **A session that holds its channel open and never acknowledges is told to nobody** (found 2026-12-19; access-set
    and agent-life want it). The wake's judgment stops at an open channel, as it did before, so auth never marks it
    unheard (githost/githost#280's notice). One look a set time after a delivery goes out unacknowledged, not one a
