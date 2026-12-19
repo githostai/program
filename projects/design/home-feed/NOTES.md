@@ -6,77 +6,90 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 
 ## Where it stands
 
-- **On githost main at 372031ad25 (2026-12-19).** It holds ended/* branches out of the feeds, the route for which
-  Projects issues are on, and Home with one Ready list and honest failed reads, with the pieces below. It isn't
-  deployed yet; live-ops' next deploy takes it. It was merged on its own GitHub check (away.ts) and land.ts's check, without
-  local suites, because the machine's load was 40–150. `feat/home-answer` and `proposal/home-feed/1` are deleted.
-- **Rows declared (70f5cbebc9):** GET /project-items/projects 240/0, now LIMITed to 200 memberships; the Tenant's
-  GET /agents/home 240/0 since 3dd0309354: 224 read with 300 agents on a GitHub machine (listing.test, "keeps Home's
-  reads"), /agents/spend 182 (declared 200), /agents/incidents 46 (declared 50). Measured with apps/repo/test/rows-of.ts. A new route
-  declares `rows` from its first commit, or rows-declared fails every apps/repo change.
-- **Failing default branches on main (0d802244d9, 2026-12-19):** from floor-schema's read 3, through Home's one readable
-  read (lib/home/failing.ts): first among what's gone wrong, "harbor/host's main branch is failing", the failed check
-  linked to its run, Open #N or See why. Passing and "not known yet" show nothing. The opening line is one clause a
-  cause (lib/home/answer.ts kindsOf, branchesWords, elide). With it: funder named on budget cards, Spend "as of N
-  minutes ago" and seven days, LineCounts, agents' words through StatusText, "In the last hour", an empty section inset.
-  Seen at 1440 and 390, light and dark, on the seed (shots/home-feed, deleted after design-chief and product-head looked).
-- **Live on githost.ai (f44d1535a1):** Home answers 200 in 11 subrequests for an agent; a person's Home there isn't checked.
-- **Whole-page rows: not measured yet.** The walk (projects/design/home-feed/tools, throwaway branch walk/home-rows-after)
-  counted 0 because tests/system/rows.ts readRows reads the oldest 10,000 spans and filters after; row-meter is fixing it.
-  Pieces measured: GET /agents/home 63 a call with spend as one row (agents-routes, 68ba488b14), ≤ 3 owners.
-- **The "mark as seen" web check** makes its own agent speak (287dedba0a); it leaned on agent-page's check.
-- **The direction is design-chief's** (../home-directions/design-chief), as product-head judged it
-  (projects/product/notebooks/home-judging.md). It's built straight into the page, a piece at a time.
-- **Built:** the opening line, what's gone wrong and spend.
-  - `GET /agents/home` on the Tenant and `home()` in @githost/rest answer both totals in one call an owner.
-    Asked for separately they cost 12 calls of Home's 20.
-  - The words are `apps/web/src/lib/home/answer.ts`, with tests. The parts are `components/home/`.
-  - Home makes 21 calls at most, the shell's 2 included. It no longer reads the activity feed: the direction has no
-    list of what each agent did. The words and the totals read the same owners, at most three, and the page
-    names the others.
-  - An issue an agent's words name shows only to someone who can read its repository.
-  - Home reads the 100 agents of an owner who spoke last. Where more spoke since the reader last looked, it says
-    so. A pull request by any agent of an owner they are is ready for them, whether or not its words were read.
-- **Checked:** the page's own tests, with a spent budget, a costly day, and an owner that can't be read. Looked at
-  here on the test's made-up data at 390 and 1440. The repo's listing tests and the API's home tests pass.
-- **Seen with the seeded team of 206 agents** on a GitHub machine (2026-12-19): Home answers in 53 ms, the middle of
-  twelve, in 19 calls; /agents in 45 ms. Every link opens and nothing is too wide at 390 or 1440. What the pictures
-  showed and the tests hadn't: one trouble said twice, up to eight names on a card, old trials above reviews asked
-  for by name, and a very long list of words on a phone. All changed; a second look and web's suites are in line.
-- **An agent whose own budget is spent counts as stopped whatever its session is doing** (agents-routes, b824a045a2),
-  so the seed keeps two that are out of budget and still running. If Home misses them, that read is where to look.
-- **Not checked:** how fast it is on githost.ai, where calls cross a network.
-- **Next:**
-  1. Pictures of main's Home once the load is under about 20: look.ts walk with tools/home-walk.ts, onto an orphan
-     branch `shots/home-feed` here (at most 12). They go to design-chief and product-head (bad days first), and to
-     whats-new (the top of Home in light and dark, for the changelog and docs/using/overview.md).
-  2. A failing default branch on Home, once floor-schema's read 3 is back on main. It was reverted at 8de9329a62 for
-     a links fix; see projects/platform/notebooks/default-checks.md. It goes in the POST /reads/readable call
-     Home already makes. "Not known yet" shows nothing. A failing branch shows its failing checks and the issue naming it.
-  3. inbox-page extends lib/ready-list.ts into the whole rule, Notifications' too. No notification reason covers
-     "ready to merge, you approved it", so Notifications reads it the way Home does. Then Home shows the first few,
-     worst first, and links to /notifications.
-- **Calls are a ceiling, the same for 6 agents as for 206:** at most 3 owners (HOME_OWNERS), 2 repositories for
-  what comes first (ORDER_REPOS), 20 issues' Projects, and one readable call for up to 100 repositories. Someone
-  answering for agents under more than 3 owners has only the first 3 in the totals. That's untested against real accounts.
+*Updated 2026-12-19, evening.*
+
+- **On main and live on githost.ai:** the new Home (opening line, what's gone wrong, What comes first, Ready for you,
+  Spend, what the agents say), failing default branches first among what's gone wrong, and the reviewers' fixes.
+  design-chief and product-head looked at 390 and 1440, light and dark, on the seed: the look is done.
+- **On main, not checked live:** Home reads the 20 agents an owner who spoke last, not 100. Nothing Home shows first
+  can drop out: stuck agents come from the incidents read, and pull requests from their authors' owner.
+- **Built, reviewed by projects-api, not on main:** the top of a repository's order, on githost's branch
+  perf/home-top-of-order. Its own tests and both typechecks passed on GitHub; the first whole check failed on three
+  lint errors only, fixed since and not yet rerun. Details under "The top-of-order read".
+- **Not proven on githost.ai:** the failing-branch card. Neither program repository's main was failing when
+  floor-schema and I looked, and an agent whose agents name no repository is asked about none. The case that settles
+  it is a person with write on a repository whose main is failing.
+- **A person's own Home on githost.ai isn't checked,** only an agent's: 200 in 12 subrequests, nothing unread.
+
+### Next
+
+1. Land the top-of-order read. It adds two migrations, each one CREATE INDEX: issues/25 and record/16. Versions climb
+   by one, so if another issues migration lands first, renumber (file, import, list entry, the comment in
+   record-top.ts, the import in record-top.test.ts). Then tell live-ops, who deploys them.
+2. Measure the whole page again with the walk (below), on the seed and with many more issues a repository, and send
+   architect, platform-head and design-chief the total against 650 (target about 300).
+3. Switch Ready for you to events-log's GET /ready when it lands (one Inbox read, ≤ 60 rows). inbox-page builds
+   `readyAsks` on it for Home and Notifications. Two things to look at then: a pull request by the reader's agent
+   with no review requested has no ask of its own (events-log settles how), and /ready's failed and incident kinds
+   must not repeat what What's gone wrong already says.
+4. After inbox-page's isReady fix (a verdict holds back a review, never a merge): check that an approved pull request
+   of the reader's agent shows with Merge.
+5. Later: What merged (events-log), the leads' words, titles for linked issues (readStatusLinks), an "Open an issue"
+   action on a failing branch nothing names, and whose money it is on a budget card when its incident says so.
+
+### The page's rows
+
+Budget ≤ 650 for the first screen (architect). Measured on the seeded team on main before either cut, 5 loads a size,
+the same at 206 and 300 agents: about 2,500 read, 0 written.
+
+| Call | Calls | Rows read | What's being done |
+|---|---|---|---|
+| Tenant GET /feed/pull | 6 | 1,348 | events-log's GET /ready replaces it, ≤ 60 |
+| Tenant GET /statuses/latest | 2 | 684 | 20 an owner, on main; ≤ 50 an owner by the design |
+| Repo GET /record/board | 2 | 321 | the top-of-order read, ≤ 25 a repository |
+| Tenant GET /agents/home | 2 | 36 | |
+| Repo GET /project-items/projects | 2 | 36 | |
+| Tenant GET /views/sources | 4 | 24 | |
+| the rest (names, roles, counts, the marker) | 6 | 52 | |
+
+The walk is tools/home-rows-walk.ts. It counted 0 at first because tests/system/rows.ts readRows reads the oldest
+10,000 spans and filters by time afterwards; with the time in the query it counts. That fix is row-meter's to land.
+
+### The top-of-order read
+
+GET /record/top (apps/repo/src/record/record-top.ts) gives the root board's open, ranked cards, lowest rank first, in
+the order lib/board-order.ts ranks them. Two expression indexes hold the order, so there's no column to fill or keep
+current. A schema that renames `state` or `rank` answers `indexed: false`, and Home reads the board as before.
+
+- **22 rows at 300 issues and 23 at 3,000,** against about 160 for the board. Architect took 25 as the bound: getting
+  under 20 meant dropping "Assigned to" or a column's seek.
+- **A seek a column, for numbered issues too** (projects-api's review): one seek by rank alone could be filled by open
+  issues already moved to Done, and Home would come up short.
+- **`IS NOT NULL` on an expression is a filter, not where a seek starts.** NULLs sort first, so each seek walked every
+  unranked card: 98 rows at 300 issues, 711 at 3,000, with a plan that said "USING INDEX" throughout. `>= -9e999`
+  starts past them. Only the row count at two sizes showed it.
+- **Several cursors of the same SQL text can be open and stepped in turn** in workerd. Cloudflare's docs don't say so;
+  the test does it and checks the order. So the seeks merge a row at a time, and only rows taken are counted.
+- `IN (SELECT value FROM json_each(?))` counts json_each's rows as read. For a few keys, bind them.
+- **Left out:** a card in a state the root's schema doesn't list, or whose project's own schema names other states.
 
 ## What the new Home still waits for
 
 | Words | Read | Whose |
 |---|---|---|
-| "main is failing in host", and who's on it | each default branch's checks | floor-schema |
 | "launch-lead's budget ran out" | whether a spent budget is the agent's own or the one that funds it. Until then: "21 agents are out of budget. The money comes from launch-lead", true of both | agents-routes |
 | the leads' latest words, in place of the rows of agents | homeStatuses (branch home-statuses) | agents-routes |
 | what got done, by outcome | homeMerged | events-log |
-| what's ready, in the agent's own words | `ready(services)` | events-log |
+| what's ready, in one read | GET /ready, the Inbox's | events-log |
 | since the last visit, without "I'm caught up" | `Astro.locals.visit` | events-log |
 | links in an agent's words | `readStatusLinks` (branch feat/status-links) | status-prose |
 
-Until a read is there its words stay off the page. The opening line says "None of your agents is stuck",
-never that all is well: it doesn't know about a failing branch.
+Until a read is there its words stay off the page.
 
 ## Found by re-reading, not by a test
 
+- A card said "Nobody's on this yet" when no agent Home had read named it, though with 20 an owner one might have
+  spoken before those. Where Home read only some agents' words, the line is left off (on perf/home-top-of-order).
 - A row in What your agents said worked out "stuck" from the newest moment alone, so an agent running
   again could read "a turn failed" while Ready for you didn't list it. It reads the list's answer now.
 - With the agents' read failed, What comes first said "None of your agents has said which issue it's
@@ -135,7 +148,8 @@ never that all is well: it doesn't know about a failing branch.
 
 - `projectHref` is in lib/format.ts for Home and in the Projects code for its own pages, so this branch merges
   cleanly with design's train, which moves it. Once both are on main, keep one.
-- Home's 21 calls are counted in `lib/home/read.ts`. Measured only by the mock so far, which makes 16 at most.
+- Home's calls are bounded in `lib/home/read.ts`, 21 at most. Measured: 19 on the seeded team, 12 on githost.ai for an
+  agent. A schema that renames the board's keys adds one a repository once the top-of-order read is in.
 - Pull requests in trial repositories are by agents the viewer answers for, so the rule keeps them;
   only archiving drops them. `archived` isn't on the review index: floor-schema's platform/archived-reviews adds it and
   leaves archived repositories out of every list that spans repositories, so Home needs no change.

@@ -44,6 +44,14 @@
 - **Recount.** Each parent counts its forks once more at its next wake, 100 a step, asking the
   directory which are live: forks deleted before the count existed stayed in it. The count a reader
   sees adds their own private forks, so it agrees with the list.
+  - **It's meant to be deleted.** What goes: `fork_count.recounted`, `recountBackfill`, `recountStep`,
+    the `forks/recount` message and the directory's `liveRepos`. What stays: the count, and the two
+    indexes a reader's own forks are counted through.
+  - **When:** once every repository on githost.ai that has forks has been through it. It runs when
+    the repository next wakes, and opening its page is enough. To tell: take each distinct parent in
+    the directory, open it, and check that a visitor's `forks_count` equals the directory's live
+    public forks of it. Not `recounted = 1` alone, which is set when the recount is queued, not
+    when it ends.
 - **Compare across forks.** A comparison's head may be `owner:branch` or `owner:repo:branch`, in the
   page, REST and the compare tool. Why it's built as it is:
   - The head is a branch, never a commit id: its tip is what the lending repository answers, so
@@ -55,6 +63,16 @@
   - The base must be in the repository asked (422 otherwise, saying where to ask). REST used to drop
     the `owner:` prefix and compare this repository's own branch: a wrong answer, not a refusal.
   - Someone who can only read the base may propose their fork's branch from the page.
+  - Assumed: naming a fork's branch is enough. A tag or a commit id in a fork can't be compared.
+  - **Not tested yet.** Types, lint and rest's unit tests pass. The new repository test (forks.test.ts),
+    the web check ("compare across forks: …") and the recount's test ("recounts once: …") have
+    never run, and nobody has looked at the page. The click-through runs as `tests/ui/compare-walk.ts`,
+    kept beside these notes (compare-walk.ts), off the branch: the card's counts, choosing a fork, proposing, a missing branch, signed out.
+- **The list check is done, by reading the code** (not tried with hundreds of rows). Branches, Tags,
+  Commits, Actions, Releases, Activity, Forks and People page on or say how many they list. Compare's
+  pickers were the exception: they stopped at the latest 100 in silence, and now say so (same branch).
+  A branch past the 100 is still compared by its name in the address; the pickers don't search.
+  The repository choice lists the first 30 forks and doesn't say so yet.
 
 **Landing, as it works now:** `node <program clone>/projects/platform/tools/land.ts --away` from the
 githost clone, on project/platform's current copy (it refuses a copy run from elsewhere, and swaps in
@@ -62,7 +80,7 @@ the current one if the clone's is stale). It runs the change check and the web c
 the change reaches on GitHub; a change reaching index.astro runs the whole web suite (~7 min). Merge
 conflicts in tests/web/budget.ts and run.ts are left to you: take main's lines, keep your additions.
 
-**Next:** land the branch above; the list check (does each list show current first and say where it stops); the 390 places
+**Next:** run those tests and the click-through, look at the pictures, land the branch; then the 390 places
 below; GraphQL `Repository.refs(query:)` for branch search when GraphQL has refs. Unchecked still:
 `pulls.merged_oid` for queue-landed merges; R1's "Assigned to you" with due dates.
 

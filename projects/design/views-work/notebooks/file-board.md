@@ -172,3 +172,35 @@ component goes.
 (2) the file board route drawing ProjectView from it, read-only, behind its own address until it matches the
 old board row by row; (3) the writes; (4) switch `/projects/board` and `/projects/<path>` over, and only then
 remove BoardTable, BoardRoadmap, ViewTabs, the column menus and the board's page code.
+
+## Saving views and columns (2026-12-19)
+
+- **A save changes only the keys the address changes.** The page reads the view from the file again when it saves, and
+  sends that reading as `was`. So two people who change different settings of one view both keep theirs, and only a
+  change made between that read and the commit is refused. The old board sent the view as the page was drawn, so
+  any change meanwhile refused the save.
+- **The file names fields as a person writes them** (`group: assignee`, `sort: -due, title`), never by id. New keys:
+  `columns` (a board's columns, where they aren't the state), `slice`, `sums` (`count` and number fields), `start`,
+  `target`, `markers`, and `colhide` (columns hidden, `none` for No Status). Defaults are left out.
+- **The first change to a project with no views.yaml writes the built-in Board down too.** Before, adding a view there
+  made a file with that view alone, and the Board tab the page had been showing was gone.
+- **A tab goes after any other** (`place`), since a dragged tab moves any distance; `move` (one step) goes with the old
+  board's components.
+- **`cardhide` was dropped by the route,** so saving a view that has it was always refused as changed by someone else.
+- **A limit is in schema.yaml, so it's every view's,** where a database Project's is the view's. The menu says so.
+  Hiding a column is the view's in both.
+- **Changing views or columns takes push access; moving a card or setting its Status or dates takes triage** (agreed
+  with design-chief). Views and columns set the board up for everyone, in files a person with triage can't change any
+  other way. A card's state and dates are managing an issue, which is what triage is for. The old board let triage
+  change columns, so R12 narrows here. Someone with triage isn't shown the column menus, Add column or the view
+  writes, so nothing they meet refuses them.
+- **The catching-up line shows only when the board is behind.** A write from a page puts its files in the record's rows
+  with its commit, so the board is right at once; the page used to compare only with the index's last pass, and said it
+  was behind after everyone's own change. The record now keeps the commit its rows were brought to (`issues_noted`),
+  which follows githost's own writes one after another and stops at a push it hasn't read. Behind a push or a schema
+  change, the page asks again three times (after 1.5, 3 and 6 seconds) and reloads once the board has caught up, unless
+  someone is typing, dragging or has a menu open. Then the line stays, asking for a reload.
+- **The closed state is purple when the schema gives no color,** as a closed issue's icon is. The rest are gray.
+- **The phone's overflow:** a board with lanes keeps its column heads as a strip to scroll. The strip wasn't
+  positioned, so the visually hidden words of a limit escaped it and widened the page by 63px at 390. Found by reading,
+  and not yet confirmed in a browser.

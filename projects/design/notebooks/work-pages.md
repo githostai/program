@@ -235,32 +235,58 @@ Nobody has looked at any of this in a browser yet.
 - **A trap:** main moves faster than a typecheck on a busy machine. Rebase and push in one step when the
   new commits touch none of your files, then typecheck what landed.
 
-### Issue files as issues: what the issue page needs (2026-12-19)
+### Issue files on my pages: going, once they're ordinary issues (2026-12-19)
 
-Settled with architect and product-head (program main, architect's §4, "Work kept as files is an issue
-like any other"). An issue file's page becomes the issue page: same header, conversation, sidebar and
-Relationships, with its body from the file. comment-author builds the platform side. Once that lands,
-the file page's own layout goes, and board cards link to /issues/:n.
+The issue file's page was going to become the issue page. Nothing was built, and it won't be: issues kept
+as files are going, and the board drawn from them too.
 
-1. **One read.** `…/issues/:n/page` answers for an issue file in the same shape as for any issue
-   (number, state, labels, assignees, parent, dependencies, timeline). It adds the file's `path` and the
-   commit it was read at, so the page renders the body from that file and links to it.
-2. **The file owns what it says:** title, body, state, labels, assignees. The Repo's row is derived from
-   it, written only by the push that changes the file (or an API edit, which is a commit), so there is no
-   second copy to disagree with. The row keeps the body as of its commit.
-3. **Edits go through IssueWrites** (apps/web/src/lib/repo/collab-writes.ts). Editing the body, closing
-   or labeling is a commit by the caller against the blob it was read at. A change made since comes back
-   as the page's existing edit conflict, with both versions. Where the branch's rules need a pull
-   request, the refusal names the file.
-4. **Found like any issue:** `issuesTitled` (naming a relationship by its words) and # mentions find issue
-   files, because they're rows.
-5. **Within the page's 13 requests** (tests/web/budget.ts). Reading the file comes inside the one issue
-   read, with no request per file or per mention.
+- An issue is a conversation. As a file, either the repository carries every closed issue's history
+  forever, or it keeps only the open ones and git is no longer the record.
+- Versions of one issue on different branches mostly add something to keep in your head.
+- Agents already find and manage issues easily with `gh`, so files solved a problem nobody had.
+- Projects does the board's job, and one kind of board is easier to learn than two.
 
-Comments: new ones live in the Repo, so posting needs no blob base. Comment files already in a
-repository show once, in order, with their authors. The read gives one timeline in one shape (id,
-author, body HTML, reactions, rights) wherever each came from.
+Platform first turns the issue files in githost/program into ordinary issues and checks them against the
+files. Until then these keep working as they are. Then they come out together, with their tests:
 
-While a big push's queued step hasn't read a file yet, the page shows the issue as of its last read and
-says so in the Overview's words, adapted: "Reading this issue from the latest push: reload in a moment."
-It never shows a commit id or a step count.
+- `issues/[...path].astro`, `components/record/IssueFile.astro`, `lib/repo/issue-file.ts`, and `fileEntries`
+  in lib/entries.ts: the issue file's page. If platform keeps which number each file became, the address
+  stays as a redirect, because comments and statuses link to it.
+- `issues/[n].astro`: the lines that draw a file's page at its number.
+- `issues/index.astro`: files in the list, and their board column.
+- `issues/new.astro`: filing an issue file (`?kind=file`). This should stop at the moment the files are
+  converted, or a new one can be filed behind the conversion.
+- The file cases in Comment, Composer, OnIt and Reach, and EventRow's board moves if nothing else uses them.
+
+### Relationships, reactions and pushes (2026-12-19)
+
+Each of these was checked by the issue or pull page's web checks on GitHub. The title matches, the
+no-match line and the pressed reaction were also looked at, at 390 and 1440, from seeded data.
+Not yet used on githost.ai.
+
+- **Naming a related issue.** "Parent issue", "Mark as blocked by" and "Mark as blocking" each take a
+  number or words from a title, through one component (components/collab/RelationField.astro). Only
+  titles are matched: the index also matches bodies, so `issuesTitled` reads 30 and keeps those whose
+  titles hold every word. One match is taken; several are offered, each a button that marks it, last in
+  the form. The form's own button comes before them in the page, because Enter presses a form's first
+  submit button: with the matches first, Enter marked the top one. A refusal is said beside its field,
+  with what was typed kept, and the post is answered with the page (422).
+- **A reaction you gave is drawn pressed,** and pressing it again takes it back. A walk once failed to
+  see it pressed; the page was right, and the walk had read it before it settled.
+- **Pushes in a row are one line.** One person's pushes with nothing said between fold into "pushed 3
+  times, up to abc1234 · Compare", the link spanning the head before the first push and the last
+  (lib/entries.ts, foldPushes). A force push keeps its own line, because it rewrote what was there. A run
+  that crosses a Load more row stays in two.
+- **In progress: an issue in another repository, named on the timeline.** The line says and links
+  "owner/name#n" where the reader can open that repository, and otherwise "an issue in another
+  repository". The names come from the one read the page already makes for its cross-references
+  (`sourceRepoIds`), so it adds no request. Its web check hasn't passed yet.
+
+What I learned landing these:
+- **A web check can match HTML too exactly.** One looked for `class="side-err` and broke when the classes
+  changed order; another missed a link because Astro adds a scoping attribute to every element in a
+  component with styles. Match the parts that matter, and have the failure print what it found.
+- **A failed web run stops early,** so a check that isn't listed as passed may not have run at all. Look
+  for its PASS line.
+- **When a check you didn't touch fails,** run the same set of checks on main alone before deciding
+  whose it is.

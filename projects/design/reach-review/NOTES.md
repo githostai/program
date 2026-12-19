@@ -27,10 +27,16 @@
   judges with the quiet minute already passed). So "from a line comment" was right, and the later conversation
   comment came within a minute of that wake and started none. Tests showed the inbox names the newer comment when
   nothing given is left unacked.
-- **Next:** #285's follow-ups (who changed it and when; the shared OverlapNotice), with the Request a review box's
-  heavy border in light mode (design-chief); then work-pages' lost-text fix on line comments and reviews; then a
-  walk of a working agent's reach words for parity-audit (needs a session mid-turn). Within-line marks are
-  githost/githost#309.
+- **Not on main yet, first to land:** branch `fix/split-added`. Split view on a pull request's files page stopped
+  partway wherever a pair had only an added line (FileDiff read `r.left!`), which is nearly every pull request; the
+  remembered choice kept it broken for whoever had picked Split. A commit and a comparison (DiffTable) were fine.
+  unlanded-platform found it. The change check and that page's web check passed, and the web suite now opens the
+  page in split. Once it's on main, tell live-ops, design-chief, parity-audit and unlanded-platform, who reruns
+  research/parity/exercise/split-walk.ts.
+- **Written, not checked on GitHub or looked at:** branch `feat/285-who-changed`, below. It needs its checks, a walk
+  with pictures at 390 and 1440 in light and dark, and design-chief's look.
+- **After that:** work-pages' lost-text fix tried on line comments and reviews; a walk of a working agent's reach
+  words for parity-audit (needs a session mid-turn). Within-line marks are githost/githost#309.
 
 ## Hiding whitespace (githost/githost#294)
 
@@ -78,6 +84,16 @@
   and refuses (409) only if what's stored differs from both. The page then shows both versions with `_was` set to
   what's stored, so saving again replaces it on purpose. Without `was`, writes behave as GitHub's API does.
 - **Covered:** issue and pull request titles and descriptions, comments, line comments and reviews.
+- **Who changed it, and when (`feat/285-who-changed`):** every edit already keeps the old text as a version with
+  its actor and time, so nothing new is stored. `StoredTexts.lastChange` reads the newest version of each text that
+  clashed (`issue/N/title`, `issue/N/body`, `comment/ID`, `review/ID`, `review-comment/ID`; one call each), and
+  `who` names the person (one more). The page says it in the shared OverlapNotice; the reader's own change reads
+  "You changed this … in another tab or window". Events were the other source: pruned, and with no index by subject.
+- **To check on that branch:** a pull request's title and body are read as `issue/N/…` through the issues route, which
+  no test covers for a pull request; the files page's ceiling is 9, the tightest of the three; and the web check
+  covers only a person's own earlier edit, so the walk should have someone else make the change.
+- **In the same branch:** Request a review as the only choice (an author's own pull request) was drawn as selected,
+  a heavy dark border; it's now a box like the others.
 - **Not covered:** a comment edit on an issue file by number (`RecordNumbers.editComment` ignores `bodyWas`).
 
 ## Walks, and what they taught
@@ -90,6 +106,10 @@
 - When main moves under a push, fetch, merge and push in one command with no gap (platform-head's loop).
 - The change gate doesn't run tests/web. away.ts now runs the web checks for the pages a change reaches; before
   that, Hide whitespace landed with a stranger's POST form and an unrequested route that only the web suite saw.
+- Vary the data, not only the widths: split view's first walk had only changed lines that paired up, and passed with
+  the page broken for any added line. It now has an added file, a deleted one and a rename (branch
+  `walk/split-files`, 14 checks).
+- Look at whether main touched your files before the push, not in the same command as it.
 - A filtered web run can fail on a setup another check makes (gate-green fixes those as they're named).
 - Read a picture for whether the page agrees with itself, not only whether the new line is there: "Woken by mara
   just now" under "Asleep since 5 h ago" passed every check.

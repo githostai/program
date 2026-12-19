@@ -63,10 +63,14 @@ chosen, and comes back to the roadmap.
 
 ## Written, not on main
 
-Saving views to views.yaml (githost's local `feat/file-board-views`): the file learns `columns`, `slice`, `sums`,
-`start`, `target` and `markers`, and a tab goes after any other. A save changes only the keys the address changes.
-Found on the way: the route dropped `cardhide`, so saving a view that has it was always refused as changed by
-someone else; fixed in the same branch.
+Two branches in views-work's githost clone, the second on the first. Types and their own tests pass; neither has been
+seen in a browser yet (the walk's `fileboard` section covers both).
+
+- **Saving views** (`feat/file-board-views`): New view, Save, Save to new view, Rename, Duplicate, Move, Delete, each
+  one commit to views.yaml. Why it's shaped as it is: notebooks/file-board.md, "Saving views and columns".
+- **Columns, R12** (`feat/file-board-columns`): Add column, Set limit, Edit details, Delete column (commits to
+  schema.yaml) and Hide from view (views.yaml), from the board's own column menu. It also stops a board with lanes
+  and a limit from widening a phone's page, which a database Project's board should have too.
 
 ## Decided, and why
 
@@ -85,8 +89,8 @@ someone else; fixed in the same branch.
    P19 and P21 are partial for others' pieces. No rows left to send.
 2. The file board stays (lead; design-chief, 2026-12-19; notebooks/file-board.md): bring R2–R15 into the current
    design on the same board parts as database Projects, one kind of board whatever its source. No carry-over.
-   Steps 1 and 2 and the first of step 3's writes are on main (above). Left in step 3: saving views, columns from
-   schema.yaml (R12), then order within a column and lane moves; then
+   Steps 1 and 2 and the first of step 3's writes are on main (above). Left in step 3: views and columns, written
+   (above), then order within a column and lane moves; then
    step 4, the switch-over and the old board's components gone, each R2–R15 row accounted for.
 
 ## Tools
