@@ -60,7 +60,8 @@ files are already ordinary issues under the same numbers, and 40 aren't yet.
   one running total for each agent in place of a ledger row for each call.
 - What a push writes: backup-proof, from row-meter's figures. The ceiling is 24 rows for the whole push.
 - The record pass, which rewrites every project and reads every branch each time: row-meter.
-- The old `/api/*` routes that `/api/v3` also serves: outside-watch and api-green, with decisions-out.
+- The old `/api/*` routes that `/api/v3` also serves: outside-watch and api-green, with decisions-out. What still calls
+  them moves to v3 first: repo-pages, wiki-pages, settings-pages and machine-page.
 - SQL outside the `-sql.ts` files: floor-schema and unlanded-platform (the Tenant's directory, replication,
   pushhooks-schedule, repo-actor, repo-ops, codespaces-ops), projects-api (Projects), codespaces (the record).
 - One set of access rules (access-set, githost/githost#198): architect is reading it. It lands when the comparison on
@@ -76,7 +77,8 @@ state, are in research/parity/unlanded/ (audit/parity).
 - runner-download: a person's status, as GitHub has it.
 - pack-upkeep: the last part of a clone streamed, and the pack clean-up. floor-queue: the engine started ahead of a push,
   if the time it saves turns out to be worth having.
-- gate-green: the crypto crates' current releases, and the Workers' configuration checked in the gate.
+- gate-green: the crypto crates' current releases and the check on the Workers' configuration are on main, and not yet
+  live.
 - codespaces: githost's own devcontainer images, after the removal in 2.
 
 **5. Migration files say what the tables are today** (floor-schema). It comes after the decisions deploy, once every
