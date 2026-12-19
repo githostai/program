@@ -4,10 +4,14 @@
 projects/platform/notebooks/rows-push.md, and the figures to hold it to are in MECHANISMS.md §5.)*
 
 ## Where it stands
-- **First cut:** on githost main since 1ebfd01a5a, its six test files passed on GitHub. Not live or measured yet.
+- **First cut:** on githost main since 1ebfd01a5a, its six test files passed on GitHub. Live. Checked on
+  githost.ai with a real branch and pull request (githost/githost#319): two pushes, the checks, the timeline and the pull
+  request's head all show as they should. Not measured again yet.
 - **The queue's groups, `QueueSql.together`:** on main since 1dc2d54235, read by architect and floor-queue. Nothing calls it.
 - **A push using them, `perf/push-together`:** lands once a deploy with 1dc2d54235 is live everywhere. Code that doesn't know
   a group puts it off for 6 hours, so from then on no version before 1dc2d54235 can go back without holding up pushes' work.
+- **What a push reads:** `perf/push-sweep` and `perf/push-ref-list`, below. Both are being tested. The first needs the overlap
+  page's copy (`perf/overlap-page-kept`) on main before it.
 - **To measure:** one push, ten in a row to one branch, and ten with an open pull request, reads as well as writes.
 
 ## Where the rows went
@@ -61,11 +65,42 @@ The message now holds the range and who pushed. A row is written only when a ste
 **Given up:** a second push before the first is read no longer widens its range, so it costs an engine call of its own. The
 alarm is due at once, so that should be rare; not measured.
 
-## Reads grow with branches and pull requests
-From row-meter, on main before any of this: with 144 more branches and 48 open pull requests, a push to main reads about 1,000
-rows more, not yet broken down by message. `git/refs`, which is part of every push, goes from 6 rows to 95. The large case, a
-push to a base with 48 open pull requests (11,173 read), is mostly each one's merge computed again, which decisions-out and
-architect have.
+## What a push reads
+A push should cost about the same with 5 open branches as with 500. Row-meter's counts, main before the first cut:
+
+| | alone | with 144 more branches and 48 open pull requests |
+|---|---|---|
+| plain push to main, rows read | 489 | 1,537 |
+| push to an open pull request | 805 | 1,429 |
+| push to the base of those 48 | | 11,173 |
+
+By message, the plain push's extra 1,000 are three things:
+- **`overlaps/sweep`, the largest.** Every push to main measured every branch again, 25 a step, about 39 rows a step and an engine
+  call each.
+- **`git/refs`,** 6 rows to 95. Git's push protocol is always told of every ref.
+- **`record/compute`,** 94 to 177. Fixed on main by row-meter.
+
+The push to the base is mostly each pull request's merge computed again, which is decisions-out's.
+
+**The sweep (`perf/push-sweep`).** A branch's measure can change only if the push changed a file the branch changes too. The push
+already knows its files, so it measures those branches and no others; with 500 branches and one of them touched, one is
+measured. The whole walk stays for a forced push, a first push, and one with too many files to list. What this leaves out of
+date, on purpose:
+- a merged branch marked `unrelated` keeps that mark until it's pushed again;
+- a merge base can move with no file changed;
+- a branch past the 100 most recently pushed keeps its row until it's pushed.
+
+A merge's files aren't known to the repository, so a merge still walks everything. One engine call (`base-moved`, old tip and
+new) will answer that.
+
+**The list of refs (`perf/push-ref-list`).** The object keeps its refs in memory: read once a wake, then one row per ref moved. It
+rests on `applyCommands` being the only writer of `refs`, which a search of the source confirms. A write never changes the copy;
+it names the ref, and that ref is read again until the write's transaction has ended, so a rollback can't leave a wrong value
+behind. Past 10,000 refs nothing is kept.
+
+A push is also no longer told of `refs/pull/<n>/head`. There's one for every pull request ever opened, so that list grew with
+history, and a push can't write them. GitHub hides them from a push too. The cost: pushing commits that only a pull request's
+head holds sends them again.
 
 ## Not decided
 Each needs a table changed, so floor-schema and pack-upkeep hear first:
