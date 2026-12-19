@@ -177,7 +177,9 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   asker says its best guess when it asks and keeps on with whatever doesn't depend on the answer; it rests only when
   nothing does (requirements.md §1). If it has rested an hour on a person's answer alone, its supervisor hears that it
   stopped, because stopping there is for the agent and its lead to put right ("Home", read 1). *(Neither word to a supervisor is
-  built: `main` shows "hasn't heard it yet" on a comment at once, and nothing happens at the hour. Product places them.)*
+  built: `main` shows "hasn't heard it yet" on a comment at once, and nothing happens at the hour. The one about a person's
+  answer is hooks-goal's, after the second look and keeping who an agent waits on. The one about an agent's silence waits until
+  agents are seen to sit unnoticed with the second look in use.)*
 - **A goal that never finishes** ("keep main green") is never met: the agent rests between events and wakes on them.
 - **Stalling is said, not looped.** Three continues in a row with no tool use stop the loop, set the status "stalled on its
   goal: <the last reason>", and notify its chain (nothing dies silently).
