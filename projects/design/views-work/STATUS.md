@@ -75,7 +75,11 @@ chosen, and comes back to the roadmap.
    P19 and P21 are partial for others' pieces. No rows left to send.
 2. Add column on a Project's board, after the removal. It starts with choosing which existing options show.
 3. What's left of `lib/board-order.ts` and `issueFilePath`, once the removal is on main.
-4. Nothing ties a Project to a folder from the app. design-chief to say whether it should.
+4. Take out the tie between a Project and a folder (`setFolder`, `folderProject`, a folder's button to its Project), after the
+   removal is on main, as its own change. design-chief's decision: one more setting to understand, to save one press, and
+   nobody could make one; a link in the folder's STATUS.md does it. The path rule (who may write an issue that's in a
+   tied Project) hangs on the tie, so the change is about access and needs a reader's yes. projects-api first checks
+   that githost.ai has no row using it, and drops the columns.
 
 ## Tools
 
