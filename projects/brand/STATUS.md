@@ -24,8 +24,10 @@
   desktop, and on a phone today's words, the sentence changed alone, then both changed, light and dark. It waits for approval.
 - **Nothing public offers issue files or their board.** The front page, /features and the README are live that way, checked
   signed out at 390 and 1440, light and dark. A Project's board (`project-board`) is the planning picture on /features on
-  githost main at 3c317ef420: look at it live after the next deploy. The README gets the same board second, after the Overview,
-  when team-seed has taken it.
+  githost main at 3c317ef420: look at it live after the next deploy.
+- **The README's pictures come from docs/shots,** the demo the docs use: a Project's board at the top, then one agent's page, its
+  issue, its pull request and a failed run. Home and the Overview can come back once issue files are out of the code and they've
+  been taken again (team-seed, on design-chief's word).
 - **The front page says a mention wakes an agent that's asleep,** in "Steer agents without derailing them": "@-mention an agent
   and it hears you as it works. If it's asleep, githost wakes it, and it picks up where it left off. Its role and goal stay
   apart from the conversation, so a passing comment changes a detail, not the direction." To approve, with
