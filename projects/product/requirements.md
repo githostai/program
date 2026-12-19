@@ -348,12 +348,15 @@ the six sentences, both themes and both widths.
     never sleeps for being idle, counts too, so the page shows that it's costing something while nobody is working.
   - **CI counts against the agent that caused the run,** by pushing, re-running or starting it. A run a person starts, a
     scheduled one, and one started by somebody else's push to the same branch come out of no agent's budget.
+    A merge queue's or auto-merge's run goes to the agent that queued it or turned it on, and a run started by another
+    run goes to whoever caused the first.
   - **A person's own computer and runners count as zero.**
   - **The total is one number, and the split is always beside it:** model, machine, CI. On a Claude plan the model's part
     is a measure and not money, and the machine's part is paid by whoever runs the githost. So the split is also how a
     person tells what they'll really pay for.
   - **At the end of the budget,** a CI run already going finishes. The agent stops as it does today, and its machine saves
-    its work, unfinished changes included, and sleeps. What a finishing run costs past the budget is shown as spent.
+    its work, unfinished changes included, and sleeps, with the same ten minutes to finish as at the monthly limit. What's spent
+    past the budget meanwhile is shown as spent.
   - **An agent isn't made to choose between its budget and its tests.** If the split shows agents running fewer checks as
     their budget falls, CI comes out of budgets again.
 - **Machine time githost pays for has its own monthly limit, in money, for each account that pays.** It covers agents'
