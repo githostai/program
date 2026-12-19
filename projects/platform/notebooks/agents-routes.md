@@ -320,6 +320,25 @@ Three branches, each on top of the one before, in the order they land. None has 
   agents, and the page tells a refused reader why. access-set saying `agents: write` carries reading the team would
   change that.
 
+## The budgets step: totals instead of a row a call
+Not landed. Written and typechecked; no test run and no rows measured yet. The target is 2 rows a call with a budget of
+its own, 3 across two objects with a shared one.
+
+- **"Spent on this" first** (feat/issue-spend-told): an issue hears what was spent on it at most every five minutes.
+  No stored money changes, so it lands alone.
+- **A running total, sent whole** (feat/spend-running-totals). An agent spending from a budget above adds to a total and
+  sends all of it; the budget keeps the larger. Sending what's new instead would need every message to arrive exactly
+  once. A total that's late, repeated or out of order changes nothing.
+- **Random ids for totals.** A total begun after a restore must not be taken for the one it replaced.
+- **A restore ends totals, it doesn't clear them.** One that went back to 5 where its budget has 8 would hide the next 3.
+  Clearing it would lose what its budget never had, so it's still sent and nothing is added to it.
+- **What was taken is remembered in memory only.** Storing it would cost a row a call. After a wake the kept totals are
+  sent again, harmlessly. Totals for budgets other than the last are dropped once taken: with several budgets and a wake
+  before each retry, they'd otherwise never all be settled.
+- **Days already stored a row a call stay as they are.** closeDays folds them as before, so there's no pass over old money.
+- **To remove later:** the `entries` body, tellCalls, spendCalls, mayBeTold and closeDays, once no old message or row is left.
+- **Assumed:** a plugin resends a turn before 64 others are counted. Past that, the turn would count twice.
+
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
   from it, and whoever funded them when their own budgets ran out (session-ops.ts `aboutOf`). One incident can hold both,
