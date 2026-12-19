@@ -67,7 +67,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Teams:** maintainers work at `e3b53aef30`: they add, remove and re-role members and rename the team, while deleting it and granting repositories stay the owners'. Making an agent a maintainer is refused, but the message says it isn't a member (fixed on main at 38a0f0a800). The team's page gives maintainers these controls since 9dbbfbebec. | api-green |
 | **Deleting an organization:** neither path had it, and GitHub has `DELETE /orgs/{org}` and "Delete this organization". product-head decides what happens to its repositories, agents, Projects and credentials, then floor-schema builds it after githost/githost#305 | platform |
 | **Blocking a person,** for an account and for an organization | platform |
-| **Secrets pages** and push protection in GitHub's words: built, about to land | secrets-pages, push-scan |
+| **Secrets pages** and push protection in GitHub's words: on main (`13682269d6`, `294a138482`) and live, not used by the audit yet | secrets-pages, push-scan |
 | **Plans and billing:** off where the audit runs, so not exercised | platform |
 
 ## Closed and re-checked
