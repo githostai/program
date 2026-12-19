@@ -837,7 +837,7 @@ one row, read in one step.
 | Assign, label, request review | ≤ 20 | ≤ 6 + its event |
 | Link two issues (sub-issue, blocked by): GitHub has an event at each end | ≤ 20 | ≤ 6 + two events |
 | Make a checklist item an issue: the new issue, the edit to its parent and the link, each at its own price | the three rows above, summed | the same |
-| Whether a pull request can merge, worked out again when its head moves, or when its base moves in a file it changes (§5, "When a base moves"): one pull a queued message | ≤ 80 + 1 a review and a check at its head (a target; measured 51 R / 4 W on a base's move with one open) | ≤ 15 |
+| Whether a pull request can merge, worked out again when its head moves, or when its base moves in a file it changes (§5, "When a base moves"): one pull a queued message | ≤ 80 + 1 a review and a check at its head (a target; measured 51 R / 4 W on a base's move with one open; after a push to its branch, its own statements 47 R / 7 W, or 101 / 22 where other work changes the same files, on decisions-out's branch, 98 / 23 before) | ≤ 7, + 15 where it overlaps other work, for the `overlaps` check run at the new head |
 | …a base moves and the pull request shares no file with it, per open pull request into that base | ≤ 3 | 0 |
 | Change a repository's settings, or a branch's protection | ≤ 20 + 1 a listed check or person | ≤ 8 + 2 a listed check or person that changed, + its event |
 | Set a status | ≤ 10 | ≤ 6 + its event |
@@ -1128,9 +1128,10 @@ the rows it needs and what each is for, worked out from the code and the stateme
 | One queued message and the alarm | everything that follows, in one message | 3 | 3 |
 | The pull request's head | its page, and the merge check | 0 | 2 |
 | *In the alarm:* the message done, the log marked as sent, the next alarm | | 3 | 3 |
-| The merge check and the pull request's size | "can it merge", without asking the engine on each read | 0 | 3 |
-| Its overlap row | who else is changing the same files | 0 | 2 |
-| **The Repo** | | **17** | **24** |
+| The merge check, and the pull request's size | "can it merge", without asking the engine on each read | 0 | 2 |
+| Its overlap row | who else is changing the same files | 0 | 3 |
+| The pull request sent to the lists, once the check has answered | whether it can merge and its size, on every list that shows it | 0 | 2 |
+| **The Repo** | | **17** | **26** |
 | The repository's row, by last push and by last update | lists in those orders | 3 | 3 |
 | The repository's stored bytes and their order, and the account's total | what an account stores, held to its limit, and its largest repositories when that's reached | 3 | 3 |
 | The feed: the row, by repository, by who did it | activity pages, an agent's included | 3 | 3 |
@@ -1140,7 +1141,10 @@ the rows it needs and what each is for, worked out from the code and the stateme
 | **The author's Inbox:** the pull request's row and orders, the stream's mark | their own list of pull requests | 0 | **4** |
 | **The pusher's home, when another owner has the repository:** the copy sent, kept and marked | their own activity | 9 | 9 |
 
-So a push is held to **28 W, or 43 with an open pull request, plus 9 where the pusher's home is elsewhere**. Four things get it there:
+So a push is held to **28 W, or 45 with an open pull request, plus 9 where the pusher's home is elsewhere**. Where other work
+changes the same files, the `overlaps` check run at the new head adds 15 (its row and orders, its event and what the event sets
+off): it's how an API client and an agent whose branch was there first hear of it. A push that overlaps nothing writes none, unless
+a branch rule requires the check by name. *(Built, not landed: decisions-out.)* Five things get a push there:
 - **What follows a push is one queued message, not nine.** It runs its steps in order, a step with nothing to do costs nothing,
   and one that fails, or that no longer fits in the alarm, is queued by itself.
 - **Nothing is written for what isn't there:** no dispatch row when no workflow asks for the event, no closing row when the
@@ -1163,6 +1167,10 @@ So a push is held to **28 W, or 43 with an open pull request, plus 9 where the p
   more) and carries whom they involve, in place of a second entry saying the pull request was updated. That entry stays where
   no push here says it: a pull request from a fork, or one whose base alone moved. Webhooks, notifications, mods and the pull
   request's own timeline hear both, as they do now. *(Next: hooks-overlap, after the removals.)*
+- **One push sends its pull request to the lists once,** when the merge check has answered. `main` sends it twice: with the push's
+  event, when whether it can merge and its size aren't known yet, and again seconds later with the answer. The first costs the
+  owner's Tenant and the author's Inbox their rows over again, for an entry that's out of date as it's written. A push whose
+  pull request queues no merge check still sends it with the event. *(Next: hooks-overlap, with the one feed entry.)*
 - **An index earns its place by a page that reads it.** The orders by owner on the Tenant's repositories repeat the
   Tenant's own orders once no agent owns a repository. Nothing can give an agent one now, so they go when a count on githost.ai
   shows none is left from before (2 W a push).
@@ -1909,9 +1917,10 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 | **Total** | | | **≤ 1,490** |
 
 A push's 50 is too low. It counted the Repo's rows (20) and upkeep (30), and left the Tenant and the Inbox to the streams
-line at 4 an event. Row by row (§5), a push to a branch with an open pull request needs 43, so 73 with upkeep. At 9 an hour that
-puts the total near **1,660, about 160 over the 1,500**. It isn't settled where that comes from. Upkeep's 30 a push is the
-largest part, so it's the first place to look. Today a push writes 227 before upkeep, about 2,000 an hour by itself.
+line at 4 an event. Row by row (§5), a push to a branch with an open pull request needs 45, so 75 with upkeep. At 9 an hour that
+puts the total near **1,680, about 180 over the 1,500**. It isn't settled where that comes from. Upkeep's 30 a push is the
+largest part, so it's the first place to look. The `overlaps` check run is the second: at 15 it would add 135 an hour if every
+push overlapped other work, and how many do hasn't been counted. Today a push writes 227 before upkeep, about 2,000 an hour by itself.
 
 Reads, at ceilings: page and API reads (600 × 50) are most of it; model calls, pushes with fan-out, fetches, messages,
 deliveries and tool reads add about 6,000. Under 40,000. Listening reads nothing while the socket hibernates.
