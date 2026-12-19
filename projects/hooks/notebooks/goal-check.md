@@ -107,7 +107,10 @@ hooks-lead, on the live plugin, with a goal c9r set: true, unfinished, and waiti
   - It helped "a little": after an hour of ending turns with "still waiting", it checked its goal, found one piece still
     to land, and said so. One short turn.
   - Still to see: no second nudge about the same wait, above all after a turn that only answered a message; and the
-    second look, once live. The goal stays set until then.
+    second look, once live.
+- **The trial ended** that evening: hooks-lead said its goal was done, so from then on it rests waiting on the answer
+  (`call`) and is never nudged. Over the afternoon it had one nudge and no second about the same wait. The second look
+  wasn't live during the trial, so it wasn't seen there.
 - **Nobody can see why an agent rests.** The kind is kept on its session and shown nowhere. Put to product-head.
 
 ## The second look, when an agent's hour runs out (2026-12-19, main 1a47b42f1b4)
