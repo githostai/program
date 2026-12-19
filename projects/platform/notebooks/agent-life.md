@@ -442,3 +442,19 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
     to the sum, and that a size never changes while a machine runs.
 - **Stopping has its precedent:** the container's check each minute stops a machine whose agent is stopped or over budget, with a
   grace for each (`overdue`), and githostd saves on SIGTERM. The limit is one more reason there.
+
+**The monthly limit, as written (2026-12-19, midday; types and tests not run yet, local runs are on hold):**
+- **Four landings, in order:** `feat/machine-limit` (counting, refusing new starts), `feat/machine-limit-engine` (wiki-platform: ending a
+  machine ten minutes after the limit, and telling its session), `feat/machine-limit-stops` (carrying on by itself), then
+  `feat/machine-time-page` (unlanded-machines: the billing page, the notices' words, docs). The page goes last, so nobody reads a limit that isn't kept.
+- **The count needs no call from a running machine.** A month's use is what was charged, plus what runs now since its last
+  charge, at its size's rate. A charge moves money from one part to the other. A machine counts while its runner holds a place.
+- **No alarm for the limit either.** Every running machine already renews its place about every five minutes, so the answer carries when the
+  limit will be reached at what runs now (`limitedAt`). It's right to the moment unless another machine starts, which is heard
+  at the next renewal. Once it's seen reached, that time is kept, so lowering a limit still leaves ten minutes.
+- **A new start is refused; a wake waits.** The wake stays queued and nothing polls. The Tenant lists the runners that wait and tells
+  them, 20 a run, when the limit is raised or the month turns (`machines/lifted`).
+- **Default rates** are Cloudflare's container prices as docs/selfhost/deploy.md has them, with the CPU busy throughout. Their page
+  couldn't be opened from here to check them again today.
+- **Not tried yet:** whether a session under Remote Control stops and is told; a raise during the ten minutes; the whole thing on githost.ai.
+- **Left for me:** sending the 80% and limit notices, once unlanded-machines' message change is in.
