@@ -714,7 +714,13 @@ own or another's run; a program's workflows.
     its session and that promise needs the transcript; "only on the machine" is honored without friction.
   - **Secrets are scrubbed on the machine before anything leaves,** always: githost's token formats, known key patterns,
     held-back stand-ins and the values of secrets githost gave the agent. It isn't a setting.
-  - **A person can delete any session's transcript for good,** from the session page, and it's gone from every surface.
+  - **Whoever answers for a session can delete its transcript for good,** from the session page, and it's gone from every
+    surface. That's the person the agent answers to, for the sessions since they took it on, and the person whose
+    computer the session ran on, for that session; in an organization, while they're a member. Nobody on a team can, nor
+    can an organization's owners, since neither can read it. The rule is who answers for it, not who can read it, so if
+    reading ever opens to more people, deleting doesn't open with it. What the agent was asked to do, its messages and
+    its work on githost stay, and the page says who deleted the transcript and when. When the person who answered has
+    left, the transcript goes at the end of its days like any other: by then nobody can open it.
 **Nobody notices:** a transcript of a session nobody is watching being written at turn ends rather than every few
 seconds, provided it's saved whole when the session sleeps or ends; live streaming only for sessions someone has open.
 
