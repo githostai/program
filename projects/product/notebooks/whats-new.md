@@ -263,3 +263,4 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - The sentence on showing everyone what a repository's agents say is in the agents entry (212c551e15). product-head's three readers got on well with the page.
 - *What you were writing is still there when you come back,* for issues, pull requests and comments, in the same tab; and a pull request whose base branch was deleted still shows its files and commits (reach-review, fbe2304c16e). In `CHANGELOG.md`, and the issues guide has the first. Neither needs an entry.
 - The burn-up chart is in the Projects guide and `CHANGELOG.md` (171fbd22aa).
+- *A session's long messages fold, and a run of messages the agent got reads as one line* (agent-page, bd1b5edafa). Too small for an entry. The session pictures in the guide go stale with it, so retake them with the others.
