@@ -110,8 +110,8 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   - the goal was called done → it's cleared, and the session hears the reason;
   - it has claimed done and the call hasn't come → it rests: that's a fact githost holds;
   - it's **waiting on a fact githost holds** about its work (a review it requested that hasn't come, a check or run on its
-    pull request that hasn't concluded, its own @-mention of someone or direct message to them that's unanswered, its pull
-    request queued to merge, a background task of its own session still running or a wake-up it set itself, which the
+    pull request that hasn't concluded, its own @-mention of someone or direct message to them that's unanswered, its its pull
+    request queued to merge, a one-time watch it set that hasn't fired, a background task of its own session still running or a wake-up it set itself, which the
     harness reports) → it rests quietly, sleeps per
     §8, and a delivery wakes it when that thing moves. Waiting on a person means asking them where githost sees it, by
     mention or review request;
@@ -119,14 +119,26 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
       mention, or written back since the message. It counts for a day. After that an answer isn't likely to come by
       waiting, so the agent gets its nudge. githost can't tell a question from a "thanks", so a "thanks" rests an agent
       too; the hour's word to its supervisor catches one that stopped with work left.
+    - **A one-time watch counts for a day too,** so one on something that never ends doesn't rest an agent for good. A
+      standing path watch or a subscription isn't waiting: neither ends.
     - **A wake-up it set itself** is given to githost with the rest, as the time of the earliest one. The machine may be
       asleep by then, so githost starts the agent at that time if its session isn't running. It has a field of its own:
       the session's `waitsUntil` means a usage limit and would show as one. Claude Code gives a schedule
       and no time, so the plugin works the next time out; one it can't work out isn't something to rest on.
-  - otherwise, the goal unmet and nothing pending → **one more turn, whatever it said:** "Your goal: …. Keep going, or
-    ask whoever you're waiting on";
+  - otherwise, the goal unmet and nothing pending → **one more turn, whatever it said:** "Your goal: …. Keep going. If
+    you're waiting on someone, ask them on the issue or by message. If it's something githost can't see, say what in your
+    status and stop. You won't be asked again about the same wait." Saying it isn't required: the next stop rests either way;
   - it stops again with nothing pending → it rests, recorded as **idle on its goal, nothing pending** on the listing row
-    (the Agents page shows it with its last status), and its chain is told once.
+    (the Agents page shows it with its last status), and its chain is told once;
+  - **one nudge for each spell of work, not for each message** (product-head, with hooks-goal). While *idle on its goal*
+    stands, a turn that ends with nothing pending rests, writes nothing and tells nobody. It clears when the goal changes
+    or is called not yet, or when a turn ends waiting on the agent's own work: a review it requested, a check or run on
+    its pull request, its place in the merge queue, or a one-time watch. A mention or a message doesn't clear it, since a
+    "thanks" would bring the nudge back after every message, each time a turn on the agent's whole context (hooks-goal
+    counted seven such turns in a day spent waiting for one deploy). Stopping again after it clears is a new stop: one
+    nudge, and the chain told again if it idles. The recorded state is the memory, so nothing new is stored. A push doesn't
+    clear it: agents that keep records push after most messages. *What it misses:* an agent that takes work up and stops
+    before any of that is under way.
 
   No status is ever required to stop, words never let an agent off, and no model judges: every input is a fact githost
   holds, and the hook is a command, not a prompt.
@@ -140,7 +152,8 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   as waiting). Most of the nudge's misses were agents waiting on something they hadn't asked for where githost sees it.
   **What would change it:** whether a nudge gets work going has no real measurement yet, so the rule is provisional until
   the landed hook has counted it. When the turn after a nudge ends, the hook asks continue-or-rest again as it always
-  does, and says with the question whether that turn used a tool. The answer adds to two columns on the session's row in
+  does, and says with the question whether that turn used a tool. Saying what it's waiting on is a right answer too, and is
+  counted beside it. Counting starts when one nudge a spell lands, since the nudges before it were often never going to start work. The answer adds to two columns on the session's row in
   the agent's Account, `nudges` and `nudges_worked`, and the session API shows them: one row written per nudge, none on
   any other stop, nothing kept per nudge. If most nudges start nothing, the nudge goes and the agent rests as idle
   straight away. **A test that the hook is built to this rule:** the 34 scored endings replayed against it give exactly
@@ -184,7 +197,7 @@ issue on the listing row.
 |---|---|---|
 | Set or change a goal (goal row, history row, listing push) | ≤ 10 | ≤ 6 + the listing row's ≤ 5 |
 | Read it at session start or after compaction | ≤ 3 | 0 |
-| Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows) | ≤ 30 | 0 (no model call) |
+| Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows; its one-time watches, one call to its Inbox) | ≤ 30 | 0 (no model call) |
 | A rest recorded on the listing row (waiting, or idle on its goal) | ≤ 3 | ≤ 1 |
 | …with a wake-up it set itself: the time kept, and the alarm if it's the earliest | ≤ 2 | ≤ 3 |
 | An unanswered mention kept at the asker's home, then removed (answered, closed, or a day old) | ≤ 3 | ≤ 4 |
@@ -1011,8 +1024,11 @@ project/platform, measured on githost/githost's shape):
     for any job whose result deletes something: the side that deletes checks what the answer was worked out from.
   - **Starting this on repositories that already exist.** The checks share their queries with the code before them, so a mistake
     in those shows only from outside. The first rewrite in each repository replaces nothing: it logs what it would drop, and
-    a later one goes ahead after a day at least, or is held if it would drop clearly more than the last scan found. Every pack
-    listed at the change is kept for a week after it's first replaced, and a command puts one back. What someone asked to have
+    a later one goes ahead after a day at least, or is held if it would drop clearly more than the last scan found. A pack
+    listed as only kept may also drop what only kept roots reached, since their time ends in the ordinary way; any other
+    pack may not, so a whole kind of root left out of a job's list is still caught. Every pack
+    listed at the change is kept for a week after it's first replaced, and a command puts one back: the engine is asked to take the pack again, and it's listed only once the
+    engine's answer names it, so an engine on older code can't be handed a pack it refuses. What someone asked to have
     removed is the exception: a kept pack that holds it goes on time, and can't be put back.
     *(This and the rule above are being built, before step 2b lands.)*
   - **The log is folded once it passes a few thousand rows,** so a repository that's pushed to but never needs a rewrite
@@ -1034,10 +1050,10 @@ project/platform, measured on githost/githost's shape):
 | Push: overlap row for its branch | ≤ 3 | ≤ 2 |
 | Fetch, clone, ref listing | ≤ 50 + 1 per pack | 0 |
 | Upkeep, per step (with the roots log; measured 1,200–1,700 per rewrite) | ≤ 2,000 | ≤ 200, plus one row per listed pack on a scan (bounded by repack) |
-| …checking the whole list before a rewrite's swap | about 3 a root, measured; grows with history (above) | 0 |
+| …checking the whole list before a rewrite's swap: every swap while the list is new, then once a day, with each swap looking up only the ids its walk found unreachable (next, pack-upkeep) | about 3 a root, measured (a swap whole: 12,416 at 5,300 roots; 1,653 without it); grows with history (above) | 0 |
 | …a new base: every root read once, one R2 put; changed rows marked | ≤ 8 per change since the last, amortized | ≤ 1 per change since the last |
 | …the first sync, once per repository, per step of 4,096 roots | ≤ 25,000 | ≤ 12,500 |
-| Upkeep, amortized per push | | ≤ 25 |
+| Upkeep, amortized per push | measured about 2,070, most of it the check above | ≤ 30 (measured 30 on githost/githost's shape, 148 pushes an hour over 5,300 roots; a push writes 17 of its own) |
 | Commit search's index: a step of at most 250 commits, per commit indexed (its row, its indexes, the terms of its message's first 16 KiB), plus 60 R / 40 W a step. The full-text index uses 64,000-byte pages: at the default 4,050 a commit of 16 KiB of distinct words wrote 61 rows, at 64,000 the index's part is 10.7, and with the commit row and its three indexes (id, author date, committer date) a commit writes 15.7 (pack-upkeep, counted by total_changes; 286–329 ms a step at the cap; githost main f3d430ddd7) | ≤ 5 | ≤ 17, the full-text index's rows included |
 | …amortized per push | ≤ 5 per commit it brings | ≤ 17 per commit it brings |
 | Overlaps asked for (a push's response, the check run, or the tool and route), per page of open branches | ≤ 100 | 0 |
