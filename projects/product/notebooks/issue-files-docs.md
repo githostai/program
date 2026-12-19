@@ -70,5 +70,13 @@ lead decided that `CHANGELOG.md` carries no "before you upgrade" steps, unless g
 
 - The removal and the fold of the migrations each get one ordinary item. whats-new sent work-pages and floor-schema the words.
 - githost's releases are tagged as before. None of them is a step somebody has to stop at.
-- Open: whether the last 40 files cover every repository on githost.ai that keeps issues as files, or only the program's. Nothing can import a file once the removal is live. comment-author is asked.
+- Nothing can import a file once the removal is live, so it waits for the import to finish and for agent-programs to count once more, in every repository on githost.ai, just before. Anybody's files that turn up are imported first (platform-head).
+- The removal's item, on `remove/issue-files`, is read and right. It ends by telling people whose script or agent uses something that's gone what to use instead.
 - A mistake to avoid: `git tag` sorts v0.9.1 after v0.10.10. Use `sort -V`. v0.10.0 to v0.10.10 have no sections in `CHANGELOG.md`, so the next release's section covers everything since v0.9.0.
+
+### The joint push with the seed
+
+1. Wait for design-chief to say the board is off main, and for team-seed's run to be green.
+2. Rebase `docs/issues-not-files` on main and merge `feat/seed-without-issue-files`.
+3. Delete the `board` entry from `scripts/ui-pages.ts`, `docs/shots/board.*.webp`, and `board` in `docs/shots/shots.json` and `fingerprints.json`. `node scripts/docs-shots.ts --check` confirms it.
+4. Typecheck, check the links, push to main, and tell design-chief, team-seed and product-head.
