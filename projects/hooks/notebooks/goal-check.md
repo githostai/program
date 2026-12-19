@@ -21,7 +21,8 @@ On main and live on githost.ai, both halves together: the home's `GET /waiting` 
 - The 34 scored endings replay to exactly 28 (`plugins/githost/test/goal.test.ts`), missing 11, 16, 17, 26, 32, 34.
 - **No program agent has had it yet.** Our sessions load a copy of the plugin made on December 17, from before the
   check, so the quiet on githost.ai said nothing about the rule. agent-programs refreshes the copy at the next restart.
-- **One nudge for each spell of work** is on main at 4624743860dd, and not live until the next deploy; see below.
+- **One nudge for each spell of work** is live on githost.ai since 2026-12-19, 1:38 PM Pacific (ca9194318a); see below.
+  Count nudges from then, and only from sessions that load a plugin copy with the check.
 
 ## Decisions, and why
 
@@ -76,6 +77,8 @@ The rule is in MECHANISMS.md, "The goal" (architect's, agreed with product-head)
   21 and 9 when it goes idle, plus its alarm. By their limits: `/waiting` at most 25, `/watches/waiting` at most 12.
   So 47 read at worst, and architect raised the design's figure from 30 to 50.
   A whole turn's end on a served githost, on GitHub, read 43 and wrote 1; `tests/system/rows-world.ts` holds it there.
+  An agent's first call ever to its own Inbox also keeps its chain and its scope, a row each. The goal check can be
+  that call, so `/watches/waiting` declares 1 written (1ebfd01a5a). The rows suite on main found it.
 - **In a real Claude Code** (2.1.353, stand-in githost, six scenarios, all as expected): `idle` answers a message and
   isn't nudged; `unseen`, waiting on a courier githost can't see, is nudged once, says so, and stops.
 - **What the nudged agent made of it.** Fair, it said, as it had called nothing done and nothing was pending. But
