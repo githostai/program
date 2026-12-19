@@ -77,6 +77,9 @@ above. Its templates step is written and ready to run.
 - **A change reaches a Project in the repository's next alarm or the one after.** An alarm's budget can go to the event fan-out first, and
   the Project's message waits for the next alarm, due at once (measured: about 15 ms later). So a test runs alarms until no
   `project-items/facts` message waits, at most four, and then looks. One that runs a single alarm passes or fails by what else was queued.
+- **project-items/0005 can be deleted once it has run everywhere.** It makes no table; it queues one refresh for each item that was in a
+  Project before linked pull requests and reviewers were kept. It's finished when every repository on githost.ai with rows in
+  `project_items` has recorded project-items/5 and has none left with `pending = 1`. Not checked yet.
 - **A write answers what it changed.** The Domain's `DELETE /items/:id` answers the item as it was, so the web says what went
   without reading it first: one call, not two, and no gap between the read and the delete.
 - An org's private Projects show to its members (readOrg's viewerRole). The repository tab

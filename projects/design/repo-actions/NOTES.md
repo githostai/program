@@ -119,13 +119,21 @@ git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begi
   editor, says which, and the same button sends the rest. GitHub sends each as it's chosen, to a hidden draft; ours needs a tag first.
 - **Remove and replace go with the save** (`removeAssets` on the release's PATCH), so they work without JavaScript too and can be undone until then. A
   replaced file is gone while the new one is sent: if that fails on a published release, it's missing until it's sent again.
+- **A request signed out partway is answered 303 to /signin,** which fetch follows to a 200, so the script took it for a success. `send()`
+  (lib/file-chooser.ts) reads a redirect to /signin as a 401 and says so.
 - Preview is made in place, since loading a page would lose the chosen files.
 - `components/repo/FileChooser.astro` and lib/file-chooser.ts are the upload page's list of files, now shared by both.
 
 ## Next
 
-1. #313 is one commit, not pushed. Types and lint pass on it; its gate and its walk (sections `release-files`, `upload`, `upload-large`:
-   the upload page changed too) haven't run. Land it once they pass.
-2. Every suite on main with this work in it (`away.ts --gate -- --all`) has no result yet.
+Three branches, each one commit, none on main yet. Land each with `land.ts --away` (the whole web suite is no longer asked for) once its walk
+has passed and its pictures have been looked at.
+
+1. `feat/313-release-files` (#313). Its walk so far covers attaching, Preview, a refused file and publishing, at 1440 light. Still to be seen:
+   replacing and removing, a failed send and its retry, 70 MiB in two parts, signed out partway, 390 and dark. Sections `release-files`, `upload`.
+2. `fix/release-page-details`: no zero counts on a draft, "Newest first" only where there's an order, solid bullets, and the shared `.choice` rule sets a
+   box beside its label's first line (New field's own nudge goes with it). Look at every page in the walk's `choices` section before landing. Not in
+   the walk: issue types, the merge box's bypass box, the page that unblocks a secret.
+3. `fix/queued-run-words`: a queued run says "Queued for", not "Started" and "Running for"; its branch name wraps. Section `run`.
 
 The overlap notice is shared with the wiki on main (4a244d74f7).

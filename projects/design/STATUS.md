@@ -8,6 +8,15 @@
 
 ## The order
 
+**First, the work from December 14 and 15 that never reached main.** The list is research/parity/unlanded/ on `audit/parity`: one name and a plain state on every row. Design has these left:
+
+| Branch | What a person gets | Worker |
+|---|---|---|
+| proposal/plat-web/66 | a very long transcript shown in pages (the other half is on main) | agent-page |
+| proposal/back-page/34 | Stopped agents open on the organization you own when you have no agents of your own; in checks | team-pages |
+
+Then, in order:
+
 1. **The wiki.** Reading, starting, editing, history, undo, renaming, deleting, the sidebar editor and search are live on githost.ai. So are search results without raw Markdown, bringing back a deleted page from Recent edits, and agents searching a wiki through MCP. What's left is the githost-wide Wikis tab, which waits on wiki-platform's route shape ([wiki/STATUS.md](wiki/STATUS.md)).
 2. **Projects, whole, with the Roadmap.** See below.
 3. **/agents, rebuilt around what each agent says it's doing,** in its own words, newest first, with when it said it. Live on githost.ai since the evening of December 18 ([agents-page/](agents-page/) has the design and `built/` the pictures). There's no list of pull requests to review on it, on purpose: that's on Home and Notifications.
@@ -24,11 +33,9 @@ On main: the three lists, New project, linking; table, board and Roadmap; the vi
 
 | Still to do | Worker |
 |---|---|
-| The file-backed board stays: it's what the front page promises, a board built from files agents already edit, with no second copy of state. Its pages move to the current design, on the same board parts as database Projects, so a repository shows one kind of board ([views-work/notebooks/file-board.md](views-work/notebooks/file-board.md)). product-head's requirements.md §5 (project/product) makes an issue file an issue everywhere, so its page becomes the issue page (work-pages) once platform's change lands. The # picker in Add item is on main | views-work |
-| Deleting an item, a column's menu (#104), a heading's menu (#109), linked pull requests | projects-list |
-| A board column's menu (#104), a table heading's menu (#109), then linked pull requests and Reviewers (#105): GitHub has all three and our pages don't. | projects-list |
-| Templates in New project | projects-list |
-| Finish and merge insights, adding items automatically, and Manage access; then the fields pages (githost/githost#293); walk settings, the item panel, workflows, copy | project-tools |
+| **Issues kept as files are going, and the board drawn from them goes too.** An issue is a conversation. As files, a repository either carries every closed issue's history forever or keeps only the open ones, and then git is no longer the record. Versions of an issue on different branches mostly add something to keep in your head. Agents already find and manage issues with `gh`. Projects does the board's job. Statuses, plans and a repository's own Markdown stay as they are. In order: platform turns githost/program's issue files into ordinary issues and checks them against the files, and New issue stops making files in the same step; the front page and docs stop promising a board from files, once the owner has approved the front page's sentence; then the file pages (work-pages) and the board (views-work) come out whole. The removal is being written now and merges last. There's no redirect from a file's old address: the conversion updates the links in issues, comments and statuses. What was good in the board moves to database Projects | views-work, work-pages |
+| Templates in New project are on main; a spacing fix and their pictures are next, then Deployments and Environments | projects-list |
+| Insights, auto-add, auto-archive, Manage access, the fields pages and the workflow switches are on main. Next, the burn-up chart (githost/program#480) in two pieces, storage first | project-tools |
 
 Live on githost.ai: every group can be reached, no empty groups, the Roadmap's dates, public Projects signed out, the side panel's formatted text. On main: reordering views, Blocked on board cards, iteration names, archiving items.
 
@@ -42,13 +49,13 @@ Live on githost.ai: every group can be reached, no empty groups, the Roadmap's d
 | Home | home-feed | on main: what's gone wrong, the Projects, one Ready for you, spend last. 21 calls, 53 ms at the median with 206 agents. Its look is approved, and failing default branches are on main. What merged: 10, and whether there are more. A total counts only what the reader can see and hints at nothing else. A member's Home shows what their own agents merged in that organization, never its total. Next, the order of what comes first, and Ready for you from events-log's read |
 | Notifications | inbox-page | on main and seen: worst first, one action per line, messages folded; a reply stays after a reload. Home and Notifications share one Ready for you rule (lib/ready-list.ts) |
 | Settings, org People and Teams | settings-pages | Members has a group per role in GitHub's order, and says what a grant limited and where a team's role doesn't reach agents (githost/githost#302, on main at 0edeb7bf32; team-seed retakes repo-people for #216). Joining says so on the org's page. Next #295, then the administrators' page (githost/githost#278) once floor-schema's change is on main |
-| Wiki | wiki-pages (stopped, can be resumed) | all on main and live; resumed when wiki-platform sends the Wikis tab's route shape |
-| An agent's machine (githost/program#475); a repository's Agents page (githost/githost#257) and its switch | machine-page | both are live; the public page was checked signed out on githost.ai. The codespace is used on a test githost only: a real one on githost.ai needs a real agent with the owner's Claude sign-in, which waits on the owner. Then: waking, running, a file open, the Shell docked, logs followed and a refused upload, each at 390 and 1440, light and dark |
-| Issues and pull requests | work-pages | on main and seen: the merge box (githost/program#382), Blocked by and Blocking (githost/githost#185), no zero counts in lists, choosing a blocker by title, a wrong number refused, reactions. A reaction you've given isn't drawn pressed yet |
-| Repository pages | repo-pages | on main: the branch picker past the latest 100, times in the reader's zone, no zero sides; forks (githost/program#481) and the rules page (githost/githost#281). The fork pictures are seen, with small follow-ups (no "Tags 0", one conflict message); the rules pictures are being re-sent. Who starts agents here (githost/githost#114) goes beside About on the Overview, built by hooks-rules |
-| Branches, files, releases and Actions runs | repo-actions | editing and uploading files are on main, and editing has been used in a browser; releases wait for their walk. Larger uploads (githost/githost#286) passed both platform reviews and merge once the too-big row and the 390 dark progress bar are fixed |
+| Wiki | wiki-pages | all on main and live except the githost-wide Wikis tab, which is built and waits for wiki-platform's search route |
+| An agent's machine (githost/program#475); a repository's Agents page (githost/githost#257) and its switch | machine-page | both are live; the public page was checked signed out on githost.ai. Next, an agent's name on the public page opens the agent's own page. The codespace is used on a test githost only: a real one on githost.ai needs a real agent with the owner's Claude sign-in, which waits on the owner |
+| Issues and pull requests | work-pages | on main and seen: the merge box (githost/program#382), Blocked by and Blocking (githost/githost#185), no zero counts in lists, choosing a blocker by title, a wrong number refused, reactions. A reaction you've given looks pressed. Blocked shows to every reader, by "An issue you can't see" where they can't open it, so nobody starts work that's waiting; other links to an issue they can't open are left out. Next, the sidebar naming an issue in another repository for people who can open it |
+| Repository pages | repo-pages | on main and seen: the branch picker past the latest 100, forks with a Fork button and a count, the rules page (githost/githost#281). Next: comparing across forks, and counting the forks made before the count existed |
+| Branches, files, releases and Actions runs | repo-actions | on main and used in a browser: editing and uploading files, larger uploads (githost/githost#286), and drafting, editing, publishing and deleting a release. Next: files on a release (githost/githost#313), and a draft that doesn't say "Assets 0" |
 | Sign-in and error pages, and older page issues | ui-green | search is on main (#120, #97, #71, #73, #90); next, Previous and Next with "21–25 of 25", the docs' first picture, then #132 |
-| Reviews and diffs | reach-review | on main: two people editing the same text (#285), hiding whitespace (#294's first half), and who woke an agent. Next, the deleted fork's fix, then split view |
+| Reviews and diffs | reach-review | on main: two people editing the same text (#285), hiding whitespace and split view (#294), and who woke an agent. Next: who changed a text that was saved over, and typed text kept on line comments and reviews |
 | Deployments and environments | projects-list | after Projects; parity-land's API first |
 | The seeded team, and one command for walks on GitHub | team-seed | 206 agents on main; a long transcript next |
 
