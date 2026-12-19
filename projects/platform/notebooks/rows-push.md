@@ -5,13 +5,23 @@ Measured by `ACTIONS='git push' ROWS_DETAIL=1 node tests/system/rows-actions.ts`
 meter's own branch. Each is the mean of 3 pushes after one to warm up. Pack upkeep is priced apart and left out of the
 pull request push's total, though `packs/jobs` and the Engine's uses still show among its uses.
 
-**The design's figures are 25 W and 40** (MECHANISMS.md section 5, "What a push writes, row by row", with what each row is
-for), and 9 more where the pusher's home is another owner's, as it is here: so **34 and 49** to compare with these.
+**The design's figures, for this pusher, whose home is another owner's: 135 R and 37 W, or 215 R and 52 W with an open pull
+request** (MECHANISMS.md section 5, "What a push writes, row by row", which says what each row is for). The read figures are
+worked out part by part, not measured.
 
 | | Read | Written |
 |---|--:|--:|
 | git push, one commit | 498 | **119** |
 | git push, one commit to a branch with an open pull request | 801 | **227** |
+
+**Cuts, as each lands.** None is on main yet.
+
+| Cut | Plain, W | With a pull request, W | Where |
+|---|--:|--:|---|
+| Tenant and Inbox deliveries (hooks-overlap) | 119 to 108 | 227 to 172 | its branch, measured the same way |
+
+A second run of the same push measured 527 R / 130 W and 802 R / 227 W. The plain one differs mostly because a wiki index and its share
+ran in one push of the three, so read a difference of about ten rows as noise.
 
 **How to read it.**
 - A row is what Durable Objects report: each index entry a write touches, an AUTOINCREMENT's counter, each `setAlarm`, and
@@ -22,6 +32,17 @@ for), and 9 more where the pusher's home is another owner's, as it is here: so *
 - The pusher is an agent in another account's repository, and the pull request is its own. From the statements, that looks
   like why the push reaches an Inbox (its `involved` row) and a home Tenant (`views/receive`); I haven't traced it.
 - No push here told anyone anything, so the Inbox's `slots/settle` isn't reached.
+
+**What the Repo alarm's 319 reads are,** with an open pull request: `merge/compute` 128, two `replication/fanout` 68, `ci/dispatch`
+41, pack upkeep 34 (priced apart), `record/compute` 14, `pulls/outdate` 13, `merge/base` 2. The largest statement is the
+list of packs, about 48 a push: as the code reads, each grant for an engine call lists every pack.
+
+**What grows, and what wasn't tested:**
+- **A push to a base branch checks every open pull request into it again** (`merge/base` queues one `merge/compute` each, 51 R
+  / 4 W with one open). Fifty would be about 2,500 R and 200 W if each costs the same, and 50 engine calls. MECHANISMS.md section 5, "When a
+  base moves", now checks only those sharing a changed file; decisions-out is building it.
+- **More branches or open pull requests** weren't in the grown repository when these were measured. `feat/rows-every-suite`
+  adds 144 branches and 48 pull requests, and prices a push to a base with 48 open, 3 of them on its files.
 
 **What stands out** (from the statements, not from trying a fix):
 - **Search text rewritten when only a time changed: 16 W.** The Tenant deletes and inserts the pull request's `reviews_fts`
