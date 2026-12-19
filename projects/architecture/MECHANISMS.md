@@ -1134,6 +1134,24 @@ So a push is held to **28 W, or 43 with an open pull request, plus 9 where the p
 - **An index earns its place by a page that reads it.** The orders by owner on the Tenant's repositories stay while an agent
   can own one, since a person's Tenant then holds several owners' repositories; they go when agents own none (§2).
 
+**What a push reads** is held to **110 rows, or 190 with an open pull request, plus 25 where the pusher's home is elsewhere.**
+Today it's 498 and 801, the 25 included, so the figures to compare with those are 135 and 215. They're worked out from what
+each part has to look at, not measured:
+
+| Where | What it looks at | Plain | With a pull request |
+|---|---|---|---|
+| Opening and committing the push | the pusher's role, the ref, its rules, the push's own row | 30 | 40 |
+| The steps after it, in one alarm | what to send and to whom; which workflows ask for it; which issues it closes; the merge check | 40 | 90 |
+| Whether there's room | the limit and the totals, one row each | 10 | 10 |
+| The owner's Tenant | the rows it changes, and where each stream stands | 30 | 40 |
+| The author's Inbox | the same | 0 | 10 |
+| The pusher's home, when it's elsewhere | the copy sent and kept | 25 | 25 |
+
+On top of that come one row a pack where the packs are listed, and at most 100 a page of open branches for the overlaps in a push's
+answer (both in the table above). Nothing else may grow with the repository. At 9 pushes an hour this is about 2,000 of the
+50,000 rows an agent may read, so it's a check that nothing scans, not a saving the envelope needs. If a careful build lands a
+little over, the figure moves, with what it was spent on.
+
 Commits bring one more row each, for which push brought them. The meter didn't name that statement, so it isn't in the table.
 
 Bounds: refs, packs and provenance are the record (provenance past 90 days moves to R2 segments, still served as
