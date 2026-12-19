@@ -664,18 +664,49 @@ From the code as I know it. What I haven't measured says so.
 
 ## The rebuild onto the backend patterns (hooks-mods, from 2026-12-19)
 
-Three landings, then the issue-file code's removal once the issue files are converted and platform-head says so.
-**Landing 1 is on main (b66522edee35),** on types alone, with only `mentions`' own tests run before it. Landing 2's
-tests are running. No row count is measured yet.
+On githost main: landing 1 in b66522edee35, landing 2 in ca9194318a, landing 3 in 57e61f707499, and the SQL's move in
+50e769383536. The issue-file code goes with codespaces' `no-issue-files-record`, once the issue files are imported.
 
-| Landing | githost branch | What |
+| Landing | What |
+|---|---|
+| 1 | An event no hook would run on queues nothing, so it writes no row for mods |
+| 2 | pushhooks/0010: every table bounded; a message removes its own row in the transaction that records its work |
+| 3 | Every mods route and queued message declares its rows, and none is on rows-undeclared.json |
+| 4 | Every statement is in a `-sql.ts`: the schedules' in pushhooks-sql.ts, the pulls a push touches in pulls-sql.ts |
+| after | Issue files out of mods, with pushhooks/0011 |
+
+### The tables, and what bounds each
+
+| Table | Bound |
+|---|---|
+| `push_hook_registration` | one row |
+| `push_hook_schedules` | a register.ts's schedule hooks, at most 64 |
+| `push_hook_runs` | the newest 10,000 |
+| `push_hook_registering` | one row a day, kept a week |
+| `push_hook_spent` | today's and yesterday's, one a cause and hook |
+| `push_hook_starts` | a day of each hook's, dropped as it next starts one, and every hook's as register.ts changes |
+| `push_hook_wakes` | an hour of each hook's, dropped the same way |
+
+### Rows, measured
+
+On a running githost on GitHub's machines (rows-actions.ts, `ACTIONS=mods ROWS_DETAIL=1`): the most one message or call
+read and wrote there, beside the ceiling it declares. The ceilings are worst cases worked out from the limits
+(64 hooks, 5 notices to 50 people, 3 comments), so they sit far above what an ordinary use costs.
+
+| Message or route | Read / written | Ceiling |
 |---|---|---|
-| 1 | `feat/mods-quiet-events` | An event no hook would run on queues nothing. Ceilings still to declare, from its measurements |
-| 2 | `feat/mods-bounded-tables` (on #156 and landing 1) | pushhooks/10: every table bounded; a message removes its own row |
-| 3 | none yet | The files split by concern, after 2 and the ceilings |
-| after | `feat/mods-no-issue-files` (its tests and docs still to change) | Issue files out, with pushhooks/11, once platform-head says the last files are in: `pushhooks/comment-file`, its ten-commit cap, the `selectFilePath` branches, start's front matter |
+| `pushhooks/event` | 64.5 / 6 | 700 / 600 |
+| `pushhooks/effects` | 158 / 14 | 1600 / 600 |
+| `pushhooks/comment-file` (goes with issue files) | 190 / 59 | 200 / 76 |
+| `pushhooks/start` | 2 / 1 | 60 / 15 |
+| `pushhooks/tick` | 7 / 6 | 250 / 100 |
+| `pushhooks/schedule` | 21 / 4 | 600 / 700 |
+| `GET /push-hooks` | 37 / 0 | 200 / 0 |
+| `POST /push-hooks/start-answer` | 5 / 2 | 10 / 4 |
 
-`probe/mods-rows-before` is main's code with the new row actions, for the "before" numbers. It never lands.
+After landing 1 no mods message appears at all for a comment no hook hears, nor in a repository without mods.
+**Don't quote a whole action's total as the saving.** Between two runs of the same code it moved by more than the
+rebuild saves, since other work's alarms fall inside it.
 
 ### Decided, and why
 
@@ -705,16 +736,32 @@ tests are running. No row count is measured yet.
   would have been lost without a word.
 - **`mentionsOf` is in packages/lib (`mentions.ts`),** since mods need it after the record's issue half goes.
 
-### The try
+- **The files keep their names** (`pushhooks-events.ts`, `-effects.ts`, `-schedule.ts`, `-start.ts`…), one to a concern,
+  as `issues-closing.ts` is in its aspect. The skill would call them `-ops.ts`. One `-ops.ts` of about 2,500 lines would put
+  back together what each file's header explains by itself. What the skill protects is kept: SQL only in `-sql.ts`,
+  routes in `-routes.ts` and `-http.ts`, and one actor file that dispatches the messages.
 
-githost branch `try/mods-rebuild`, scripts/try/mods-rebuild.ts, never to land and not run yet. It seeds a githost on main
-as it was before the rebuild (`FROM=<sha>`), uses every kind of mod, leaves an hourly schedule waiting, then moves the
-same state to the new code and checks that the runs and schedules carried, every kind still works, and the waiting
-schedule starts its agent once. Run it with away.ts.
+### Used for real
+
+githost branch `try/mods-rebuild`, scripts/try/mods-rebuild.ts, never to land. It seeds a githost on main as it was before
+the rebuild (`FROM=<sha>`), uses the mods, leaves an hourly schedule waiting, then moves the same state to the new code and
+uses them again. Run it with away.ts; it takes about 20 minutes.
+
+**First run (GitHub run 50538453629, from 49b573c8da to 9d33ca9990, which is landings 1 to 3 before they were merged
+with main): 19 of 20 checks.**
+
+- **Carried across:** every run as it was, by its id, and both schedules still planned.
+- **The same on the old code and the new:** a label's comment by the mods bot, once, and its notice; a push's hook reading
+  the text it changed, and `e.work` naming the other branch and who pushed it; a push outside a hook's paths running none;
+  an issue no hook hears running none; `pre-receive` refusing a file by the hook's name.
+- **A schedule started its agent:** one on the old code, and the one left waiting on the new code, once. githost made
+  the session, and the seeded runner was given its job. **No Claude ran.** A schedule starting a real agent is still to be
+  seen, on githost.ai.
+- **The one miss was the script's:** the agent its label starts already had a session in the seed, and githost rightly refused
+  ("already running, and a mod starts only an agent that isn't"). The script now starts one that's at rest, and sets off
+  every family of event the guide lists.
 
 ### To do before this is done
 
-Declare `rows` for two routes and six messages and take them off rows-undeclared.json; measure an event with no mods, one
-no hook hears and one that runs a hook, before and after; a fresh backup by live-ops before landing 2's deploy; every
-kind of use on a running githost, with a schedule that starts an agent, which nobody has seen.
-hooks-rules' scripts/try/try-mods.ts and use-mods.ts (from try/mods-4) are the start of that.
+That second run; then, once the deploy is live, the mods githost.ai already has, and a schedule there starting a real
+agent of this program's. Only Cloudflare can show how long the migration holds the object with 10,000 runs: not checked.
