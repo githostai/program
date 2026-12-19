@@ -2,7 +2,7 @@
 
 *repo-pages, 2026-12-17. Goal: program#392; journeys program#393 (2: issue; 5: commit and PR).*
 
-## Where it stands (2026-12-19, 10:15 UTC)
+## Where it stands (2026-12-19, 18:30 UTC)
 
 **On githost main:**
 - 3b33e0a035: the branch picker (latest pushed first, says where it stops), Load diff in place, the
@@ -31,13 +31,38 @@
     (Hide whitespace's signed-out form, projects pages, issue dependencies' error class). Landed by
     fast-forward with gate-green's go after land.ts --away passed all but those.
 
+- **62db9a624c**: a sync's outcome is said inside the fork's card (`at=sync`), no Tags row at zero,
+  plainer rule words.
+- **68badc0328**: Fork beside the repository's name, and its page (`fork.astro`, rest's createFork).
+- **6b76a1a07a**: `forks_count`. The parent counts its public forks in a row of its own
+  (`fork_count`); a fork's deletion and return are told to the parent by the same queued walk that
+  tells a head's bases. Shown only above zero.
+- **17bd14d955**: the code pages and overview open for a reader whose grant leaves out issues or pull
+  requests: what the grant refuses is left out, not a refused page.
+
+**In flight, on one branch, `feat/compare-forks`** (it holds `fix/forks-recount`):
+- **Recount.** Each parent counts its forks once more at its next wake, 100 a step, asking the
+  directory which are live: forks deleted before the count existed stayed in it. The count a reader
+  sees adds their own private forks, so it agrees with the list.
+- **Compare across forks.** A comparison's head may be `owner:branch` or `owner:repo:branch`, in the
+  page, REST and the compare tool. Why it's built as it is:
+  - The head is a branch, never a commit id: its tip is what the lending repository answers, so
+    nothing unreachable there can be named.
+  - The answer skips the code cache. The cache belongs to the base's readers, who may not read the fork.
+  - No such repository, one outside the network, one you can't read and no such branch are one
+    sentence, so it doesn't say which. The lender's own refusal names its visibility before it checks
+    the reader, so that isn't passed on.
+  - The base must be in the repository asked (422 otherwise, saying where to ask). REST used to drop
+    the `owner:` prefix and compare this repository's own branch: a wrong answer, not a refusal.
+  - Someone who can only read the base may propose their fork's branch from the page.
+
 **Landing, as it works now:** `node <program clone>/projects/platform/tools/land.ts --away` from the
 githost clone, on project/platform's current copy (it refuses a copy run from elsewhere, and swaps in
 the current one if the clone's is stale). It runs the change check and the web checks for the pages
 the change reaches on GitHub; a change reaching index.astro runs the whole web suite (~7 min). Merge
 conflicts in tests/web/budget.ts and run.ts are left to you: take main's lines, keep your additions.
 
-**Next:** the list check (does each list show current first and say where it stops); the 390 places
+**Next:** land the branch above; the list check (does each list show current first and say where it stops); the 390 places
 below; GraphQL `Repository.refs(query:)` for branch search when GraphQL has refs. Unchecked still:
 `pulls.merged_oid` for queue-landed merges; R1's "Assigned to you" with due dates.
 
