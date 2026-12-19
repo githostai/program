@@ -38,72 +38,69 @@ serve:system); runner uses it rather than building another.
 - **An agent's transcript reaches githost wherever it ran,** because every act links to its session and the link has to
   lead somewhere. From a person's own machine nothing leaves until they've chosen: it can hold things never meant to go.
 
-## First: the work left from December 14–15
+## First: what's left to land from December 14–15
 
 It lands before anything new. Every row, with its name and state, is in research/parity/unlanded/ on audit/parity
 (machines.md and the per-commit changes-*.md); that list is the one to keep true. Still to land, in order:
 
-- **own-runner:** githost knows when a person's computer connects or is gone (`feat/computer-online`, read, with team-pages to
-  land). Its first deploy puts auth up before repo, since the old auth drops a message it doesn't know. Then where
-  each agent runs (`feat/where-it-runs`, read; its database tests and pictures are left): on my computer, on githost, or on
-  githost when my computer is off or full. Someone with a joined computer gets the first, since the others spend money;
-  agents that exist already stay where they are (requirements.md §7 on project/product).
-- **githostd-edge:** three together. Claude Code's daemon is looked for only in githostd's own folder, and the "socket path too
-  long" error names the right setting (seen on Linux). An agent goes on when its computer restarted mid-turn: one wake
-  says it was cut off, with none after the third cut in a row, and a stop, a spent budget and a closed goal each win over
-  it. The same holds for a computer off for more than five minutes.
-- **cold-start:** the timed walk of waking an agent with a large clone passes on codespaces' container stand-in (3.1 to 3.4 s),
-  and lands once the stand-in is on main.
-- **own-transcripts:** deleting a transcript for good, and a choice per agent (githost/githost#242). Read whole; three test
-  files are left. Links from an agent's acts on a
-  person's computer to their run aren't landing: the old way could name the wrong run. They come with the two-window change
-  below, from the MCP connection, which githost knows without being told. A git push still gets none.
-- **settings-pages:** the page where a person chooses what happens to transcripts from their computer (githost/githost#241),
-  after #242 and transcript-guard are live.
+- **githostd-edge:** three together, on `fix/lost-computer-cut`, read and tested. Claude Code's daemon is looked for only in
+  githostd's own folder, and the "socket path too long" error names the right setting (seen on Linux). An agent goes on when its
+  computer stopped mid-turn, however long it was off: one wake says it was cut off, with none after the third cut in a row,
+  and a stop, a spent budget and a closed goal each win over it. A computer off for more than five minutes is covered by
+  server tests, not yet used.
+- **own-runner:** where each agent runs (`feat/where-it-runs`, read; its database tests and pictures are left): on my computer,
+  on githost, or on githost when my computer is off or full. Someone with a joined computer gets the first, since the others
+  spend money; agents that exist already stay where they are (requirements.md §7 on project/product).
+- **settings-pages:** the page where a person chooses what happens to transcripts from their computer (githost/githost#241).
 
-**Nobody has joined a computer of their own to githost.ai** (counted there 2026-12-19: 221 runner records, all githost's own
-machines). So everything here about a person's computer has been used on served githosts only. Joining one takes building
-githostd from source today; the release people can install is in the next section. It also means no older githostd is in
-use, so code that reads one goes once today's is live there (githostd-edge; cold-start takes out the retired `RunnerDomain`).
+Old branches go too: cold-start read runner's, about 75, and graphql-gh deletes them everywhere.
 
-On main, with one thing still to run: a new container on the same kernel counts as a new start, which matters under Docker.
-githostd's tests passed with it; the container test waits for the images (cold-start).
+## Next: somebody joins a computer of their own
 
-Old branches go too: cold-start reads runner's, about 75, and graphql-gh deletes them everywhere.
+**Nobody has joined one to githost.ai** (counted there 2026-12-19: 221 runner records, all githost's own machines). So
+everything here about a person's computer has been used on served githosts only, and none of it counts as done. Joining one
+takes building githostd from source today. product-head and lead put this first, in this order:
 
-## Next, once that's live on githost.ai
+1. **Install with one command** (runner-download; githost/githost#269, notebooks/download.md). First the program people
+   install is renamed `githost-runner` (brand's VOICE.md says why), landing after the two branches above. githost's own machines keep
+   the folder name `.githostd`, since agents' saved files come back by their path. Then Mac and Linux builds through Homebrew
+   (lead approved the public repository githostai/homebrew-tap, made when there's something to install), tried on clean machines
+   with the packed program, where agents must be kept to their own folders or not start. runner-lead and lead see a draft before
+   anything is published. Starting at sign-in is a question, answered no by default. Windows waits.
+2. **`join` with a code,** in place of pasting a credential (runner-download with own-runner; access-set reads it).
+3. **A person joins a real computer to githost.ai and starts an agent on it.** It takes someone signed in on both sides; lead asks
+   the owner once 1 and 2 work.
+4. **Then what that person ran into.**
 
-Nothing here starts before then. runner-download is helping platform-head meanwhile, and cold-start runs the full suites on
-main's tip.
+Waiting until somebody has:
 
 - **Removing a computer ends its sessions** (own-runner has the server half, on `fix/removed-computer-ends-sessions`; nobody
-  has githostd's half yet; requirements.md §8 on project/product). Today the website's button
+  has githostd's half; requirements.md §8 on project/product). Today the website's button
   ends none of them, and a later wake is refused without a way on. The computer's queue ends them all and fails its waiting
   starts in one transaction. The page says how many agents that cuts off and offers `githostd leave` first. Then githostd
   itself stops githost's sessions, only when githost plainly says "removed", never on a bare 401, and leaves the folders.
-- **A first release people can install: paused** for lead's six things (runner-download; githost/githost#269,
-  notebooks/download.md, last entry). On main: `leave`, `--version`, and githostd carrying its own plugin. Written, not compiled
-  or tested: the program renamed `githost-runner` (githost branch refactor/githost-runner). Then `join <code>` replaces
-  registering with a token, for new computers (access-set reads it, and its bare-token check waits for it); then a draft
-  release, read here and by lead. `brew install` worked unsigned on GitHub's Mac; no browser download until it's signed.
-- **A start finds out at once that a computer is gone** (own-runner, after own-online; MECHANISMS §8). It moves to another of
+- **A start finds out at once that a computer is gone** (own-runner; MECHANISMS §8). It moves to another of
   the owner's computers, at most 3 handovers, and later to the cloud. A start that names a computer can't move: the person
-  is told, and it ends after 15 minutes saying why. An idle computer still reports every few minutes; that can go once the
-  settings page reads the socket.
-- **One agent, two Claude Code windows on a person's computers** (own-transcripts, after #242 and the links). The second start
-  ends the first run while its window may still be working: its page says it ended, a message goes to whichever window asks
-  first, and the first one's listening can keep a dead second one "running". No transcript is lost. From reading the code,
-  not yet walked. The plan is one live run, told truthfully: the older window hears the agent moved, stops taking its
-  messages and says so once, and typing in it brings the agent back. An agent works in one place at a time
-  (requirements.md §7). To check first: whether the plugin can tell a person's typing from a prompt another plugin, a loop
-  or a schedule submits. The older run ends with a cause of its own, `moved` (agent-life).
+  is told, and it ends after 15 minutes saying why.
+- **One agent, two Claude Code windows on a person's computers** (githost/githost#315, own-transcripts). The second start
+  ends the first run while its window may still be working. The plan is one live run, told truthfully: the older window hears the
+  agent moved, stops taking its messages and says so once, and typing in it brings the agent back (requirements.md §7). To
+  check first: whether the plugin can tell a person's typing from a prompt another plugin, a loop or a schedule submits. The
+  older run ends with a cause of its own, `moved` (agent-life). Links from an agent's acts on a person's computer to
+  their run come with this, from the MCP connection; a git push still gets none.
 - **A session whose process dies** says so on its agent's page, with a way to start it (githostd-edge, agent-life).
 - **An agent outside the sandbox on a person's own computer,** by that person's choice at that computer's terminal. Designed,
   not built; the next version goes to access-set first. Its commands still run in the sandbox unless it asks, which guards
   against a mistake, not a hostile agent.
-- **At an account's monthly limit in money,** githostd gives ten minutes to finish the turn, then saves and sleeps with that as
-  the cause. platform builds the limit; notebooks/cloud-money-limit.md has the prices.
 
+Not about a person's computer:
+
+- **Code that reads an older githostd goes** once today's is live on githost.ai, since no older one is in use (githostd-edge):
+  limits read from Claude Code's words, part of `failed-turn.ts`, and perhaps githostd's own `model` and `effort`. With it, a
+  mistyped model name gets a sentence of its own: today whoever started the agent isn't told which name was wrong.
+- **At an account's monthly limit in money** (githost/githost#163, platform's; githostd-edge reads it), a machine gets ten minutes
+  to finish the turn, then githostd saves and sleeps with that as the cause. An agent's budget will count machine time by the
+  same path (agents-routes and agent-life). notebooks/cloud-money-limit.md has the prices.
 - **A machine's devcontainer setup lasts across sleeps** (githost/githost#314; codespaces asked). From reading the code, what
   onCreateCommand put outside the home folder is gone in the next container. Snapshots aren't landing: never measured.
 
@@ -115,6 +112,8 @@ row for Project 3, which runner-lead has no tool to write.
 | What | Used | Still open |
 |---|---|---|
 | A person's computer takes jobs down a socket; a silent death is seen; an answer githost never heard is given again (#225, closed) | served githost | An image with it can't be swapped for an older one: answers still owed would be forgotten |
+| githost knows when a person's computer is connected or gone | not yet: its own tests only | The walk with a real githostd, in main's full run |
+| A transcript is deleted for good, by whoever answers for the session (githost/githost#242) | live; a browser walk on a served githost is in GitHub's line | Closes when that walk passes. The choice per agent has no page until #241 |
 | A renewal its runner never answers puts the old session back (#233, closed) | served githost | |
 | Agents on a person's computer are kept apart, and its page says what stands there (#244, closed) | Linux and Mac, real sessions; served githost | Claude Code's file tools come back there when it no longer needs this |
 | A held agent sleeps with its cause, and funding wakes it (#228) | served githost | Closes when an agent next runs out of budget on githost.ai in its own work. None is started there for this |
@@ -125,15 +124,15 @@ row for Project 3, which runner-lead has no tool to write.
 | A computer takes itself off with `githostd leave`, saving work first; githostd says its version | served githost | |
 | githostd carries githost's plugin, so nobody sets `plugin_dir` | served githost with a stand-in for Claude Code: the session gets the carried one, and it's checked each time | A real session stopped at its budget by it, seen once (runner-download) |
 | An agent's first prompt quotes its goal and brief as their writers' words | live | Not seen on githost.ai: needs someone above an agent who can open its session page |
-| Transcripts from a person's own computer (#231): the server part, the plugin, and quiet sessions put to sleep | served githost; real Claude Code against a stand-in | Nothing uploads until the person has chosen, so it waits for #241. Deleting one for good is #242. An organization's agents need someone to ask (product-head's) |
+| Transcripts from a person's own computer (#231): the server part, the plugin, and quiet sessions put to sleep | served githost; real Claude Code against a stand-in | Nothing uploads until the person has chosen, so it waits for #241. For an organization's agent, the member whose computer it is gets asked |
 
 Nobody starts an agent on githost.ai only to look: what's still open there waits for someone's own use.
 
 The goal check is hooks-goal's, in the plugin; what decided it is notebooks/goal-hook.md. model-choice and goal-hook are
 done; model-choice can be resumed when a real turn on githost.ai has something to read.
 
-How runner lands: each worker lands its own, once the tests of what it changed have run here or on GitHub. A change to stored data, to who can see or do something, or
-to money also needs a reader's yes first, usually runner-lead's. Plugin changes go to hooks-lead. Landing waits for what the
+How runner lands: each worker lands its own, once the tests of what it changed have run here or on GitHub. A change to
+stored data, to who can see or do something, or to money also needs a reader's yes first, usually runner-lead's. Plugin changes go to hooks-lead. Landing waits for what the
 change could break, not for a full run: cold-start runs the full suites on main, and a bug
 there is fixed there. When something people or agents would
 notice lands, runner-lead tells lead the SHA and what was used, and tells whats-new in one plain sentence what they can now
@@ -146,5 +145,5 @@ names until they land; what's on one isn't on main.
 
 ## Budget
 
-$959, of which about $45 is unassigned. own-runner $163, own-transcripts $145, runner-download $125, cold-start $99,
-githostd-edge $95. model-choice, goal-hook and runner-local are finished.
+$959, of which about $23 is unassigned. own-runner $163, own-transcripts $145, runner-download $125, githostd-edge
+$105, cold-start $99. model-choice, goal-hook and runner-local are finished.
