@@ -56,3 +56,20 @@ issues on a branch. A Project covers the first two by its fields; nothing replac
 tip, and an ordinary merge brought every settled conflict back. What worked: merge the old tip with the new one's base
 (`git merge-tree --write-tree`), make that the merge base (`--merge-base`), and only what's new shows.
 
+
+**Landed** on githost main at 64f1f534d0e (2026-12-19). It isn't live yet, and the full suite first runs on that commit after
+the landing. Still to come: the links and closing times, then dropping the old tables.
+
+**What the merging and testing taught:**
+- **A counter that replaces another has to start from what the old one stored.** The new count of branch moves began at 0, while stored
+  summaries carried the old count. Every pass read as older than what was stored, so it would have saved nothing, and
+  project pages on existing repositories would have stopped updating. A reader found it. The browser walks couldn't: they run on a new
+  githost. `record.test.ts` now starts from a summary counted at 5000, and fails without the fix.
+- **Cutting code also cut things tests leaned on:** a wait that happened to sit in a deleted check, a fake the
+  extracted tests had borrowed, pushes lost in a merge. A test that fails after a removal isn't always about the removed thing.
+- **"A reformat rings nothing" was only ever true of issue files.** A watched file now rings on any change.
+- **`tsc -p .` isn't the type check.** It leaves out the tests' own projects and every `.astro` page. Run `node scripts/check.ts --types`.
+- **The MCP instructions have a limit of 2,048 characters,** commit line included. Adding a tool's name there means taking words out.
+
+**Open:** `POST /git/receive/commit` read 170 rows in a run of the branch, against 143 on an earlier main and a ceiling of 140. One row
+is the counter's. A reader found nothing in the removal that adds the others; nobody has measured main since.
