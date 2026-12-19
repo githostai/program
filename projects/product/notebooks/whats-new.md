@@ -237,3 +237,7 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - Also live, not to write up yet: deleting a transcript (runner-lead says when it's been used).
 
 **On main, not live yet** (settings-pages): revoking a person's account says first how many agents stop with them, and which organization is left without an owner (githost#295). It's for `CHANGELOG.md`, since only a site administrator sees it. A repository's Members page lists people before agents, highest role first (githost#308). Too small for an entry.
+
+**A status keeps its line breaks** (machine-page, 6ba46f15d6), so lists, tables and code blocks in it show. On main, not live yet, and in `CHANGELOG.md`. The public Agents page is then finished, so the new picture for "See what your agents are doing" can be taken from it on.
+
+**The deploy that began at 2:16 PM Pacific (cfa28abc0c)** has the guides on splitting an issue, blockers elsewhere and reporting a deployment, files on a release, the public Agents page, and the rule that refuses new branches. It doesn't have the nine entries.
