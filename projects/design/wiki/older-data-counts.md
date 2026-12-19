@@ -77,7 +77,7 @@ SELECT
 ```sql
 -- project
 SELECT
-  (SELECT count(*) FROM items WHERE content_type <> 'DraftIssue' AND facts IS NOT NULL AND (json_type(facts, '$.parentTitle') IS NULL OR json_type(facts, '$.draft') IS NULL)) AS items_lacking_a_field,
+  (SELECT count(*) FROM items WHERE content_type <> 'DraftIssue' AND facts IS NOT NULL AND (json_type(facts, '$.parentTitle') IS NULL OR json_type(facts, '$.draft') IS NULL OR json_type(facts, '$.linkedPulls') IS NULL OR json_type(facts, '$.reviewers') IS NULL)) AS items_lacking_a_field,
   (SELECT count(*) FROM field_iterations WHERE duration > 98) AS iterations_past_the_cap
 ```
 
