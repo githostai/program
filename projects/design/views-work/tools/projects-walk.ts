@@ -728,6 +728,7 @@ try {
     check("the issue's file says its new state", /state: doing/.test(legend), legend);
     const commit = (await api("GET", "/repos/rhea/tiles/commits?path=issues/legend.md"))[0];
     check("the commit is the writer's", commit?.commit?.author?.name === "rhea" || commit?.author?.login === "rhea", commit?.commit?.author);
+    check("after one's own move the page doesn't say it's behind", (await page.locator("[data-board-behind]").count()) === 0);
     await four("fileboard-written", page.url().replace(BASE, ""));
     // A table cell (Due) and a roadmap drag: the same write, through their own page code.
     const fileOf = async (name: string) => Buffer.from((await api("GET", `/repos/rhea/tiles/contents/issues/${name}`)).content, "base64").toString();
@@ -778,6 +779,14 @@ try {
     await menu(page, "vt-rename"); await page.fill("#vt-rename-name", "Board"); await page.locator("#vt-rename button[type=submit]").click(); await done();
     check("a name that's taken is refused in words", (await flash(page)).join(" ").includes("There's a view named Board already"), await flash(page));
     await four("fileboard-newview", page.url().replace(BASE, ""));
+    // After one's own write the board is already right, and says nothing; behind a push, it catches up by itself.
+    await page.goto(BASE + "/rhea/tiles/projects/-/views/board"); await page.waitForLoadState("load");
+    const legend = await api("GET", "/repos/rhea/tiles/contents/issues/legend.md");
+    await api("PUT", "/repos/rhea/tiles/contents/issues/legend.md", { message: "Reword the legend", sha: legend.sha, content: Buffer.from(file("done", "ines", 1, "2027-02-01", "A legend, pushed")).toString("base64") });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const behindAtFirst = await page.locator("[data-board-behind]").count();
+    await page.waitForFunction(() => document.querySelector("[data-board-behind]") === null && /A legend, pushed/.test(document.body.innerText), undefined, { timeout: 20000 }).catch(() => {});
+    check("a board behind a push catches up by itself", (await page.locator(".pj-card").filter({ hasText: "A legend, pushed" }).count()) === 1 && (await page.locator("[data-board-behind]").count()) === 0, { behindAtFirst });
     // The columns: states in schema.yaml, changed from their menus, each a commit; hiding one is the view's.
     const heads = () => page.locator(".pj-col-h .pj-col-name").allInnerTexts();
     const schema = () => fileOf("schema.yaml");
@@ -809,6 +818,25 @@ try {
     await four("fileboard-columns", "/rhea/tiles/projects/-/views/board");
     await page.locator(".hc button").first().click(); await done();
     check("Show brings it back", !/colhide/.test(await views()) && (await page.locator(".hc").count()) === 0, await views());
+    // Someone with triage: they manage the issues (a card's column, its dates), and the board's setup isn't theirs.
+    const asked = await api("PUT", "/repos/rhea/tiles/collaborators/ines", { permission: "triage" });
+    if (asked?.id !== undefined) await call(ines.session, "PATCH", `/api/v3/user/repository_invitations/${String(asked.id)}`);
+    const t = (await context(ines.session)).page;
+    await t.goto(BASE + "/rhea/tiles/projects/-/views/board"); await t.waitForLoadState("load");
+    check("triage meets no column, view or Save controls", (await t.locator(".cm-b, button[popovertarget=pj-add-column], button[popovertarget=vt-new], button[popovertarget=vt-rename], .hc button").count()) === 0 && (await t.locator(".pj-move-b").count()) === 4, [await t.locator(".cm-b").count(), await t.locator(".pj-move-b").count()]);
+    const mine = t.locator(".pj-card").filter({ hasText: "Draw tiles at 2x" }).first();
+    await mine.locator(".pj-move-b").click(); await mine.locator(".pj-move-menu button[name=to][value=building]").click();
+    await t.getByText(/Moved to building|can't change/).first().waitFor({ timeout: 20000 }).catch(() => {});
+    const by = (await api("GET", "/repos/rhea/tiles/commits?path=issues/retina.md"))[0];
+    check("triage moves a card, as a commit by them", /state: building/.test(await fileOf("retina.md")) && JSON.stringify(by?.commit?.author ?? {}).includes("ines"), [await flash(t), by?.commit?.author, by?.commit?.committer]);
+    await t.goto(BASE + "/rhea/tiles/projects/-/views/everything"); await t.waitForLoadState("load");
+    const when = t.locator(".pj-row").filter({ hasText: "Draw tiles at 2x" }).first().getByLabel(/^Due of/i);
+    await when.fill("2027-01-28"); await when.press("Tab");
+    await t.getByText(/by you to issues\/retina\.md/).first().waitFor({ timeout: 20000 }).catch(() => {});
+    check("and sets its Due", /due: 2027-01-28/.test(await fileOf("retina.md")), await flash(t));
+    const hand = await t.evaluate(async (at) => { const r = await fetch(at, { method: "POST", body: new URLSearchParams({ op: "column-add", name: "sneaky" }) }); return [r.status, decodeURIComponent(r.url)]; }, "/rhea/tiles/projects/-/views/board");
+    check("a column they post by hand is refused", !/sneaky/.test(await schema()), hand);
+    await four("fileboard-triage", "/rhea/tiles/projects/-/views/board", ines.session);
     const missing = await page.goto(BASE + "/rhea/tiles/projects/-/views/nowhere");
     check("a view the file doesn't have is not found", missing?.status() === 404, missing?.status());
   });
