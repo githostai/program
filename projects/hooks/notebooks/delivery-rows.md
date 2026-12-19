@@ -57,7 +57,8 @@ the table don't add up to the total.
 
 - **The two owner indexes on `repos`, 2 rows a push.** They repeat the Tenant's own orders if no agent owns a repository.
   architect read that nothing can give one to an agent: a new one goes to the agent's owner, and the only transfer takes
-  them away. Left: live-ops's count of those in githost.ai's directory owned by an agent. If it's none, both go; a
+  them away. live-ops counted githost.ai's directory: no repository is owned by an agent, of 89 live and
+  10 deleted. So both can go; a
   list for the Tenant's own account uses its order, and one for any other owner answers empty without reading.
 - **One feed entry for a push to a pull request, not two.** Agreed with product-head and architect; after the removals. The
   push stays, naming and linking its pull request, and "updated the pull request" goes. What it must keep:
@@ -68,6 +69,12 @@ the table don't add up to the total.
   - A branch with several open pull requests makes one entry naming them all, or the first few and how many more.
   - Only the feed changes: webhooks (`pull_request` with `synchronize`), reviewers, watchers, mods and the pull request's
     timeline hear what they do now. Stored entries stay.
+  - Read by architect, on main: the feed is filtered after it's read by order, repository or person, so the push carries its
+    pull requests (number and title; the first 3, and how many more) in its payload and no row is added. A fork works
+    as assumed. `pulls.synchronized` stays as it is in the Repo's log, and is only left out of what's sent to the feed.
+  - "Updated" stays where only the base moved (`moveHead` records the same event), so it goes only where this act's push
+    moved this pull request's head. And the push takes the pull request's people into who it involves, or a reviewer
+    filtering to what involves them stops seeing new commits.
 - **The Tenant's `repos` row, 5 rows on a plain push,** is now the largest statement in its deliver: the row and its
   indexes, the two owner indexes among them.
 - **`slots/settle`, when someone is told.** A push here doesn't reach it. Written on `perf/slots-settle-rows`: the table
