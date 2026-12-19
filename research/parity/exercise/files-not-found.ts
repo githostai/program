@@ -6,6 +6,7 @@
  * Reads githost.ai only, one page every 1.5 s, which stays under the 60 a minute anyone signed out gets.
  * At 8d25f8a91b, 4 of about 110 loads answered 404, and 200 a moment later: #152's and #144's files, and
  * #144's with ?w=1 twice. At that rate, 150 loads with none would happen by chance about 1 time in 250.
+ * At ca9194318a, with the fix for it, 150 of 150 loaded.
  */
 const base = "https://githost.ai";
 const pulls = [152, 150, 149, 145, 144];
