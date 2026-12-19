@@ -3,7 +3,7 @@
 *2026-12-19.* On githost main: the lists of database Projects (`/orgs/<org>/projects`, `/users/<user>/projects`, the repository's
 Projects tab), unlinking, reading a public Project signed out, the archive, deleting an item, a board column's menu, a table heading's
 menu with links to a field's settings, linked pull requests and reviewers, and the archive for signed-out visitors. Reviewers who only
-commented, and templates in New project. Next: the Deployments pages.
+commented, templates in New project, and a repository's Deployments pages. Next: looking at the Deployments pages.
 
 ## Where it stands
 
@@ -20,8 +20,9 @@ commented, and templates in New project. Next: the Deployments pages.
 | The archive for signed-out visitors, and the "⋯" menu for them (no Make a copy) | on main (1941fef929) | Web-checked |
 | Reviewers who only commented ("Commented", as GitHub's field has them) | on main (dbd70eb3d6) | Domain-tested |
 | Templates in New project, `is:template` (P27) | on main (a6667c5599) | Web-checked, and walked in a browser: pick a template, make a Project from it |
-| New project's "Start from" label has room above it | `fix/new-project-gap` | Seen in the walk's pictures; to be merged. A label is inline, so its top margin did nothing |
-| The Deployments pages: environments with their newest deployment, and the activity log | `feat/deployments-pages` | The web suite passes on them, at most 8 subrequests each. Being looked at in a browser before they merge |
+| New project's "Start from" label has room above it | on main (fabe6128e5) | A label is inline, so its top margin did nothing |
+| An empty Project goes straight to Add item, with no "0 items" and no "None"; Add item puts the cursor in its field when it opens | on main (fabe6128e5, 5b479c4240) | The empty page seen at 390 and 1440. The walk found the cursor: what was typed went to the button, and its first space closed it |
+| The Deployments pages: environments with their newest deployment, and the activity log | on main (fabe6128e5) | The web suite passes on them, at most 8 subrequests each. Not yet looked at: `tools/deployments-walk.ts` takes the pictures |
 
 **The walk** is `tools/projects-lists-walk.ts` in this folder. To run it, copy it to `tests/ui/` on a throwaway branch of githost and give
 that branch to the shared `away.ts`; delete the branch after. It starts its own githost and Chrome on GitHub's machine and uses every piece

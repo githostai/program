@@ -121,19 +121,20 @@ git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begi
   replaced file is gone while the new one is sent: if that fails on a published release, it's missing until it's sent again.
 - **A request signed out partway is answered 303 to /signin,** which fetch follows to a 200, so the script took it for a success. `send()`
   (lib/file-chooser.ts) reads a redirect to /signin as a 401 and says so.
+- **A drawn checkbox's baseline is its tick's,** 3px above its own edge, where a radio's is its edge. Lined up by baseline, boxes sat 3px low while radios were right;
+  `contain: layout` on the input makes it its own edge. Found by measuring every box against its first line in the walk.
 - Preview is made in place, since loading a page would lose the chosen files.
 - `components/repo/FileChooser.astro` and lib/file-chooser.ts are the upload page's list of files, now shared by both.
 
 ## Next
 
-Three branches, each one commit, none on main yet. Land each with `land.ts --away` (the whole web suite is no longer asked for) once its walk
-has passed and its pictures have been looked at.
+Two branches. team-pages lands them: push the branch and send it one line, rather than pushing to main.
 
-1. `feat/313-release-files` (#313). Its walk so far covers attaching, Preview, a refused file and publishing, at 1440 light. Still to be seen:
-   replacing and removing, a failed send and its retry, 70 MiB in two parts, signed out partway, 390 and dark. Sections `release-files`, `upload`.
-2. `fix/release-page-details`: no zero counts on a draft, "Newest first" only where there's an order, solid bullets, and the shared `.choice` rule sets a
-   box beside its label's first line (New field's own nudge goes with it). Look at every page in the walk's `choices` section before landing. Not in
-   the walk: issue types, the merge box's bypass box, the page that unblocks a secret.
-3. `fix/queued-run-words`: a queued run says "Queued for", not "Started" and "Running for"; its branch name wraps. Section `run`.
+1. `fix/release-page-and-run-words`, pushed and handed to team-pages: a queued run's words, the release pages' details, and the shared `.choice` rule. Still
+   to be looked at: `.choice` on new issue, an issue, a pull request, New field and copying a Project (the walk's `choices`).
+2. `feat/release-files-and-words` (#313), local: held back. Attaching, replacing, removing and Preview work at four sizes and themes, and the releases tests
+   pass. **Publishing from `/releases/new?tag=…` with no title or notes fails,** with "Not everything went through", and so does trying again. The cause isn't
+   known: the form is answered with a page that has no form in it, or with nothing. The walk now logs refusals, failed requests and console errors, and tries a release
+   with a tag and a file alone, with and without `?tag=`.
 
 The overlap notice is shared with the wiki on main (4a244d74f7).

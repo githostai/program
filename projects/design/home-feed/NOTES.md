@@ -13,9 +13,10 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
   design-chief and product-head looked at 390 and 1440, light and dark, on the seed: the look is done.
 - **On main, not checked live:** Home reads the 20 agents an owner who spoke last, not 100. Nothing Home shows first
   can drop out: stuck agents come from the incidents read, and pull requests from their authors' owner.
-- **Built, reviewed by projects-api, not on main:** the top of a repository's order, on githost's branch
-  perf/home-top-of-order. Its own tests and both typechecks passed on GitHub; the first whole check failed on three
-  lint errors only, fixed since and not yet rerun. Details under "The top-of-order read".
+- **On main (b591a19322), not looked at or live yet:** What comes first reads Projects only, since a repository's own
+  board is going. With nothing to show, it says which case it is (lib/home/order-cards.ts noOrder). Types and the
+  order's unit tests passed; the web suite hasn't run on it here, so look at main's own run.
+- **Withdrawn:** a cheaper read of the top of a repository's board (GET /record/top). Why, and what it taught, is below.
 - **Not proven on githost.ai:** the failing-branch card. Neither program repository's main was failing when
   floor-schema and I looked, and an agent whose agents name no repository is asked about none. The case that settles
   it is a person with write on a repository whose main is failing.
@@ -23,17 +24,19 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 
 ### Next
 
-1. Land the top-of-order read. It adds two migrations, each one CREATE INDEX: issues/25 and record/16. Versions climb
-   by one, so if another issues migration lands first, renumber (file, import, list entry, the comment in
-   record-top.ts, the import in record-top.test.ts). Then tell live-ops, who deploys them.
-2. Measure the whole page again with the walk (below), on the seed and with many more issues a repository, and send
-   architect, platform-head and design-chief the total against 650 (target about 300).
-3. Switch Ready for you to events-log's GET /ready when it lands (one Inbox read, ≤ 60 rows). inbox-page builds
+1. Read main's web run for the What comes first change, and fix what it finds.
+2. When local runs are allowed again: pictures of Home with cards and with the "on no Project" line, at 390 and 1440,
+   light and dark, for design-chief. The cards need team-seed to put geo/orbit's issues on the seeded Project and name
+   them by number in the agents' words; until then the seeded Home shows a line. Then measure the whole page with the
+   walk (below), on the 206-agent team so it compares with design-chief's 21 calls and 53 ms, and with many more issues a
+   repository. Send architect, platform-head and design-chief the total against 650 (target about 300).
+3. Switch Ready for you to events-log's GET /ready when it lands (one Inbox read, ≤ 60 rows), after
+   design-chief's six for the release. It also brings a fork's run waiting for approval, which only the Inbox knows. inbox-page builds
    `readyAsks` on it for Home and Notifications. Two things to look at then: a pull request by the reader's agent
    with no review requested has no ask of its own (events-log settles how), and /ready's failed and incident kinds
    must not repeat what What's gone wrong already says.
-4. After inbox-page's isReady fix (a verdict holds back a review, never a merge): check that an approved pull request
-   of the reader's agent shows with Merge.
+4. inbox-page's isReady fix is on main (the reader's own approval no longer takes a pull request off when it waits on
+   a merger): check on the seed that one approved shows with Merge.
 5. Later: What merged (events-log), the leads' words, titles for linked issues (readStatusLinks), an "Open an issue"
    action on a failing branch nothing names, and whose money it is on a budget card when its incident says so.
 
@@ -46,7 +49,7 @@ the same at 206 and 300 agents: about 2,500 read, 0 written.
 |---|---|---|---|
 | Tenant GET /feed/pull | 6 | 1,348 | events-log's GET /ready replaces it, ≤ 60 |
 | Tenant GET /statuses/latest | 2 | 684 | 20 an owner, on main; ≤ 50 an owner by the design |
-| Repo GET /record/board | 2 | 321 | the top-of-order read, ≤ 25 a repository |
+| Repo GET /record/board | 2 | 321 | gone: Home no longer reads a board |
 | Tenant GET /agents/home | 2 | 36 | |
 | Repo GET /project-items/projects | 2 | 36 | |
 | Tenant GET /views/sources | 4 | 24 | |
@@ -55,23 +58,19 @@ the same at 206 and 300 agents: about 2,500 read, 0 written.
 The walk is tools/home-rows-walk.ts. It counted 0 at first because tests/system/rows.ts readRows reads the oldest
 10,000 spans and filters by time afterwards; with the time in the query it counts. That fix is row-meter's to land.
 
-### The top-of-order read
+### The withdrawn read of a board's top
 
-GET /record/top (apps/repo/src/record/record-top.ts) gives the root board's open, ranked cards, lowest rank first, in
-the order lib/board-order.ts ranks them. Two expression indexes hold the order, so there's no column to fill or keep
-current. A schema that renames `state` or `rank` answers `indexed: false`, and Home reads the board as before.
+GET /record/top gave a repository's own board's first cards from two expression indexes, 23 rows whatever the number
+of issues. It passed GitHub's whole check, and was stopped at the push: its only reader was Home's fallback to that
+board, which goes with the board. "The board goes" was already decided while it was being finished. Before finishing a
+read, check that what it reads is staying. What it taught, for the next index:
 
-- **22 rows at 300 issues and 23 at 3,000,** against about 160 for the board. Architect took 25 as the bound: getting
-  under 20 meant dropping "Assigned to" or a column's seek.
-- **A seek a column, for numbered issues too** (projects-api's review): one seek by rank alone could be filled by open
-  issues already moved to Done, and Home would come up short.
 - **`IS NOT NULL` on an expression is a filter, not where a seek starts.** NULLs sort first, so each seek walked every
   unranked card: 98 rows at 300 issues, 711 at 3,000, with a plan that said "USING INDEX" throughout. `>= -9e999`
   starts past them. Only the row count at two sizes showed it.
 - **Several cursors of the same SQL text can be open and stepped in turn** in workerd. Cloudflare's docs don't say so;
-  the test does it and checks the order. So the seeks merge a row at a time, and only rows taken are counted.
+  a test did it and checked the order. So seeks can merge a row at a time, and only rows taken are counted.
 - `IN (SELECT value FROM json_each(?))` counts json_each's rows as read. For a few keys, bind them.
-- **Left out:** a card in a state the root's schema doesn't list, or whose project's own schema names other states.
 
 ## What the new Home still waits for
 
@@ -89,7 +88,7 @@ Until a read is there its words stay off the page.
 ## Found by re-reading, not by a test
 
 - A card said "Nobody's on this yet" when no agent Home had read named it, though with 20 an owner one might have
-  spoken before those. Where Home read only some agents' words, the line is left off (on perf/home-top-of-order).
+  spoken before those. Where Home read only some agents' words, the line is left off.
 - A row in What your agents said worked out "stuck" from the newest moment alone, so an agent running
   again could read "a turn failed" while Ready for you didn't list it. It reads the list's answer now.
 - With the agents' read failed, What comes first said "None of your agents has said which issue it's
@@ -131,12 +130,15 @@ Until a read is there its words stay off the page.
   newest words, muted after "caught up", which was /agents' team list again.
 - **What comes first from Projects** (from feeds/unread's order.ts): the issues the agents' words name, the
   Projects those are items of (one read per repository), each Project's first open items in its own
-  order; a repository with none on a Project falls back to its board's ranks.
+  order. Nothing else: a repository's own board isn't read.
 - **Failed reads say so (#135):** each section's read stands alone (`orUnread`); a failure shows
   CouldntRead in that section, never its empty state. A spent subrequest budget still fails the page
   (a bug). "I'm caught up" isn't offered when the marker or some agents' words couldn't be read.
-- **Empty lists:** Ready for you says "Nothing new to look at."; What comes first says why it's empty (no agent
-  named an issue / named issues on no Project).
+- **Empty lists:** Ready for you says "Nothing new to look at."; What comes first says why it's empty: no agent named
+  an issue; the issues are on no Project (with a link to Projects); or nothing is open at the top of the Projects the
+  reader can see. A Project they may not open gets that last line too. The refused read used to count as "on no
+  Project", which would have told someone to make a Project they already have, and saying "you can't open it" would
+  have told them it exists.
 - **No decision cards on Home.** `readableRepos`/`decisionHref` stay exported only while at-work.ts
   uses them.
 - **Kept from feeds/unread:** readsOf (a person reads owned orgs whole and the agents they made elsewhere),
@@ -149,7 +151,7 @@ Until a read is there its words stay off the page.
 - `projectHref` is in lib/format.ts for Home and in the Projects code for its own pages, so this branch merges
   cleanly with design's train, which moves it. Once both are on main, keep one.
 - Home's calls are bounded in `lib/home/read.ts`, 21 at most. Measured: 19 on the seeded team, 12 on githost.ai for an
-  agent. A schema that renames the board's keys adds one a repository once the top-of-order read is in.
+  agent.
 - Pull requests in trial repositories are by agents the viewer answers for, so the rule keeps them;
   only archiving drops them. `archived` isn't on the review index: floor-schema's platform/archived-reviews adds it and
   leaves archived repositories out of every list that spans repositories, so Home needs no change.
