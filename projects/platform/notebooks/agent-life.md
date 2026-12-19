@@ -470,3 +470,22 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
 - **Starting by a computer's name:** where several share it, only those the asker may start on count. None is refused as a computer
   they aren't allowed on, so a name doesn't give away ids; exactly one starts there (`fix/runner-name-choices`, not on main yet).
 - **Landing goes through team-pages now,** who merges what's ready and typechecks it once.
+
+**The monthly limit, after its reading and its first test run (2026-12-19, afternoon):**
+- **It lands as one commit** (`feat/machine-time-page`, unlanded-machines), all four parts together, so no version of githost shows a limit it doesn't keep.
+- **What githostd-edge found by reading, all fixed.** None of my tests covered any of them:
+  - After a raise, the old time was kept and would have stopped a running machine. A past time is kept only while the Tenant still says the limit is reached (`limitOf`, boot-actor.ts).
+  - An agent given a place after the limit was refused by the engine, and nobody knew it waited. It now asks the Tenant again, gives the place back, and waits to be told.
+  - A container that died just before the limit and was heard of after wasn't resumed.
+  - An agent already asleep that was refused a wake told nobody why: auth drops a move from asleep to asleep.
+  - A runner refused again while it was being told of a lift lost its place on the list. Each wait now counts its refusals, and only an unchanged one is removed. Deleting first would lose them all in a crash.
+- **80% and 100% are told once for each limit a month had,** so raising it warns again before the new one.
+- **My first run on GitHub failed nine tests.** Five had stopped on a wrong field name before they reached what they check, so a red test there said nothing about the code. All 56 container tests pass now.
+- **"machines/lifted" declares 110 rows read and 25 written. That's an estimate,** to be measured.
+
+**Budgets will cover machine time** (the owner's decision; design in MECHANISMS.md, section 3). The charges and the stop are mine, the ledger agents-routes'. It starts once budgets part 2 is seen right on githost.ai and the owner's six are done. One path for stopping, the limit's, with `budget` as the cause and the same ten minutes.
+
+**A key Claude refuses has a cause of its own, `key-refused`.** It was read as a start that failed for no known reason. `next` stays "restart", since that's the act once a new key is saved, and the sentence says to save it first.
+Still open: an agent that loses its secret while it runs goes quiet and still reads as "running" (secrets-held's walk). Waiting for what its person was told.
+
+**Not seen on githost.ai:** an ending's new words, and a start by a computer's name. My account there can't start agents.
