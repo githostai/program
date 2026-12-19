@@ -208,8 +208,9 @@ measurement; the others are decided where cited.
       after a message, resting on that alone, is looked at once more when the hour ends, and gets the nudge it was due.
       Otherwise it could sit until something else woke it. It's told before anybody else is, because it can ask again,
       ask someone else or go on.
-    - **A mention nobody answers.** Who was asked decides it. (Neither word to a supervisor below is built. The nudge
-      when the hour runs out comes first, and they follow only if agents still sit unnoticed with it in use.)
+    - **A mention nobody answers.** Who was asked decides it. Neither word to a supervisor below is built. After the
+      nudge at the hour's end, the second comes next: a person's answer counts for a day and nothing looks sooner. The
+      first waits until agents are seen sitting unnoticed with that nudge in use.
       - **An agent asked:** if it hasn't replied in the thread or acted on it within an hour, its *own* supervisor gets
         one notification: "<asker> asked <agent> an hour ago: '<the words>'; no answer yet". An agent should answer in
         minutes, so an hour of silence means it may be stopped, stuck or spent, which is what the supervisor answers for.
