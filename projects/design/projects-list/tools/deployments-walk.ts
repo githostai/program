@@ -241,6 +241,25 @@ try {
       (await own.locator(".pj-shown").isVisible()),
   );
   await shot(own, "first-item-1440-light");
+  // Again from the keyboard alone, by each key that opens it.
+  for (const [key, title] of [
+    ["Enter", "Oil the winch"],
+    ["Space", "Check the fenders"],
+  ] as const) {
+    await own.goto(BASE + first);
+    await own.locator("[data-pj-add] > summary").first().focus();
+    await own.keyboard.press(key);
+    await own.keyboard.type(title);
+    await own.keyboard.press("Enter");
+    const there = await own
+      .getByRole("link", { name: title, exact: true })
+      .waitFor()
+      .then(
+        () => true,
+        () => false,
+      );
+    check(`Add item opened with ${key} takes the whole title`, there);
+  }
   await own.goto(`${BASE}${first}?filter=nothing-like-it`);
   check(
     "a filter that matches nothing says so",
@@ -337,6 +356,27 @@ try {
   await own.goto(BASE + PAGE);
   console.log(
     `note  ${(await own.locator("main").innerText()).replace(/\s*\n\s*/g, " | ").slice(0, 1200)}`,
+  );
+  check(
+    "a preview taken down has no link to where it was, and production has",
+    (await own
+      .locator('main a[href^="https://harbor.example/preview"]')
+      .count()) === 0 &&
+      (await own
+        .locator('main a[href="https://harbor.example/production"]')
+        .count()) === 1,
+  );
+  await own
+    .locator("main")
+    .getByRole("link", { name: "staging failed", exact: true })
+    .click();
+  await own.waitForURL(/environments_filter=staging/);
+  check(
+    "the first line leads to what failed",
+    (await own.locator("main tbody tr").first().innerText())
+      .trimStart()
+      .startsWith("Tide alerts by text"),
+    await own.locator("main tbody tr").first().innerText(),
   );
   await look(own, PAGE, "environments");
   await look(own, LOG, "log");
