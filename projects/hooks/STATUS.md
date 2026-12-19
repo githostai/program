@@ -84,7 +84,7 @@ No row is done until it has been used on a running githost and the row says so.
     test got from githost.
   - Schedules are used for real on githost.ai, firing on time and commenting as the bot. One that starts an agent has been
     seen in a test run on GitHub with a seeded runner and no Claude running, and not yet on githost.ai.
-- **hooks-mods:** the rebuild onto the backend patterns. Reasons and findings are in notebooks/mods.md.
+- **hooks-mods** (finished and stopped; what's left is githost/program#486, waiting on counts): the rebuild onto the backend patterns. Reasons and findings are in notebooks/mods.md.
   - Live: an event no mod hears writes no rows, and every mods table has a bound. Runs and schedules carried across, and
     most kinds of mod have been used on githost.ai since; the notebook lists those that haven't.
   - Live: every mods route and message declares its rows, with ceilings from what each was measured to cost.
