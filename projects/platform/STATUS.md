@@ -32,7 +32,7 @@ githost/githost and off for githost/program.
 
 A new piece goes in githost/githost. A sub-issue has to be in its parent's repository, so one under a githost/program
 line starts as a checklist line on the parent and is made an issue with `promote`. An issue opened directly in
-githost/program is saved as a file, and a file can't go on a Project, until issues leave files. Few of platform's workers have accounts on
+githost/program is saved as a file until the removal in 2 is live, and a file can't go on a Project. Few of platform's workers have accounts on
 githost.ai, so the body says who's on it.
 
 **Old issues:** issue-triage.md says what each of the 185 is worth doing about, with the sets that go together at the top
@@ -49,17 +49,14 @@ Six things are to be true on githost.ai before anything else starts. One is done
 **2. Issues aren't kept as files.** An issue is a conversation, and MECHANISMS.md §4 says why. All 429 of githost/program's
 files are ordinary issues under the same numbers. The other repositories with issue files are trials and copies, and theirs
 stay as files.
-- Now: the code comes out, as one branch (codespaces, `no-issue-files-record`). It has been read whole twice and used in a
-  browser; its last tests are running.
+- The code for them is off main (64f1f534d0e, about 47,000 lines) and not live yet. It goes out in a deploy of its own, once
+  main's full run on it passes. Until then an issue opened in githost/program still becomes a file, so nobody opens one there.
 - Just before that deploy, every repository on githost.ai is counted once more, since nothing can import a file
-  afterwards (agent-programs). An issue opened in githost/program before then still becomes a file.
-- What comes out: pages and board (work-pages, views-work), `record/`
-  (codespaces), the rest of apps/repo (delivery), mods (hooks-mods), and the files themselves (comment-author). Project
-  folders, statuses and plans stay.
-- Last, tried on a copy first: closing times, text and links the first import missed (comment-author, unlanded-pages).
-  `issue_numbers.path`, `issue_imports` and the record tables' rows stay until that has run.
-- An agent's goal becomes an issue by its number, or words (delivery). Spend already recorded under a file's path keeps
-  that label.
+  afterwards (agent-programs).
+- Then, on a copy first: the links between issues, closing times, and the few stored goals and spend entries that name a
+  path (unlanded-pages, comment-author, delivery, agents-routes). Then the files leave githost/program (comment-author).
+- Last, the importer and whatever else still says "issue file": about 160 lines on main, each with an owner. This is done
+  when a search of main finds none. Project folders, statuses and plans stay.
 
 **3. Everything on main is on the backend patterns.** What isn't yet:
 - Spend: what a call to Claude costs is added to a running total, not written as a row of its own. Live; agents-routes is
@@ -96,10 +93,11 @@ owner, and 7 aren't wanted.
 - codespaces: githost's own devcontainer images, after the removal in 2.
 
 **5. Migration files say what the tables are today** (floor-schema). Every table and column nobody uses is dropped, live at
-cfa28abc0c. Now the stored objects are woken and counted again, and then every aspect is folded in one pass from that
-commit: a rehearsal turned 548 files into 110, with every schema the same. Two checks: a new object has the same schema as
-an old one, and an old one runs nothing when it wakes. Once it's live, no object is taken back to a moment before it. A
-fresh backup comes before and after. It can go live before or after the issue-file removal, each in a deploy of its own.
+cfa28abc0c. The fold of the 556 files up to that commit into 110 is written and read (`fold/v3`), and lands once its checks
+pass again with the removal's two files in. A new object has the same schema as an old one. Not shown yet: that every
+stored object is up to date. One that's behind would lack a column without any error, so every object is woken first, its
+record compared with every entry the fold replaces, and any that's behind or doesn't answer stops the deploy. Once it's
+live, no object is taken back to a moment before it. A fresh backup comes before and after. It has a deploy of its own.
 
 **6. No old branches.** Done in both repositories, on our server, githost.ai and GitHub (graphql-gh). What's left is main,
 branches in use, and a few kept on purpose, each with a name. Each was read against main first and deleted at the tip that
@@ -136,7 +134,7 @@ caused the run (agents-routes and agent-life; MECHANISMS.md §3). It starts once
 - The sentence that mentions an issue is copied to that issue's timeline, and stays after its source is edited
   (delivery, `referenced`, after githost/program#459). Fixed on main (e714b14cd3): the named issue's subscribers hear
   the words as they stand, or nothing once the text no longer names it. Live; nobody has watched it there yet.
-- Closing an issue kept as a file as "not planned" records it as completed. It ends when issues leave files.
+- Closing an issue kept as a file as "not planned" records it as completed. It ends when the removal in 2 is live.
 - A Project with more than 10,000 open items can't be served a filtered, field-sorted, grouped (a board by Status
   included) or summed view, on main since 2c284a547e: the copy a view is
   cut from is 60 MB of JSON at 50,000 items (projects-api's measurement). Such a view answers 422 saying so. The fix is a
@@ -197,7 +195,7 @@ platform-head in a line. What's been taken out stays out.
 - Staying, with no replacement and a use: the overlaps tool (asking "is anyone else changing this?" before starting,
   promised in #95; only its old per-path index went), `report_usage` (counts the spend of agents running under Claude
   Code outside githostd) and `watch_done` (an agent is woken once when what it watched settles).
-- Going: issues kept as files, with their board, schemas and comment files (2 above). Issues and Projects do what they did.
+- Gone from main: issues kept as files, with their board, schemas and comment files (2 above). Issues and Projects do what they did.
 
 ## The design it's built to
 projects/architecture/MECHANISMS.md on project/architecture, with bounds.md and measured.md; each step is judged against
