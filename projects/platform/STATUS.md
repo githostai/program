@@ -88,14 +88,15 @@ state, are in research/parity/unlanded/ (audit/parity).
 
 **5. Migration files say what the tables are today** (floor-schema). Every stored object was counted and is up to date.
 The last drops go live first: the old Claude key and sign-in tables, and the merge queue's. The objects are then woken and
-counted again, and every aspect is folded in one pass, so no file makes a table only to drop it. An object whose storage
-is from before the fold is refused, with the reason. A fresh backup follows the fold's deploy.
+counted again, and every aspect is folded in one pass, so no file makes a table only to drop it. Once it's
+live, no object is taken back to a moment before it. A fresh backup follows the fold's deploy.
 
 **6. No old branches** (graphql-gh). Each is read against main before it goes, and deleted only at the tip that was read.
 The `ended/*` branches on githost.ai hold what an agent left behind, and only a person may delete them.
 
-**The next releases:** v0.10.0 is the last commit deployed before the removal of issue files and the fold, once the full
-suites pass on it. Both of those go in v0.11.0, so someone running their own githost imports their issue files on v0.10.0.
+**The next releases:** v0.11.0 is a commit deployed before both the removal of issue files and the fold, with the importer
+and the last table drops in it, once the full suites pass on it. The removal and the fold go in v0.12.0, so someone running
+their own githost imports their issue files on v0.11.0.
 
 ## What holds other work up
 - **The one event log** (events-log, #201) is on main (a45d83b505), built on the queue change, which is live. Its
