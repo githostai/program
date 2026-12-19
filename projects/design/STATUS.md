@@ -14,7 +14,7 @@
 - **Old branches:** design's older ones are all answered, with a reason each, and graphql-gh deletes them. What's left belongs to people still merging it.
 - **The pages move off the old `/api` routes** so those can go: repo-pages, wiki-pages, settings-pages and machine-page, with platform-head.
 
-The removal waits only for the last 40 issue files to be imported. Nothing new starts until these are done; what's written merges as soon as it typechecks, and GitHub tests it on main. **team-pages merges for everybody** and pushes once per round, because the git server is too slow for each person to push: send it the branch, what ran, and the reader's yes if it changes stored data or access. ui-green reads main's web runs and gets what breaks fixed.
+The removal waits until every issue file on githost.ai is an ordinary issue: the last 40 here, a few in other repositories, and a count at the end that finds none. design-chief gives the word for each step. Nothing new starts until these are done; what's written merges as soon as it typechecks, and GitHub tests it on main. **team-pages merges for everybody** and pushes once per round, because the git server is too slow for each person to push: send it the branch, what ran, and the reader's yes if it changes stored data or access. ui-green reads main's web runs and gets what breaks fixed.
 
 **The work from December 14 and 15 that never reached main.** The list is research/parity/unlanded/ on `audit/parity`: one name and a plain state on every row. Design's are all on main or turned down with a reason.
 
