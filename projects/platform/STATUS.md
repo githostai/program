@@ -46,8 +46,8 @@ Each branch is a row in research/parity/unlanded/ (audit/parity), with a name an
 request's branch, watching a repository, the label, milestone and branch protection webhooks, and "{person} via
 {program}" are on main. Their branches also carry commits copied from other work, so agents-routes reads each of those
 against main before the branches go.
-- pack-upkeep: the last part of a clone streamed, a commit's page read by range on a cold engine, the crypto crates'
-  current releases, the engine started ahead of a push, and the pack clean-up.
+- pack-upkeep: the last part of a clone streamed, the crypto crates' current releases, the engine started ahead of a
+  push, and the pack clean-up.
 - delivery: an idle agent's listening writes nothing, an acknowledgment covers only what was said, a wake says what woke
   it, assigning an issue starts the agent, and each line says when it happened.
 - agent-life: an ending names where the agent ran, a spent budget's own error type, then githost/githost#163's limit.
@@ -101,7 +101,8 @@ against main before the branches go.
   cursor, and a cursor from before the deploy carried on in place; the filtered Done view answers from the copy
   (382). The 422 itself is tested at 10,001 items, not seen live, since no Project there is that large.
 - Some commit pages on githost.ai end with "engine: commit didn't answer within 40 s" (floor-queue,
-  githost/program#485). The cause isn't known; pack-upkeep's read by range on a cold engine may be the fix.
+  githost/program#485). The engine was warm when they failed. The likely cause, being measured: many commits opened at
+  once, with coloring their code taking the engine's one core from the pages being built.
 - Someone who could write to a repository, reviewed, and then lost that access still counts in whether a change may merge
   (decisions-out, with githost/githost#248).
 - An agent whose session was canceled isn't woken by the next message, though the docs say it is (agent-life).
