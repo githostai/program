@@ -372,5 +372,5 @@ Found by reading and by trials, not yet by a person. **Seen** means it happened 
 | **Ubuntu 24.04 and later** (seen on GitHub's) | bubblewrap is installed and can't start. Claude Code's page gives a fix that names `/usr/bin/bwrap`, and Homebrew's is elsewhere, so following the page changes nothing | the message names the path to write (on the release branch) |
 | Claude Code is there, and nobody has signed in | nothing says so before the first agent fails | open: its documentation gives no command that checks |
 | the computer restarts, or the person signs out | githost-runner isn't running, so no agent starts or wakes | open: the question about starting at sign-in |
-| `join` asks for a credential of some fifty characters | it's shown once, and is pasted into a terminal | `join` with a code, after the first release |
+| `join` asks for a long credential | it's shown once, and is pasted into a terminal | `join` with a code, after the first release |
 | `--host` | `join` won't go on without the address of githost | open: githost.ai could be what it assumes |
