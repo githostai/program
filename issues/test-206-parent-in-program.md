@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # [test #206] parent in program
 
