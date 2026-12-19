@@ -208,7 +208,7 @@ issue on the listing row.
 |---|---|---|
 | Set or change a goal (goal row, history row, listing push) | ≤ 10 | ≤ 6 + the listing row's ≤ 5 |
 | Read it at session start or after compaction | ≤ 3 | 0 |
-| Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows; its one-time watches, one call to its Inbox): at most 3 calls, whatever the agent has open | ≤ 50, the rest recorded included (hooks-goal: 43 measured whole on a served githost, and 1 W for the rest; held at 50 and 1 by the row meter) | 0 (no model call) |
+| Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows; its one-time watches, one call to its Inbox): at most 3 calls, whatever the agent has open | ≤ 60, the rest recorded included: the goal 4, what it waits on 33 at its fullest, its one-time watches 12, the rest 10 (hooks-goal, measured part by part; 1 W for the rest; held at 60 and 1 by the row meter) | 0 (no model call) |
 | A rest recorded on the listing row (waiting, or idle on its goal) | ≤ 3 | ≤ 1 |
 | …with a wake-up it set itself: the time kept, and the alarm if it's the earliest | ≤ 2 | ≤ 3 |
 | …with a time to be looked at again: the whole rest, and then the look (its line to the Inbox, and the wake if it's asleep) | 23 + 6 measured (hooks-goal) | 10 + 4 measured |
