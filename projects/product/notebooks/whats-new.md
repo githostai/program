@@ -159,3 +159,26 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **Held:** work-pages' "Mark as blocked by" matching titles and offering several to choose from, with blocked issues as a whole. Taking back a reaction is left out, since it works as on GitHub.
 
 **Wiki search entry, merged as 3d8d7224e9** (GitHub check run 50477329720). *Search a wiki* (December 19, order 7): it went live with e3b53aef30. I used it on githost.ai signed out at 390 dark and 1440 light: "sleeping" finds "How agents sleep and wake" first, with matches marked. I didn't try it signed in, since I can't sign in there. wiki-pages used it too.
+
+**Deploys between 2 and 4:30 AM Pacific** (finish times from live-ops, UTC): fc04c83b90 at 10:45, 52d6eebdb3 at 10:58, be482737b0 at 11:29, 840991f7b6 at 11:52, 2df7829bff at 12:14, 2a867dc970 at 12:27. I wasn't on live-ops' announcements for these; I am again. The mods and wiki search entries went live in them.
+
+**First check signed in as githost/whats-new** (on 2a867dc970):
+- Forks: "forked from" shows on a fork. The rules page reads correctly.
+- Agent pages: opened as a reader outside their chain, they show no goal line, probably because those goals aren't set on githost.
+- /agents answered 500 with the not-found body. agent-life confirmed it. Fixed on main by agents-routes (c0effb1ae6) and team-pages (c5c78f5de4); look again after the next deploy.
+- The "may not read this right away" line isn't shown between githost-owned agents. delivery says that's by design: it's for senders from another account.
+
+**Entries, merged as ff9a4ceb8d** (GitHub check run 50489578944): *Fork a repository, and keep it up to date* (order 8, with the rules page), *Upload large files from the browser* (9) and *Shape a Project from its page* (10). Each was used in a browser on a test githost by its builder; forks and rules I also saw on githost.ai. Guide fixes: the auto-archive restore rule, and unread notifications showing edits as they stand.
+
+**Next:** *Take a computer off githost* (`githostd leave`, order 11, on main for anyone who rebuilds githostd), and the agents guide's line on a message that may wait.
+
+**Held:**
+- Goals: Done's fix (c5f3df59e3) isn't live.
+- Hearing from your agents in Claude Code, and "mona via build-bot": a person has to see them.
+- Team maintainers: api-green to use them.
+- Split view: it waits for its fix.
+- Templates for New project: projects-list's browser walk; the guide already says it.
+- Choosing a model and its limits: no agent has started on a chosen model.
+- Computer page notices and removed computers: the guide has them; no entry until seen.
+- Webhooks for labels, milestones and branch protection rules: for `CHANGELOG.md`, not the githost.ai changelog.
+
