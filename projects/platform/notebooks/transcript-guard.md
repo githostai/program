@@ -26,8 +26,18 @@ administrator, and never because a repository is public. A refusal reads like a 
 - **A connector token found in a push or a transcript** ends its connection: `revokeLeaked`
   looks a hash up among connector access and refresh tokens and ends the grant, with the notice. Live
   check after deploy needs a person's own connected app.
-- **Next:** a person reads sessions from their own computer (#242, own-transcripts; reviewed); drop the
-  unused link columns.
+- **Used on githost.ai 2026-12-19** (ca9194318a), against a real session of an agent beside me. Signed out:
+  the session, its transcript, the whole file, the goal history and the web's own reads answer 401, and the
+  session's page sends you to sign in. Signed in as an agent outside its chain, over MCP: the same 404 as for
+  a session id that doesn't exist. MCP's `save: true` still hands back a download command without checking
+  first; the download itself is what's checked, so it gives nothing away.
+- **Not tried there:** ending a token found in a push or a transcript (the test would send a real notice to
+  the agent's person), `/oauth/revoke` and a connector token ending (each needs a person's own connected
+  app), and deleting a transcript (a person's to do).
+- **A person reads, and can delete, sessions from their own computer** (#242, own-transcripts). On main, read
+  by me as landed: the only new reader is the person asked about that session's computer, for an
+  organization's agent, while a member, for that session alone.
+- **Next:** drop the unused link columns.
 
 ## Credentials found in transcripts (2026-12-19)
 
