@@ -126,11 +126,12 @@ Walk a limit the page states at that limit.
   each file is sent; then it's published. Nobody hears of a release whose files are missing. If one fails, the page has become the draft's
   editor, says which, and the same button sends the rest. GitHub sends each as it's chosen, to a hidden draft; ours needs a tag first.
 - **Remove goes with the save** (`removeAssets` on the release's PATCH), so it works without JavaScript too and can be undone until then.
-- **A replacement goes up beside the old file** (branch fix/replace-release-file). It's begun as `<name> (new <8 hex>)`, stays `uploading`, so only
+- **A replacement goes up beside the old file** (84fa50884f). It's begun as `<name> (new <8 hex>)`, stays `uploading`, so only
   writers see it, and completing it with `as: <name>` removes the old file and takes its name in one transaction. Renaming from the page was the
   other way: three requests, with the temporary name public between them. Stopped partway, the old file is untouched, and what was sent is deleted by
   the page, or by Repo's expiry an hour after its last part if the tab was closed. Two costs: both files count against the owner's storage, and
-  against the release's 1,000 files, while the new one goes up.
+  against the release's 1,000 files, while the new one goes up. And a finished replacement takes the name from whatever has it, so it ends anyone
+  else's upload still going under that exact name: the other choice was to refuse up to 2 GB at its very end.
 - **The page never deletes an upload once it has asked for it to be completed.** If only the answer was lost, the file is already on the release, and
   deleting it would take the replacement and leave neither.
 - **A request signed out partway is answered 303 to /signin,** which fetch follows to a 200, so the script took it for a success. `send()`
@@ -142,7 +143,7 @@ Walk a limit the page states at that limit.
 
 ## Next
 
-Nothing of mine is unmerged. Pictures of the last round: `shots/repo-actions`, kept until design-chief has looked.
+Nothing of mine is unmerged. The queued-run check in tests/web/run.ts (b07230e76b) hadn't been seen to pass when this was written: main's next full run is its first.
 
 Open:
 - `.choice` hasn't been looked at on issue types (organizations only), the merge box's bypass box, or the page that unblocks a secret.

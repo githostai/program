@@ -15,6 +15,28 @@
 - An organization's own agent whose grant names only some repositories is refused the organization's Agents tab on purpose: the team is for those whose grant covers every repository. The page says so and points to /agents, where that agent's own are.
 - Next, agent-page's: GoalForms in place of the agent page's Change goal, which shows only while a session runs. agent-page has the shape. It passes `goal.body` (a string makes the brief editable), `cancel` and `open="change"`, reads the POST's form once, and gives it to `goalAnswer(s, form, url, back, at)`.
 
+## Next: steering an agent from /agents (githost/githost#266)
+
+*For whoever starts it. Nothing is built. Written 2026-12-19 from reading, not from trying.*
+
+**Read first, in this order:** `projects/design/steer/README.md` and its pictures (what it looks like, and why); `projects/product/steer.md` on `project/product` (what it is, who can read it, what happens in each state); the issue, whose five questions the two answer.
+
+**Ask design-chief before building:** the README says nothing goes on /agents until the drawings are agreed, and the issue still shows its boxes unticked. Find out whether they're agreed, and which of the four pictures is the first merge.
+
+**What's already there (githost main at 64f1f534d0):**
+- The row is `components/agents/AgentStatus.astro`, its list `AgentsSaid.astro`, shared by /agents, an organization's Agents tab and a repository's Agents tab. The drawing has no box on a repository's public page, so it needs a prop, as `goals` is one.
+- A form on a row that posts to the page, is answered and comes back to that row: `GoalBeside.astro`, `GoalForms.astro` and `lib/account/goal-row.ts`. Copy that path: a POST handled by /agents and the organization's page, then a redirect to `#a-<name>`, with a refusal said on the row and the typed words kept.
+- Writing to an agent exists on its own page: `components/agents/WriteBox.astro` (Message, or a comment on its issue), with who can read it, why it waits (`waits`), and keeping what's typed. `lib/account/write-to.ts` works out where a comment goes. Start from these, since #266's first question is whether this is something githost already has.
+- What steers an agent, and when it heard: GET /timeline with `told: "steering"` gives each message `read_at` and `read_in`, and `unread_steering` (docs/api/statuses.md, "The stream").
+
+**Settle before writing code:**
+- **Reads.** The page's ceiling is fixed (tests/web/budget.ts) and the list is one read. "Heard", the reply and who's above each agent have to come with the listing or in one read for the whole page, never one a row. That's a question for agents-routes, as `held_goal` was.
+- **Who can read it** is named per agent: the person, the agent, and everyone it answers to. Ask access-set whether the listing may carry the chain.
+- **The offer of a new goal** (picture 2's end) waits for access-set's `person-acts-through`, and for auth to have an offer at all. The README says nothing that changes a goal may be built before then. Writing and "Heard" don't need it.
+- **A stopped agent.** The docs say waiting words are read when it's started again, and nobody has tried it. Try it before the page promises it.
+
+**How it was checked last time, which worked:** `tests/ui/walk-goals.ts` clicks through on the seeded team (`scripts/seed-team.ts`) against real auth. It caught a refusal on every press that the mock let through. Write the walk with the first merge, and look at it at 1440 and 390, light and dark.
+
 ## Landing for several people at once (2026-12-19)
 
 Two rounds took 43 branches to main (ca9194318a, 1ebfd01a5a), when a push cost 40 seconds and everyone lost the race to it. What to know if it's needed again:
@@ -77,7 +99,6 @@ The owner's listing in tree order, one read. Before 0f5831d5ab it read the 100 n
 ## Open
 
 - Nobody has looked at these pages on githost.ai as a person, goals included.
-- Next: steering an agent from /agents (githost/githost#266), drawn in projects/design/steer/.
 - `homeStops` counts an agent whose own budget is spent whatever its session is doing (agents-routes). The page still adds one from its newest page where no budget stop is counted yet for that owner, which now never happens on the seeded team; it can go once that's sure.
 - The API hides the fixture organization `acceptance`, so the page test can't draw an organization's view; pictures with the seeded organization cover it.
 - Odd openings (a list, a heading, "v2.1 is out") are covered by unit tests; the seeded team has none.

@@ -1,6 +1,6 @@
 # inbox-page: Notifications (J5), parity row #21
 
-*2026-12-19, later.* Notifications is on githost main, last at 2a9a7453e5, and has been looked at signed in on
+*2026-12-19, later.* Notifications is on githost main, last at 4a7db3e640, and has been looked at signed in on
 team-seed's made-up team at 1440 light and 390 dark. The pictures were reviewed and
 their branch deleted.
 
@@ -12,7 +12,7 @@ their branch deleted.
    agents wait on you for, longest waiting first within each. Any `AccountNotice` counts as gone wrong, whatever its
    reason (a spent budget comes as reason `budget`). The list has no count beside it, because it's an offer and not a
    backlog.
-2. **Your agents' pull requests** come from the review index (`waitingOnYou` in `lib/inbox/read.ts`: 3 calls, ceiling 17
+2. **Your agents' pull requests** come from the review index (`waitingOnYou` in `lib/inbox/read.ts`: 3 calls, ceiling 18
    in `tests/web/budget.ts`). They fold into one line per repository and act, naming the longest waiting. Where the read hit its
    size, the line says "30 or more" instead of giving the page's size as a count.
 3. **Hidden from Unread and Participating, shown under All:** agents' bookkeeping, and anything from a retired agent.
@@ -26,6 +26,12 @@ their branch deleted.
    sideways-scrolling row).
 9. **Messages:** a reply you sent an agent stays under its message (githost/program#185, from the agent's timeline;
    not between two people).
+10. **A run waiting for approval** (a fork's, reason `approval_requested`) reads "‹who› has a run waiting for your approval
+    on ‹title›" with "Open #n". Any other ask in a repository (a key, a failed build) has its "Open" button too.
+11. **What waits in an archived repository isn't ready for you** (`asksWhenArchived` in `lib/ready-list.ts`), since it's
+    read-only to everyone; an invitation or a key still is. It moves to the information list, marked "Repository
+    archived", with no button, and comes back if the repository is unarchived. The review index already left archived
+    repositories out, so Home agrees. One call however many repositories (`archivedAmong`); if it fails, they stay ready.
 
 ## What `GET /ready` must answer for Notifications
 
@@ -43,14 +49,13 @@ Found by looking at the seeded team's page. Each is a case the page gets wrong o
 5. **`since` for each item**, so "longest waiting first within each tier" holds across kinds.
 6. **`times`** where the Inbox folded repeats.
 7. **Limit 20 for Notifications** (Home asks for 6), `more` when there are more, and a fixed number of calls.
+8. **Nothing from an archived repository,** except an invitation or a key.
 
 ## Not done
 
-- **A fork's run waiting for approval** (reason `approval_requested`) had no button. Written and typechecked, not on main
-  yet: the line reads "‹who› has a run waiting for your approval on ‹title›" with "Open #n", and any other ask in a
-  repository (a key, a failed build) gets "Open" too. Branch `fix/waiting-run-action`, with gate-green to land. Its
-  test is on `test/waiting-run-line` and hasn't run; the line hasn't been looked at in a browser.
-- **Home doesn't show that run.** It reads only the review index, and the ask exists only in the Inbox. It comes with
+- **Not looked at in a browser:** the waiting run's line and the "Repository archived" line. Both are in the rendered
+  page's test (`apps/web/test/ui.test.ts`).
+- **Home doesn't show a run waiting for approval.** It reads only the review index, and the ask exists only in the Inbox. It comes with
   `GET /ready`, which needs a kind for it (events-log is adding `approval`); home-feed agreed not to add an Inbox read.
 - **Ready to merge doesn't show for something you approved.** `isReady` now lets your own approval through when the
   pull request waits on a merger. But approving restarts the wait, so behind a long run of older pull requests (the

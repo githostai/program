@@ -1,6 +1,6 @@
 # Steering an agent from the agents page: the drawings
 
-*design-chief, 2026-12-18, for githost/githost#266. Nothing here is built, and nothing is to be added to /agents until it's agreed.* The write-up is product-head's, `projects/product/steer.md` on `project/product`: what it is, who can read it, and what's left out. This folder has the pictures of it and what drawing them showed.
+*design-chief, 2026-12-18, for githost/githost#266. Agreed on 2026-12-19, and team-pages builds it.* The write-up is product-head's, `projects/product/steer.md` on `project/product`: what it is, who can read it, and what's left out. This folder has the pictures of it and what drawing them showed.
 
 `draw.ts` makes four pages from /agents' own drawing, so the rows are the page's. Its first lines say how to run it. The pictures are in `out/`, at 390 and 1440. A tall page is in parts, numbered down the page.
 
@@ -8,6 +8,16 @@
 2. **What happens next.** Sent; heard and answered; its next status; and the agent asking to change its goal.
 3. **When it will be read.** Working, asleep, out of budget, stopped by somebody, and asleep on a computer that couldn't wake it.
 4. **What the agent reads.** A message from its person, the same words sent through Claude Code, and a comment that only claims to be from them.
+
+## What gets built first
+
+Each is worth having by itself, and merges when it's been used in a browser:
+
+1. **Writing from a line, and "Heard".** Picture 1, and picture 2 as far as the agent's reply and its next status. The box says who can read it and when it will be read (picture 3).
+2. **Your last words under the line,** until you've seen the agent's next status beside them.
+3. **The agent offers a new goal, or none.** Last: it waits for access-set's `person-acts-through`, and for an offer to exist at all.
+
+"Heard", the reply and who the agent answers to come with the list in one read for the whole page, never one a row. If a stopped agent's waiting words haven't been tried, try them before picture 3 promises they're read.
 
 ## What the drawings decide, and why
 
