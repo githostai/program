@@ -198,3 +198,4 @@
 344	projects/product/issues/put-one-thing-right/2026-12-17-githost-back-page.md	githost/back-page	ghost
 346	projects/selfhost/issues/board-lag/2026-12-16-githost-sh-sysdog-2.md	githost/sh-sysdog	ghost
 346	projects/selfhost/issues/board-lag/2026-12-16-githost-sh-sysdog.md	githost/sh-sysdog	ghost
+# The 7th ghost comment, 556 on #344 ("*(design-head, 2026-12-17 05:35 UTC)* …"), is from projects/product/issues/put-one-thing-right/2026-12-17-githost-design-head.md: its author is githost/design-head. The comparison listed that file as a missing comment rather than a wrong author, because it matches comments by author and date and both are wrong on 556. So all 7 are from files and all 7 should change: 346 plat-d1, 547 githost/eng-flight, 554 and 555 githost/back-page, 556 githost/design-head, 567 and 568 githost/sh-sysdog. Each comment's date is wrong too (all 7 carry their issue's opening time); the file's commit gives the time.
