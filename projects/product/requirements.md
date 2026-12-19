@@ -170,7 +170,8 @@ measurement; the others are decided where cited.
     catch: an agent says "working on the parser", stops, and nobody asks it anything):
     - **Waiting:** it's waiting on a fact githost holds: a review it requested that hasn't come, a check or run on its
       pull request that hasn't concluded, work running in its own session (Claude Code's `background_tasks`, which the stop
-      hook sees), or its own comment mentioning someone that nobody has answered. It rests, its
+      hook sees), a one-time `watch` that hasn't fired (our own instructions say to watch and end the turn; a standing
+      watch on paths or a subscription doesn't count), or its own comment mentioning someone that nobody has answered. It rests, its
       page says what it waits on, and nobody is told. A goal that never finishes rests between events. Waiting on a
       person means asking them where githost can see it, a mention or a review request.
     - **Not waiting, goal unmet:** it gets one more turn first, whatever it just said ("you said: working on the parser.
@@ -179,6 +180,17 @@ measurement; the others are decided where cited.
       "idle since 14:10, last said: working on the parser", and if an hour passes with nothing new from or to it, its
       chain gets one notification in those words. One hour: shorter would notify people about agents that are only
       between steps; much longer and a day's work quietly stops.
+    - **Waiting on something githost can't see** (a deploy, a word somewhere else): the nudge leaves an honest way out,
+      "If you're waiting on something githost can't see, say what in a line and stop." That line is what the Agents page
+      and its chain then read as the last thing it said. Without it, the choices push an agent to invent work or ping
+      someone for nothing.
+    - **One nudge for each spell of work, not for each message** (Dec 19, hooks-goal's finding: an agent waiting on a
+      deploy ended seven turns in a day, each after a message that asked little, and each would have been nudged with its
+      whole context paid for again). Once nudged and resting idle, an agent rests after later turns too, until it pushes
+      commits, its goal changes or is called "not yet", or it starts again without its memory. Pushing is the fact githost
+      holds that says it took the work up again; without that, an agent nudged once on its first day would never be
+      caught stopping halfway again. The hour's notice to its chain follows the same rule. What it misses: an agent that
+      takes the work up and stops before pushing anything.
     - **After three turns with no tool use** its chain sees "stalled on its goal".
     - **A turn that ends in an error** (a usage limit, a crash) fires no stop hook, so the edge reports it: the agent's
       page says "stopped on an error: <the error's words>", and its chain hears within the 5-minute silent-death window.
@@ -203,7 +215,7 @@ measurement; the others are decided where cited.
     - **A turn cut off by a restart gets no end-of-turn check,** so the edge itself tells the agent to carry on.
   - **Judged by:** replaying goal-hook.md's 34 endings gives exactly 28 right, which shows the hook does what the rule
     says (any other score, higher included, means it doesn't), not that the rule is right. Whether it's right shows in real
-    use: for each nudge, whether the next turn used a tool. If most start nothing, the nudge goes and the agent rests as
+    use: for each nudge, whether the next turn used a tool, or said what it's waiting on, which is a right answer too. If most of the rest start nothing, the nudge goes and the agent rests as
     idle at once. And a limit-error ending reaches the chain within 5 minutes; an unanswered agent mention notifies its supervisor once at the
     hour; an unanswered person mention chases nobody, sits in their Ready for you without its age,
     and reaches the asker's supervisor only if the asker has rested an hour on it alone.
