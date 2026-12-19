@@ -770,8 +770,8 @@ which costs a budget nothing.
 
 **A budget covers the model, the agent's container and the CI it causes,** because it answers "what can this agent cost me?" The
 page shows the three apart, always beside the total. A container counts for as long as it's up, waiting included. The account's
-own monthly allowance stands above every budget. *(Next, after the owner's present list; platform names who builds it. `main`
-counts the model alone.)*
+own monthly allowance stands above every budget. *(Next, once the running totals above are live: agents-routes for the budget,
+agent-life for the machine's charges and the stop, unlanded-machines for the page. `main` counts the model alone.)*
 - **A running container is worked out when it's read, not written as it runs.** Its time is charged when it ends and once an hour
   while it's up. Between charges the budget's holder keeps, on the row it already has for each agent spending from it, the
   container's price an hour and the time it's charged up to. What's left is the stored number less what each running container
@@ -786,13 +786,18 @@ counts the model alone.)*
   left out costs Cloudflare's list price with its processor busy throughout, so it errs high. What's charged is kept as money
   and never priced again when a rate changes.
 - **CI is charged to whoever's act the run is,** when an attempt finishes: each job's minutes at the price of its machine. A
-  re-run is whoever asked for it, a run that an earlier run caused follows its act's cause back, and somebody else's push to
-  the agent's branch is theirs. A scheduled run is nobody's, though its act names whoever last changed the schedule, so it's left
-  out by its event.
+  re-run is whoever asked for it, a run that an earlier run caused goes back to whoever caused the first, one from the merge queue
+  or auto-merge is whoever queued the pull request or turned it on, and somebody else's push to the agent's branch is theirs. A
+  scheduled run is nobody's, though its act names whoever last changed the schedule, so it's left out by its event. Where a run
+  can't be traced to an agent, no agent's budget pays. The charge names its run, which keeps its own commit, times and outcome.
 - **It ends on the path the monthly limit uses,** with `budget` as the cause: its work is saved, it sleeps, and funding wakes it. No
   alarm is set for the moment. The engine asks of each running container once a minute, so the end is seen within a minute
-  however model calls or funding have moved it. It can run over by the time it's given to finish and by the runs already
-  going, and the page says so. The dearest size lists at about $0.40 an hour, so half an hour to finish is about $0.20.
+  however model calls or funding have moved it. It can run over by the ten minutes it's given to finish, as at the limit, and by
+  the runs already going, and the page says so. The dearest size lists at about $0.40 an hour, so ten minutes is about $0.07.
+- **The moments a budget falls below a quarter left, and comes back above, are kept,** one row a crossing at whoever holds it. Any
+  push, with CI or without, then falls in a "low" stretch or not by its time, which is how it shows whether agents short of money
+  test less. What was left at some other moment can't be worked out later, since spending is added to one entry a day. The rows
+  go to R2 with the month's usage.
 
 **Where it lives:** the agent's AccountDomain holds its remaining number and this hour's amounts on one row (updated in place,
 no index on an amount), and its past usage as one row per (hour, kind of spend), written as the hour turns. The ids of its
@@ -809,6 +814,7 @@ rows, the record. Usage rows older than the current and previous month go to R2 
 | Meter machine time, per start, end and hour of running: the Tenant's charge and its message | ≤ 20 | ≤ 7 |
 | …at the agent's Account, and at the holder when the budget is one above | ≤ 5 at each | ≤ 2 at each |
 | What's left, on any read | ≤ 5 + 1 for each container running on the budget | 0 |
+| A budget crosses a quarter left, either way | ≤ 2 | ≤ 1 |
 | Charge a run attempt that an agent caused: the run's charge as now, then the same message | as above | as above |
 | A transfer (two accounts, a ledger row each) | ≤ 10 | ≤ 10 |
 | Running low (once per crossing) | ≤ 5 | ≤ 6 + one notification |
@@ -1219,6 +1225,12 @@ each part has to look at, not measured:
 | The owner's Tenant | the rows it changes, and where each stream stands | 30 | 40 |
 | The author's Inbox | the same | 0 | 10 |
 | The pusher's home, when it's elsewhere | the copy sent and kept | 25 | 25 |
+
+**Two things still make it grow** (row-meter, on githost e2342f7f5b: 144 more branches and 48 open pull requests). A push to a
+base those 48 share reads 11,173 and writes 600, since each is checked again; the walk when a base moves (above) leaves the 3 it
+touches. And a push reads the page of open branches' overlap rows in several places: 196 of the 349 a commit through the API
+reads, 60 a pull request checked. The Repo is those rows' only writer, so it can hold that page in memory while it's awake,
+changed with each write, at most 100 rows: read once a wake, not once a use. *(Next: hooks-overlap.)*
 
 On top of that come one row a pack where the packs are listed, and at most 100 a page of open branches for the overlaps in a push's
 answer (both in the table above). Nothing else may grow with the repository. At 9 pushes an hour this is about 2,000 of the
