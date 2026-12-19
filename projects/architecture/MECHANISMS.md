@@ -289,8 +289,10 @@ tight on W and loose on R.
    change that makes an undeclared route read more passes green unless the round reaches it. The routes with no ceiling
    are a list that may only shrink (each Worker's `test/rows-undeclared.json`, githost main bf04e5771b): 768 routes and
    127 message kinds. Each Worker's unit tests fail on a route or message kind that's neither declared nor on the list,
-   so a new one declares its rows without any test having to reach it. What's still open: the other system suites'
-   traces going through the same ceilings, since they reach more routes. A rebuild step declares the routes of the
+   so a new one declares its rows without any test having to reach it. Every system suite's traces now go through the same
+   ceilings (githost main ab502ada1a1, githost/githost#220), and 216 more routes and message kinds declare theirs. A use over its figure today
+   is held where it is, with a reason and an owner, in `tests/system/rows-over.json`. A cut lowers the ceiling in the same change.
+   A failure names the statements and the queued message behind it. A rebuild step declares the routes of the
    mechanism it rebuilds, takes them off the list, and isn't done until it has.
 2. **Fixed costs are per wake, never per request.** An object checks its schema once when it wakes: one row (`SELECT version FROM
    _schema`, 1 R) compared with the build's version. A missing table reads 0 rows and is how a never-constructed object
@@ -1250,6 +1252,10 @@ and 48 open pull requests; the plain push is to the default branch, which is als
 | To an open pull request | 805 / 234 | 564 / 112 | 1,064 / 124 | 215 / 56 |
 | To a base 48 pull requests share, 3 of them on its files | | | 10,958 / 465 | 510 / 63 |
 
+Measured again on githost 5f97138f94, before what a push queues went into one row: a plain push 395 / 63 in a fresh repository and
+1,293 / 95 beside many; to an open pull request 595 / 119 and 1,087 / 117; to the shared base 11,117 / 458. The tests hold pushes
+to those figures, with a margin, until each cut lowers them.
+
 The reads come to about 590 once the two branches being built land (the overlaps sweep's, and the listing of refs). That's about 5,300
 an hour at 9 pushes, so they stop there. The pusher's role is asked twice, 25 R each, and stays so: the first answer sets the paths
 the push is held to, and the second catches a role taken away while it uploaded. The writes are still about twice what they should be.
@@ -2115,7 +2121,7 @@ what every other mechanism calls daily; then what's contained in its area.
 
 | Step | What | Mechanism | Owner | Why here |
 |---|---|---|---|---|
-| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings declared beside each route, message kind and Domain class. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings landed, main fe2ea1bdd9; the list that only shrinks, main bf04e5771b; whole actions, main 19b582e612; query plans and full-text writes, main 5057035ca4; next other suites' traces) | Every step after this shows its numbers against it. |
+| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings declared beside each route, message kind and Domain class. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings landed, main fe2ea1bdd9; the list that only shrinks, main bf04e5771b; whole actions, main 19b582e612; query plans and full-text writes, main 5057035ca4; every system suite, main ab502ada1a1) | Every step after this shows its numbers against it. |
 | 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; both on main. 2c, putting a swap off only for a move that conflicts, waits until a repository needs it. Then, after those: the engine's ranged reader everywhere, so a repository bigger than its disk is served (githost/program#237), sooner if someone brings one with more than about 15 GB of packs. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
 | 3 | **The object floor**: per-wake schema and no schema for unmade objects (landed, main c90632e021); rate buckets in memory (landed, main f20c9d6248); next the coalescing queue and the alarm (floor-queue). | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
 | 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; GitHub's subscriptions plus path watches (capped, matched in pages off the push); once-watches become thread subscriptions; direct messages kept as their own simple thing (`send` onto both ends' Inboxes, private to the ends and their chains); mentions, team mentions and assignment reaching agents come first, beside them. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |
