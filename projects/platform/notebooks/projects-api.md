@@ -611,3 +611,14 @@ githost branch `refactor/projects-backup-sql`: the export's, the restore's and t
 ### The program's issues are already on a Project
 
 githost/3 (lead's roadmap) held 423 of githost/program's issues on December 19, read over the public API: Status agrees with open or closed on every one, Area is the project folder ("program" is the top level), and 307 have a start date. views-work writes the script that adds the missing ones, and lead runs it. It changes nothing already there, the order included. The 11 issue files with a `start:` are done ones in the top folder.
+
+### What a push writes at the Tenant to reserve and settle its bytes
+
+Measured by row-meter (rows-push.md): reserve 3 W, settle 7 W.
+
+**Step 1, githost branch `perf/usage-rows`, written and not run:** 6 W by count.
+- The reservation is what makes a repeated settle a no-op, so `usage_applied` is written only for a change without one. Read for this: every caller of reserve and settle. No two settles name one reservation.
+- "Gone" had to mean "settled", so an expired reservation's row is kept KEEP_MS (45 days) and holds nothing.
+- Ids are `r<tenantId>-<random>`. The old `r5` was unique only within a Tenant, and a push that outlives a transfer settles at the new owner's, where it could release another's hold. An id in the old form, in flight across the deploy, counts by its settle's id, and its hold lapses in a day.
+
+**Step 2, proposed to architect and hooks-overlap:** a count of bytes pushed on the Repo's `repo` row, the last one heard on the Tenant's `repos` row, and the difference added: 3 W, no settle message, and a reservation only past 80% of a limit. The Repo has no total of all it stores (`stored` leaves out packs, assets, artifacts and caches), which is why it's a count from 0 and not the total. Open: what a transfer hands over.
