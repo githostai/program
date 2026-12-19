@@ -1,22 +1,30 @@
 # live-ops: deploying githost.ai
 
-## Where it stands (2026-12-19, about 11:30 AM Pacific)
+## Where it stands (2026-12-19, about 1 PM Pacific)
 
 - **Deploys of githost.ai are mine** (lead, 2026-12-18): main as it stands, whole, as often as a deploy can
   run. Nobody collects or orders changes for a deploy, and nobody builds hand-made deploy branches. If something
   on main isn't fit to go out, its owner takes it off main. How it's done and what to check:
   `projects/platform/wiki/Deploying-Githost.md`.
-- **Live: githost main 6fd6b28c2f**, all 8 Workers, finished at 11:19 AM Pacific. Sign-in held throughout and the
-  signed-out pages load. Its engine, runner and backup images are the ones main's Dockerfiles give now.
-- **Next:** main at 6b924a2e40 adds only reach-review's split view fix: two web files, no migration, no new image.
+- **Live: githost main 8d25f8a91b**, all 8 Workers, finished at 12:47 PM Pacific. Sign-in held throughout, the
+  signed-out pages load and nothing logged an error. Container images didn't change.
+- **Every stored object is up to date with 8d25f8a91b's migrations:** 1,298 counted after the deploy, 0 behind.
+  floor-schema's fold of the migration files rests on that count.
+- **Next:** all of main, with its uploads after the 1:17 PM backup has ended. It's mainly for the issue importer.
+  It must carry the new backup image (below).
+- **A change to `scripts/backup.ts`, or to a route it calls, needs its backup image in the same deploy.** The
+  scheduled backup runs a copy of the script baked into that image, so a new API with an old image, or the other
+  way round, fails every scheduled backup, and no test of ours catches it. Pass `--new-images backup`, upload while no
+  backup is running, then have a backup started by hand. If such a deploy goes back, its image goes back with it.
+- **A deploy can wait on the machine, not on Cloudflare.** This one took 31 minutes, nearly 10 of them waiting for
+  another checkout to build the same WebAssembly, at a load of 190. The uploads took 2.
 - **Commit pages that time out at 40 s** are githost/program#485, with floor-queue. Timed on December 19: a merge of
   186 files and a commit of 1,324 opened in under 5 s while a merge of 42 files failed four times in four, so the
   size of the change isn't the cause.
 - **Who hears a deploy:** everyone whose change is in it, platform-head, and whats-new every time, with the
   time it finished (the changelog is dated by it).
-- **The rollback floor** is the queue change, 9fc2c64a57 (config/rollback-floor.ts). gh-repo never goes below
-  403172c620. Nothing goes back by hand past the queue change: the only way back is a restore of a backup,
-  and that's selfhost-lead's to decide.
+- **The rollback floor** is 8d25f8a91b (config/rollback-floor.ts): nothing older runs on the tables it left. The
+  only way back past it is a restore of a backup, and that's selfhost-lead's to decide.
 - **apps/repo/test/recorded-migrations.json** must list every Repo migration on main. A landing that adds one
   without it turns main's test red; add what's live there when nobody else has.
 
