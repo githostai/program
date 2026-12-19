@@ -49,7 +49,8 @@ It lands before anything new. Every row, with its name and state, is in research
 - **githostd-edge:** Claude Code's daemon is looked for only in githostd's own folder, and the "socket path too long" error
   names the right setting (`fix/claude-daemon-own-folder`).
 - **cold-start:** the timed walk of waking an agent with a large clone, on codespaces' container stand-in once that's on main.
-- **own-transcripts:** an agent's acts from a person's own computer link to the run they came from, inside githost/githost#242.
+- **own-transcripts:** an agent's acts from a person's own computer link to the run they came from, as its own change after
+  githost/githost#242. Never to the wrong run: with two windows open on one agent, an act that can't be placed links nothing.
 - **settings-pages:** the page where a person chooses what happens to transcripts from their computer (githost/githost#241),
   after #242 and transcript-guard are live.
 
