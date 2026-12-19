@@ -351,7 +351,7 @@ The comparison listed only the first 40 changes of these branches, so read the r
 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
-| Dec 16 | `e00f5cbfc0` | runner: a job run unisolated by the runner's configuration says so on its check run, not only in its log | 27 of 28 | `proposal/plat-actors/unisolated-shown-1` | **to land**: runner-lead, sent; cold-start has it. A job that ran without isolation says so on its check run; on main only the runner's own messages do. Needs fitting. |
+| Dec 16 | `e00f5cbfc0` | runner: a job run unisolated by the runner's configuration says so on its check run, not only in its log | 27 of 28 | `proposal/plat-actors/unisolated-shown-1` | **on main** at `aea33ba9a4` |
 
 ## apps/git (2)
 
