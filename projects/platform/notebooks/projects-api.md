@@ -598,3 +598,16 @@ githost branch `feat/board-column-page`. architect is asked to read boardInOrder
 Waiting on row-meter: `each`, to declare a fill or clear page per row (architect's §4: ≤ 10 + 5 R and ≤ 10 + 4 W each, 500 at most).
 
 After it: the filter on one select value. Later, when next in those files: the SQL in projects-export.ts and projects-restore.ts moves to a -sql.ts file (platform-head).
+
+**Two reads since (December 19):**
+- **architect** found two faults, both fixed. The caller's reach was asked before the Tenant answered, so an item added meanwhile could be counted for someone who can't read it: selectRepos is asked again after it, with nothing awaited before the counts. And a board by iteration drew every old iteration: 51 columns at most are drawn now, the rest counted and reached by "Load more".
+- **access-set** read who sees what and found no leak. Its question (a cursor from before the caller lost a repository) found a fault of another kind: the copy refused a column's cursor with a 400, so "Load more" failed. It goes on from the item's place now (cellFrom, projects-grid.ts).
+- Not run yet: the tests of these three. Local runs are on hold until refactor/no-decisions is on main. Then: open-values.test.ts (and send architect the rows of 150 iterations, and take out its console.log) and projects-domain.test.ts.
+
+### Projects' SQL in files of its own
+
+githost branch `refactor/projects-backup-sql`: the export's, the restore's and the audit's statements, moved with nothing changed. projects-domain.ts had none (what looks like one is a regex). Types and lint pass; projects-backup.test.ts and the audit's tests are to run before it lands.
+
+### The program's issues are already on a Project
+
+githost/3 (lead's roadmap) held 423 of githost/program's issues on December 19, read over the public API: Status agrees with open or closed on every one, Area is the project folder ("program" is the top level), and 307 have a start date. views-work writes the script that adds the missing ones, and lead runs it. It changes nothing already there, the order included. The 11 issue files with a `start:` are done ones in the top folder.
