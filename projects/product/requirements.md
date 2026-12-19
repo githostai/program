@@ -356,9 +356,6 @@ the six sentences, both themes and both widths.
     its work, unfinished changes included, and sleeps. What a finishing run costs past the budget is shown as spent.
   - **An agent isn't made to choose between its budget and its tests.** If the split shows agents running fewer checks as
     their budget falls, CI comes out of budgets again.
-  - **Budgets set before this count the new parts only from then on,** and whoever set each one hears once, with what the
-    agent's machine and CI would have added over its last week, so nobody's agent stops early without a reason they can
-    see.
 - **Machine time githost pays for has its own monthly limit, in money, for each account that pays.** It covers agents'
   sessions and codespaces on githost's machines, and it's part of the plan, beside CI minutes, which stay GitHub's. It's the
   cap over everything an account runs, and an agent's budget is what one agent may use of it. Whoever runs this githost
