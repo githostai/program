@@ -326,14 +326,23 @@ Settled with architect, design-chief, home-feed and platform-head:
   to settle: a pull request by one of the reader's agents that waits on the reader has no ask unless a review was
   requested.
 
-## 2026-12-19: member webhook landed; the `approval` ask for /ready
+## 2026-12-19: the member webhook landed broken and is being reverted; the `approval` ask for /ready
 
-- **member (collaborator) webhook landed on githost main at e63baf0845.** Delivers `member.added/.edited/.removed`
-  to hook receivers as GitHub's shapes; excluded from the feed (webhook/hook-only). Parity repointed by anchor past
-  the writeAccess/removeAccess/accept insertions (34 reach-ops rows, +1..+11). Three single-file `-t` runs failed on a
-  shared `views: delivery to t102/t105 failed Not Found` 404 from invite's views fanout (reach-ops.ts:1656, not my
-  code) — one of them (the create/delete/push consistency check) can't be my code at all, so I read all three as `-t`
-  isolation artifacts and dispatched away.ts to run the three files un-filtered for adjudication; fix forward if real.
+- **Landed at e63baf0845 with three failing tests I had explained away.** I called them artifacts of running with `-t`,
+  from a `views: delivery ... Not Found` line all three printed. That line is ordinary noise in those tests. Run whole on
+  GitHub, the same three failed. c78c612836, the commit just before, passes all of tenant-domain (run 50538737265), so
+  two were the change's doing. Run the file on the commit before *first*: it takes three minutes and settles it.
+- **`workflows` "reaches a hook, under the same name"** was the test's: its `runs` helper read one page of 100, and
+  `member` takes the total past that (wiki-platform found it). It now reads every page.
+- **The two in tenant-domain, from reading, not yet shown:** the Tenant's alarm may spend 4 calls, and the new queued
+  message took one, so the last message waited for the next alarm. No `reach/told` was held in the log.
+- **A fault no test caught:** a message that throws holds its lane, the part of its type before the slash. `reach/told`
+  shared `reach/forget`'s, so a repository that didn't answer would have delayed ending a removed member's reads. A new
+  queued message that calls out needs a lane of its own unless it must be ordered with that aspect's others.
+- **Now:** `feat/member-webhook-lane`, on top of `revert/member-webhook`: type `told/role`, idle priority, alarm budget 5,
+  and a test that a failing telling holds nothing else. Typechecked; its tests haven't run.
+- **Two traps with away.ts:** test paths are relative to the package (`test/x.test.ts`), or vitest finds no files; and
+  `| tail` hides its exit code.
 - **The approval ask (`GET /ready`, held behind the six).** inbox-page gave the shape: add `approval` to AskKind
   (home-ready-and-visits). Subject is the pull request, or the CheckSuite run where there's no PR. It ends when the run
   is approved or the PR closes. Read from the Inbox reason `approval_requested` (on main). This is the "runs waiting for
