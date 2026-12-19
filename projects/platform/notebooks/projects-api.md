@@ -654,3 +654,5 @@ Two failures in tenant-domain.test.ts showed on both steps at 85045fd534 ("unsou
 **Board's column page (`feat/board-column-page`):** the visibility guess was right, and that test passes. Only a row limit of mine was wrong. "Load more" in a field of 151 columns reads 814 rows: about four a column (its count, its choice, and two for an older iteration's title) and eight a card. The last run is in line. It also carries the fix to the read of an issue's folders (a sort SQLite built a table for).
 
 **The tie between a Project and a folder goes** (design-chief). views-work takes the code out after the issue-file removal is live. The directory on githost.ai has no Project with a folder (live-ops, 0 rows). Then I drop the column and `folder_projects`, after checking a backup for rows in it.
+
+**The column page landed: f9bbea483ca** (2:35 PM Pacific). Its last test run passed, with the limit at four rows a column. Not live yet: after the next deploy, open githost/3 as a board on githost.ai and load more in a column.
