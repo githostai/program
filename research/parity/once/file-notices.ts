@@ -1,3 +1,6 @@
+// RAN, 2026-12-19: on all 439 Inboxes, one transaction each; every `after` read 0. Don't run it again: the slots
+// table it writes (lease, lease_until) has since changed on githost main, so these statements no longer fit it.
+//
 // Run once on every Inbox of githost.ai: the stored notifications that name an issue file. One in the
 // repository whose files were imported becomes its issue's; every other is marked done, so it's off
 // the list and kept. Statements only, for whoever can reach each Inbox; nothing here goes in githost.
