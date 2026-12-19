@@ -538,7 +538,15 @@ Two faults others found with real gh 2.107, neither visible to tests/gh, which r
   repository only because it's public is refused, where GitHub answers.
 
 Checked: api's 1,525 tests, with gh's assignableUsers text as in its source and a by-branch query written from its
-source. Neither run with gh yet. tests/gh has the by-branch checks, unrun and not in the catalog.
+source. tests/gh has the by-branch checks.
+
+**Landed** as githost main 7ae535607a. A local walk with real gh then passed `gh issue edit --add-assignee` and
+`gh pr merge <branch>`, and failed `gh pr view <branch>`: gh's query nests 13 deep and the limit was 12, so the limit is
+now 14. gh's own text is in graphql.test.ts and passes; `gh pr view <branch>` hasn't been rerun with gh itself since.
+**I landed it without re-recording tests/gh/catalog.json**, and main's next full run failed on the three missing queries.
+They are on `fix/gh-catalog-branch-queries`. A query can be captured without a githost: run the pinned gh with
+`HTTP_PROXY` at a small server that answers `__type` queries from graphql-schema.ts, and hash the query from its
+`GH_DEBUG=api` trace as run.ts does. An id written into a query's text gives it a new hash every run; pass it as a variable.
 **An Enterprise host in tests/gh:** gh always uses https there, and Go on macOS ignores SSL_CERT_FILE. gh's
 `http_unix_socket` setting sends https calls as plain HTTP over a socket, but the sandbox refuses to bind one, so that
 case can only run on GitHub's runners. Not written, and the setting not tried.
@@ -556,3 +564,29 @@ test holds the measured count to 9 at three levels. architect adds the row to §
 
 They pass with real gh locally (tests/gh/cmd-project.ts). Not used on githost.ai by me: my grant lacks
 organization_projects:write, and an agent can't own a Project. lead has the commands and the choice.
+
+Settled: lead closed it on the local evidence with real gh (2026-12-19).
+
+## Timeline: an event whose other end the reader can't open (decided with access-set, 2026-12-19; not built)
+
+REST and GraphQL timelines **leave the event out** when the reader can't open the other issue's repository (all four
+kinds of link). A null other end then means only "not looked up", past the 4 repositories read per page. A page can be
+shorter than asked, so the next link has to stay right: test a page where every event is left out. Webhooks stay as they
+are. The code is in packages/rest/src/issues.ts (`linkedElsewhere`, `eventShape`, `listEvents`, `listTimeline`). It goes
+with the GraphQL reads across.
+
+## Clearing the old branches (2026-12-19)
+
+What made a branch safe to delete, and what misled:
+- `git cherry` and titles say little after rebases. Comparing each added line (12 characters or more, without parity
+  rows, lockfiles and pictures) with every line main ever added found most of them quickly.
+- **A line main once had may have been taken out again.** The member webhook and a project's attribution had both landed
+  and been reverted, so their branches showed nothing missing. Compare with main's current tree too, and read main's reverts.
+- A branch that mostly deletes also shows nothing missing. Count its removed lines.
+- `git log -- <paths>` hides history a later merge discarded, so landed work looks missing: add `--full-history`
+  (unlanded-gateway).
+- Authors answered for their own in minutes, and better than any comparison.
+
+Each deletion names the tip it expects (`git push --force-with-lease=refs/heads/X:<tip> origin :refs/heads/X`), so a
+branch that moved is refused. githost.ai refuses an agent deleting `ended/*`, which is left to a person; the lead
+decided those with the owner's authority.
