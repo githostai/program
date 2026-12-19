@@ -6,7 +6,7 @@
 Each was read, not only matched by title, where `git cherry` said main lacked something. Where the older audit (research/parity/unlanded)
 said a branch was an earlier copy of one due to land, I checked on main that the behavior is there.
 
-## To delete (47)
+## To delete (49)
 
 | Branch | Tip | On | Why |
 |---|---|---|---|
@@ -57,8 +57,10 @@ said a branch was an earlier copy of one due to land, I checked on main that the
 | `runner/spend` | `153b5f8cdc` | both | On main by title |
 | `feat/unknown-model` | `dbd5fb8c49` | platform | Not wanted: a trial added to the container test by someone who's stopped. Half of it checks nothing, and main already refuses an effort that doesn't exist |
 | `runner-hosted/cap` | `dc5ed0a614` | both | Not wanted: agent-life wrote githost/githost#163 a different way, and hosted.md calls this superseded (platform-head) |
+| `runner/own-online` | `a2b8bf42aa` | platform | Replaced by feat/computer-online (own-runner) |
+| `runner/own-1` | `637a9b68d4` | platform | Rewritten for today's main on feat/where-it-runs (own-runner) |
 
-## Not yet: still holding work, or waiting on an answer (25)
+## Not yet: still holding work, or waiting on an answer (19)
 
 Each one's owner deletes it when it lands, or says here that it can go.
 
@@ -74,18 +76,17 @@ Each one's owner deletes it when it lands, or says here that it can go.
 | `runner/restart-machine-stopped` | `f0e399ee49` | platform | githostd-edge | Landing |
 | `fix/container-start-id` | `81d5621644` | platform | cold-start | Landing now |
 | `feat/computer-online` | `148a6a5134` | platform | own-runner | Landing |
-| `runner/own-online` | `a2b8bf42aa` | platform | own-runner | Looks replaced by feat/computer-online: asked |
-| `runner/own-1` | `637a9b68d4` | platform | own-runner | Where an agent runs: being written |
-| `fix/removed-computer-ends-sessions` | `55f56994ca` | platform | own-runner | Open work |
-| `test/walls-more-ways` | `da021e8b77` | platform | own-runner | Two more tries at the walls, not on main: asked |
+| `fix/removed-computer-ends-sessions` | `55f56994ca` | platform | own-runner | Kept: next after that |
+| `test/walls-more-ways` | `da021e8b77` | platform | own-runner | Kept: a test of more ways out of the sandbox, after where each agent runs |
 | `feat/release-workflow` | `8ad3103b47` | platform | runner-download | The draft release, stopped for now |
 | `test/an-installed-githostd` | `6edcf45f5d` | platform | runner-download | Its commits are in feat/release-workflow: asked |
 | `feat/242-transcript-choice-delete` | `183afa0b8e` | platform | own-transcripts | Landing |
 | `fix/plugin-spend-own-run` | `241c71ae99` | platform | own-transcripts | Open work |
-| `runner/own-transcripts-links-flat` | `1f38987eda` | platform | own-transcripts | The links, next to land |
-| `feat/goal-check-and-transcripts` | `a2f56fc1db` | platform | own-transcripts | Looks like an earlier copy: asked |
-| `feat/machine-transcripts-who-is-asked` | `59c2db471c` | platform | own-transcripts | Looks like an earlier copy: asked |
-| `fix/transcript-two-agents` | `ceae91e802` | platform | own-transcripts | Looks like an earlier copy: asked |
-| `runner/own-transcripts-asked` | `62de34a629` | platform | own-transcripts | Looks like an earlier copy: asked |
-| `runner/own-transcripts-links` | `35b0393969` | platform | own-transcripts | Looks like an earlier copy: asked |
-| `runner/own-transcripts-web` | `35b58e2929` | platform | own-transcripts | Looks like an earlier copy: asked |
+| `feat/machine-transcripts-who-is-asked` | `59c2db471c` | platform | own-transcripts | Kept until #242 lands, then goes with it |
+| `runner/own-transcripts-asked` | `62de34a629` | platform | own-transcripts | Same |
+| `runner/own-transcripts-web` | `35b58e2929` | platform | own-transcripts | Kept until settings-pages is done with it as a reference for #241 |
+
+## Deleted by their owner
+
+own-transcripts took out feat/goal-check-and-transcripts and fix/transcript-two-agents (earlier copies of what's on main), and
+runner/own-transcripts-links and -links-flat, which could link an act to the wrong session: githost/githost#315 does that properly.
