@@ -11,9 +11,19 @@
 
 - Since then (main c5c78f5de4): Done's button says "Mark the goal met", and Not yet's says "Send it back". /agents never answers 500 to an agent: a listing refused (404) tells it that its access doesn't reach the list and points to Who started whom. Since agents-routes' c0effb1ae6, an organization's agent gets the list of those it made. Seen on githost.ai as an agent: /agents and /agents/tree answer 200.
 - The goal's forms are a component of their own, components/agents/GoalForms.astro, on main since c8640e3bf6, so the agent's own page can use them. The walk passed on them, signed in. The brief's box (`goal.body`) hasn't been used on a real page yet: /agents never passes it.
-- /agents/stopped, on main since c2183d9836 and 0cf671100e: a person with no agents of their own opens on an organization they own ("Yours" is `?mine=1`), and a list with no agents says so, where it said every agent was running. An agent sees those it started and those below them, as on /agents/tree; it was refused before, since the page asked for its owner's whole tree. auth's listTree enforces who may read what. Tested; not yet seen in a browser.
+- /agents/stopped, on main since c2183d9836 and 0cf671100e: a person with no agents of their own opens on an organization they own ("Yours" is `?mine=1`), and a list with no agents says so, where it said every agent was running. An agent sees those it started and those below them, as on /agents/tree; it was refused before, since the page asked for its owner's whole tree. auth's listTree enforces who may read what. Seen on the seeded team at 1440 and 390, light and dark: it opens on harbor, and Yours says there are none. The agent's own view of it hasn't been looked at.
 - An organization's own agent whose grant names only some repositories is refused the organization's Agents tab on purpose: the team is for those whose grant covers every repository. The page says so and points to /agents, where that agent's own are.
 - Next, agent-page's: GoalForms in place of the agent page's Change goal, which shows only while a session runs. agent-page has the shape. It passes `goal.body` (a string makes the brief editable), `cancel` and `open="change"`, reads the POST's form once, and gives it to `goalAnswer(s, form, url, back, at)`.
+
+## Landing for several people at once (2026-12-19)
+
+Two rounds took 43 branches to main (ca9194318a, 1ebfd01a5a), when a push cost 40 seconds and everyone lost the race to it. What to know if it's needed again:
+
+- One merge commit a branch, in the order they came, so any one can be taken back out alone. A conflict goes back to its author, except where an author has already said which side to keep, or both sides are wanted words.
+- Run the source scan before the types: it takes seconds, and both rounds' first failures were there or in one sample on the style page.
+- The types take two to four minutes and main moves in that time. Round 2 passed them three times and lost each time. It went in by merging and pushing at once, then checking the types on the commit that landed. With everyone pushing again, that's the only way a large round gets in.
+- Ask each author for the branch, what ran on that commit, and the reader's yes for access or stored data. Say plainly in the report that no suite has run on the combination.
+- A platform restart can start the next command in the other clone. Scripts should go to their clone by its path.
 
 ## Decided for goals, and why
 
