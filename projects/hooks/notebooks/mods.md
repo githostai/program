@@ -768,6 +768,13 @@ wasn't a URL. In a repository whose issues are files, an issue can't have sub-is
 the branch without them. **Register a trial file through githost's own code before using it:** `sandboxRuntime(EVENTS).register(module)`
 from apps/hooks/src, in plain node, says in a second what a push would refuse.
 
+**Events run (GitHub run 50547516206, ee7100a70a: main with `no-issue-files-record` merged in): 23 of the 24 families the guide
+lists reached a hook,** each set off once through the API, and no run failed. Among them are the ones not tried on
+githost.ai: delete, sub-issues, dependencies, a workflow's run and job, check suites and check runs, a fork, a branch protection rule,
+provenance, the repository's description, and `budget.spent`, from a session a label had started that reported spending
+more than its budget. The 24th, a resolved review thread, was never set off: the script asked GraphQL, which here has no such
+mutation and answers 200 with an error, and the script looked only at the 200. A run that uses the REST route is in GitHub's line.
+
 **On githost.ai, after the deploy of ca9194318a** (pushhooks/0009 and 0010; hooks-lead read these):
 
 - githost/program's run ids go on unbroken to 4008, and the one run since the upload, `noHomePaths`, passed.
