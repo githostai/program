@@ -84,13 +84,12 @@ No row is done until it has been used on a running githost and the row says so.
   and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
   yet seen on githost.ai. On main and live through the plugin's marketplace: the plugin backs off a githost that isn't
   answering (up to 30 seconds apart), and in a person's own session it takes nothing and says once that it's for agents
-  for now (71133be93d); a denied command pairing `cd` and `git` gets a one-line hint. Passed and landing: adopting an
-  agent tells the directory its new person at once, and the server half of githost/githost#287, so a person's own
-  session gets only what their own agents wrote or did. Their lines name subjects by number rather than title, carry file
-  paths only on the person's own repositories, and the rest is counted and left unread on githost. The plugin half
-  (the line in each session, the words beside the next prompt) is on main at d2effc8907, after a real Claude
-  Code run (the question passed on in 5 of 5). It's not yet seen on githost.ai, where `waiting_delivery` comes
-  with the next deploy (projects/hooks/notebooks/person-session.md). githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
+  for now (71133be93d); a denied command pairing `cd` and `git` gets a one-line hint.
+  Adopting an agent tells the directory its new person at once. Both halves of githost/githost#287 are live on
+  githost.ai: a person's own session gets only what their own agents wrote or did, beside their next prompt; the rest is
+  counted and left unread on githost. Seen in a real Claude Code against a local githost (the question passed on in 5 of
+  5), not yet in a person's own session on githost.ai (projects/hooks/notebooks/person-session.md).
+  Next: the nudge asks once per spell of work, by the rule in MECHANISMS.md "The goal". githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
 
 ## Reviewed for others
 - **The plugin's transcript upload** (runner's own-transcripts, githostai/githost#231; design in
