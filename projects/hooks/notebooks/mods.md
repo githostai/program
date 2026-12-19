@@ -761,7 +761,28 @@ with main): 19 of 20 checks.**
   ("already running, and a mod starts only an agent that isn't"). The script now starts one that's at rest, and sets off
   every family of event the guide lists.
 
+**On githost.ai, after the deploy of ca9194318a** (pushhooks/0009 and 0010; hooks-lead read these):
+
+- githost/program's run ids go on unbroken to 4008, and the one run since the upload, `noHomePaths`, passed.
+- probe-stop's 57 runs are all there, and its hourly schedule ran on time on the new code.
+- `staleStatus` ran on time the night before but started nobody: the agent it names is stopped, and a mod doesn't lift a
+  stop. So **a schedule starting an agent is seen in a test run on GitHub with a seeded runner, no Claude running, and not
+  on githost.ai.** lead is leaving that agent stopped for now.
+
+### To use on githost.ai
+
+In a private scratch repository, with projects/hooks/tools/mods-live-register.ts as its `.githost/register.ts`. Then read
+`GET …/push-hooks`, where each `heard_…` run says which event it heard.
+
+1. Open an issue and label it `try`: one comment by `githost-mods[bot]`. Its notice is sent only if someone other than
+   the person it's to does the labeling.
+2. Push a branch that changes `notes/a.md`. Then, as another account if there is one, change the same file on main to
+   `issue <that number>`: the comment on the issue has the text, and `work` names the branch. Your own branches are left out of
+   `e.work`, so done from one account it's empty.
+3. Push `forbidden.txt`: refused, naming `noForbidden`.
+4. Wait for ten to the hour: `hourly` runs once, with its notice.
+5. Whatever else is at hand: a pull request with a review, a status, a release, a milestone.
+
 ### To do before this is done
 
-That second run; then, once the deploy is live, the mods githost.ai already has, and a schedule there starting a real
-agent of this program's. Only Cloudflare can show how long the migration holds the object with 10,000 runs: not checked.
+The second run; the uses on githost.ai above; then the issue-file code out, with the removal. Only Cloudflare can show how long the migration holds the object with 10,000 runs: not checked.
