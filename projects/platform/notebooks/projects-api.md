@@ -551,3 +551,18 @@ Step 3, a board grouped by a select or iteration that pages past 10,000 open ite
 - **Budgets to measure:** set value ≤ 4 W; archive or restore 2k W, rows and counts (a close alone: 0); move 1 + k W plus the amortized respread; a column page ≤ page + 5 R, flat in N; a fill or clear step ≤ 500 + 10 W.
 - **Measurements for §4:** the adversarial case at 10,000 and 50,000 items with k = 3, with 10,000 moves all to one spot: total W / 10,000, and the worst single move. Also a column page at 1,000 and 10,000.
 - **Order:** migration, writes and the queued fill, with the derivation test; then the board's column page; then the select filter.
+
+### open_values: where the draft stands
+
+githost branch `feat/open-values`: **neither typechecked nor run** (written while local builds and tests were stopped for the disk). It has Project migration 0017, the fill, and the local respread. Where it departs from the agreed design, and why:
+
+- **Triggers keep it, not calls in each write path**, as 0011 does for items_open. They cover every writer, including a restore that puts rows back in any order.
+- **No index on item_id.** A trigger knows the item's old position and value, which is the row's whole key. With the index, setting a value would cost about 6 W rather than 4 (reasoned, to measure).
+- **The alarm fills it, not a queue:** the Project object has none. One page of 500 items per alarm, which sets itself again while a field is `filling` or `clearing` (a deleted field's rows).
+
+Still to do before it can land:
+1. Removing an option or iteration still clears item_values in one statement (writeOptions, writeIterations), and its triggers now move each row to ''. Page it: every reader must then treat a value naming a missing option as none until it's cleared. deleteField's item_values delete is one statement too.
+2. The derivation test, after every kind of write, with writes between fill pages, and a restore.
+3. Check that a restore of an export with migration 0017 fills open_values, since the export leaves the three tables out.
+4. Measure: W per write against the budgets, 10,000 moves to one spot at 10,000 and 50,000 items, and a fill page.
+5. Then the board's column page, and the select filter.
