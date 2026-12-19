@@ -123,8 +123,7 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
       stops inside the hour, waiting on nothing else, is looked at again when the hour ends, as if it had set itself a wake-up for then
       (below): if it's still resting on that, it gets its nudge, as a delivery where its session is still running. Nothing else would
       catch it. The hour's word (below) goes to the *silent* agent's supervisor, and not at all when the message was heard and
-      needed no answer. *(Next: hooks-goal, the hour first and then the second look. `main` counts a day for both, and never looks
-      again.)*
+      needed no answer. *(The hour is on githost main at 616c9de085, not live yet. The second look is being built: hooks-goal.)*
     - **A one-time watch counts for a day too,** so one on something that never ends doesn't rest an agent for good. A
       standing path watch or a subscription isn't waiting: neither ends.
     - **A wake-up it set itself** is given to githost with the rest, as the time of the earliest one. The machine may be
