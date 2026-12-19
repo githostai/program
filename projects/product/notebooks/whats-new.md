@@ -203,3 +203,5 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **On main, not live yet** (after 12:47 PM Pacific):
 - *Messages in an agent's session say when each thing happened, and what came in while nothing was listening is listed last* (api-green). The plugin's guide already says it, under "What arrives". It's for `CHANGELOG.md`, not the changelog page.
 - *Assigning an issue to an agent that isn't running starts it.* For the changelog page or a guide line only once it's live and somebody has used it.
+- *A repository's Deployments pages* (projects-list): what's running in each environment, with what failed named first, and the history of every deployment. Protection rules aren't there. For an entry once it's live and has been used.
+- *Add item in a Project is ready to type in as soon as it opens* (projects-list). Too small for an entry.
