@@ -64,4 +64,11 @@ Ready on `docs/issues-not-files`, December 19. It's pushed right after work-page
 - A mod's comment on an issue needs only `issues: write`.
 - After the removal, a file under `issues/` is like any other: changing it after an approval counts as new commits do. The pull request panel's count of issue changes goes too.
 
-**For the `CHANGELOG.md` line:** whether the import leaves the old files in the repository. If it does, they're ordinary files now.
+### Importing before the upgrade, December 19
+
+The removal takes the importer out with it, and the latest tag, v0.9.1, never had it. So platform-head decided: **v0.10.0** has the importer, and **v0.11.0** has the removal and the fold of the migrations.
+
+- v0.10.0 is the last commit deployed before both. It needs comment-author's second landing (closing times and authors). live-ops names the commit, cold-start runs the full suites on it, whats-new writes its `CHANGELOG.md` section, and live-ops tags it. The removal doesn't wait for the tag.
+- The removal's item opens with what to do first: upgrade to v0.10.0, import each file, then the optional call that turns old paths into links. work-pages has the words, which came from comment-author. I haven't run the calls.
+- The files stay in the repository until someone deletes them. One that wasn't imported is ordinary Markdown, and its number and page are gone.
+- Open: v0.11.0 also needs v0.10.0 to have run on all storage first, for the fold. floor-schema is asked how an operator can tell that it has.

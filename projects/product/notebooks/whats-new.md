@@ -195,3 +195,7 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **Held:** New project from a template (live; projects-list is walking it, and the guide says it already).
 
 **To look at on screen once the machine is quieter:** the split view, and the guides' framed pictures and tables at 390.
+
+**Live at 12:47 PM Pacific (8d25f8a91b).** Both entries above are in the live changelog, and `/docs/api/decisions` is a 404, unlinked from the API's index (opened signed out, by plain request). The roadmap lines in the guides weren't live yet.
+
+**Next release for people running their own githost:** v0.10.0, whose section is mine to write; see [issue-files-docs.md](issue-files-docs.md).
