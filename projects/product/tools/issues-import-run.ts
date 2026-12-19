@@ -4,22 +4,25 @@
 //   node issues-import-run.ts --clone <dir> --repo owner/name [--api https://githost.ai] [--ref HEAD]
 //     [--mapping <file.yml>]  (the owner's identity mapping as committed or about to be, for the plan)
 //     [--run]                 (do it; without it, a dry run that prints the plan and writes nothing)
+//     [--path <file>]...      (an issue file that isn't on --ref, as on a project's own branch; as many as needed)
+//     [--numbers <file>]      (with --run: every file and its issue's number, `path<TAB>number`, a line each)
 //     [--max-calls 400]       (the most API calls one run makes; a rerun resumes: imported files answer as is)
 //
 // With --run it calls the API through `gh api`, signed in to the --api host as the caller (no token
 // handled here). Order:
 // 1. Placeholders: one per legacy `<name>@agents.invalid` identity that the mapping doesn't name
 //    (POST /orgs/:org/agents/placeholders {name}; 201 made, 200 there already). A 409 means a real
-//    agent has that name: the run stops, naming it, since it belongs in the mapping instead.
+//    agent has that name, and the import credits that agent.
 // 2. Each issue file, parents before their children: POST …/issues/import {path}, again while it
 //    answers 202 (one commit of its body walked per call). It stops at the first answer that isn't
-//    2xx, naming the file, or at --max-calls.
+//    2xx, naming the file, or at --max-calls. A file imported before brings in what it gained since;
+//    what the file and its issue both changed is listed at the end, and the issue's stands.
 //
 // The plan's credits are the driver's guess from the clone: githost decides each by its push record
 // (a noreply author counts only if they pushed it themselves; a mapping or placeholder only for
 // commits pushed before it). "push?" marks what only githost can confirm.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { posix } from "node:path";
 
 function argv(k: string): string | undefined {
@@ -27,6 +30,9 @@ function argv(k: string): string | undefined {
   const i = all.indexOf("--" + k);
   return i >= 0 ? all[i + 1] : undefined;
 }
+/** Every value of a flag given more than once. */
+const argvs = (k: string): string[] =>
+  process.argv.slice(2).flatMap((a, i, all) => (a === "--" + k && all[i + 1] !== undefined ? [all[i + 1] ?? ""] : []));
 const has = (k: string): boolean => process.argv.slice(2).includes("--" + k);
 
 const clone = argv("clone");
@@ -98,6 +104,7 @@ function place(f: string, seen: Set<string>): void {
   ordered.push(f);
 }
 for (const f of [...files].sort()) place(f, new Set());
+for (const f of argvs("path")) if (!placed.has(f)) ordered.push(f);
 
 // ---- who each commit names, and what githost would credit it to
 const NOREPLY = /^(\d+)\+[^@\s]+@(?:users\.)?noreply\./;
@@ -221,28 +228,21 @@ const stop = (what: string, r: { status: number; json: unknown }): never => {
   process.exit(1);
 };
 
-// Every placeholder first, and every name a real agent holds gathered before anything is imported:
-// an import is final, so a twin missing from the mapping stops the run here, all of them named at once.
 console.log("\n## Placeholders");
-const twins: string[] = [];
 for (const l of [...legacy].sort()) {
   const r = postSync(`/orgs/${owner}/agents/placeholders`, { name: l });
   if (r.status === 409) {
-    twins.push(l);
-    console.log(`- ${l}: a real agent has this name`);
+    console.log(`- ${l}: a real agent has this name, and is credited itself`);
     continue;
   }
   if (r.status !== 200 && r.status !== 201) stop(`placeholder ${l}`, r);
   console.log(`- ${l}: ${r.status === 201 ? "made" : "there already"}`);
 }
-if (twins.length > 0) {
-  console.log(
-    `\nStopped before importing: ${twins.join(", ")} ${twins.length === 1 ? "is a real agent" : "are real agents"}. Add ${twins.length === 1 ? "it" : "them"} to the owner's mapping (\`${"<name>"}@agents.invalid: ${owner}/<name>\`), commit it, and run again.`,
-  );
-  process.exit(1);
-}
+// githost credits a real agent of the name itself, for a commit the owner's own side pushed.
 
 console.log("\n## Issues");
+const numbers: string[] = [];
+const conflicts: string[] = [];
 for (const p of plans) {
   let steps = 0;
   for (;;) {
@@ -250,13 +250,22 @@ for (const p of plans) {
     if (r.status < 200 || r.status > 299) stop(p.path, r);
     const number =
       typeof r.json === "object" && r.json !== null && "number" in r.json ? String(r.json.number) : "?";
+    const both =
+      typeof r.json === "object" && r.json !== null && "import_conflicts" in r.json ? r.json.import_conflicts : [];
+    for (const c of Array.isArray(both) ? both : [])
+      conflicts.push(`- #${number} \`${p.path}\`: ${String(c.field)}, in ${String(c.sha).slice(0, 10)}`);
     if (r.status === 202) {
       steps += 1;
       continue;
     }
     if (r.status === 201) continue;
+    numbers.push(`${p.path}\t${number}`);
     console.log(`- #${number} \`${p.path}\`: done${steps > 0 ? `, ${steps} commits walked` : ""}`);
     break;
   }
 }
-console.log(`\nDone: ${calls} calls.`);
+if (conflicts.length > 0)
+  console.log(`\n## Changed in the file and on the issue: the issue's stands\n${conflicts.join("\n")}`);
+const numbersFile = argv("numbers");
+if (numbersFile !== undefined) writeFileSync(numbersFile, numbers.join("\n") + "\n");
+console.log(`\nDone: ${calls} calls, ${numbers.length} files, read at ${git("rev-parse", ref).trim()} or later.`);

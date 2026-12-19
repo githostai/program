@@ -35,32 +35,37 @@ Found on the way: restore's "no githost wrote it" check covers only aspects that
 made-up manifest naming record-credit/2 without /1 fails at commit with a 500, not a 4xx. No real
 export has that shape. Left for whoever is next in restore-sql.ts.
 
-## Next: issue files become issues everywhere (architect's MECHANISMS.md §4)
+## Issue files become ordinary issues (architect's MECHANISMS.md §4)
 
-What exists already:
-- **Numbers.** `issue_numbers` (kind 'file') gives a file its number by path, and the record
-  carries renames.
-- **The bounded push read.** The record pass runs off the Repo's queue, one pass for a burst of
-  pushes, a diff from the index's tip in the engine's pages; a rebuild goes page by page.
-- **Edits as commits.** record-writes.ts commits as the caller against a blob.
+An issue is a conversation, so it lives in githost and no longer as a file. The import is
+`POST /repos/:o/:r/issues/import {path}` (apps/repo/src/issues/issues-import.ts), one file a call; the
+driver is projects/product/tools/issues-import-run.ts.
 
-What doesn't exist yet:
-- Today the issue list merges two sources: `issues` rows, and file issues built from
-  `record_files` (record-numbers.ts).
-- So the first landing writes an `issues` row per issue file in the record pass (`put`, and after a
-  rebuild's swap), with labels, assignees and the parent as the ordinary rows. It also switches the
-  list and single-issue reads to those rows, or files would show twice.
-- Comment files become `issue_comments` rows the same way.
+**What was there when I started (2026-12-19).** githost.ai had imported 388 of githost/program's
+files on December 17, under the files' own numbers. Main had 428: 40 not imported, 26 changed since,
+and 43 comment files added since. 73 issues were closed while their files still said todo, so **the
+issue is newer than its file**, and only what changed in a file since its import comes in.
 
-Decided with architect:
-- A front-matter label with no label row is created, as GitHub's issue create does.
-- An assignee who can't be assigned stays in the file's text. The row holds only real assignees,
-  and the page shows the dropped name as "not assignable here".
-- Front-matter fields beyond those come later, as typed rows named by the folder's `schema.yaml`.
-  `front` stays raw until then.
+**The last pass.** Calling the import again on a file already imported finds the commit it stood at
+(by id, or by author and time where a history push changed the id) and compares the file then with
+the file now. New comment files become comments, and changes to the front matter become events. The
+text is walked on only if the issue's body is still what the import left. What both sides changed is
+a conflict: the issue stands, and the answer and the audit log name the field. restore-proof found
+that an edit made between two calls would have been overwritten; each step now checks again.
 
-Assumed, not yet checked: reading a file issue needs issues:read, as any issue does, where today it
-needs contents:read.
+**Whose words they are.** What one of the owner's agents wrote is that agent's, whoever of the
+owner's side pushed it: the owner, a person who owns the organization, or another of its agents. A
+commit counts as the agent's by its noreply address (id and login both), or by its name at
+agents.invalid. Anyone else's push credits nobody. access-set found the way around that: a rebase
+merge records the new commit under whoever merged and keeps the author line, so each commit is
+followed back to the push that brought the original. One githost never saw pushed (a fork's) has none.
+
+**Search had only the imported issues someone had touched since** (320 issues in githost/program),
+because the import announces nothing and the owner's index follows announcements. The import now sends
+the index its entry without telling anyone. The entry has the file's old path, so that finds it too.
+
+Assumed, to be checked on the copy: the commits the earlier import stood at can still be read, and
+the event for each assignment names who made it.
 
 ## A rebuild's swap is one message of O(files) writes (floor-queue's plans sweep)
 
