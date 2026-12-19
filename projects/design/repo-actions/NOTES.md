@@ -91,7 +91,15 @@ On main at 31e4d3d9f6. Each file is streamed on its own before the commit, and t
   caps them). Those are estimates from the code, not measured: tests/system/rows.test.ts would measure them if its round reached one.
 - Reviewed: the engine's put and the migration by pack-upkeep, crates/commit by wiki-platform.
 - It landed past main's own red (access-set's four web checks, project-tools' undeclared ProjectDomain route), both fixed
-  on main since.
+  on main since. That run was made before the endpoint's census mattered, so it let through three of my own faults.
+  Each took everyone's landings red until fixed (504c9ba047, e55a24926e):
+  - **A new page or endpoint must be requested in tests/web/run.ts at its worst case,** or the subrequests check fails
+    every landing with "never requested". A ceiling in budget.ts includes the shell's 2 calls (session): upload/file is 5, not 3.
+  - **A new migration goes in apps/repo/test/recorded-migrations.json** in the same change.
+  - **A token's place in a Leaked refusal is a `path` or an `object` id:** a phrase in `object` comes out as
+    "object" plus its first 12 characters.
+- A web check that counts on an earlier check's setup fails when run alone (WEB_FOR): the upload check now makes its own
+  `editing` branch when `filtered`.
 
 The walk (`walk/286`, never landed) covers it: too big, 3 + 17 + 12 MiB sent one by one, the API's sha and size against
 git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begins shows 0 of its size, so the row says
