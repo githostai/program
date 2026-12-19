@@ -361,6 +361,15 @@ call with a budget of its own, 3 across two objects with a shared one.
 - **A funding asked again** will answer with the budget as it stands, not as it stood (fix/repeat-funding, with
   architect). Nothing decided by the old answer, and reading it added the ledger up twice.
 
+### 2026-12-19: a day's first spend on Home shows at once (main f9e564e5043)
+- team-seed saw "$0.00 today so far" beside an agent out of budget. The agent had told its owner at once, but the
+  owner's total was added up only on the next five-minute mark.
+- The team's first spend in a quarter hour is now added up as it comes. A quarter hour and not a day, because the reader's
+  midnight isn't known when spend arrives, and every zone's midnight is on one. One row read a spend, and at most one
+  more step a quarter hour.
+- Still up to five minutes behind: an agent's own line when another spent earlier in that quarter hour, and an agent
+  already spending just before midnight. The page leaves out a zero.
+
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
   from it, and whoever funded them when their own budgets ran out (session-ops.ts `aboutOf`). One incident can hold both,
