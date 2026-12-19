@@ -3,8 +3,8 @@
 *2026-12-19.* On githost main: the lists of database Projects (`/orgs/<org>/projects`, `/users/<user>/projects`, the repository's
 Projects tab), unlinking, reading a public Project signed out, the archive, deleting an item, a board column's menu, a table heading's
 menu with links to a field's settings, linked pull requests and reviewers, and the archive for signed-out visitors. Reviewers who only
-commented, templates in New project, and a repository's Deployments pages. Left: what looking at the Deployments pages changed is in
-team-pages' round for main (`fix/deployments-looked-at`), and the keyboard check of Add item is to pass once on the real page.
+commented, templates in New project, and a repository's Deployments pages. Nothing is under way. Next,
+when design-chief says: Projects with the Roadmap. githost/githost#317 is open.
 
 ## Where it stands
 
@@ -22,10 +22,10 @@ team-pages' round for main (`fix/deployments-looked-at`), and the keyboard check
 | Reviewers who only commented ("Commented", as GitHub's field has them) | on main (dbd70eb3d6) | Domain-tested |
 | Templates in New project, `is:template` (P27) | on main (a6667c5599) | Web-checked, and walked in a browser: pick a template, make a Project from it |
 | New project's "Start from" label has room above it | on main (fabe6128e5) | A label is inline, so its top margin did nothing |
-| An empty Project goes straight to Add item, with no "0 items" and no "None"; Add item puts the cursor in its field when it opens | on main (fabe6128e5, 8bbc499da2) | The empty page seen at 390 and 1440. The cursor moves within the click: a `toggle` listener came after the first keys, so a quick typist's title went to the button. By mouse it's walked; by Enter and Space it's tried on the component alone in Chrome |
+| An empty Project goes straight to Add item, with no "0 items" and no "None"; Add item puts the cursor in its field when it opens | on main (fabe6128e5, 8bbc499da2) | The empty page seen at 390 and 1440. The cursor moves within the click: a `toggle` listener came after the first keys, so a quick typist's title went to the button. Walked by mouse, Enter and Space |
 | A list of templates (`is:template`) counts its templates | on main (92a7408d65) | It took the counts of all the owner's Projects from `project_counts` (directory 0018), which came in beside it. The directory test caught it only on main: each side passed alone |
 | The Deployments pages: environments with their newest deployment, and the activity log | on main (fabe6128e5) | The web suite passes on them, at most 8 subrequests each. Looked at whole with `tools/deployments-walk.ts`, with none and with many |
-| What looking changed: a proper empty page, no link to a deployment taken down, the one that failed named on top, the description leading its row in the log | `fix/deployments-looked-at`, not on main yet | Every check of it in the walk passed, at 390 and 1440, light and dark |
+| What looking changed: a proper empty page, no link to a deployment taken down, the one that failed named on top, the description leading its row in the log | on main (43d2ad6899) | Walked, every check passing, and design-chief has seen it. The empty page's sentence was reworded after the pictures |
 
 **The walk** is `tools/projects-lists-walk.ts` in this folder. To run it, copy it to `tests/ui/` on a throwaway branch of githost and give
 that branch to the shared `away.ts`; delete the branch after. It starts its own githost and Chrome on GitHub's machine and uses every piece
