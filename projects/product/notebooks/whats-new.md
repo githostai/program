@@ -264,3 +264,4 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - *What you were writing is still there when you come back,* for issues, pull requests and comments, in the same tab; and a pull request whose base branch was deleted still shows its files and commits (reach-review, fbe2304c16e). In `CHANGELOG.md`, and the issues guide has the first. Neither needs an entry.
 - The burn-up chart is in the Projects guide and `CHANGELOG.md` (171fbd22aa).
 - *A session's long messages fold, and a run of messages the agent got reads as one line* (agent-page, bd1b5edafa). Too small for an entry. The session pictures in the guide go stale with it, so retake them with the others.
+- *Auto-close issue* is ready (e2767c6087): Undo now reopens the issue. The guide says so. Its words, once it's live and used, in "Plan work in Projects": "Moving an issue to Done can close it, and Undo takes that back."
