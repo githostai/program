@@ -43,30 +43,20 @@ one, and the batch add's refusal is the same for both (e3b53aef30, live on githo
 To merge: project/platform's `land.ts --away` from the githost clone. Since 3294ec51d1 it also runs the web checks
 of the pages the change reaches (from the import graph), so WEB_ONLY needn't be named by hand.
 
-**The file board, read-only, in the Projects' parts** (0995bbff3c; notebooks/file-board.md):
-GET /record/board/grid (apps/repo/src/record/record-grid-read.ts, record-grid.ts) answers a view's page, Grid or
-roadmap, from what each push indexes plus views.yaml and the people the issues name, through the Projects' own
-grid()/roadmap(). /<owner>/<repo>/projects/<path>/-/views/<slug> (lib/projects/file-board-page.ts,
-components/projects/FileBoardView.astro) draws it with ViewBar and the three layouts, named by the repository (or
-"repo: folder"), with "From the issue files in <repo> · schema.yaml · views.yaml" under it. A view slugged `board`
-ends in /board, which [...path]/board.astro claims first, so it hands those over. The old board stays until step 4.
-
-**The file board's writes** (a45c431e9f; lib/projects/file-board-write.ts): moving a card to a column, and setting
-Status, Start and Due (a table cell, a roadmap drag), each a commit by its author to the issue's file, and the page
-says which file. A lane move, an order within a column and every other op is refused in words, and what a file board
-doesn't hold yet (Add item, Archive, Delete, column menus, New field) isn't offered. A bar drags only where the issue
-has both dates; with one, it's a dot, dated from its own menu. After a write the page says, quietly, that it's
-reading the latest push.
+**A card dropped in another person's lane is assigned to them** (b0074630cc3): Undo, the card's menu with "No one", and
+moving to a column without touching the assignee. With it, a board with lanes and a column limit fits a phone, and
+column heads stay over cards and their menus (c78c6128362). All walked on GitHub. Its access test first failed on its own
+setup (the organization's account row was missing) and passes since 0dc652fd22f.
 
 **Roadmap: New iteration field…** (8ddd5bcce4): the Date fields menu opens the Project's new-field page with Iteration
 chosen, and comes back to the roadmap.
 
 ## Under way
 
-- **Taking out boards drawn from issue files**, whole (notebooks/removing-file-boards.md): the first of six cuts is made, on
-  a branch that merges only when platform and design-chief say so.
-- **A Project's board with lanes and a column limit on a phone** (`fix/lanes-limit-phone`): by reading, the strip of column
-  heads lets a limit's hidden words widen the page. Fixed; a walk on GitHub is checking it.
+- **Taking out boards drawn from issue files** (notebooks/removing-file-boards.md): done and typechecked, inside codespaces'
+  one branch for the whole removal, githost's `no-issue-files-record`. It goes to main when platform-head says the import is
+  complete. What's left for me is using that branch once in a browser: the folders, a folder's page, a Project's board,
+  and old addresses answering "not found".
 
 ## Decided, and why
 
@@ -83,16 +73,18 @@ chosen, and comes back to the roadmap.
 
 1. Every database Project row in my area works in parity-record's record-projects.md (P6–P16, P18, P22, P23);
    P19 and P21 are partial for others' pieces. No rows left to send.
-2. On a Project's board: dropping a card in another group sets that group's value, and a lane by assignee reassigns;
-   then adding a column on the board itself. Both are GitHub's as we know them, to be checked against its docs first.
-   project-tools has the third, closing an issue when its Status becomes Done.
-3. Taking out the file board, then R2–R15 answered for parity-audit: what each was for, who used it, why githost is better
-   without it, what does the job now (used on a running githost), and what's lost.
+2. Add column on a Project's board, after the removal. It starts with choosing which existing options show.
+3. What's left of `lib/board-order.ts` and `issueFilePath`, once the removal is on main.
+4. Take out the tie between a Project and a folder (`setFolder`, `folderProject`, a folder's button to its Project), after the
+   removal is on main, as its own change. design-chief's decision: one more setting to understand, to save one press, and
+   nobody could make one; a link in the folder's STATUS.md does it. The path rule (who may write an issue that's in a
+   tied Project) hangs on the tie, so the change is about access and needs a reader's yes. projects-api first checks
+   that githost.ai has no row using it, and drops the columns.
 
 ## Tools
 
-- `tools/projects-walk.ts`: the signed-in walk, in sections (roadmap, onedate, touch, table, board, messy, blocked,
-  pick, addrepo, order, groups, fileboard, reader). It runs at `tests/system/projects-walk.ts` in a githost checkout, on GitHub's machines with
+- `tools/projects-walk.ts`: the signed-in walk, in sections (roadmap, onedate, touch, table, board, people, mine, messy, blocked,
+  pick, addrepo, order, groups, folders, reader). It runs at `tests/system/projects-walk.ts` in a githost checkout, on GitHub's machines with
   `away.ts --ref`. githost allows 80 writes a minute, so it waits that out when it makes its items. The table
   section needs roadmap first (it makes the date fields). Once, the second row's Estimate wasn't kept under load on
   GitHub's machines and passed on a second run: if it comes back, look for a slow save replacing a row being typed in.

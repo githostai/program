@@ -3,7 +3,8 @@
 *2026-12-19.* On githost main: the lists of database Projects (`/orgs/<org>/projects`, `/users/<user>/projects`, the repository's
 Projects tab), unlinking, reading a public Project signed out, the archive, deleting an item, a board column's menu, a table heading's
 menu with links to a field's settings, linked pull requests and reviewers, and the archive for signed-out visitors. Reviewers who only
-commented, templates in New project, and a repository's Deployments pages. Next: looking at the Deployments pages.
+commented, templates in New project, and a repository's Deployments pages. Nothing is under way. Next,
+when design-chief says: Projects with the Roadmap. githost/githost#317 is open.
 
 ## Where it stands
 
@@ -21,8 +22,10 @@ commented, templates in New project, and a repository's Deployments pages. Next:
 | Reviewers who only commented ("Commented", as GitHub's field has them) | on main (dbd70eb3d6) | Domain-tested |
 | Templates in New project, `is:template` (P27) | on main (a6667c5599) | Web-checked, and walked in a browser: pick a template, make a Project from it |
 | New project's "Start from" label has room above it | on main (fabe6128e5) | A label is inline, so its top margin did nothing |
-| An empty Project goes straight to Add item, with no "0 items" and no "None"; Add item puts the cursor in its field when it opens | on main (fabe6128e5, 5b479c4240) | The empty page seen at 390 and 1440. The walk found the cursor: what was typed went to the button, and its first space closed it |
-| The Deployments pages: environments with their newest deployment, and the activity log | on main (fabe6128e5) | The web suite passes on them, at most 8 subrequests each. Not yet looked at: `tools/deployments-walk.ts` takes the pictures |
+| An empty Project goes straight to Add item, with no "0 items" and no "None"; Add item puts the cursor in its field when it opens | on main (fabe6128e5, 8bbc499da2) | The empty page seen at 390 and 1440. The cursor moves within the click: a `toggle` listener came after the first keys, so a quick typist's title went to the button. Walked by mouse, Enter and Space |
+| A list of templates (`is:template`) counts its templates | on main (92a7408d65) | It took the counts of all the owner's Projects from `project_counts` (directory 0018), which came in beside it. The directory test caught it only on main: each side passed alone |
+| The Deployments pages: environments with their newest deployment, and the activity log | on main (fabe6128e5) | The web suite passes on them, at most 8 subrequests each. Looked at whole with `tools/deployments-walk.ts`, with none and with many |
+| What looking changed: a proper empty page, no link to a deployment taken down, the one that failed named on top, the description leading its row in the log | on main (43d2ad6899) | Walked, every check passing, and design-chief has seen it. The empty page's sentence was reworded after the pictures |
 
 **The walk** is `tools/projects-lists-walk.ts` in this folder. To run it, copy it to `tests/ui/` on a throwaway branch of githost and give
 that branch to the shared `away.ts`; delete the branch after. It starts its own githost and Chrome on GitHub's machine and uses every piece
@@ -37,6 +40,8 @@ subrequests, so it sends two mutations at a time. Last run: 106 checks, none fai
   environment's page. At most 4 subrequests of their own.
 - **Nothing is drawn for protection rules** (required reviewers, wait timers, branch limits). The API refuses them, since nothing enforces
   them yet, and a page that offered them would promise a guard that isn't there.
+- **A deployment's log link is lost once the next one replaces it** (githost/githost#317): the automatic `inactive` status is written with
+  no log, though the status before it has one.
 - **Open:** whether a repository's front page should say what's deployed, as GitHub's sidebar does. It costs that page a subrequest.
   Not checked: what a pull request and a commit should say of their deployments.
 
@@ -104,6 +109,8 @@ subrequests, so it sends two mutations at a time. Last run: 106 checks, none fai
 
 ## For whoever runs the checks
 
+- In a walk, find a table's row by its link. Each row's closed Delete dialog holds the same title, earlier in the page, so waiting for
+  the first text that matches waits on something hidden.
 - The web checks alone: `WEB_ONLY="sign-in with a human,projects tab,projects lists,projects v2" pnpm test:web`. Without the sign-in
   check the browser stays signed out.
 - [seed-projects.ts](seed-projects.ts) makes eight Projects on a served demo team. It's typechecked by nothing and hasn't been run.

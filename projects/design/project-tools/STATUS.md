@@ -26,26 +26,15 @@ over the Domain routes I add.
 
 Design-chief's notes on workflows and New field (`fix/workflow-notes`) are on main.
 
-**Landing: the burn-up (githost/program#480), in two pieces.**
-- `feat/480-burn-up-states` (the Domain half): `item_states (item_id, at, state, was)`, written in
-  projects-sql.ts insertItem, convertItem and setFacts (only on a change of state) and dropped by
-  deleteItem. GET /insights/burnup (?range=2w|1m|3m|max, ?filter) walks back from each item's state
-  now through the changes after the range's start (projects-burnup.ts).
-- `feat/480-burn-up-chart` (on top of it): Insights opens on Burn up (a URL naming a chart, or
-  `?chart=status`, draws that one), BurnupChart.astro and ProjectBurnup.astro, the side list shared
-  (InsightsSide.astro), tests/web updated.
-- **Where each stands:** neither is merged. The Domain half is project-tools' own to merge
-  (design-chief) with land.ts --away. It's rebased on projects-api's 0017, with its migration as
-  projects/0018, and pushed as `feat/480-item-states`. projects-api has read its storage and seeding and has no
-  objection (not the arithmetic in projects-ops.ts). Its Domain, backup and rows-declared tests pass
-  locally (71); the suites that serve githost (web, rows, backup) are waiting for a machine on GitHub.
-  floor-schema, who is folding the migrations, knows 0018 is coming and wants to hear when it's on main.
-- **Seen in a browser once** (both widths, both schemes), and that run found a wrong 2-week chart and
-  crowded dates at 390, since fixed and not yet seen again. The existing-Project marker and the
-  "being read" page haven't been seen at all.
-- Walk: `walk/burn-up` (never merged) backdates item_states in the served system's SQLite
-  (GITHOST_STATE_DIR) so the picture has months of history, then makes the Project one from before its
-  history. Run `node --check` on it before queueing it.
+**On githost main since 422c68ee10 (2026-12-19), not yet seen live:**
+- **The burn-up (githost/program#480):** Insights opens on it. A walk on GitHub passed every check, for a full Project
+  and one older than its history, at 390 and 1440, light and dark; pictures on `shots/project-tools`, `burn-up/`.
+  Still to do: a custom range (GitHub has one; here it's 2 weeks, 1 month, 3 months or Max).
+- **Closing an issue on Done:** below. Its tests pass; its Workflows card and messages haven't been seen in a browser.
+- **Watch:** main's run on GitHub (gate-green sends failures). views-work's test "leaves assigning to who may in
+  the repository" failed on main before this landed, and they've been told.
+- The backup suite that serves githost hasn't run to its end with item_states in it: on the branch it stopped on a CI
+  job that never started. test/projects-backup.test.ts covers the table going out and coming back.
 
 **How it's been used:** walk scripts in `$TMPDIR/pt/*.ts` (walk.ts, fields-walk.ts, switch-walk.ts)
 are copied to tests/system/project-tools-walk.ts on a branch that is never merged, and run with
@@ -85,12 +74,12 @@ they've been seen.
   after this. A Project past MAX_COPIED_ITEMS open items answers 422, which the Insights page doesn't
   yet say in words (the current charts have the same gap).
 
-## Landing: closing an issue when its Status is set to Done (`feat/close-on-done`, written, nothing run yet)
+## Closing an issue when its Status is set to Done: how it works
 
 GitHub's "Auto-close issue", asked for by design-chief through views-work. Main has only the other direction
 (item_closed sets Done). It counts toward issue files going. It's off for every Project, new ones included, until an
 admin turns it on (design-chief: GitHub's docs name the two that start on, and it isn't one), and it closes
-issues only, never a pull request. Stacked on `feat/480-item-states`, whose 0018 comes before its 0019.
+issues only, never a pull request.
 
 - **Where the close happens:** in the call a Status write already makes to the issue's repository
   (projects-ops.ts tellStatus, PUT /project-items/:n/:projectId). It carries the person's seal, so the Project
@@ -102,13 +91,13 @@ issues only, never a pull request. Stacked on `feat/480-item-states`, whose 0018
   above; a path-limited caller by mayWriteIssue). Writing a Project doesn't give anyone a way to close issues
   in a repository where they couldn't. Where they may not, the Status still changes, the issue stays open, and the
   web and MCP say so (ChangedItem.autoClose). An issue they can't read gets no such word, since the Project hides it.
-  The close is theirs in the timeline. This decides who can do something, so it gets a reader before merging.
+  The close is theirs in the timeline. access-set read this rule and agreed.
 - **Not from a workflow's own Status:** only a person's write closes, so item_added or item_closed setting Done
   never does, and the two directions can't loop.
 - **When the two name different options:** closing at "Shipped" would come back through item_closed and move the
   item to "Done". item_closed leaves a Status alone when it's already the one that closed the issue.
 - **A migration, projects/0019:** the workflows table's CHECK names the four kinds, so it's rebuilt to take a fifth,
-  its rows carried across. Ask live-ops whether 19 is free, and tell floor-schema when it lands.
+  its rows carried across.
 
 ## Decisions
 
@@ -130,6 +119,15 @@ issues only, never a pull request. Stacked on `feat/480-item-states`, whose 0018
   written on every value change of every item, the hot path, to save reads on an admin page opened
   rarely. Rule 3 weighs against that. If 2,200 is too many for one page view, the lever is
   FIELD_USE_COUNTED: at 200, it's about 600 rows, and past that the page says "200 or more".
+
+## After the six priorities, in order (design-chief, 2026-12-19)
+
+1. **Hidden columns beside a board** (HiddenColumns.astro): drop the count when it's 0 ("No Status 0"). Keep the
+   column's name and Show.
+2. **What agents spent on a Project's issues,** on the Project, with group sums, saying "of what you can see" when
+   something is left out. Agree the read with projects-api first: it has to cost the same however many issues and
+   repositories the Project holds.
+3. **The burn-up's custom range** (githost/program#480), after that: no new Insights work before it.
 
 ## Open
 
