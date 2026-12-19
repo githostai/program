@@ -5,7 +5,8 @@ Measured by `ACTIONS='git push' ROWS_DETAIL=1 node tests/system/rows-actions.ts`
 meter's own branch. Each is the mean of 3 pushes after one to warm up. Pack upkeep is priced apart and left out of the
 pull request push's total, though `packs/jobs` and the Engine's uses still show among its uses.
 
-**The design's figure is 24 W for the second** (MECHANISMS.md), plus 4 for each queued delivery.
+**The design's figures are 25 W and 40** (MECHANISMS.md section 5, "What a push writes, row by row", with what each row is
+for), and 9 more where the pusher's home is another owner's, as it is here: so **34 and 49** to compare with these.
 
 | | Read | Written |
 |---|--:|--:|
