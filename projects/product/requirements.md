@@ -644,12 +644,16 @@ judged on githost#145 (comments 369, 375 and 386, and liveness.md):
   - Before the press, the page says how many agents are on it, and offers `githostd leave` on the computer first, which
     ends each session and saves its work. Removing it on githost is for a computer you can't get to, so work that wasn't
     pushed may still be there, and the page says so.
-  - The removal ends the sessions githost has there. Their agents show as stopped, with the reason: "Its computer was
-    removed". Each keeps its goal, conversation and budget.
+  - The removal ends the sessions githost has there, and each agent shows "Session ended: its computer was removed".
+    "Stopped" is kept for an agent somebody suspended. This can take a few minutes when there are many; a message sent
+    to one of them meanwhile is refused with the same reason.
+  - Each agent keeps its goal and budget. Its conversation is Claude Code's own file on the old computer, so a start
+    elsewhere begins a new one, and the message says so beside the unpushed work (own-runner confirms by reading).
   - Whoever started them hears once, in one message however many agents there were, with a way to start them on another
     computer.
   - A start already queued for it fails at once with that reason, instead of waiting out its deadline.
-  - Assumed, unchecked: githost can find a computer's sessions in a bounded step.
+  - Ending them is done from the queue, a page at a time, because sleeping agents count too and nothing bounds how many
+    there are (runner-lead).
 
 **Nobody notices:** a machine shut down while nothing could reach it without starting it again within the target; how
 the machine reports its state, as long as a change is seen and a silent death is noticed within 5 minutes. A report
