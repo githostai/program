@@ -66,9 +66,11 @@ Ready on `docs/issues-not-files`, December 19. It's pushed right after work-page
 
 ### Importing before the upgrade, December 19
 
-The removal takes the importer out with it, and the latest tag, v0.9.1, never had it. So platform-head decided: **v0.10.0** has the importer, and **v0.11.0** has the removal and the fold of the migrations.
+The removal takes the importer out with it, and the latest tag, v0.10.10, never had it. So platform-head decided on a release in between: **v0.11.0** has the importer, and **v0.12.0** has the removal and the fold of the migrations.
 
-- v0.10.0 is the last commit deployed before both. It needs comment-author's second landing (closing times and authors). live-ops names the commit, cold-start runs the full suites on it, whats-new writes its `CHANGELOG.md` section, and live-ops tags it. The removal doesn't wait for the tag.
-- The removal's item opens with what to do first: upgrade to v0.10.0, import each file, then the optional call that turns old paths into links. work-pages has the words, which came from comment-author. I haven't run the calls.
+- v0.11.0 is the last commit deployed before both. It needs comment-author's second landing (closing times and authors). live-ops names the commit, cold-start runs the full suites on it, whats-new writes its `CHANGELOG.md` section, and live-ops tags it. The removal doesn't wait for the tag.
+- The removal's item opens with what to do first: upgrade to v0.11.0, import each file, then the optional call that turns old paths into links. It's written on `remove/issue-files`, and I've read it there. Nobody has run the steps as someone with their own githost would.
 - The files stay in the repository until someone deletes them. One that wasn't imported is ordinary Markdown, and its number and page are gone.
-- Open: v0.11.0 also needs v0.10.0 to have run on all storage first, for the fold. floor-schema is asked how an operator can tell that it has.
+- Open: v0.12.0 also needs v0.11.0 to have run on all storage first, for the fold. floor-schema is asked how an operator can tell that it has.
+- The numbers were first v0.10.0 and v0.11.0, from my misreading of the tags: `git tag` sorts v0.9.1 after v0.10.10, so use `sort -V`. work-pages caught it. platform-head hasn't confirmed the new numbers yet.
+- v0.10.0 to v0.10.10 have no sections in `CHANGELOG.md`, so v0.11.0's section covers everything since v0.9.0 and says so.
