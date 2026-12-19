@@ -32,7 +32,7 @@ githost/githost and off for githost/program.
 
 A new piece goes in githost/githost. A sub-issue has to be in its parent's repository, so one under a githost/program
 line starts as a checklist line on the parent and is made an issue with `promote`. An issue opened directly in
-githost/program is saved as a file, and a file can't go on a Project. Few of platform's workers have accounts on
+githost/program is saved as a file, and a file can't go on a Project, until issues leave files. Few of platform's workers have accounts on
 githost.ai, so the body says who's on it.
 
 **Old issues:** issue-triage.md says what each of the 185 is worth doing about, with the sets that go together at the top
@@ -41,25 +41,49 @@ and each lead's lines after them. An issue that asks to be used live before clos
 **Not on the roadmap:** parity's account and organization rows have nobody on them. Reading a thread's subscription is
 parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team api-green's (parity-ledger.md).
 
-## Work from December 14 and 15 that hasn't landed comes first
-Each branch is a row in research/parity/unlanded/ (audit/parity), with a name and its state. Deployments, updating a pull
-request's branch, watching a repository, the label, milestone and branch protection webhooks, and "{person} via
-{program}" are on main. Their branches also carry commits copied from other work, so graphql-gh reads each of those
-against main before the branches go.
-- wiki-platform: assigning an issue to an agent that isn't running starts it.
-- pack-upkeep: the last part of a clone streamed, and the pack clean-up.
-- gate-green: the crypto crates' current releases. floor-queue: the engine started ahead of a push.
-- delivery: an idle agent's listening writes nothing, an acknowledgment covers only what was said, and a wake says what
-  woke it. api-green: each delivered line says when it happened.
-- agent-life: an ending names where the agent ran, a spent budget's own error type, then githost/githost#163's limit.
-- access-set: two credential fields missing from the known list; the People page's roles, with the one set of rules.
-- codespaces: githost's own devcontainer images, and whether agents' containers run locally under Docker.
-- gate-green: the Workers' configuration checked in the gate.
+## What comes first
+Six things are to be true on githost.ai before anything else starts. One is done when somebody has used it there.
 
-**What on main isn't on the backend patterns yet**, besides the lines above: spend written several times for each model
-call (agents-routes, MECHANISMS.md §3); the old `/api/*` routes that `/api/v3` also serves (decisions-out, after
-decisions); SQL outside the `-sql.ts` files in the record, Projects' export and restore, and the Tenant's directory
-(comment-author, projects-api, floor-schema, as they're next there); and the rows a push writes (row-meter is measuring).
+**1. No decisions** (decisions-out). The removal is merged with main and in its last tests.
+
+**2. Issues aren't kept as files.** An issue is a conversation, and MECHANISMS.md §4 says why. 388 of githost/program's
+files are already ordinary issues under the same numbers, and 40 aren't yet.
+- comment-author: the last pass. It brings in those 40 and what changed in the files since the first import. Where an
+  issue and its file differ, the issue is the newer one and wins. unlanded-pages rewrites the links.
+- projects-api, with views-work's mapping: the open ones go on a Project with their Status, order and folder.
+- codespaces takes the code out of `record/`, and delivery out of the rest of apps/repo. Project folders, status and plan
+  documents stay. MCP, the pages and their docs are views-work's and work-pages'.
+- parity-record compares every file with its issue before any file is removed.
+
+**3. Everything on main is on the backend patterns.** What isn't yet:
+- Spend, written several times for each model call: agents-routes (MECHANISMS.md §3). "Spent on this" lands first, then
+  one running total for each agent in place of a ledger row for each call.
+- What a push writes: backup-proof, from row-meter's figures. The ceiling is 24 rows for the whole push.
+- The record pass, which rewrites every project and reads every branch each time: row-meter.
+- The old `/api/*` routes that `/api/v3` also serves: outside-watch and api-green, with decisions-out.
+- SQL outside the `-sql.ts` files: floor-schema and unlanded-platform (the Tenant's directory, replication,
+  pushhooks-schedule, repo-actor, repo-ops, codespaces-ops), projects-api (Projects), codespaces (the record).
+- One set of access rules (access-set, githost/githost#198): architect is reading it. It lands when the comparison on
+  githost.ai shows nobody's access changes.
+
+**4. Every feature left from December 14 and 15 is on main, or its row says why not.** The rows, each with a name and its
+state, are in research/parity/unlanded/ (audit/parity).
+- wiki-platform: assigning an issue to an agent that isn't running starts it.
+- delivery: an idle agent's listening writes nothing, and an acknowledgment covers only what was said.
+- api-green: each delivered line says when it happened, and the rule on who may create matching branches.
+- agent-life: an ending names where the agent ran, a spent budget has its own error type, then the monthly limit
+  (githost/githost#163), with unlanded-machines.
+- runner-download: a person's status, as GitHub has it.
+- pack-upkeep: the last part of a clone streamed, and the pack clean-up. floor-queue: the engine started ahead of a push,
+  if the time it saves turns out to be worth having.
+- gate-green: the crypto crates' current releases, and the Workers' configuration checked in the gate.
+- codespaces: githost's own devcontainer images, after the removal in 2.
+
+**5. Migration files say what the tables are today** (floor-schema). It comes after the decisions deploy, once every
+stored object has been woken and counted, and a fresh backup is in.
+
+**6. No old branches** (graphql-gh, with transcript-guard). Each is read against main before it goes, because some carry
+commits copied from other work.
 
 ## What holds other work up
 - **The one event log** (events-log, #201) is on main (a45d83b505), built on the queue change, which is live. Its
@@ -81,20 +105,20 @@ decisions); SQL outside the `-sql.ts` files in the record, Projects' export and 
   a backup yet, and no whole githost.ai backup has been restored onto another instance (restore-proof,
   githost/githost#300).
 - **Clean-up of stored code** (pack-upkeep, #210): the roots log passed its walk on githost's own history (clean mirror
-  fsck). It lands after architect's two changes (the hidden-only allowance; put-back that holds whatever the deploy
-  order) and selfhost-lead's read, with its new engine image. A replacement waits a day and the old pack is kept a week.
+  fsck), and selfhost-lead has read it. Every swap is compared with the repository's real roots first, and a replaced
+  pack is kept for a week, so it needs no separate guard for its first deploy. It lands after the migration files are
+  folded, with written steps for putting a pack back by hand, tried once. A backup that verified itself comes before its
+  deploy, and a clean repository check of githost/githost after the first replacement.
 - **Walks owed on githost.ai**, waiting on something only a person or a real machine gives: parity row #30 with a real
   runner, and codespaces' listed machine (both at live-ops' first real container start); #206 and #187 across
   githost/program and githost/githost (graphql-gh, after comment-author's file issues are live); the held goal on the
   agents lists (a reader inside the githost organization).
-- **One set of access rules** (access-set, #198) lands with a before-and-after on real data that shows nobody's access
-  changes, reported as counts only.
 
 ## Known faults, and who has them
 - The sentence that mentions an issue is copied to that issue's timeline, and stays after its source is edited
   (delivery, `referenced`, after githost/program#459). Fixed on main (e714b14cd3): the named issue's subscribers hear
   the words as they stand, or nothing once the text no longer names it. Not yet deployed or used live.
-- Closing an issue kept as a file as "not planned" records it as completed (comment-author, with issue files as issues).
+- Closing an issue kept as a file as "not planned" records it as completed. It ends when issues leave files.
 - A Project with more than 10,000 open items can't be served a filtered, field-sorted, grouped (a board by Status
   included) or summed view, on main since 2c284a547e: the copy a view is
   cut from is 60 MB of JSON at 50,000 items (projects-api's measurement). Such a view answers 422 saying so. The fix is a
@@ -108,7 +132,9 @@ decisions); SQL outside the `-sql.ts` files in the record, Projects' export and 
   (382). The 422 itself is tested at 10,001 items, not seen live, since no Project there is that large.
 - Some commit pages on githost.ai end with "engine: commit didn't answer within 40 s" (floor-queue,
   githost/program#485). The engine was warm when they failed. The likely cause, being measured: many commits opened at
-  once, with coloring their code taking the engine's one core from the pages being built.
+  once, with coloring their code taking the engine's one core from the pages being built. Others answer 404 for a commit
+  that's there. No pack had been swapped near any of those, so the cause is still open (pack-upkeep).
+- `gh codespace list` says Failed, not Shutdown, for a machine that went to sleep or was stopped (codespaces).
 - Someone who could write to a repository, reviewed, and then lost that access still counts in whether a change may merge
   (decisions-out, with githost/githost#248).
 - Two faults are fixed and live, and nobody has yet watched either fix work on githost.ai (access-set, with a real
