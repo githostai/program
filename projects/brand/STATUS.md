@@ -21,8 +21,9 @@
   and waits for its [pictures](frames/features-button/) to be approved.
 - **"Plans and status from your files" becomes "Plan work, and see where it stands"** on the front page and /features. Boards
   are Projects now, and the area covers both: plans and status in files, issues in Projects. [Pictures](frames/plan-area/): the
-  desktop, and on a phone today's words, the sentence changed alone, then both changed, light and dark. It waits for approval,
-  and goes out before the board of issue files does. design-chief's front/status-and-plan has the sentence alone.
+  desktop, and on a phone today's words, the sentence changed alone, then both changed, light and dark. It waits for approval.
+  Meanwhile "and board" comes out of today's sentence, which is approved: fix/front-status-and-plan in githost, to go in with the
+  removal of issue files (no-issue-files-record), so both are in one deploy. Check the front page when that's live.
 - **Boards and roadmaps are Projects'** on /features and in the README, on githost main at f3d5c254e1. team-seed is taking a
   Project's board for both pictures (`project-board`), and changes the words beside them. Check /features after the next deploy.
 - **The front page says a mention wakes an agent that's asleep,** in "Steer agents without derailing them": "@-mention an agent
