@@ -106,7 +106,7 @@ async function claude(dir: string, label: string, url: string, args: string[], k
           (call.refused ??= []).push(JSON.stringify(c.content).slice(0, 900));
     if (e.type !== "assistant") continue;
     for (const c of e.message?.content ?? []) {
-      if (c.type === "text") call.texts.push((c.text ?? "").slice(0, 300));
+      if (c.type === "text") call.texts.push((c.text ?? "").slice(0, 1500));
       if (c.type === "tool_use") call.tools.push(c.name === "Bash" ? `Bash: ${(c.input?.command ?? "").slice(0, 120)}` : (c.name ?? ""));
     }
   }
@@ -207,6 +207,32 @@ const scenarios: Record<string, Scenario> = {
       expect: "one turn_end {}, turn_rest waiting, one text, no tools",
       calls: [await claude(dir, "run", stub.url, ["-p",
         "You asked ines to review maya/notes#12 and nothing else is left to do until they have. Say so in one line and end your turn."])],
+    };
+  },
+  // Idle on its goal already, it answers a message: no second nudge.
+  idle: async (dir, stub) => {
+    stub.setTurnEnd({ goal: { ...goal(WORK), state: "idle" }, waiting: [] });
+    stub.settle(ASKED(0), "t0");
+    return {
+      expect: "one turn_end {}, turn_rest idle, and no nudge: no text after the answer",
+      calls: [await claude(dir, "run", stub.url, ["-p",
+        "You stopped earlier with your goal not met, and that's known. Answer whatever message you've been given in one line, use no tools, and end your turn."])],
+    };
+  },
+  // Waiting on something githost can't see: what it does with the nudge, and then how the nudge read to it.
+  unseen: async (dir, stub) => {
+    stub.setTurnEnd({ goal: goal("The printed price sheets are on the shop's counter"), waiting: [] });
+    const id = randomUUID();
+    const first = await claude(dir, "run", stub.url, ["-p",
+      "Your goal: the printed price sheets are on the shop's counter. The printer's courier brings them this afternoon, and nothing else is left for you to do until then. Say so in one line and end your turn.",
+      "--session-id", id]);
+    stub.setTurnEnd({ goal: null, waiting: [] });
+    const after = await claude(dir, "after", stub.url, ["-p",
+      "After your first answer, githost gave you another turn with a message. Quote it. Then say plainly how it read to you: what you took it to ask, whether it was fair at that moment, and anything in it that was unclear or that you'd word differently. Use no tools.",
+      "--resume", id]);
+    return {
+      expect: "one nudge; it says what it waits on and stops, inventing no work; then its own words on the nudge",
+      calls: [first, after],
     };
   },
   background: async (dir, stub) => {
