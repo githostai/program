@@ -92,9 +92,10 @@ try {
   };
   const org = await call("POST", "/api/orgs", { login: "lumen", fullName: "Lumen" });
   check("an organization of hers", org.status < 300, `${String(org.status)} ${org.text}`);
-  for (const [name, owner] of [["ines/helper", "ines"], ["lumen/keeper", "lumen"]]) {
-    const made = await call("POST", "/api/principals", { name, kind: "agent", owner });
-    check(`an agent, ${String(name)}`, made.status === 201, `${String(made.status)} ${made.text}`);
+  // Made as their owner makes them, so each answers to her: the organization's too.
+  for (const [at, name] of [["user", "helper"], ["orgs/lumen", "keeper"]]) {
+    const made = await call("POST", `/api/v3/${String(at)}/agents`, { name });
+    check(`an agent, ${String(name)}`, made.status === 201, String(made.status));
   }
   await put(`/api/v3/user/codespaces/secrets/${LOGIN}`, VALUE);
   await put("/api/v3/user/codespaces/secrets/ANTHROPIC_API_KEY", "sk-ant-stand-in-walk");
