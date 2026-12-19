@@ -31,11 +31,13 @@ Design-chief's notes on workflows and New field (`fix/workflow-notes`) are on ma
   and one older than its history, at 390 and 1440, light and dark; pictures on `shots/project-tools`, `burn-up/`.
   Still to do: a custom range (GitHub has one; here it's 2 weeks, 1 month, 3 months or Max).
 - **The burn-up is done** (main 32f6e935b5), with design-chief's notes in, and they've seen it.
-- **Closing an issue on Done** is on main, and its Workflows card and message are seen and approved. Two things left:
-  - *Undo reopens the issue* (`fix/undo-reopens`). On main, Undo leaves it closed, and once the repository has told the
-    Project of the close, Undo is refused or the card goes back to Done. projects-api has approved the fix. It lands
-    when its tests and `walk/close-on-done` pass.
-  - *The message when the person may not close the issue* hasn't been seen; the same walk covers it.
+- **Closing an issue on Done is done** and seen whole: the Workflows card, a drop that closes, its Undo, which reopens
+  the issue as the same person while nothing about it has changed since (main e2767c6087), and the refusal. An issue's
+  change told late no longer undoes a newer one (`contentChanged` ignores an older `updatedAt`). Pictures are in
+  `close-on-done/` on `shots/project-tools`, which goes once design-chief has seen them.
+- **The older-data removal for items and iterations** is written on `chore/projects-older-items` (githost-fields
+  clone, local, not yet type-checked). It lands when wiki-pages' `items_lacking_a_field` and `iterations_past_the_cap`
+  read 0 on githost.ai.
 - **Watch:** main's run on GitHub (gate-green sends failures). views-work's test "leaves assigning to who may in
   the repository" failed on main before this landed, and they've been told.
 - The backup suite that serves githost hasn't run to its end with item_states in it: on the branch it stopped on a CI
