@@ -43,15 +43,10 @@ serve:system); runner uses it rather than building another.
 It lands before anything new. Every row, with its name and state, is in research/parity/unlanded/ on audit/parity
 (machines.md and the per-commit changes-*.md); that list is the one to keep true. Still to land, in order:
 
-- **githostd-edge:** three together, on `fix/lost-computer-cut`, read and tested. Claude Code's daemon is looked for only in
-  githostd's own folder, and the "socket path too long" error names the right setting (seen on Linux). An agent goes on when its
-  computer stopped mid-turn, however long it was off: one wake says it was cut off, with none after the third cut in a row,
-  and a stop, a spent budget and a closed goal each win over it. A computer off for more than five minutes is covered by
-  server tests, not yet used.
-- **own-runner:** both are on githost main and wait for a deploy and the walk. A computer shows online while its githostd is
-  connected (c268cf9319). Where each agent runs is its person's choice (55c74402ad, its looks db288c2dbe): on my computer, on
-  githost, or on githost when my computer is off or full. Pictures are in drafts/where-it-runs/; the reasons, and what review
-  caught, are in notebooks/own-runner.md. Left: a look at the page on githost.ai, and fold the form's list at four computers.
+- **Where an agent starts when nobody has chosen** (own-runner, being built; runner-lead reads it before it lands, since it decides
+  who pays). It starts where it last ran; if it never ran, on its owner's computers; and on githost only if they have none. It never
+  moves to githost because a computer is off. requirements.md §7 on project/product has the whole rule.
+- **A mistyped model name is named** to whoever started the agent (githostd-edge, `fix/unknown-model`): waits for its run on GitHub.
 - **settings-pages:** the page where a person chooses what happens to transcripts from their computer (githost/githost#241).
 
 Old branches go too: cold-start read runner's, about 75, and graphql-gh deletes them everywhere.
@@ -62,13 +57,15 @@ Old branches go too: cold-start read runner's, about 75, and graphql-gh deletes 
 everything here about a person's computer has been used on served githosts only, and none of it counts as done. Joining one
 takes building githostd from source today. product-head and lead put this first, in this order:
 
-1. **Install with one command** (runner-download; githost/githost#269, notebooks/download.md). First the program people
-   install is renamed `githost-runner` (brand's VOICE.md says why), landing after the two branches above. githost's own machines keep
-   the folder name `.githostd`, since agents' saved files come back by their path. Then Mac and Linux builds through Homebrew
-   (lead approved the public repository githostai/homebrew-tap, made when there's something to install), tried on clean machines
-   with the packed program, where agents must be kept to their own folders or not start. runner-lead and lead see a draft before
-   anything is published. Starting at sign-in is a question, answered no by default. Windows waits.
-2. **`join` with a code,** in place of pasting a credential (runner-download with own-runner; access-set reads it).
+1. **Install with one command** (runner-download; githost/githost#269, notebooks/download.md). The packed program passes whole on a
+   clean Mac and a clean Linux (GitHub run 50546248902): Homebrew install, join, sessions, leave, and a real Claude Code kept to its own
+   files. Next is the rename to `githost-runner` (brand's VOICE.md says why); githost's own machines keep the folder name
+   `.githostd`, since agents' saved files come back by their path. Then a second run, with starting at sign-in, which is a question answered
+   no by default and hasn't run on a real machine. It's published through githostai/homebrew-tap (lead approved it), made when there's
+   something to install. runner-lead and lead see a draft first. Windows waits.
+2. **`join` with a code,** in place of pasting a credential (plans/join-with-code.md, agreed with product-head and access-set). The
+   computer's side is written; own-runner builds the server's, and access-set reads it before it lands. **Nothing is published until
+   this is in,** or the first version people install would have a `join` that stops working days later.
 3. **A person joins a real computer to githost.ai and starts an agent on it.** It takes someone signed in on both sides; lead asks
    the owner once 1 and 2 work.
 4. **Then what that person ran into.**
@@ -96,9 +93,9 @@ Waiting until somebody has:
 
 Not about a person's computer:
 
-- **Code that reads an older githostd goes** once today's is live on githost.ai, since no older one is in use (githostd-edge):
-  limits read from Claude Code's words, part of `failed-turn.ts`, and perhaps githostd's own `model` and `effort`. With it, a
-  mistyped model name gets a sentence of its own: today whoever started the agent isn't told which name was wrong.
+- **Code that reads an older githostd goes** (githostd-edge, `fix/older-githostd-cut`): limits read from Claude Code's words, and part
+  of `failed-turn.ts`. It lands once live-ops and agent-programs say no machine still runs a githostd from before cadc50170bf. githostd's own
+  `model` and `effort` follow: one live session runs on them, so a migration writes down what it runs on first.
 - **At an account's monthly limit in money** (githost/githost#163, platform's; githostd-edge reads it), a machine gets ten minutes
   to finish the turn, then githostd saves and sleeps with that as the cause. An agent's budget will count machine time by the
   same path (agents-routes and agent-life). notebooks/cloud-money-limit.md has the prices.
@@ -113,12 +110,14 @@ row for Project 3, which runner-lead has no tool to write.
 | What | Used | Still open |
 |---|---|---|
 | A person's computer takes jobs down a socket; a silent death is seen; an answer githost never heard is given again (#225, closed) | served githost | An image with it can't be swapped for an older one: answers still owed would be forgotten |
-| githost knows when a person's computer is connected or gone | not yet: its own tests only | The walk with a real githostd, in main's full run |
-| A transcript is deleted for good, by whoever answers for the session (githost/githost#242) | live; a browser walk on a served githost is in GitHub's line | Closes when that walk passes. The choice per agent has no page until #241 |
+| githost knows when a person's computer is connected or gone | live; its own tests only | The walk with a real githostd, in main's full run |
+| Where each agent runs is its person's choice: on my computer, on githost, or on githost when my computer is off or full | live; its own tests and pictures | The walk in GitHub's line. The page's looks and a corrected first pick are in the next deploy. Fold the form's list at four computers |
+| An agent goes on when its computer stopped mid-turn: one wake says it was cut off, none after the third cut in a row, and a stop, a spent budget or a closed goal wins over it | live; walked on a served githost (8 of 8, run 50486116817) | Not seen on githost.ai, where nobody has joined a computer. Off for more than five minutes is covered by server tests only |
+| A transcript is deleted for good, by whoever answers for the session (githost/githost#242) | live, with the line saying who deleted it; a browser walk on a served githost is in GitHub's line | Closes when that walk passes. The choice per agent has no page until #241 |
 | A renewal its runner never answers puts the old session back (#233, closed) | served githost | |
 | Agents on a person's computer are kept apart, and its page says what stands there (#244, closed) | Linux and Mac, real sessions; served githost | Claude Code's file tools come back there when it no longer needs this |
 | A held agent sleeps with its cause, and funding wakes it (#228) | served githost | Closes when an agent next runs out of budget on githost.ai in its own work. None is started there for this |
-| A conversation comes back before its clones (#6): message to first act 3.3, 3.4 and 3.2 s, from about 7 s, with a 629 MB clone | test githost, with the walk now on main (tests/system/walk-cold-start.ts) | Timed on githost.ai once it has the new agent image; last measured there at 35.9 and 46.7 s |
+| A conversation comes back before its clones (#6): message to first act 3.3, 3.4 and 3.2 s, from about 7 s, with a 629 MB clone | test githost, with the walk now on main (tests/system/walk-cold-start.ts) | The new agent image is live, and no wake on it has been timed yet. Last measured on githost.ai at 35.9 and 46.7 s |
 | A CI job that stops, loses its machine or ran without isolation says so (#226) | walks | Nobody has yet seen a real job's container killed |
 | An agent under Remote Control isn't put to sleep for being idle (#238) | real containers | Stays open until someone uses Remote Control on githost.ai for reasons of their own |
 | Model and effort: choosing, what really ran, reading it back, and the cap (#236, closed) | served githost; a lead on githost.ai | A person choosing from the forms, and a real turn's `ran`. Then tell lead and product-head, and send lead the role files' front matter |
@@ -146,5 +145,5 @@ names until they land; what's on one isn't on main.
 
 ## Budget
 
-$959, of which about $23 is unassigned. own-runner $163, own-transcripts $145, runner-download $125, githostd-edge
+$1,019, of which about $54 is unassigned. own-runner $188, own-transcripts $145, runner-download $125, githostd-edge
 $105, cold-start $99. model-choice, goal-hook and runner-local are finished.
