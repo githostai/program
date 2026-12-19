@@ -30,7 +30,8 @@
 //   check of each push to main and by main's full run.
 // - What passed is remembered for a day. Stopped halfway (a restart, a signal), run it again on the branch as it left
 //   it, with the same --tests or `--tests none`, and it goes on from there.
-// - Your branch stays on githost, if you pushed it: branches are kept until the repository's older history is settled.
+// - Once it lands, your branch is deleted from each remote this clone has that holds it, if main has all of it there. Yours
+//   here stays. Pushed somewhere this clone has no remote for, it's yours to delete.
 //
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
@@ -515,6 +516,26 @@ if (before === undefined) {
   if (newest !== before.main) await catchUp(before.main);
 }
 
+/**
+ * The landed branch, deleted from every remote here that holds it: the owner wants main and the branches someone is
+ * working on, nothing else. Only where the remote's tip is in what landed, and only while it still is (the lease), so a
+ * commit pushed there meanwhile is kept. It landed either way: a refusal is said, and stops nothing.
+ */
+function tidy(): void {
+  const name = LANDS.replace(/^refs\/heads\//, "");
+  if (name === "" || name === "main") return;
+  for (const remote of must("remote").split("\n").filter((r) => r !== "")) {
+    const tip = /^([0-9a-f]{40})\s/.exec(git("ls-remote", remote, `refs/heads/${name}`).out)?.[1];
+    if (tip === undefined) continue;
+    if (!git("merge-base", "--is-ancestor", tip, mine).ok) {
+      console.log(`land: ${name} on ${remote} has commits that didn't land, so it stays`);
+      continue;
+    }
+    const gone = git("push", "-q", `--force-with-lease=refs/heads/${name}:${tip}`, remote, `:refs/heads/${name}`);
+    console.log(gone.ok ? `land: deleted ${name} on ${remote} (it was ${tip.slice(0, 10)})` : `land: ${name} stays on ${remote}: ${gone.out}`);
+  }
+}
+
 const catchingUntil = Date.now() + CATCHING_UP_MS;
 let tries = 0;
 while (Date.now() < catchingUntil) {
@@ -533,6 +554,7 @@ while (Date.now() < catchingUntil) {
   // Read again on a failure: a connection can drop after githost took the push.
   if (pushed.ok || git("merge-base", "--is-ancestor", mine, main).ok) {
     console.log(`landed ${mine}`);
+    tidy();
     rmSync(LOGS, { recursive: true, force: true });
     process.exit(0);
   }
