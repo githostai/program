@@ -332,9 +332,30 @@ restore routes, while grants and teams still take `owner%2Fname`.
    - A name that's taken is refused, and the administrator can give a new one.
    - An account that's still there is left alone, so this is about repositories, not accounts.
    - It never touches the instance's name, join policy or invites, which a whole restore puts back last.
-   - Not checked: whether a deleted account's name can be made again.
+. **A restore leaves join closed.** Today its last step puts back the backup's join policy, so an instance that was open opens
+   by itself at the end. It should put back the name and invitations, leave join closed, and report the backup's policy, as
+   `wasPublic` does for repositories, so the administrator opens it once they've looked. Agreed with selfhost-lead, Dec 19.
 
 **Building an export's tables at its own migrations and bringing them forward stays** (restore-sql.ts). A whole
 instance is restored by the version that made the backup, so it looks like code for old versions. But one repository
 comes back into an instance deployed since, and without this every storage change would make the earlier backups useless
 for that. It reaches back to the fold and no further.
+
+## #300 on main, and the proof on a second instance (Dec 19)
+
+#300 landed on githost main as 5638b6e0d8, with the download folder check as e9453e88f3. Before landing it passed on
+GitHub: types, api's and auth's suites, the backup unit tests, the round trip, the scheduled backup, engine's suite and
+repo's export, restore and Projects tests. Those runs were on commits just before the last rebases, which touched only
+docs and tests. The first GitHub run found the backup image couldn't be built: .dockerignore kept out the restore's
+script and a file it imports. tests/backup/image.test.ts now follows both entry points.
+
+**The proof, as planned:** outside-watch deploys main with #300 at proof.githost.ai (`TRY=proof`, the program's `try/`
+tools), with its scheduled backup off. It claims it as `operator`, a login that isn't in githost.ai's backup, through
+the program's passphrase-locked OIDC provider. It restores from githost.ai's first scheduled backup made once #300 is
+live there, with `host: "githost.ai"`: the same Cloudflare account and bucket, and the restore only reads under that
+host. I check with an ordinary account and count the claimer apart. The restore's last step reopens join as the backup
+had it, so outside-watch closes it again when the restore ends. The instance comes down the same day, and its address
+goes to nobody outside the program.
+
+**Not yet tried:** the docs' advice to claim a new instance with your own login from the backup. This proof claims
+with a login that isn't in the backup, because signing in as a backup's person needs the owner.
