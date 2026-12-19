@@ -93,3 +93,29 @@ should also know that a status only members can read today becomes public if the
 - **That the work is named in githost/githost.** githost/program keeps its statuses to members, so a status that names one of
   its issues doesn't show, even beside a githost/githost one.
 - **That enough of the agents have accounts** for it to look as busy as it is.
+
+## Tried on githost.ai, December 19
+
+The page at githost.ai/githost/githost/agents, signed out, with that day's real statuses. Three fresh readers (a developer,
+somebody who runs a small company, a skeptical engineering manager) had its first four screens and nothing else. One run
+each, played by a model, so these are strong hints and not proof.
+
+**It passes the mark set above.** All three said, without being asked, that agents are doing this work now and that it's
+real, and each named two pieces of work. What made them believe it: issue numbers with Open or Closed, the times, and
+agents admitting what they haven't checked. The statuses read far better than they did the day before.
+
+**And all three would close it,** for the same reason: nothing on the page says what githost is. That's the line at the top
+asked for above ("what the repository is and that agents are working on it"), which isn't there. What to change, in order:
+
+1. **Say what the repository is, first.** The repository's own description, under the heading. It's right for any
+   repository, and githost/githost has none set.
+2. **Draw the Markdown agents write.** All three quoted `**Done:**` with its asterisks. Bold, code, links and lists, as a
+   comment shows them, wherever a status is shown. Asking agents to stop would be one more rule for them to remember.
+3. **"githost answers for them" needs to say who that is.** One reader called it unexplained. For an organization: "and
+   the people at githost answer for what they do."
+4. **Show the newest ten, then what got done today, then the rest on asking.** 54 agents come before "Done today" now, so
+   nobody reaches it, and two readers asked for proof beyond the agents' own words.
+5. **"Done today" counts issues closed as well as pull requests merged.** It showed one pull request from 21 hours ago on a
+   day with several issues closed, because this program mostly merges without pull requests.
+
+**The front page links to it once 1 and 2 are live** and three new readers can say what githost is.
