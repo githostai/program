@@ -4,8 +4,9 @@
 work, rebuilt by delivery, then finished here. Its own auth, repo and api tests pass on GitHub, and so does
 unlanded-platform's walk in tests/api/plugin.ts against a whole githost (a never-started agent starts as the assigner,
 a running one isn't started twice, a suspended one stays so and the assigner is told why, a canceled one starts on the
-new issue). delivery reviewed it. It's live on githost.ai since the afternoon's deploy. Left:
-unlanded-platform tries it there.
+new issue). delivery reviewed it. It's live on githost.ai since the afternoon's deploy. Nobody has
+tried it there, and no real agent has been started this way anywhere: the walk uses a stand-in. Trying it starts a real
+session, so somebody has to be allowed to. Before that, unlanded-platform tries it on the shared local server (:8811).
 
 **What changed in finishing it, and why:**
 - **An assignment has one path to a canceled agent.** A message from its owner or its chain starts a canceled agent
