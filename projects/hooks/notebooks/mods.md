@@ -699,11 +699,7 @@ long and local runs are on hold. Types and lint are clean on both branches.
 - **The runs table stays as it is, AUTOINCREMENT too,** which departs from the rule against it. I'd written a copy without
   it. On 10,000 runs of about 0.8 KB the copy took 225 to 336 ms, in whatever woke the object, to save one counter row
   a recorded run. Leaving it, the migration takes 2 to 11 ms. (node:sqlite on the program's busy machine, three runs each;
-  not Cloudflare.) And run ids must not come round again, next.
-- **Run ids reused after a restore, a bug on main found by reading.** Restoring over a live repository drops the runs
-  table with its counter and puts back the backup's. Auth keeps each start's answer 30 days by `r<repo>.<run>`, so a new
-  start with an old id would get the old answer and start nobody. `repo_events` was already protected; runs weren't.
-  Fixed on landing 2's branch. Not reproduced on a running githost.
+  not Cloudflare.) The counter also keeps a run's id from being given twice.
 
 ### To do before this is done
 
