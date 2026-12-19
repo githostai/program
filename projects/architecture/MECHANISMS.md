@@ -1068,6 +1068,11 @@ written for it, only when all of these hold (hooks-overlap found the cases):
 - Its merge base is still the one the check stored. It moves when the base takes in some of the branch's commits, or all of
   them, which is how a pull request merged by a push is found.
 - No changed file is one of its files, or a folder above one, or inside one: a file `a` and a file `a/b` conflict.
+- No rename can matter to its merge, at the tip the last walk covered or at the new one. A merge follows a file or a folder to
+  its new name, so the result can depend on a file in neither list: the base renamed `dir` to `lib`, the pull request adds
+  `dir/new`, and the base then adds `lib/new`. The engine asks this for each head as a rebase does (`renames_matter`): did one
+  side remove something the other changed, or a folder the other added to? It errs toward yes, and so does running out of time.
+  Both tips, because an answer is kept without being worked out again, so a mark made when it was would miss a later rename.
 - Its stored answer isn't "conflict" for a rebase and clean for a merge, since its files wouldn't show when that clears.
 
 Every other one is checked again. So is every pull request when the base was force-pushed, when a changed file is CODEOWNERS or
@@ -1085,15 +1090,15 @@ project/platform, measured on githost/githost's shape):
 - A push leaves one pending mark (coalesced); upkeep runs one bounded step per alarm, and a refused step waits a minute,
   so pushes landing in that minute cost one step.
 - **Roots change by log, not by copy.** Every table that holds a root (refs, kept tips, pulls, merge queue, releases,
-  API-made objects) logs its changes, by trigger, into one roots-changed table, so no write site can forget. The job's
+  API-made objects) logs its changes, by trigger, into one roots-changed table, so no write site can forget. A branch or tag that
+  moves is read from `ref_log`, which has every move already, so a plain push adds no row; a pull request's head adds two. The job's
   root set is a mirror that changes only when roots do; the swap's moved-root check is "anything logged since the job
   was given its roots" (the log rows since the job's sync, in the swap's transaction). The job's roots are a base
   object in R2, rewritten only when the change since it passes min(4,096, max(512, base/8)), plus an inline delta the
   engine Worker applies while streaming it, so nothing depends on a Container's disk surviving (pack-upkeep's 2b shape).
-  The log is pruned below the oldest running job's sync, so it holds only live changes; the triggers add about 2 W per
-  ref moved. *Measured (step 2b, not landed yet):* on githost/githost's shape, an hour of 148 pushes
+  The log is pruned below the oldest running job's sync, so it holds only live changes. *Measured (step 2b, not landed yet):* on githost/githost's shape, an hour of 148 pushes
   reads 70,267 rows (2a, which still re-read every root for every job: 2,364,552) and writes 4,417, the same at a quarter
-  of the roots, so reads no longer grow with them. A push writes about 4 rows of log.
+  of the roots, so reads no longer grow with them. (Measured while a push still wrote about 4 rows of log.)
   - **The first sync** is a one-time carry-over, paged like one: steps of at most 4,096 roots (about 24,600 R and
     12,300 W each), each its own message, with requests running between them (measured: 6–7 ms median wait).
   - **A new base** reads every root once, streamed into one R2 put, and marks each changed row as listed. It's paid
@@ -1148,7 +1153,9 @@ project/platform, measured on githost/githost's shape):
     what's new is the list kept between jobs and the delta the engine applies. Both are checked at every swap, the list against
     the database whole and the engine's report against what its job was given, so nothing more guards the first rewrites.
     A replaced pack is kept for a week before it's deleted. Within it, a person can bring one back by copying it to a new
-    key and listing that, since the engine never fetches a key it was told to forget. What someone asked to have removed is
+    key and listing that, since the engine never fetches a key it was told to forget. It's listed as holding what may not be
+    read, until a scan has looked: it has what was forced away too. A repack's inputs go after 15 minutes, since a repack leaves
+    no object out. What someone asked to have removed is
     the exception: it goes on time. The whole list is compared at every swap until every repository's first week is past; only
     then may a swap look up just the ids it dropped.
     *(Being built: pack-upkeep.)*
@@ -1997,8 +2004,11 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 A push's 50 is too low. It counted the Repo's rows (20) and upkeep (30), and left the Tenant and the Inbox to the streams
 line at 4 an event. Row by row (§5), a push to a branch with an open pull request needs 45, so 75 with upkeep. At 9 an hour that
 puts the total near **1,680, about 180 over the 1,500**. It isn't settled where that comes from. Upkeep's 30 a push is the
-largest part, so it's the first place to look. The `overlaps` check run is the second: at 15 it would add 135 an hour if every
-push overlapped other work, and how many do hasn't been counted. Today a push writes 227 before upkeep, about 2,000 an hour by itself.
+largest part, so it's the first place to look. The `overlaps` check run is the second, at 15. Only a push to a branch with an
+open pull request can write one, which is few of this program's, since most of its work lands without one. For a team that works through
+pull requests and is as crowded as this one, it would be most pushes: 91% of 249 here, in two busy hours, changed a file that
+another open branch also changed, counted by branch (row-meter). It stays: a check belongs to one commit, so leaving it off a new
+head would keep a branch rule that requires it waiting. Today a push writes 227 before upkeep, about 2,000 an hour by itself.
 
 Reads, at ceilings: page and API reads (600 × 50) are most of it; model calls, pushes with fan-out, fetches, messages,
 deliveries and tool reads add about 6,000. Under 40,000. Listening reads nothing while the socket hibernates.
