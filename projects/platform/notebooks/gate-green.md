@@ -476,3 +476,11 @@ it's theirs or a flake.
   the same file again once most have merged main. If it's no faster, or people wait longer than they did, raise the number or take it out.
 - scripts/turns.ts was there already. I nearly wrote a second one over it, in the same folder with other file names.
 - **The shared engine** for ca9194318a's Rust took 36 minutes to build here, and main's Rust had moved by then.
+- **An hour later (3 PM):** the same file took 43 s, and 37 with one worker, against 127 and 95. The load was about 75 to 100 then, where it
+  had been 190 to 220, so how much is the line's doing isn't known. The line itself got long: 16 waiting behind 6, up to 7 minutes,
+  behind whole suites that held a place for 15 to 20. `tests-at-once` went 4, 6, then 12. The load was back at 220 by then, with 6 tests
+  running, so vitest isn't most of it. If this comes up again, find out what else is running before changing the number.
+- **The engine builds here without link-time optimization** (`CARGO_PROFILE_RELEASE_LTO=off` in scripts/build.ts's cargoNative; the images
+  keep it). After a change to the engine: 234 s, against 1,213 s with it, though the machine was busier for the second. The first real
+  build that way took 518 s. The first build after the switch recompiles every dependency once (1,355 s on two cores).
+  Anyone timing the engine from a local build should know it isn't the binary a deploy runs.
