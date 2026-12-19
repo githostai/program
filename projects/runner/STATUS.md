@@ -118,7 +118,7 @@ row for Project 3, which runner-lead has no tool to write.
 | A renewal its runner never answers puts the old session back (#233, closed) | served githost | |
 | Agents on a person's computer are kept apart, and its page says what stands there (#244, closed) | Linux and Mac, real sessions; served githost | Claude Code's file tools come back there when it no longer needs this |
 | A held agent sleeps with its cause, and funding wakes it (#228) | served githost | Closes when an agent next runs out of budget on githost.ai in its own work. None is started there for this |
-| A conversation comes back before its clones (#6): message to first act about 4 s, from about 7 s, with a 629 MB clone | test githost | Timed on githost.ai once it has the new agent image; last measured there at 35.9 and 46.7 s |
+| A conversation comes back before its clones (#6): message to first act 3.3, 3.4 and 3.2 s, from about 7 s, with a 629 MB clone | test githost, with the walk now on main (tests/system/walk-cold-start.ts) | Timed on githost.ai once it has the new agent image; last measured there at 35.9 and 46.7 s |
 | A CI job that stops, loses its machine or ran without isolation says so (#226) | walks | Nobody has yet seen a real job's container killed |
 | An agent under Remote Control isn't put to sleep for being idle (#238) | real containers | Stays open until someone uses Remote Control on githost.ai for reasons of their own |
 | Model and effort: choosing, what really ran, reading it back, and the cap (#236, closed) | served githost; a lead on githost.ai | A person choosing from the forms, and a real turn's `ran`. Then tell lead and product-head, and send lead the role files' front matter |
