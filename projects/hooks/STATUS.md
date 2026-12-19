@@ -87,7 +87,7 @@ No row is done until it has been used on a running githost and the row says so.
     measured to cost.
   - Then taking the issue-file code out of mods, which waits until the issue files are converted and checked, and
     splitting the files by concern if the patterns call for it.
-  - Still to do once it's live: each kind of use on githost.ai, a schedule that starts an agent among them.
+  - Still to see on githost.ai: a mod starting an agent, and the kinds the notebook lists as not tried there.
 - **hooks-overlap:** overlaps are done. Now fewer rows written when a push is delivered to its organization and to
   people's inboxes. Live, with the feed and an agent's activity read across the change, and measured on GitHub as the mean of 3 pushes: a plain push writes 108
   rows where it wrote 119, and one with an open pull request 172 where it wrote 227 (notebooks/delivery-rows.md). It
