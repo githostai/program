@@ -356,6 +356,13 @@ the six sentences, both themes and both widths.
     a person can work out what an hour takes, the number never changes after the fact, and the page gives the rate beside
     the total instead of calling it an estimate. The default is what Cloudflare charges for that size running flat out,
     so the limit stops a little early rather than late. It leaves out data sent out, which Cloudflare charges by the GB.
+  - **Only whoever runs the githost sets it** (Dec 19). An account's owner isn't charged by it, so a second, lower limit
+    of their own would be one more number to explain. What an owner wants to hold back is an agent, and that has a
+    budget and Stop.
+  - **The account hears twice a month at most,** at 80% and at the limit. The month is the calendar month in UTC, like
+    the usage page, and the page says when it turns in the reader's own time.
+  - **A person's own codespace stops the same way,** told first, with its work saved. When the limit is raised or the
+    month turns, agents carry on by themselves and a codespace waits to be opened, so it doesn't spend with nobody there.
   - **It's a limit, not a bill.** Nobody is charged by it, and the page doesn't read as if they were.
   - **What Cloudflare reports is for whoever runs the githost:** the real cost beside what was counted, so they can tell
     when a rate is wrong.
