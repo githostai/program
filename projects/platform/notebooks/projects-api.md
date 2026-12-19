@@ -530,3 +530,11 @@ and land.
 
 **Next, in order:** listedProjects for the lists; agent tools for project-tools' routes; field edits over
 MCP; P17 multi-select.
+
+## 2026-12-19, afternoon: list orders, kept counts, built-in values over MCP
+
+- **Lists live (2a867dc970).** MCP `projects` for githost: newest number first, open and closed in one with counts 3/1; `before` with the new string cursor ("STM") continued to the end. My MCP client kept the old integer schema for `before` from session start; the server took the string. The narrowing in 661eddd677 is live: a repository's list showed another owner's private linked Project to anyone inside the repository's owner; now only that Project's owner sees it there (docs say where it differs from GitHub).
+- **Directory 0017 (44566caf15)**: an index per order (owner_id + updated_at / created_at / title_lc). At 200 Projects, page of 30: by updated/created/title 361/332 rows → 38–42; plans checked for all four orders in project-reads.test.ts. Trap: apps/repo/test/directory.ts imports each directory migration by name, so a new one must be added there too, or workerd tests run without it (my first remeasure showed no change for that reason).
+- **Directory 0018 (f0e0fd9b49)**: project_counts (n, closed, public, public_closed) per owner, kept by triggers as repo_counts is. An owner's list without a title search reads its counts from that row: whole call 33/35 rows at 200 Projects. A title search and a repository's list still count by scan; architect has the FTS step in §4 for later (pgsz 64000). listed-fake.ts answers the kept-counts query too.
+- **MCP project_view built-in values (feb6c5e312)**: P15's MCP half: Reviewers, Linked pull requests, Milestone, Parent issue, Sub-issues progress under each field's name. Lesson: `tsc -p .` in apps/mcp skips tests; run `pnpm run typecheck`.
+- **Next**: open_values (field_id, value, position, item_id), funded by platform-head (+$30). Check first whether a position renumber can rewrite it in bounded pieces; design to architect before building.
