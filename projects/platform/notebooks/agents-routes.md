@@ -379,6 +379,26 @@ call with a budget of its own, 3 across two objects with a shared one.
 - **Why not make one spend:** nobody starts an agent there for a check. Reporting usage goes through the same totals,
   but needs a session, and beginning one puts a question about the computer in its person's settings.
 
+### 2026-12-19: what budgets cost in rows, before part 2 and now
+Everything an action set off, both objects and queued messages, averaged over 3 uses (tests/system/rows-actions.ts,
+ACTIONS='budget:', local). R read, W written.
+
+| Action | Before | Now |
+|---|---|---|
+| A call, from its own budget | 22 R 5 W | 24 R 4 W |
+| A call, from the budget above | 25 R 5 W | 33 R 5 W |
+| A person funds an agent | 98 R 31 W | 103 R 33 W |
+| A funding asked again (the request alone) | 42 R, growing with the ledger | 5 R |
+| An agent hands some on | 171 R 47 W | 170 R 49 W |
+| An agent lowers one it made | 150 R 47 W | 156 R 49 W |
+| An agent with a share retires | 330 R 131 W | 355 R 135 W |
+
+- **Part 2 didn't make a call cheaper.** It stopped the ledger growing a row a call, all of them read at each wake.
+- The money itself is 2 W from an agent's own budget and 3 W from one above. The rest is the session's activity and the
+  queued notice. 13 of a call's 24 reads are SpendTold and SpendsFrom read several times; they don't grow.
+- A funding asked again answers with the budget as it stands (main 1082edad93a).
+- The whole measurement runs on this machine in about four minutes. GitHub's line took over an hour.
+
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
   from it, and whoever funded them when their own budgets ran out (session-ops.ts `aboutOf`). One incident can hold both,
