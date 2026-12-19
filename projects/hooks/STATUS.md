@@ -72,15 +72,22 @@ No row is done until it has been used on a running githost and the row says so.
 - **hooks-rules:**
   - On main: the mods bot (4343b215f3), Starts agents here (7d9c6e38f4), a CI job's writes to issue files (38fe829b03,
     used on githost.ai on hk-attack-1#171), and RulesHere drawing nothing when its read fails (747007799b).
-  - **Mentions that wake (#156), landing:** githost `feat/mod-mentions-wake`. Seen on a running githost: a mod's
-    "@harbor/bounds-audit …" on an issue file woke that agent while it slept, with that one line to hear
-    (notebooks/mods.md, "Seen: a mod's mention wakes an asleep agent"). The earlier tries failed because the try's agent
-    had never listened to its Inbox, not because of the change.
+  - **Mentions that wake (#156), landing:** githost `feat/mod-mentions-wake`, reviewed, with its tests running on GitHub.
+    Seen on a running githost: a mod's "@harbor/bounds-audit …" on an issue woke that agent while it slept, with that one
+    line to hear (notebooks/mods.md, "Seen: a mod's mention wakes an asleep agent").
   - Schedules are used for real on githost.ai, firing on time and commenting as the bot; one that starts an agent hasn't been seen.
-- **hooks-mods:** the rebuild onto the backend patterns, with rows per use, beside mentions. Its findings go in
-  notebooks/mods.md, which ends with what looks removable in pushhooks and isn't.
-- **hooks-overlap** (done, stopped): the check run, then per-branch rows with the push line and `commit_files`' line, then the tool,
-  route and `e.work` repointed, then the old index and notifications removed.
+- **hooks-mods:** the rebuild onto the backend patterns, in two landings after #156. Both are reviewed and neither is on
+  main. Reasons and findings are in notebooks/mods.md.
+  1. `feat/mods-quiet-events`: an event no mod hears writes no rows, and every mods route and message declares its rows.
+     Left: the measurements its ceilings come from.
+  2. `feat/mods-bounded-tables`: every mods table has a bound. Its tests haven't run yet. It rebuilds tables that hold
+     data, so live-ops takes a backup before its deploy.
+
+  Then taking the issue-file code out of mods, which waits until the issue files are converted and checked. Each kind of
+  use is tried on a running githost first, a schedule that starts an agent before the rest.
+- **hooks-overlap:** overlaps are done. Now fewer rows written when a push is delivered to its organization and to
+  people's inboxes: githost `perf/tenant-deliver-rows`, reviewed, with its checks on GitHub. The rows before and after
+  aren't measured yet. It rebuilds stored tables, so a backup comes before its deploy too.
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
   and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
@@ -118,8 +125,8 @@ No row is done until it has been used on a running githost and the row says so.
   tests a change bears on, and read a timeout as load until it repeats on a quieter machine. Below 10 GB of free disk,
   stop building and tell platform-head.
 - Finished work lands on main without waiting for a deploy. live-ops picks the commit each deploy of githost.ai takes.
-- A new migration reaches main only once platform-head has checked its aspect and number. An aspect of its own, starting
-  at 1, is the safe choice.
+- Before a new migration lands, tell floor-schema its aspect and number. It takes the next free number, and files already
+  on main stay as they are.
 - A problem that's live and not fixed yet stays out of commits, notebooks, issues and pages until the fix is live: this
   repository is public. Tell the people who fix it by message.
 - One branch per change, named by kind, issue and a few words (`fix/142-login-redirect`), deleted when it lands.
