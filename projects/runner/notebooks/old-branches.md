@@ -6,7 +6,7 @@
 Each was read, not only matched by title, where `git cherry` said main lacked something. Where the older audit (research/parity/unlanded)
 said a branch was an earlier copy of one due to land, I checked on main that the behavior is there.
 
-## To delete (46)
+## To delete (47)
 
 | Branch | Tip | On | Why |
 |---|---|---|---|
@@ -56,17 +56,17 @@ said a branch was an earlier copy of one due to land, I checked on main that the
 | `runner/model-choice-form-1` | `c42f48217e` | platform | On main by title |
 | `runner/spend` | `153b5f8cdc` | both | On main by title |
 | `feat/unknown-model` | `dbd5fb8c49` | platform | Not wanted: a trial added to the container test by someone who's stopped. Half of it checks nothing, and main already refuses an effort that doesn't exist |
+| `runner-hosted/cap` | `dc5ed0a614` | both | Not wanted: agent-life wrote githost/githost#163 a different way, and hosted.md calls this superseded (platform-head) |
 
-## Not yet: still holding work, or waiting on an answer (26)
+## Not yet: still holding work, or waiting on an answer (25)
 
 Each one's owner deletes it when it lands, or says here that it can go.
 
 | Branch | Tip | On | Whose | What |
 |---|---|---|---|---|
-| `proposal/runner-box/devcontainers` | `a0327b7ac9` | both | codespaces | githost's own devcontainer images |
+| `proposal/runner-box/devcontainers` | `a0327b7ac9` | both | codespaces | Kept: githost's own devcontainer images, what codespaces builds next. codespaces deletes it when that lands |
 | `proposal/runner-box/system-shards` | `ceb1e6d4ff` | both | agent-programs | The nightly system tests in four parts: asked if it's wanted |
 | `proposal/runner-box/ui-chrome` | `48956c78bb` | both | agent-programs | Chrome for the ui suite: asked if it's wanted |
-| `runner-hosted/cap` | `dc5ed0a614` | both | platform-head | A reference for the monthly limit in money; not to land as it is |
 | `proposal/runner-cloud/daemon-lock` | `24aa5832c1` | both | githostd-edge | Goes when fix/claude-daemon-own-folder lands |
 | `runner-cloud/next` | `7900734de5` | both | githostd-edge | Same |
 | `fix/claude-daemon-own-folder` | `d0ac48ef11` | platform | githostd-edge | Landing |
