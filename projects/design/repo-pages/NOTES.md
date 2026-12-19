@@ -75,7 +75,7 @@
   A branch past the 100 is still compared by its name in the address; the pickers don't search.
   The repository choice lists the first 30 forks and doesn't say so yet.
 
-**Also written, on `refactor/web-old-client`: the old API client leaves the web app** (about 3,000
+**On githost main at 1a78cb8f17: the old API client is out of the web app** (about 3,000
 lines), part of removing the `/api/*` routes v3 already serves.
 - No page called it. lib/api.ts held a gateway that refused every request, and only the middleware
   set `locals.api`. Found by following imports from every page, not by the names: the loaders looked
@@ -87,7 +87,8 @@ lines), part of removing the `/api/*` routes v3 already serves.
   on. It's off for githost.ai's directory (live-ops read the setting on 2026-12-19). Before anyone
   turns it on, each write's bookmark has to reach the browser from auth's and repo's answers.
 - The tree page's link to the old tree route was dead. The page now names the API's `git/trees`.
-- Checked here: types and three text-only tests. The whole check hasn't answered yet.
+- Checked: types on the landed commit, and ten page tests before main's last merges went in. Main's own
+  run on GitHub covers the rest.
 
 **Landing, as it works now:** `node <program clone>/projects/platform/tools/land.ts --away` from the
 githost clone, on project/platform's current copy (it refuses a copy run from elsewhere, and swaps in
@@ -95,7 +96,8 @@ the current one if the clone's is stale). It runs the change check and the web c
 the change reaches on GitHub; a change reaching index.astro runs the whole web suite (~7 min). Merge
 conflicts in tests/web/budget.ts and run.ts are left to you: take main's lines, keep your additions.
 
-**Next:** read those runs, then land `feat/compare-forks` and `refactor/web-old-client`; then the 390 places
+**Next:** when the repository suite passes on GitHub, hand `feat/compare-forks` to team-pages, who lands
+for everybody now (access-set read who can see what, floor-schema the migration, both yes); then the 390 places
 below; GraphQL `Repository.refs(query:)` for branch search when GraphQL has refs. Unchecked still:
 `pulls.merged_oid` for queue-landed merges; R1's "Assigned to you" with due dates.
 

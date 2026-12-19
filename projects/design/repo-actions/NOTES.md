@@ -9,7 +9,7 @@ What a person does to a repository from its pages. Where each piece stands:
 | Branches: make, delete, restore | 838f2d859e | Yes, as a writer and a reader |
 | Edit and create files; upload | 4a6091c89d | Yes |
 | Releases: draft, edit, publish, delete; a new file's Preview | 30c0596262 | Yes: each by hand at 1440 and 390, light and dark (program `shots/repo-actions`, `releases/`) |
-| Files on a release (githost/githost#313) | Not yet: branch `feat/313-release-files` | Not yet |
+| Files on a release (githost/githost#313) | Not yet: branch `feat/313-release-files` | Yes, in the walk, 1440 and 390, light and dark; past the write limit too |
 | Wrapping, quieter branch rows, upload names who changed a file, Target as a branch picker | c4e651c9be | Yes, in the walk |
 | Larger uploads (githost/githost#286): 25 MiB a file, 100 files | 31e4d3d9f6 | Yes, in the walk against a real engine, 1440 and 390, light and dark |
 
@@ -110,6 +110,13 @@ The walk covers it: too big, 3 + 17 + 12 MiB sent one by one, the API's sha and 
 git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begins shows 0 of its size, so the row says
 `0 B of N` from the start.
 
+**100 files never worked until 2026-12-19**, though the page offered them and this said it was walked: nobody had sent more than 3. Two faults, one hiding the other:
+- Every request a page sends to change something is a content write, 80 a minute and 500 an hour (`pageMeter`, apps/web/src/lib/services/identity.ts), so small files were
+  refused at about the 80th. What carries a file's bytes (`sendsFile`) now counts against `core` alone. Deleting a release's file is still a write.
+- Finding the uploads for their commit used a SQL parameter for each id and two more; a statement takes 100. The ids go as one JSON value.
+
+Walk a limit the page states at that limit.
+
 ## Files on a release (#313)
 
 - **Not #286's staging.** That makes git packs. Releases already had uploads in parts, straight to storage (`/releases/:id/assets/uploads`,
@@ -121,19 +128,15 @@ git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begi
   replaced file is gone while the new one is sent: if that fails on a published release, it's missing until it's sent again.
 - **A request signed out partway is answered 303 to /signin,** which fetch follows to a 200, so the script took it for a success. `send()`
   (lib/file-chooser.ts) reads a redirect to /signin as a 401 and says so.
+- **A drawn checkbox's baseline is its tick's,** 3px above its own edge, where a radio's is its edge. Lined up by baseline, boxes sat 3px low while radios were right;
+  `contain: layout` on the input makes it its own edge. Found by measuring every box against its first line in the walk.
 - Preview is made in place, since loading a page would lose the chosen files.
 - `components/repo/FileChooser.astro` and lib/file-chooser.ts are the upload page's list of files, now shared by both.
 
 ## Next
 
-Three branches, each one commit, none on main yet. Land each with `land.ts --away` (the whole web suite is no longer asked for) once its walk
-has passed and its pictures have been looked at.
-
-1. `feat/313-release-files` (#313). Its walk so far covers attaching, Preview, a refused file and publishing, at 1440 light. Still to be seen:
-   replacing and removing, a failed send and its retry, 70 MiB in two parts, signed out partway, 390 and dark. Sections `release-files`, `upload`.
-2. `fix/release-page-details`: no zero counts on a draft, "Newest first" only where there's an order, solid bullets, and the shared `.choice` rule sets a
-   box beside its label's first line (New field's own nudge goes with it). Look at every page in the walk's `choices` section before landing. Not in
-   the walk: issue types, the merge box's bypass box, the page that unblocks a secret.
-3. `fix/queued-run-words`: a queued run says "Queued for", not "Started" and "Running for"; its branch name wraps. Section `run`.
+1. `fix/release-page-and-run-words`: in team-pages' second round.
+2. `feat/release-files-and-words` (#313; on githost as `feat/313-release-files`), which holds the first. Land it once that round is in. Its walks have passed except a
+   100-file upload with the commit fix (`WALK_ONLY=upload,upload-large,limits`).
 
 The overlap notice is shared with the wiki on main (4a244d74f7).
