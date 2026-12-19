@@ -132,3 +132,10 @@ land.ts runs the change's tests on this machine, and with a load average near 30
 - Environment-level secrets.
 - docs/api doesn't describe `held_back` or agent selection.
 - A miss reads about 60 rows without the schema checks, over §9's 20: the Tenant's role query is where to look first.
+
+## Walked in a machine (2026-12-19)
+
+Passed, in an agent's real image under Docker on a GitHub machine: what was tried, what it leaves unshown and the surprises
+are in [walks/held-back-in-a-machine.md](../walks/held-back-in-a-machine.md). The walk, `tests/system/walk-secret.ts`, and HTTPS in the container stand-in wait
+for codespaces' stand-in to reach main. Since then also on main: setting a Codespaces secret takes only GitHub's sealed
+form (1d2a0f5105), and a restore takes only backups that carry `secrets` (512a28879a).
