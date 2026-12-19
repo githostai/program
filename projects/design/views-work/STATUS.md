@@ -61,16 +61,12 @@ reading the latest push.
 **Roadmap: New iteration field…** (8ddd5bcce4): the Date fields menu opens the Project's new-field page with Iteration
 chosen, and comes back to the roadmap.
 
-## Written, not on main
+## Under way
 
-Two branches in views-work's githost clone, the second on the first. Types and their own tests pass; neither has been
-seen in a browser yet (the walk's `fileboard` section covers both).
-
-- **Saving views** (`feat/file-board-views`): New view, Save, Save to new view, Rename, Duplicate, Move, Delete, each
-  one commit to views.yaml. Why it's shaped as it is: notebooks/file-board.md, "Saving views and columns".
-- **Columns, R12** (`feat/file-board-columns`): Add column, Set limit, Edit details, Delete column (commits to
-  schema.yaml) and Hide from view (views.yaml), from the board's own column menu. It also stops a board with lanes
-  and a limit from widening a phone's page, which a database Project's board should have too.
+- **Taking out boards drawn from issue files**, whole (notebooks/removing-file-boards.md): the first of six cuts is made, on
+  a branch that merges only when platform and design-chief say so.
+- **A Project's board with lanes and a column limit on a phone** (`fix/lanes-limit-phone`): by reading, the strip of column
+  heads lets a limit's hidden words widen the page. Fixed; a walk on GitHub is checking it.
 
 ## Decided, and why
 
@@ -87,11 +83,11 @@ seen in a browser yet (the walk's `fileboard` section covers both).
 
 1. Every database Project row in my area works in parity-record's record-projects.md (P6–P16, P18, P22, P23);
    P19 and P21 are partial for others' pieces. No rows left to send.
-2. The file board stays (lead; design-chief, 2026-12-19; notebooks/file-board.md): bring R2–R15 into the current
-   design on the same board parts as database Projects, one kind of board whatever its source. No carry-over.
-   Steps 1 and 2 and the first of step 3's writes are on main (above). Left in step 3: views and columns, written
-   (above), then order within a column and lane moves; then
-   step 4, the switch-over and the old board's components gone, each R2–R15 row accounted for.
+2. On a Project's board: dropping a card in another group sets that group's value, and a lane by assignee reassigns;
+   then adding a column on the board itself. Both are GitHub's as we know them, to be checked against its docs first.
+   project-tools has the third, closing an issue when its Status becomes Done.
+3. Taking out the file board, then R2–R15 answered for parity-audit: what each was for, who used it, why githost is better
+   without it, what does the job now (used on a running githost), and what's lost.
 
 ## Tools
 
