@@ -225,7 +225,7 @@ try {
     path: string,
     opts: {
       who?: keyof typeof people;
-      act?: (p: Page) => Promise<void>;
+      act?: (p: Page, width: number) => Promise<void>;
       full?: boolean;
       widths?: readonly number[];
     } = {},
@@ -236,7 +236,7 @@ try {
           step(`${name} ${String(w)} ${scheme}`, async () => {
             const c = await context(opts.who ?? "mara", w, scheme);
             const page = await open(c, path);
-            await opts.act?.(page);
+            await opts.act?.(page, w);
             await page.waitForTimeout(400);
             const [sw, h] = await page.evaluate(
               () =>
@@ -376,8 +376,11 @@ try {
   ] as const)
     await look(name, path, {
       who: "reader",
-      widths: [390],
-      act: (p) => measure(name, p),
+      // The pages changed for a phone are looked at on a desktop too, which shouldn't change.
+      widths: ["file", "blame", "branches", "pull-files"].includes(name)
+        ? [390, 1440]
+        : [390],
+      act: (p, w) => measure(`${name}-${String(w)}`, p),
     });
 
   // ---- Reading: from the front page to a line in a deep file, its blame and its history, by pressing.
@@ -390,7 +393,9 @@ try {
         .getByRole("link", { name: new RegExp(`^${folder}`) })
         .first();
       if ((await l.count()) === 0) break;
-      await l.tap();
+      // Pressed, and the next page loaded: the old one's load state answered at once before.
+      const was = p.url();
+      await Promise.all([p.waitForURL((u) => u.href !== was), l.tap()]);
       await p.waitForLoadState();
       console.log(`AT ${p.url().replace(BASE, "")}`);
     }
@@ -399,6 +404,7 @@ try {
       .getByRole("link", { name: /berths-by-length/ })
       .first()
       .tap();
+    await p.waitForURL(/blob/);
     await p.waitForLoadState();
     await snap("read-1-top", p);
     await p.evaluate(() => {
