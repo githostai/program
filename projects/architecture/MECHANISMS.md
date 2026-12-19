@@ -851,6 +851,10 @@ budget, and its entries go to R2 as usage does. A budget many agents share might
 and day, with the detail in that agent's own Account. The transfers' ids stay in SQL either way, since they're what stops money
 counting twice.
 
+Entries from before calls were added together, one a call, are still there: up to 6,700 in one ledger. An account's next spend puts those
+from days at least two days over into their day's entry, with every total the same. An account that never spends again keeps
+its own, so they're put together once for all before that code goes.
+
 A funding sent again reads the ledger up to that entry to answer as it did the first time. *(Next: agents-routes.)* It will answer with the
 budget as it stands, and that it was a repeat. Machine time in budgets comes after it.
 
