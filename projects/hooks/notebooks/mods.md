@@ -741,6 +741,23 @@ rebuild saves, since other work's alarms fall inside it.
   back together what each file's header explains by itself. What the skill protects is kept: SQL only in `-sql.ts`,
   routes in `-routes.ts` and `-http.ts`, and one actor file that dispatches the messages.
 
+### `author_association`: what a mod may take from it (live in cadc50170b)
+
+Until 2026-12-19 the REST and webhook bodies of an issue, an issue comment and a pull request review said `COLLABORATOR`
+whoever wrote them, so a mod, a workflow or an integration that trusted the field trusted anyone. githost kept the right answer
+all along, and GraphQL gave it; only the shapes ignored it. Nothing in githost decided anything from the field. Found
+while looking for how `routeIssue` could tell a writer from a stranger. Fixed in two steps (1749ffb97009 has both; access-set
+read each):
+
+- **The shapes say what's kept** when each was written, as a pull request's and a line comment's already did.
+- **Authors rewriting their own words** write how they stand then, with the new words: titles, bodies, comments, line comments,
+  reviews, and an earlier version they restore. Otherwise someone removed could rewrite an old comment and still pass a
+  gate. Someone else's edit, a close and a reopen leave it alone, since the author's words are the same.
+
+**It says how an author stood, never who set the mod off.** For that, leave `from` out, so only people who can write here are heard, or
+go by `e.sender.login`. A workflow asks for the sender's permission (docs/using/ci.md). Still wrong, on the safe side: REST
+search says `NONE` for everyone (packages/rest/src/search.ts).
+
 ### Used for real
 
 githost branch `try/mods-rebuild`, scripts/try/mods-rebuild.ts, never to land. It seeds a githost on main as it was before
