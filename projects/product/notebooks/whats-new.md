@@ -267,3 +267,4 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - *Auto-close issue* is ready (e2767c6087): Undo now reopens the issue. The guide says so. Its words, once it's live and used, in "Plan work in Projects": "Moving an issue to Done can close it, and Undo takes that back."
 
 **Live at 3:45 PM Pacific (64f1f534d0e):** issues are no longer files, checked as in [issue-files-docs.md](issue-files-docs.md). Not yet live: the agents entry's new sentence, which is on main.
+- *Reviews that don't count* (#248, not on main yet): anyone who can read a pull request can review it; only reviews from those with write access count toward merging, and the merge box names the rest. Check the pull requests guide says so once it lands; `CHANGELOG.md` line then. An entry only once it's live and used.
