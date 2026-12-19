@@ -248,3 +248,5 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - githost/githost has no releases and no deployments, so nobody has used either there for real.
 
 **The next deploy (cadc50170bf)** has the nine entries with their fix, statuses that keep their line breaks, an agent that goes on after its computer stopped, and what revoking a person stops. Look at the changelog page on screen then.
+
+**On main, not live yet** (agent-page, 5491e1a49e): a session's page has its agent's header and tabs, and one that's woken but not picked up says "Waking". Too small for an entry. The guide's pictures of a session's page (`session-live`, `session-out-of-budget`) show the old header, so retake them with the others.
