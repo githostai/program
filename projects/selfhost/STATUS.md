@@ -16,14 +16,14 @@ break, with more care where it touches stored data; full runs happen on main.
   logins named, the floor at the queue change, no failure after any upload, sign-in held through the changeover.
   Nothing goes back below the queue change, and gh-repo not below 403172c620 (record-credit/0001 rewrites credit):
   the way back is a fix forward, or a restore of the 05:48Z backup, asked of selfhost-lead first.
-- **Backups: the newest good one ran 09:12:40Z to 09:57:47Z on 12-19** on e3b53aef30, started by hand, the first
-  through the engine → api binding and with Projects in the backup (#190): exit 0, 196 accounts, 89 repositories done,
-  0 failed or damaged, read back 89/89 with 0 problems, 45 min (`backups/20261219T094815Z-e3b53aef30cf`). Its
-  It holds all four Projects, Project 3 included (backup-proof closed #190's backup step; statuses remain). The one before, 07:10Z–08:00Z on 85d5f77732, was good too. The 05:48:46Z–06:41:52Z
-  run on 26fd7dd4ef is the last from before the queue change (9fc2c64a57), and the only way back past it, because
-  older code can't read the Account's rebuilt table (outside-watch's run). The next scheduled run is due at the 16:17Z
-  tick; it has to start by itself, and then row #32 is done. Backups so far don't carry an agent's tree-given role
-  (giver_root), so an agent restored from them could approve its maker's work; backup-proof's fix is in review. Restoring is
+- **Backups: row #32 is done.** The schedule started a run by itself on 12-19 (15:17:52Z to 15:32:32Z, on 2a867dc970):
+  exit 0, 196 accounts, 89 repositories done, 0 failed, read back 89/89 with 0 problems, 4 Projects, in 14 min 40 s
+  (`backups/20261219T152510Z-2a867dc970b3`). Exporting in parallel took the export from 35.5 min to 7 min 18 s. Its
+  read-back byte count is wrong (a counting race; every file was fetched and checked), fixed on fix/backup-readback-bytes.
+  The 05:48:46Z–06:41:52Z run on 26fd7dd4ef is the last from before the queue change (9fc2c64a57), and the only way
+  back past it. An agent's tree-given role (giver_root) is in backups from code at or after 8945e879c6. Not proven yet:
+  restoring a whole githost.ai backup onto another instance (#300). To add, before about 2027-03-14: the event log's R2
+  segments, which an export doesn't carry (backup-proof, after access-1). Restoring is
   moving into a Container beside the instance (githost#300; restore-plan.md, "How a restore runs").
 - **On the roadmap (Project 3):** githost#172 is selfhost's line, and its pieces say who has each. The wiki's
   Backups-and-restores page explains this to readers; change it when one of the facts below changes.
