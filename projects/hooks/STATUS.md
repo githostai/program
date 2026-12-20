@@ -123,8 +123,10 @@ No row is done until it has been used on a running githost and the row says so.
   one-time watch counts as waiting. Real nudges came on githost.ai once an unanswered word to an agent counted for an
   hour (616c9de085), and the trial there has ended (notebooks/goal-check.md). Live at 448444405f3: the second look,
   which at the hour wakes an asleep session or tells a running one, and #287's three fixes. agent-programs runs the
-  second look with two real sessions. Unlanded: feat/155-who-rest (a rest keeps whom or what it waits on; its stored
-  shape read by hooks-lead). githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
+  second look with two real sessions. On main at 9700c4da8b, not deployed yet: a rest keeps whom or what it waits on
+  (GET /goal's `rest`, for agent-page to show), and a person's day or a one-time watch's day ends in one look. After it
+  is deployed, agent-programs runs the statement that fills old rests, and then the tolerant reader in goal-json.ts goes
+  (code-for-old-data.md). hooks-goal is stopped, so that last step is hooks-lead's to hand on. githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
 
 ## Reviewed for others
 - **The plugin's transcript upload** (runner's own-transcripts, githostai/githost#231; design in
