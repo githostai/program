@@ -15,5 +15,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["*.ts", "record-move/*.ts", "hosting-proof/*.ts"]
+  "include": ["*.ts", "record-move/*.ts", "hosting-proof/*.ts", "proof/*.ts"]
 }
