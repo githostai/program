@@ -295,8 +295,8 @@ Neither has been through a real deploy yet.
 - **Seeing a long restore move:** its counts change only when a repository finishes. `cf o11y telemetry query` with
   `$workers.scriptName` = `proof-api` shows each object's PUT. The restore Container's own lines don't reach Workers
   Logs.
-- **Torn down the same day** with down.ts: 28 resources, the packs bucket emptied first, and none left on the
-  second listing. The hostnames no longer answer. The instance's credentials and the restore's answer, which named
+- **Torn down the same day** with down.ts: 34 resources. 28 were deleted directly, and the 6 container
+  applications went with their Workers. The packs bucket was emptied first, and the second listing found none left. The hostnames no longer answer. The instance's credentials and the restore's answer, which named
   repositories, were deleted from this machine.
 - **Not yet tried:** claiming with your own login from the backup, as the docs advise, and `--new-signing-keys` on
   a real instance.
