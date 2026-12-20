@@ -16,7 +16,7 @@ Emptied into githost on December 20. About 1,200 files were deleted, 25 issues w
 | machine-page | What somebody signed out sees of an agent's work (#446), then the machine page with an agent in its own container (#343) |
 | views-work | Projects: pasting across cells first (#339), then #340–#342 |
 | project-tools | Projects: filtered views (#371), then #372 |
-| wiki-pages | #383, and counting older forks (#369). Then looking at every page as its reader would (#388). Searching every wiki (#385) waits for a read across wikis, which nobody has started |
+| wiki-pages | #383, and counting older forks (#369). Then looking at every page as its reader would (#388). Searching every wiki (#385) waits for a read across wikis, which wiki-platform is building |
 | home-feed | Home: what's new since your last visit (#157), what's ready for you from the Inbox (#386), then what got done (#218) |
 | repo-pages | Watching from the repository header (#205), then the Overview of a repository with no README. #417 is on main on the web side |
 | settings-pages | Choosing a role, a model and an effort when starting an agent (#453, #234) |
