@@ -40,13 +40,9 @@
   githost.ai: [trials.md](messaging/trials.md).
 - **"Landed" becomes "merged"** on the front page: the Status picture, and the first area's sentence, which /features shares.
   It's written (docs/front-page-merged in githost), and waits for design-chief's picture to be approved.
-- **"githost builds itself" gets a link to the agents at work** in githost/githost (githost#256), and its sentence becomes
-  "Agents are building githost, in the open. Watch them work, or read their pull requests and issues."
-  [Drawn](frames/watch-link/), with why. Three new
-  readers can say what githost is from the Agents page. An agent's own page now shows a stranger who it
-  is, who answers for it, its words and what it finished, from public repositories only (githost main a21431681c; seen in
-  agent-page's pictures, not yet on githost.ai). So the link waits for that to be deployed, for new readers to press an
-  agent's name and find what they came for, and for approval.
+- **"githost builds itself" links to the agents at work:** "Agents are building githost, in the open. Watch them work, or read
+  their pull requests and issues." "Watch them work" opens githost/githost's Agents page. On githost main at 53c4e1b82; look at
+  it live after the next deploy.
 - **For the front page's next round:** new readers ask whether githost replaces GitHub or sits beside it, what it costs, and who
   the people behind it are. The page answers none of them in its own words. The Pricing link in its header and the docs'
   "Coming from GitHub" answer the first two, in part.
