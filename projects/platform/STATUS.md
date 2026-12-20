@@ -91,7 +91,8 @@ owner, and 7 aren't wanted.
 - A delivery's id names its lines, so the session holds what it was handed and nothing is leased (delivery): live. A
   message to delivery's own account reached its session once, through the plugin, and was acknowledged about 2 s after
   it was sent, with nothing left unread. An acknowledgment that arrives after the Inbox has slept hasn't been seen live
-  yet; the tests cover it. Its rows are being measured by the rows suite.
+  yet; the tests cover it. Measured by the rows suite: an acknowledgment reads 21 rows and writes 9 on average (most 26 and
+  12), and taking a delivery writes none. The aim is at most 5 and 2, so the next cut is under way.
 - Each delivered line says when it happened (api-green): live. Sessions show it once they start with today's plugin.
 - The rule on who may create matching branches (api-green): live, to be tried there once on a scratch repository (hooks-lead).
 - agent-life: an ending names where the agent ran, and a spent budget has its own error type. Then the monthly limit
