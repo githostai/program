@@ -22,7 +22,7 @@ Each landed after `pnpm test:ui` passed (full run for global CSS, `--only` for p
 **Since (2026-12-13):**
 - **holdClock** landed (0cf2a88b). run.ts passes seed-ci's `holdClock` and sets the dev clock to SEED_NOW before each page, and ui-shots does both whenever SEED_NOW is set. Times read "1 min ago", not "in 12 d". With the clock held, the seeded job is still live, which showed a real fault: a head over an island-drawn sheet (a live job's log) wasn't inset. section-head.css now looks through `astro-island`. One full run hit a one-off "still aria-busy after 30 s"; the rerun passed.
 - **One pull request row** landed (9833b827, d17727ff). `components/collab/PullRow.astro` on ListSheet is used by /pulls and by a repository's list; whose move comes from one function (`lib/pull-row.ts` waitOf); owners shown through `shownOwner` (never "for acceptance"). /pulls rows lack labels, draft and requested reviewers, because the index doesn't carry them. Issues have no list across repositories. Frames: `frames/pull-row/`.
-- **Next:** one h1 per page (projects/design/issues/one-h1-per-page.md).
+- **Next:** one h1 per page (githost/program#96).
 
 **Open:** A narrow Markdown table's prose column is still tall and thin at 390; it scrolls, but a cell min width could read better.
 

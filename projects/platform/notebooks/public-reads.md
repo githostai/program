@@ -44,4 +44,4 @@ Split: plat-d1 does the middleware and the gateway half; pr-type does the views 
 
 ## Status
 
-The whole change is on githost's proposal/plat-d1/public-reads branches, rebased on main, with collab-lead's People commit. pr-type's signed-out views follow on main. Fixed along the way: an anonymous code page 500 (`[...repo.grants]` once grants could be missing), the not-found rewrite bouncing to sign-in, and query-style paths in the check. The landed SHA goes in issues/public-reads.md.
+The whole change is on githost's proposal/plat-d1/public-reads branches, rebased on main, with collab-lead's People commit. pr-type's signed-out views follow on main. Fixed along the way: an anonymous code page 500 (`[...repo.grants]` once grants could be missing), the not-found rewrite bouncing to sign-in, and query-style paths in the check. The landed SHA goes in githost/program#276.

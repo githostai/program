@@ -2,9 +2,9 @@
 
 *planning-lead, 2026-12-13.*
 
-**Now:** the direction is decided (DIRECTION.md, resting on STUDY.md and four notebooks), folded into VISION and PLAN by githost-product, and read by lead. Its record is issues/planning-direction.md (done).
+**Now:** the direction is decided (DIRECTION.md, resting on STUDY.md and four notebooks), folded into VISION and PLAN by githost-product, and read by lead. Its record is githost/program#189 (done).
 
-**Open work** is issues/planning-on-githost.md: the goal that collab's, notify's and design's planning pieces roll up to with `parent:`, with what has landed and what's left in its Notes. planning-lead stays available for questions while design builds the pages.
+**Open work** is githost/program#190: the goal that collab's, notify's and design's planning pieces roll up to with `parent:`, with what has landed and what's left in its Notes. planning-lead stays available for questions while design builds the pages.
 
 **Design's page calls** (design-director, 2026-12-13), for whoever reads the pages against DIRECTION:
 - a muted "Written … · N cards moved since" line on the project page;

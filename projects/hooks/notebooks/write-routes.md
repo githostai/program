@@ -1,6 +1,6 @@
 # Hooks judge the write routes
 
-hooks-push, 2026-12-13. Issue: issues/write-routes-judged.md.
+hooks-push, 2026-12-13. Issue: githost/program#161.
 
 ## What moves a branch besides receive-pack (githost main 054b253d2)
 

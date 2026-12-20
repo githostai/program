@@ -402,7 +402,7 @@ On 2026-12-12 this page put the local runner first and containers last. That ord
 
 **Why this order:**
 - V1–V6 make githost the place where the program's *work* lives. V7–V11 make it the place where the program's *agents* live.
-- **"This program runs on githost" is a parent issue** (projects/product/issues/program-runs-on-githost.md), with a child for each step, owned by the team that knows it best. The note that set it going is notes/self-hosting.md on program main.
+- **"This program runs on githost" is a parent issue** (githost/program#311), with a child for each step, owned by the team that knows it best. The note that set it going is notes/self-hosting.md on program main.
 - **Containers are the default, and first.** This line said "Local before containers" until 2026-12-15. That was right for moving this one program and wrong for the product ("Where agents run", above).
 - **The plugin right after the runner:** a sleeping session is useless until a message can wake it, and steering needs delivery mid-turn.
 - **V7 splits.** The outside-the-tree condition goes with waking, the first time content can start a run. Environments go before containers, the first time a run reaches credentials githost holds.

@@ -1,6 +1,6 @@
 # astro-check: type-checking apps/web's .astro files
 
-sh-astro-check, 2026-12-14. Issue: [astro-frontmatter-typecheck](../issues/astro-frontmatter-typecheck.md).
+sh-astro-check, 2026-12-14. Issue: [astro-frontmatter-typecheck](https://githost.ai/githost/program/issues/329).
 
 ## Where it stands
 

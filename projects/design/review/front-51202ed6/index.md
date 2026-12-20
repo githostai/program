@@ -2,7 +2,7 @@
 
 critter-preview, 2026-12-13. The front page (signed out, at /) as it landed in githost d894809b;
 shot on main a1f0a481, which adds only the ui rule change below. Issue:
-projects/design/issues/front-page-carries-no-identity.md.
+githost/program#81.
 
 | Frame | What to look at |
 |---|---|

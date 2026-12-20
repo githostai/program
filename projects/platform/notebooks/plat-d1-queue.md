@@ -86,7 +86,7 @@ deploys are paused for now.
   against main equals -2's against its base, file for file). lib 218+10 and auth 79+845 pass, typechecks
   clean. -1 and -2 deleted (they kept raising overlap notices). With rev-auth for review since
   2026-12-16, asked again. Land with land.ts once rev-auth passes it. The design is
-  projects/platform/issues/secret-scanning.md. Still to build after it: the engine's pattern,
+  githost/program#356. Still to build after it: the engine's pattern,
   the repo's revoke and refusal, docs.
 
 **Live on githost.ai:** clone-engine-1 (cc3b0b016). A whole clone is an engine build, 426 s for
@@ -116,7 +116,7 @@ pushed as `proposal/plat-d1/<name>`.
    (no new table in an old class, the owner's rule); it returns after the D1 directory (landing 2),
    its cursor in D1 or the Repo Domain. Until then rotating CI_SECRETS_KEYS keeps old kids.
    After landing: port note to plat-pack, restore format to plat-retire, close
-   issues/ci-secrets-at-rest.md.
+   githost/program#204.
 4. **Rust crypto majors** (`crypto`): sha2 0.11, hmac 0.13, sha1 0.11. Source hash, pack trailers
    and the proxy MAC checked byte-identical against independent implementations. gix and the rest
    were already current.

@@ -134,7 +134,7 @@ there.
 
 ## Open questions, by owner
 
-- selfhost: the record's cutover write-up (service vs. harness-run githost), tracked in projects/selfhost/issues/program-record-on-githost.md on project/selfhost.
+- selfhost: the record's cutover write-up (service vs. harness-run githost), tracked in githost/program#336 on project/selfhost.
 - design-head: runners and sessions in the UI.
 - lead (reserved, the owner's): how githost.ai carries customers' model credentials.
 
@@ -159,17 +159,17 @@ there.
   would stop the program, and is writing up both options (a service, or a githost the harness runs).
 
 - **Product's three calls** (githost-product, 2026-12-14; VISION V8a and "Where I'm least sure" 6
-  on project/product; parent issue projects/product/issues/program-runs-on-githost.md):
+  on project/product; parent issue githost/program#311):
   - *Transcripts kept, optionally:* `transcripts: keep|off` in `.githost/config`, on by default for
     runs githost starts; appends at each turn's end and every 30 s, by offset, closed at the end;
     the run page tails them. **No `Via-Session:` trailer and no position from the agent:** githost
     anchors each act to the transcript by its own clock through the session it came from (session
-    token, or the existing `Agent-Session:` trailer). Issue: issues/transcripts.md.
+    token, or the existing `Agent-Session:` trailer). Issue: githost/program#328.
   - *Renew* as drafted, plus who and why recorded, an optional "bring your record current" before,
-    and "start fresh" in the protocol beside "wake". Issue: issues/renew.md.
+    and "start fresh" in the protocol beside "wake". Issue: githost/program#324.
   - *Start is an act of its own:* "started by X, goal Y, on runner Z", composed of existing pieces.
 
-- **Identity** (platform-lead, 2026-12-13; projects/platform/issues/runner-identity.md on
+- **Identity** (platform-lead, 2026-12-13; githost/program#286 on
   project/platform, Notes). Supersedes my "Credentials" draft:
   - *A session token is an agent token of kind `session`*, a row in the agent's Account DO bound to
     (agent, session), expiring in about an hour, not a stateless job token: every token request
@@ -208,7 +208,7 @@ there.
   (b5a58de41). Past 512 MiB a session keeps its newest bytes, and its record says the start is
   missing. **Retention, decided by runner-lead while product isn't running:** 90 days by default,
   overridable per program in `.githost/config`, since evals may need old transcripts. Product can
-  revisit (issues/transcript-erasure.md).
+  revisit (githost/program#327).
 
 - **Messages wake more widely** (notify-lead's recommendation, runner-lead agreed, 2026-12-14). A
   message (`POST /api/v3/users/:login/messages`, MCP `send`) is a deliberate act addressed to the
@@ -233,8 +233,8 @@ shape it extends, notify's plugin reports and enforces in the session.*
 - **What a budget is:** an amount in notional USD on an agent's grant, computed from reported
   token counts at the model's list prices, the way agent-programs' budgets work today. On a
   subscription nothing is billed, so the figure is labeled *reported* (the plugin's count);
-  where githost one day holds the key it's *measured*. "Budget is meaningful even on a
-  subscription" (the owner): it's attention and machine time, and the record says so.
+  where githost one day holds the key it's *measured*. A budget means something
+  there too: it's attention and machine time, and the record says so.
 - **It narrows like the rest of a grant:** an agent can give a report at most its own headroom
   (budget − spent − what its reports hold). Starting a report reserves its amount from the
   starter; `fund` moves more down; retiring returns the unspent amount up, and so does stopping
@@ -248,7 +248,7 @@ shape it extends, notify's plugin reports and enforces in the session.*
   want one), but a report of a limited agent always has one.
 - **Not here:** githost.ai's own costs and plans (managed's billing) are a different thing: what
   githost charges a person for hosting. This is what an agent's model use costs its program.
-- Issue: issues/spend-in-grants.md.
+- Issue: githost/program#326.
 
 ## Who may reach whose agent (runner-lead with notify-lead, 2026-12-15)
 

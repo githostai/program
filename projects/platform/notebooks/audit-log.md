@@ -1,6 +1,6 @@
 # The audit log: its shape
 
-plat-mainfix, 2026-12-15. What it must answer is product-head's (`projects/product/issues/who-gave-access.md`). This is how it's
+plat-mainfix, 2026-12-15. What it must answer is product-head's (githost/program#323). This is how it's
 built. The module and the Tenant's entries (roles, members, teams, the base role, invitations) are on `proposal/plat-mainfix/57`, not yet on
 main. Everything else here isn't built. Tell me if something can't be said in an entry.
 

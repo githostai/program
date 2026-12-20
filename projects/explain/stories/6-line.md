@@ -187,7 +187,7 @@ notebooks measure MiB (as noted above). Bar charts re-lay out when a hidden bar 
 axis shifts sideways once in worker-memory and engine-memory); harmless, not fixed. The rule
 beat's repack arrow is a picture of the effect, not a simulation (story 5 has that).
 
-## Engine expert's corrections (projects/explain/issues/story-6-record-check.md)
+## Engine expert's corrections (githost/program#154)
 
 Checked against githost main 53cf44b6. Beats changed: disk, disk-classes, recap; each filmed.
 

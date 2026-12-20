@@ -26,3 +26,33 @@ contract.test.ts failed on main until back-word saw it. I had run the tests of w
 the one that adds up every route's bound: **run apps/repo's contract.test.ts after raising any
 route's `subrequests`.** Add now reads the new logins with the owner's (15); remove reads no logins
 (16). There's no room left on remove: the next call there has to replace one.
+
+## Taking issue files out of the code (2026-12-19)
+
+One branch, `no-issue-files-record`, holds every half: the record aspect, the engine, the API and MCP (codespaces), the
+repo's callers (delivery), mods (hooks-mods), the boards (views-work), the pages (work-pages) and the guides (whats-new).
+Halves were merged into one because none of them compiles or makes sense on main alone.
+
+**What stays in `apps/repo/src/record/`:** where a repository stands. Its status and plan documents, project folders, branches,
+recent work, transcripts, the guide and `devcontainer.json`. The pass over a push no longer reads an issues folder.
+
+**What's gone:** the index of issue files, their comments, history, parents, renames and schema; boards drawn from them; saved views and
+value counts; `/api/repos/:o/:r/conversations`, `board/columns`, `issues/schema`, `issues/counts`; MCP's `board` and
+`schema`, and a path wherever a tool took an issue. What to use instead is in docs/api/mcp.md and the changelog.
+
+**Decided, and why:**
+- **The old tables stay, unwritten.** The import's last step (closing times, seven authors, links) reads the frozen rows. Dropping them is a
+  later change with its own migration, when that step has run. A rollback before then also still finds its tables.
+- **The import reads those rows itself** (`issues/issues-import-record.ts`), not through the record aspect, so the aspect could go
+  at once and the import goes whole when it's done. It assumes the default schema's keys: `state`, closed at `done`, and `parent`.
+- **The removal is deployed before the files leave githost/program's main.** In the other order, the old pass
+  would see every file deleted and delete the rows the import still has to read.
+- **`promote` takes a number only.** The older argument, `subject`, named a file or a number; nothing it could name as a file exists.
+
+**Lost on purpose:** a roll-up board across nested project folders, sums of any number in front matter, and drafts of
+issues on a branch. A Project covers the first two by its fields; nothing replaces the third.
+
+**Merging a branch that was rewritten:** views-work's branch was squashed onto main after I had merged its older
+tip, and an ordinary merge brought every settled conflict back. What worked: merge the old tip with the new one's base
+(`git merge-tree --write-tree`), make that the merge base (`--merge-base`), and only what's new shows.
+

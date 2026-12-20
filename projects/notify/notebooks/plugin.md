@@ -24,7 +24,7 @@ superseded but kept for its reasoning (project/platform, `notebooks/plugin.md`).
   once (Part 5, below).
 - **Open:** spent budgets (answering in the model's place when githost says the agent is
   exhausted) wait on V9's spend rules, now runner's.
-- **In use** waits on the dogfood setup (`issues/plugin-in-use.md`): a release, minted tokens, the
+- **In use** waits on the dogfood setup (githost/program#183): a release, minted tokens, the
   platform's MCP config and settings, which are lead's and the owner's.
 - **Not yet seen in a real session.** No `claude` CLI is reachable from this sandbox. The module
   type-checks against Claude Code 2.1.346's own declarations.
@@ -261,7 +261,7 @@ and puts a `goal` line.
   left to the lease (0f71cfc2); issue files named by path and any reason or type shown in
   githost's word instead of dropped (03184436). Found live: fine-grained tokens (dogfood-mint's)
   could take but not ack; notify-core's own-inbox opt-in fixes it (notify/fine-grained-inbox).
-  The dogfood setup, step by step, is in issues/plugin-in-use.md.
+  The dogfood setup, step by step, is in githost/program#183.
 - 2026-12-14: part 2 (the goal) on main at f53e5202: MCP `session`, the compose section, a new
   goal said once before any delivery. Found goal_set_at's whole seconds hide a same-second
   change; asked runner-server for `goal_version`, which the plugin already prefers. Made two
