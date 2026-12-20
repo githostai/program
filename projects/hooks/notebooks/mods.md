@@ -865,6 +865,15 @@ scratch repository, a labeled issue opened two minutes after the deploy: `issues
 comment from `githost-mods[bot]`, all within the same second, with every run passing. githost/program's first runs on the migrated object came
 at 00:28Z and 00:29Z: `unrouted` on two issues opened there, both passing.
 
+### Runs read signed out (2026-12-20, e8ccbdddd4 on main, not deployed; hooks-lead)
+
+unlanded-gateway found `GET …/push-hooks` answering 401 signed out on a public repository, where the docs say anyone who
+can read the repository may read the runs. The doc was right: a public repository's runs are like its workflow runs, which
+anyone may read. Both the API's route and the Repo's accepted only signed-in callers; both now accept a signed-out one,
+and the Repo's contents:read check still decides. A private repository answers 404 to outsiders, and runs on a draft
+release stay writers-only. collab-http.test.ts "mods' runs over HTTP" failed with 401 before the fix and passes after.
+After the deploy: read githost/program's runs signed out on githost.ai.
+
 ### To do before this is done
 
 Done, as above. Still unseen on githost.ai: a schedule or event starting a real agent (the status clerk stays stopped). Only Cloudflare can show how long the migration holds the object with 10,000 runs: not checked.
