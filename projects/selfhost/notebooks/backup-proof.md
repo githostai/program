@@ -367,3 +367,9 @@ at its cap. The rule is one SQL term, not two copies.
   and time instead.
 - **Checked by** the round trip, which restores into a second instance and compares every status. Not yet seen in a scheduled
   backup on githost.ai.
+
+## The fold (12-19)
+- The fold of each Durable Object aspect's migrations into one file is on main at 4a90dc1459d. A backup or export made before
+  it restores only with a version from before it: fcfe2c481ee is the newest such, the fold merge's main parent.
+- So the first verified backup after the fold's deploy is the first one the running version restores. Both by-hand backups,
+  the one before the deploy and the one after, are to be checked whole, verified and read back.
