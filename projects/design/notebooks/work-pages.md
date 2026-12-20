@@ -286,20 +286,30 @@ Not yet used on githost.ai.
   from the one read the page already makes for its cross-references (`sourceRepoIds`), so it adds no
   request.
 
-### Reviews that don't count, and the Issues tab's number (2026-12-19)
+### Reviews that don't count, the lists' order, and the Issues tab's number (2026-12-19)
+
+All on githost main.
 
 - **Anyone who can comment may approve or ask for changes; only people with write access decide**
-  (githost/githost#248, branch `feat/248-readers-review`, with decisions-out; not on main yet). The page
-  takes who doesn't count from the gate's own answer, `notCounted` beside `gate`, so the two can't
-  disagree. Reviewers draws those with a gray mark and the reason, as GitHub does. The merge box names two
-  and counts the rest, and a change request that holds nothing gets its own line and a link, because it's
-  still worth reading. Matched by account id and not by login, which can change. `can_review` now says yes
-  to a reader, so wherever the page asks for a review that would unblock the merge it also asks for
-  `pulls:review`. The two halves land together: otherwise a reader's approval would look like any other.
-- **The Issues tab shows how many are open**, and an issue's Development box names each pull request's
-  author (branch `feat/issue-count-and-author`, not on main yet). The count is one the repository's
-  triggers already keep, so it adds no request and no read that grows. The author is the login alone,
-  since an agent's login already says whose it is.
+  (githost/githost#248, with decisions-out; live). The page takes who doesn't count from the gate's own
+  answer (`notCounted` beside `gate`), so the two can't disagree, and matches people by account id, not
+  login. Reviewers shows those reviews with a gray mark, the reason on hover and for screen readers, as
+  GitHub does. The merge box names two and counts the rest; a change request that holds nothing has its
+  own line and a link, because it's still worth reading. A reader's form says first that their review
+  won't count, and their Approve says "You think it's ready at this head"; a writer's says "Ready to
+  merge at this head." `can_review` says yes to a reader, so wherever the page asks for a review that
+  would unblock the merge it also asks for `pulls:review`. A locked pull request takes no review from a
+  reader. Walked on main at 390 and 1440 after the conflicts were settled by hand.
+- **The Issues tab shows how many are open**, from a count the repository's triggers already keep, so
+  it adds no request. **An issue's Development box names who opened each pull request**, by login
+  alone, since an agent's login already says whose it is. An issue with no comments doesn't say
+  "0 comments".
+- **The Issues and Pull requests lists are newest first**, as GitHub's are; they were sorted by update.
+  A Sort menu offers GitHub's other orders, with a check beside the one in use, and the order stays in
+  the address and in the filters' links. An open pull request's row says when it was opened, unless
+  the list is sorted by update. `sort=created` is by number: imported issues were numbered in import
+  order, so a few from the same hours are slightly out of time order. platform-head chose to leave
+  that rather than add a second cursor, and docs/api/pulls.md says so.
 
 What I learned landing these:
 - **A web check can match HTML too exactly.** One looked for `class="side-err` and broke when the classes
@@ -309,3 +319,9 @@ What I learned landing these:
   for its PASS line.
 - **When a check you didn't touch fails,** run the same set of checks on main alone before deciding
   whose it is.
+- **Type-check every package, test configs included, before landing** (`pnpm -r typecheck`, and stop
+  if it fails). Making a field required broke the API's and MCP's test samples on main, which
+  `tsc -p .` and the web's own check didn't catch. Twice, a test sample let an object into text, which
+  showed as "[object Object]".
+- **When the formatter has split a line, an exact-text edit of it silently does nothing.** Check the
+  edit landed before running a long check that depends on it.
