@@ -240,3 +240,63 @@ Neither has been through a real deploy yet.
 - **The constraint:** the watch runs on the public mirror, so it gets no bucket key and no administrator's token. It needs
   something public to read: the time of the last good backup, and not how many repositories it holds.
 - **Done means a drill has shown it** opening and closing a record.
+
+## Landed after the plain deploy (2026-12-19)
+- **The old deploy's two routes, gone** (cf40804845): `POST /api/admin/instance/deploy`, web's `/healthz/version`,
+  and the Tenant's and Repo's `GET /version`.
+- **Our own check of object classes, gone** (908d0fdec3). Cloudflare refuses an upload that drops a class still
+  bound, and names the Worker. The cost: the Workers before it are already on the new version, so the instance runs
+  two versions until the next deploy. live-ops accepted that, since class deletions are rare and read in advance.
+- **The old organization routes, gone** (251cd241da). Backup and restore use `/api/admin/orgs`.
+- **A 429 from Cloudflare waited out once** (bb2254ed74). A deploy stopped before uploading anything when the account
+  had made too many API calls. Each `cf` command refused that way now waits what Cloudflare said, at most the five
+  minutes, and asks once more. Only once, because a second refusal means something else is using the API.
+- **People and agents restored at `PUT /api/admin/accounts/:name`** (bd8687b591), beside the GET that exports one,
+  and revoked at `POST …/revoke`. `/api/principals` stays until scripts/backup.ts has moved (settings-pages), then
+  goes with legacy-accounts-ops.ts. A restored grant takes only today's five roles. settings-pages checked that no
+  backup made since the fold holds `reader` or `writer`.
+
+## The backup watch (2026-12-19)
+- **`GET /api/instance/backup`** (0bf3d0bba9) answers anyone `{at}`, when the newest backup that read back whole was
+  made, and nothing else. The watch runs on the public mirror and holds no credential, so it needs something public.
+  Only api's seal for this purpose opens the engine's `/backup/newest`.
+- **The watch** (6f4f745a98): while the instance serves, it asks that. It keeps an issue labeled `backup` open while
+  the time is more than 13 hours ago (two missed six-hourly runs) or there's no answer. A failed run alone isn't
+  told. `WATCH_BACKUP_HOURS` changes the limit, and 0 turns it off. Its drill is `-f drill=true -f of=backup`, and
+  any age counts as too old.
+- **The mirror's main lagged** about 25 minutes behind githost's main. A commit can reach the mirror under another
+  ref before main has it: compare against main, not the commit.
+- **A watching run on old code ignores a `backup` issue.** So a run on the new code has to have taken over before
+  the drill, or nothing closes the drill's issue.
+- **Drill, 6:22 PM:** githostai/githost#2 opened. agent-programs saw it within a minute. It reached live-ops and
+  selfhost-lead at 6:25, but only after I asked: its first reply left telling them to them. Closing: see below.
+
+## The second instance for #300's proof (2026-12-19)
+- **Set up with the program's try tools** (`TRY=proof`, limiter ids 3301, no `--acceptance`), deployed from exactly
+  448444405f3, the commit of the backup it restored. The program's passphrase OIDC provider means claiming needs
+  nothing from the owner. `operator` claimed it, a login not in the backup.
+- **The plain script's first real deploy** of a fresh instance: 8 Workers, each wholly on that commit, with no
+  problems.
+- **The backup schedule off:** `cf` has no command for cron triggers. `PUT /accounts/<a>/workers/scripts/proof-engine/
+  schedules` with `[]`, using the cf profile's OAuth token, reads back empty.
+- **The shared bucket is safe** without a bucket of its own. BackupEgress writes only under
+  `new URL(RUNNER_GATEWAY).host`, RestoreEgress only reads, and nothing deletes from `githost-backups`. The deploy's
+  R2 token is scoped to `proof-packs`.
+- **The restore** (4:56–6:03 PM), from githost.ai's `backups/20261220T004626Z-448444405f3b`: 171 accounts made,
+  27 left out, 208 retired named, 66 of 68 repositories, 4 of 4 Projects, about 4 GB at roughly 200 objects a
+  minute. It ended not ok, with two bugs in #300 that only a real backup reaches:
+  1. `PUT /api/admin/accounts/:name/grant` refused the restore's claim (403, "This route takes other claims"),
+     though it's in RESTORE_CALLS. The restore stopped at the first agent, before sign-in, invitations and join.
+  2. githost/githost's commit, one storage transaction over about 187,000 rows. Workers Logs: "Durable Object
+     storage operation exceeded timeout which caused object to be reset". Rolled back, so the repository came back
+     empty and its wiki was skipped.
+  restore-proof owns both fixes. The proof runs again from the start once they're live and a backup is made on that
+  version.
+- **Seeing a long restore move:** its counts change only when a repository finishes. `cf o11y telemetry query` with
+  `$workers.scriptName` = `proof-api` shows each object's PUT. The restore Container's own lines don't reach Workers
+  Logs.
+- **Torn down the same day** with down.ts: 28 resources, the packs bucket emptied first, and none left on the
+  second listing. The hostnames no longer answer. The instance's credentials and the restore's answer, which named
+  repositories, were deleted from this machine.
+- **Not yet tried:** claiming with your own login from the backup, as the docs advise, and `--new-signing-keys` on
+  a real instance.
