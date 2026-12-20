@@ -391,6 +391,36 @@ also named the cause to others before anything showed it; it turned out right, b
 Assumed, not checked: that the deployed engine behaves as the replay does. To check after its deploy: open a fresh run of
 uncached commits.
 
+## The fix left pages plain; colors brought back (program#485, 2026-12-19, githost 9a72c4597d)
+
+**What the live check found.** With the timeout fix live, every page answered (the slowest of 40 fresh commits took 1.9 s),
+but only 13 of 41 commits had colors after two to four views. A page that found the one coloring thread busy went out
+plain and queued nothing. At nice 19, coloring got almost no CPU while the engine was repacking or cloning, and on a
+one-vCPU engine that happens often. The replay's rounds 2 and 3 had already shown most pages late. I read them as "fast"
+and missed that they also meant "plain". So measure what the page is for as well as how fast it answers.
+
+**The fix.** A shared line of blobs waiting to be colored (`HlLine`): each page puts its blobs at the front, smallest
+first, so the newest page goes next. Past 8 MiB waiting, the oldest drop. There is at most one thread a core. A page waits
+up to 1 s for its own blobs, then goes out marked late. A blob whose coloring panics is stored as plain, so its page isn't
+late forever. Checking whether a blob is already waiting uses a set, because a list meant about a million comparisons a file.
+Coloring runs at nice 5 (Linux).
+
+**Why nice 5: the replay on Linux, one core.** It replays the same 24 commits three times beside a CPU job of 39.6 s alone:
+- coloring at nice 0: the job took 81.1 s (double), and 20 of 24 pages had some color on the first view;
+- coloring at nice 5: 53.3 s (about a third more, part of it the pages' own work), and 12 of 24 had some color on the first view;
+- second view: 22 of 24 either way, but the job had ended by then, so this says nothing about a second view under steady load.
+The rule was ordinary priority if it cost the job less than a third, otherwise nice 5. Running at nice 19 also most likely
+caused the three highlighting tests on main that failed some runs and passed others: at ordinary priority they all passed.
+
+**Live, 4:28 PM Pacific, the same 41 commits.** 24 had colors on the first view and 38 on the second. The three still
+plain change a 115 KB file, a 79 KB file among six, and a tiny file. A page still being colored waits its 1 s, so those
+took 1.6 to 2.5 s, and one took 6.3 s just after the deploy. A finished page answers in about 0.3 s from the code cache.
+The first view wasn't fully fresh, because pages colored earlier come from that day-long cache. That's why I compared
+against the same commits.
+
+Not measured: how a second view does while the engine stays busy, and the real coloring speed (the "100 KB/s of a core"
+comes from a code comment).
+
 ## Starting the engine ahead of a push: taken out (2026-12-19)
 
 `POST /warm` had no caller. Called at a push's ref listing it would gain only the time until the push itself arrives,
