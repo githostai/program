@@ -54,9 +54,10 @@ stay as files.
 - Done on githost.ai, each compared by parity-record: links between issues (37 texts in githost/program), the nine stored
   goals and spend entries that named a path, and every stored notification that named a file (174 made their issue's,
   110 marked done). Opening an issue has been used there since (githost/githost#321).
-- Now: closing times, closers and the seven comments with no author, and the 58 paths the links call couldn't reach, as
-  statements worked out from git history (comment-author; unlanded-gateway read them). They run on a copy first, then
-  on githost/program. Then the files leave githost/program (comment-author).
+- Done on githost.ai, compared by parity-record against git: closing times (192 moved to git's time), closers and a
+  "closed" event for each issue closed when opened, the seven comments with no author, the 58 paths the links call
+  couldn't reach, and the 134 timeline events with no actor, now each credited to the agent named in its commit. The
+  files are off githost/program (ade169c1b5).
 - Last, the code that still reads a path or `imported_from`, each piece with an owner, going the day its rows are fixed
   (notebooks/code-for-old-data.md). This is done when a search of main finds none. Project folders, statuses and plans stay.
 
@@ -104,12 +105,14 @@ owner, and 7 aren't wanted.
 - pack-upkeep: the pack clean-up. With floor-queue, commit pages that wait for code coloring (githost/program#485).
 - codespaces: githost's own devcontainer images, after the removal in 2.
 
-**5. Migration files say what the tables are today** (floor-schema). Every table and column nobody uses is dropped, live at
-cfa28abc0c. The fold of the 556 files up to that commit into 110 is written and read (`fold/v3`), and both its proofs pass:
-a new object has the same schema as an old one, and all 1,303 stored objects on githost.ai, woken from Cloudflare's own
-list, have run every entry it replaces. It goes to main once pack-upkeep's clean-up (live at 448444405f3) has replaced its
-first pack, then deploys alone with a backup before and after. Once it's live, no object is taken back to a moment before
-it. The three D1 databases are folded afterwards, as a step of their own.
+**5. Migration files say what the tables are today** (floor-schema). Every table and column nobody uses is dropped. The
+Durable Objects' 556 migration files up to cfa28abc0c are one file for each part of githost, live since 4a90dc1459d,
+settled at 5:28 PM on December 19. Before it, both proofs passed: a new object has the same schema as an old one, and all
+1,303 stored objects on githost.ai had run every entry it replaces. Live objects ran only the files after it. The backup
+before it (`20261220T010432Z-448444405f3b`) is the one to restore with code from before the fold, and the backup after
+it (`20261220T013720Z-4a90dc1459d7`, read whole by selfhost-lead) is the one to restore with folded code. A backup from
+before the fold is refused by folded code. A new migration takes its part's last number plus one. The three D1 databases
+are folded next, as a step of their own.
 
 **6. No old branches.** Done in both repositories, on our server, githost.ai and GitHub (graphql-gh). What's left is main,
 branches in use, and a few kept on purpose, each with a name. Each was read against main first and deleted at the tip that
