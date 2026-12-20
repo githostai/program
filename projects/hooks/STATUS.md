@@ -122,7 +122,8 @@ No row is done until it has been used on a running githost and the row says so.
   - On main at aac6d68f47, not deployed yet: the overlaps backfill is gone (overlaps/4 drops its table and its queued
     work). Every live repository counted 0 before it landed.
   - On main at 06d59bba9c, not deployed yet: a run's jobs page is within its row ceiling (githost/githost#220).
-  - Under way, on githost/githost#220: an artifacts list that reads only its page, with a kept total (ci/0030), and then
+  - Under way, on githost/githost#220: an artifacts list with a fixed cost (it reads the newest 10,000 once; nothing stored
+    changes), and then
     ci/dispatch registering a large dispatch's runs in steps of at most 256 jobs, a run never split. architect reads the
     second one's diff. platform-head directs this work.
 
