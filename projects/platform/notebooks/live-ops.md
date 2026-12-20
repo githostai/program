@@ -58,6 +58,10 @@ before the copy. Nobody has chosen its commit yet.
 - No Project restore may be open on githost.ai: one begun by the older code keeps its `_r_project` table for up to a day,
   and 86946d9968 would fail on it ("no such column: phase"). restore-proof gives the statement that counts them; it
   should find none. architect has read that change and the commit before it, and said yes.
+  In Data Studio, for each Project `GET /api/admin/projects` lists, on ProjectDomain object `p<id>`:
+  `SELECT count(*) AS open FROM sqlite_master WHERE name = '_r_project'` should be 0. `GET /api/admin/restore` should
+  show no run: a restore never finished may have made a Project that isn't listed. If either shows one, hold the
+  deploy, tell restore-proof, and delete nothing by hand.
 - If #205's `subscribers_count` is in the commit, agent-programs counts the watches once more just before the upload.
 - A new backup image from the exact commit: backup.ts and what api exports have changed (#197).
 - With record-dropped/1 (#417): tell selfhost-lead and agent-programs when preparing starts. agent-programs counts five
@@ -170,5 +174,23 @@ Not started. It waits for #300 on main. selfhost-lead, restore-proof and outside
 
 - **December 19, 2026, 5:28 PM Pacific,** when the migrations' fold went live. The recovery can look as if it worked
   while the object is missing tables or columns.
+- **An object's own start on deploy 39 (8bc33f858), from December 19, 2026, 10:02 PM Pacific.** It converts access rows
+  to their new shape.
 
 If someone has done it, recover that object again with `--bookmark <undo>`, the bookmark the recovery's answer gave.
+
+## After a deploy, an object can run the old code for minutes (2026-12-19, deploy 39)
+
+gh-repo went up at about 10:02 PM Pacific, and "wholly on" the new version was reported at 10:04. The busiest Tenant and
+githost/githost's own repository object still ran the old code until 10:07:25, when both were cut over. So a check
+straight after the upload can be answered by the old code, over tables that haven't migrated yet. Before trusting one:
+
+- **Look at the version on the object's own log lines** (`$workers.scriptVersion.id`, with `$workers.durableObjectId`),
+  or at what its `_migrations` records.
+- The cut-over can fail a request in flight ("Network connection lost"): one did here.
+- A Tenant logs "replayed account … kept (authority: replay by hand)" for each delivery held for an administrator every
+  time it starts on a new version: 205 lines at each of the day's deploys from 2:55 PM. It isn't a new failure.
+
+**A log search that fails looks like a clean log.** After deploy 39 the search had no proxy settings, every query failed,
+and the filter hid that, so "no errors" was announced and had to be corrected. Search first for something that must be
+there, and stop if it isn't.
