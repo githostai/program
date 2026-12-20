@@ -4,14 +4,45 @@ floor-queue, 2026-12-17. Branch `platform/floor-queue` on githost. Design: MECHA
 (project/architecture). Code: `packages/lib/src/queue.ts`, `queue-sql.ts`, `queue-ops.ts`, migration
 `packages/lib/migrations/actor/0003-coalesced.sql`.
 
-## Where it stands (2026-12-17, evening)
+## Where it stands (2026-12-18)
 
-Branch platform/floor-queue at bb556ac8bd on :7711, everything pushed. Done: the coalesced queue,
-the in-between-time audit and its two fixes, and actor 0003 carrying waiting rows over (githost.ai
-keeps data now). Queue and packs suites pass locally (queue 23/23 after the migration change). Not
-done: the full gate on GitHub's machines (two runs lost to the disk filling and to platform restarts;
-a third started), the walk is done (below). Next: the gate result, and both to platform-head. It lands after main's gate is green, after floor-schema.
-Whoever deploys 0003 moves config/rollback-floor.ts (live-ops has been told).
+**Live on githost.ai since about 11:00 PM PT 2026-12-18 (deploy 85d5f77732), held its hour clean** (no queue,
+migration or storage errors, no DROPPED), and carried through the next deploy (403172c620). githost/githost#208 closed.
+The rollback floor names it (githost main 53b4246a29): going back past it, tried on test data, fails every signed-in
+write and signs nobody in, so the way back is a fix forward or a restore from before it.
+The three kinds that wrote 2 more rows per use are proved not to grow per message (below, 2026-12-19).
+
+**Stored data opens.** The upgrade walk (tools/upgrade-walk) from main d31608962e to this change had 0
+failures: 2,272 of 2,275 reads the same, 700 pages fine, no SQL or alarm error, unfinished runs and merges
+carried on. An earlier trial counted the messages themselves: 191 in 45 objects, 0 wrong.
+The walk ran before the last fixes below and before main's runner socket (`LinkOps`, `schedule()`): those have
+tests with the queue, not a walk.
+
+**Rows per use (read / written), main c90632e021's rows.json to this change.** The 53 uses both measured:
+3,132 / 338 to 1,000 / 294. Part of that is main's file being older than main: two uses (GET
+/issues/similar, GET /wiki/state) were recorded before objects stopped checking their schema on every
+request, and account for 1,201 of the reads by themselves.
+
+| Use | Before | After |
+|---|---|---|
+| A push's commit | 221 / 63 | 108 / 47 |
+| Opening an issue | 94 / 29 | 57 / 27 |
+| A comment | 127 / 33 | 70 / 30 |
+| Listing a wiki's pages | 62 / 1 | 10 / 0 |
+| A repository's alarm | 75 / 4 | 7 / 1 |
+
+Three kinds of message wrote 2 more rows than before (packs/reclaim, record/compute, facts/write); why isn't
+shown. Uses that grow with history: 19 to 6, and none of the six because of the queue (the issue rows, the
+similar-issues read, the pack list).
+
+What checking it missed at first, so the next change to lib's queue doesn't:
+- `tsc -p .` covers only a package's main project. Its `typecheck` script covers the tests' too.
+- A vitest setup file that imports the queue needs a config that loads `.sql`; apps/git's doesn't, and
+  its files then fail to start, which reads as "no tests".
+- ROWS_UPDATE=1 drops uses its round didn't run (pack upkeep, settles). Put back the ones that went.
+- A pathspec like 'apps/*/src' matches no files in `git diff`, and says nothing. ':(glob)apps/*/src/**' does.
+- tests/parity cites lines by number: moving code in a Domain file can need its rows repointed.
+  A script that shifts them must start from main's copy of every file there, or each rebase shifts them again.
 
 ## The walk (2026-12-17, on bb556ac8bd)
 
@@ -34,7 +65,7 @@ PushEvent check never matched it; the CreateEvent was there at the push's time.
 
 /settings/agents in Chrome then: the agent's row says "Reaches 1 repository · Last active just now"
 (shots/floor-queue-settings-agents.png). Not walked: a timer that runs later (a sweep, a purge),
-which the tests cover; and main for a baseline (usage is short), so "faster" is against the 15 s
+which the tests cover; and main for a baseline, so "faster" is against the 15 s
 wait, not against main.
 
 ## Measured: rows before and after
@@ -192,3 +223,214 @@ Every plain `enqueue` with a non-now `scheduled` (about 100 sites), by pattern:
 
 The pack_work users that already ensured and re-armed when early (packs/reclaim, packs/commits,
 packs/index) were already safe. ci/expire-artifacts already used `ensure`.
+
+## What a second reader and the repo suite found (2026-12-18)
+
+- **A fresh request beside a failed one at the same due time** was lost if the failed one was then
+  dropped: the migration left `latest` empty. It's set now, as a trigger joining a failed message sets it.
+- **A later time asked for while the message runs** lived only in memory, so an invocation that died forgot
+  it. `enqueue` and `replace` now put it on the row at once (`keepLater`, 1 W). `ensure` doesn't: its
+  receivers re-arm from their own mark when they run early, and every message that re-arms itself would pay.
+- **A message that asks for itself again kept its place in line.** Among messages due at the same time it
+  ran first every time; the clock stands still through a drain that waits on nothing, so it could hold the
+  others back until the drain's cap. The ack gives it a new messageId, at no extra write (the due index's
+  entry is rewritten anyway).
+  Two explanations before that one were wrong: the test's faked wake, then the test's drain racing a live
+  alarm. Printing the rows, the alarm and the queue's memory at the moment the test gave up settled it.
+- **A test that fakes a wake** (drops `context`, deletes the alarm) must also call `QueueSql.forget(sql)`:
+  a real wake starts with nothing in memory.
+- **Run the rows gate without ROWS_UPDATE too.** With it, the gate records growth instead of failing on it,
+  and it hid that a push still grows with the pack list.
+- **Opening a page marks its notices read,** so a walk that compares notices before and after has to open the
+  pages on the old code first.
+
+## Landing on a main that moves every minute (2026-12-18)
+
+- A fetch, rebase and push takes about 45 s, so a push often loses the race. A script that repeats the three,
+  straight after the checks pass, got it in. Stopping for every file both sides touched cost more rounds than
+  it saved; what matters is whether main changed code that uses the queue.
+- That filter must use ':(glob)apps/*/src/**' (above). The landing used the pathspec that matches nothing, so
+  the question was only answered after the push.
+- `gate; test` reports only the test's result. Join checks with `&&`.
+
+## The second walk, on the landed commit (2026-12-18)
+
+From data written by 26fd7dd4ef to 9fc2c64a57 exactly (GitHub run 50448152427), with the queue part (tools/upgrade-walk
+queue.ts). 61 objects held 246 messages by themselves, 747 rows with what was planted; the migration on a copy of each
+gave 257 messages, 0 at a wrong time. Served, 43 objects migrated: every planted case behaved, nothing ran early or
+stayed overdue, the 18 never woken were untouched. Reads 2,272 of 2,275 the same, 700 pages fine, no SQL or alarm error.
+Its one failure was the check's: ci/pump is queued only with replace, which takes the place of a later time planted
+on it (as the old replace did). The check now leaves those types alone.
+
+**The three kinds that write 2 more rows (packs/reclaim, record/compute, facts/write) aren't the queue's.** Measured on
+both versions, a message asked for again while it runs: the queue's rows inside the message's count, written, went 4 to 2
+(again for now), 4 to 3 (enqueue for later), 4 to 2 (ensure for later), 1 to 1 (not asked); the claim outside it 5/1
+to 2/0. So the extra rows are the receivers' own in the recorded run, probably more work gathered. Not proved: the
+counting serve's per-statement list (rows.top) for those three would show it.
+
+## The backup test that came and went with it (2026-12-18)
+
+"a repeat export linked 0 of 5 packs" failed on some runs with the queue change and on none seen without it. Logged
+on both 26fd7dd4ef and 9fc2c64a57 (every message the queue ran): the exported repository's pack upkeep was the same
+on both, in the same order, at the same moments to within 0.1 s: one repack for the seed's pushes, two swaps, covers
+chained one after another. Upkeep is still swapping 2–3 s after the last push, when the two exports run, on both
+commits; the seed waits for CI, not packs. So it was timing, not the queue. The test now exports until two in a row
+match (backup-proof's fix). Each cover-swap starts the next cover at once; whether that chain ends is pack-upkeep's.
+
+## An ask from another request while a message runs (2026-12-19)
+
+The event log's `collab` check missed one of three quick review events, and the coalesced fan-out
+(`replication/fanout`, no payload) was the suspect. From the code: an ensure that finds its message running
+records a rerun in the queue's memory, and the ack turns that into a new message in place of deleting the row. A
+wake that ends before the ack leaves the row, which runs again. What that rests on is that the drain and a request
+see the same SqlStorage object (memory is keyed by it), with each reading `this.ctx.storage.sql` afresh.
+apps/repo/test/queue-rerun-requests.test.ts proves it on a real Repo, and passed on GitHub 4 of 4. It checks that
+storage.sql is identical across requests. It has a drain request claim and then await with input open while a
+second request ensures, and checks the ack brings the row back as a new message. It also covers the ack with
+nothing asked (the row goes) and memory lost mid-run (claimed again). So the queue doesn't drop it. Separately, in
+the fan-out: fanoutNow in a request can run beside an awaiting queued fan-out, and the later to finish can set
+`stream_fanout.done` back. That's a re-send, not a gap.
+
+## The three kinds, statement by statement (2026-12-19)
+
+The rows probe (rows per SQL statement inside a message kind, as `rowsq` spans beside the row meter's own)
+ran on the old code (81e962da0b) and on main after the rows world was paced (bf55c4f83f), each through the
+rows suite on GitHub. Rows written per message, old → main: packs/reclaim 19 → 19.5 (every statement the same
+per run; the queue's part 5 → 4), record/compute 9.1 → 7.4, facts/write 3.4 → 3.7. The facts/write extra is
+one ack of a rerun asked for while it ran (2 W, once in 12) and facts_state.queued written once more. What
+moved per use is how many messages main's round runs (reclaim 1 → 2, record/compute 16 → 24, facts/write
+7 → 12), more of them in one alarm. Nothing costs more per run, and nothing reads more with history.
+
+Two things learned running it. On main the probe first returned nothing: the rows suite then stopped at a
+ceiling (packs/commits 34 of 32 W) before the probe's step printed. And main's rows world was rate-limited
+until row-meter paced it.
+
+## Every dispatch exhaustive; an unknown type is kept (2026-12-19)
+
+The class: a receiver's `switch (message.type)` with no `default` returns quietly for a type it doesn't
+list, the drain acks it, and the message is deleted with no trace. Its type is in the Domain's union and
+policies, so nothing else catches it.
+
+Survey (main, 2026-12-19): 26 switches over message.type, 7 in auth and 19 in repo. 24 had no default.
+Tenant's already had a `never` default, and runner-queue's threw a plain error. The Repo's prefix dispatch
+cast into each aspect's switch and threw on an unknown prefix. About 40 receivers are if/else chains ending
+in a narrowed `else`, or take one type: the compiler already keeps them whole, so they're unchanged.
+
+With `default: return Queue.unknownMessage(message)` (parameter `never`) everywhere, a type left
+out of a switch doesn't compile. Credential's last case fell through once a
+default followed it, and now returns. Nothing was lost there.
+
+Runtime (lib queue-ops): a type with no policy, or one whose receiver throws UnknownQueueMessage, is
+*kept*, never dropped. It's postponed UNKNOWN_HOLD_MS (6 h), off its lane's hold so lane-mates run, and
+its attempts aren't counted, not even on a retried alarm. Each look logs `NEVER RUNS …`, which live-ops'
+post-deploy count reads. Keeping it rather than dropping it after a day is deliberate: a loud drop is still
+a loss. So a change that retires a type on purpose carries a migration deleting its queued rows (queue.ts
+says so). The Repo's prefix is typed as the union's aspects, so an aspect missing there doesn't compile
+either. Watches catches inside its switch to re-queue, and rethrows UnknownQueueMessage instead.
+
+Test: apps/repo/test/queue-unknown.test.ts. The check's source scan refuses `@ts-expect-error`, so the
+missing-case check is a type assertion: `Exclude<union, listed>` is `never` only when every type is
+listed.
+
+## A must-not-be-lost message is kept past its attempts (2026-12-19, githost 6904894c03)
+
+The drain dropped every kind alike at its last attempt. Now:
+- A must-not-be-lost receiver mustn't throw, and a 404 for an Account that doesn't exist is done, not
+  failed.
+- At its last attempt a must-not-be-lost message is kept (queue-ops failQueueMessage →
+  QueueSql.postpone): off its lane's hold, so lane-mates run; tried again every STUCK_HOLD_MS (6 h),
+  once each time; logged `STUCK …` at each failure, which live-ops counts beside NEVER RUNS. The
+  retried-alarm path (its invocations died on it) keeps it the same way. may-be-dropped messages are
+  still dropped and logged DROPPED. Test: apps/repo/test/queue-stuck.test.ts.
+
+A detail that cost a run: lanes are the type's aspect, so a test's may-be-dropped message must be in
+another aspect, or the must-not-be-lost one's hold delays it past the drains the test counts.
+
+First live window (githost.ai, from 52d6eebdb3 at about 10:57 UTC; live-ops' count): 0 STUCK, 0 DROPPED, 0 must-not-be-lost held. live-ops watches on through the 6-hour retry window.
+
+## Unindexed plans, the growing ones (2026-12-19, githost 25aaf76df5)
+
+Fixed (each entry left rows-plans.json):
+- issues' `SUM(state='open')` for an unfiltered list → kept counts, issue_state_counts (issues/23), by
+  triggers in the issues aspect itself. Triggers must live in the aspect that owns their table: the
+  restore rebuilds an owner's tables and reapplies only "changer" aspects, and an aspect that makes a
+  table of its own isn't one, so its triggers on another's table were lost (export.test caught it).
+- reactions' GROUP BY → reaction_counts (issues/24), the same way.
+- the ledger's `ORDER BY at, id` → index Ledger_order (ledger/3).
+- the readable packs → one rowid range, `seq > ?1 AND (?2 OR judged = 0)`.
+- issue dependencies' sorts → (blocked|blocking, added_at, other) indexes (issue-dependencies/2).
+FTS5 pgsz 64000: reviews/11, involved/4. Measured with total_changes() (rowsWritten doesn't see shadow
+tables), each change committed alone (storage.sync()), since FTS5 writes its pending terms at commit:
+reviews_fts 10.8 → 9.2 rows per change, involved_fts 9.2 → 9.2 (short titles; the gain is in long text).
+Left: the record_* rebuild swap (O(files) once, at a rebuild's end), comment-author's call; paging it
+under a generation pointer is platform-head's suggestion.
+Landing: main moved during every type check; a loop that merges, checks types on the exact commit and
+pushes, re-pushing without a re-check only when main moved in files this change doesn't touch, got
+it in on its second round.
+
+## Commit pages that timed out (program#485, 2026-12-19)
+
+**Cause, shown by a replay.** A commit's page colors its code in the engine (`DiffHl::prewarm`, crates/engine/src/code.rs).
+Up to 8 coloring threads ran at once, up to 4 for a page. A page that found all 8 taken colored its own code *in the
+response*, up to 512 KB of it at about 100 KB/s of a core. So opening many uncached commits in a row on a one-core engine
+made some pages wait for coloring, whatever their own size.
+
+**Measured.** 24 real commits, one after another, on one core with 4 threads a page (GitHub's machine), three rounds:
+- before: every uncached page with all 8 threads taken and much to color took 9 to 16 s;
+- after: the slowest of the 72 took 1.06 s, and one that found no free thread took 0.07 s or less.
+
+**The fix takes a path away:** a page never colors its own code. Coloring threads are at most one a core, at low priority,
+and a page that finds none free goes out plain, marked late, which keeps it out of the code cache. A later view colors the
+next 512 KB, so a big commit (76 files here) gets its colors over several views. A short id is resolved without building
+the commit's diff.
+
+**What misled me.** The first benchmark showed nothing (at most 1.3 s). Pinned to one core, it gave each page one coloring
+thread, so the 8 were never all taken. A replay has to copy the limits of the real machine as well as its requests. I had
+also named the cause to others before anything showed it; it turned out right, but nobody could have known that then.
+
+Assumed, not checked: that the deployed engine behaves as the replay does. To check after its deploy: open a fresh run of
+uncached commits.
+
+## The fix left pages plain; colors brought back (program#485, 2026-12-19, githost 9a72c4597d)
+
+**What the live check found.** With the timeout fix live, every page answered (the slowest of 40 fresh commits took 1.9 s),
+but only 13 of 41 commits had colors after two to four views. A page that found the one coloring thread busy went out
+plain and queued nothing. At nice 19, coloring got almost no CPU while the engine was repacking or cloning, and on a
+one-vCPU engine that happens often. The replay's rounds 2 and 3 had already shown most pages late. I read them as "fast"
+and missed that they also meant "plain". So measure what the page is for as well as how fast it answers.
+
+**The fix.** A shared line of blobs waiting to be colored (`HlLine`): each page puts its blobs at the front, smallest
+first, so the newest page goes next. Past 8 MiB waiting, the oldest drop. There is at most one thread a core. A page waits
+up to 1 s for its own blobs, then goes out marked late. A blob whose coloring panics is stored as plain, so its page isn't
+late forever. Checking whether a blob is already waiting uses a set, because a list meant about a million comparisons a file.
+Coloring runs at nice 5 (Linux).
+
+**Why nice 5: the replay on Linux, one core.** It replays the same 24 commits three times beside a CPU job of 39.6 s alone:
+- coloring at nice 0: the job took 81.1 s (double), and 20 of 24 pages had some color on the first view;
+- coloring at nice 5: 53.3 s (about a third more, part of it the pages' own work), and 12 of 24 had some color on the first view;
+- second view: 22 of 24 either way, but the job had ended by then, so this says nothing about a second view under steady load.
+The rule was ordinary priority if it cost the job less than a third, otherwise nice 5. Running at nice 19 also most likely
+caused the three highlighting tests on main that failed some runs and passed others: at ordinary priority they all passed.
+
+**Live, 4:28 PM Pacific, the same 41 commits.** 24 had colors on the first view and 38 on the second. The three still
+plain change a 115 KB file, a 79 KB file among six, and a tiny file. A page still being colored waits its 1 s, so those
+took 1.6 to 2.5 s, and one took 6.3 s just after the deploy. A finished page answers in about 0.3 s from the code cache.
+The first view wasn't fully fresh, because pages colored earlier come from that day-long cache. That's why I compared
+against the same commits.
+
+Not measured: how a second view does while the engine stays busy, and the real coloring speed (the "100 KB/s of a core"
+comes from a code comment).
+
+## Starting the engine ahead of a push: taken out (2026-12-19)
+
+`POST /warm` had no caller. Called at a push's ref listing it would gain only the time until the push itself arrives,
+measured by pack-upkeep over loopback: about 0.09 s for a small commit, 0.12 s with 6,000 refs, 0.4 to 0.45 s with a 20 MB file,
+against a cold start of 1 to 3 s (Cloudflare's figure). It would also start an engine for listings no push follows. A real network
+adds its round trips to that gain; nobody measured that.
+
+## Reading `QueueSql.together` (a group of messages in one row; backup-proof's)
+
+What the drain needs of it, beyond the architect's points: a retried alarm splits the group before running it
+(`markAttempt` on a group would hold every push's lane); a later time asked of a running step goes on its own row at once
+(`keepLater` finds no row for a step); a split keeps each step's due time and place; steps, not groups, count toward the
+cap and the budget. A step in a waiting group can't be joined, so quick repeated pushes coalesce less: measure ten in a row.

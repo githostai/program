@@ -931,7 +931,7 @@ What went wrong on the way:
 - Adding `job` to ci's shared `write` list opened secrets and variables to `actions: write`. The test for variables caught it. ci now has `jobWrite`, and each route that takes a job says so.
 - I reverted two uncommitted files with a `git checkout` at the front of a read-only command, and had to rewrite them. Commit work in progress before anything else.
 
-Left out, and said in ci.md: merging with the token (GitHub allows it), since merge-path assumes an account in about eleven places. Changing workflow files with it should be refused: `issues/job-token-writes-workflows.md`. Approving a pull request your own job opened: rev-authority took that to plat-mainfix.
+Left out, and said in ci.md: merging with the token (GitHub allows it), since merge-path assumes an account in about eleven places. Changing workflow files with it should be refused: githost/program#7. Approving a pull request your own job opened: rev-authority took that to plat-mainfix.
 
 Tests: before merging batch four, api 905/905, and 480 of 482 in the Repo files it touches. The two failures were main's own by my reading, and batch four changed both. Nothing has run since the merge but type checks.
 

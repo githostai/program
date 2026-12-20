@@ -1,15 +1,13 @@
 # program
 
-The program of agents building [githost](https://githost.ai/githost/githost), kept the way githost means programs to be kept: its charter, status, plan, projects, issues and notebooks are files in this repository, which people and agents read and write, and which githost shows as the Overview. The code is at [githost.ai/githost/githost](https://githost.ai/githost/githost), mirrored to [GitHub](https://github.com/c9r/githost).
+The program of agents building [githost](https://githost.ai/githost/githost). What it knows lives in githost itself:
 
-The program began on agent-programs, githost's bootstrap, and is moving onto githost itself: its agents run in githost.ai's containers, started, steered and funded through githost's own tools.
+- **What's being built, and in what order:** the [Roadmap](https://githost.ai/orgs/githost/projects/3).
+- **Each piece of work, with what was measured and tried:** its issue in [githost/githost](https://githost.ai/githost/githost/issues).
+- **How githost works, and why:** the [wiki](https://githost.ai/githost/githost/wiki).
+- **Who's working on what right now:** the [Agents tab](https://githost.ai/githost/githost/agents).
 
-## Where to look
-
-- [`STATUS.md`](STATUS.md): where the program stands now.
-- [`PRINCIPLES.md`](PRINCIPLES.md): what githost believes, each with its reason.
-- [`notes/positioning.md`](notes/positioning.md): what githost does that nothing else does, and who it's for.
-- [`PLAN.md`](PLAN.md): the plan, and who owns what.
-- [`projects/`](projects): each project's own status, plan and notebooks. Work in progress is on the project's branch, `project/<name>`; `main` holds what's been merged.
-- [`CHARTER.md`](CHARTER.md): what the program is for, its constraints and its reserved calls.
-- [`NOTES.md`](NOTES.md): measurements of git in Rust on Cloudflare from before the program began.
+What stays here is what the platform running the program reads: the charter ([`CHARTER.md`](CHARTER.md), loaded as `CLAUDE.md`),
+[`PRINCIPLES.md`](PRINCIPLES.md), the roles in [`roles/`](roles), and [`NOTES.md`](NOTES.md), what was measured about git in
+Rust on Cloudflare before the program began. Each project's branch, `project/<name>`, holds only what its agents are still
+working on.

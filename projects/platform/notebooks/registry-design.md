@@ -1,6 +1,6 @@
 # The directory without the Registry: design
 
-plat-fetch, 2026-12-14. For issues/registry-singleton.md (caps 1–3 of issues/scale-caps.md).
+plat-fetch, 2026-12-14. For githost/program#284 (caps 1–3 of githost/program#287).
 Readers before building: plat-retire (scoped agents phase 2, the cutover) and plat-d1 (D1).
 Paths are githost's `apps/gateway/src` unless they say otherwise.
 
@@ -638,7 +638,7 @@ they call `createAccount` and `createRepo`, which change underneath them.
 
 ## Piece 3: owned agents leave D1 (plan, 2026-12-14, for plat-retire and plat-d1)
 
-Scope from issues/scoped-agents.md ("Owned agents leave the global directory", "Phase 2,
+Scope from githost/program#288 ("Owned agents leave the global directory", "Phase 2,
 re-planned"). Lands after landing 2, before plat-retire's piece 5 flip, inside the same crossing.
 
 **Where an owned agent lives.** The owner's Account DO already has `agents(login_lc PK, login,
