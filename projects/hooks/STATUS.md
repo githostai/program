@@ -90,7 +90,10 @@ No row is done until it has been used on a running githost and the row says so.
   - Live: every mods route and message declares its rows, with ceilings from what each was measured to cost.
   - Live since 64f1f534d0e: mods hold nothing about issue files. githost/program's registration, schedule and newest 100
     runs read the same before and after; a label's comment and a refusal ran there on the new version.
-    Summary on githost/githost#168. The queue's leftovers go in the next deploy (pushhooks/0012, record-retired/1).
+    Summary on githost/githost#168. The queue's leftover issue-file messages are cleared (pushhooks/0012, record/0016,
+    record-retired/1, live at 448444405f3), and mods ran and passed after it in a scratch repository and in githost/program.
+  - Left: githost/program#486, taking out the fallbacks for registrations from before the rebuild, once wiki-pages'
+    counts of them (sent to hooks-lead after agent-programs' batch) say whether any are still in use.
   - All 24 families of event in the guide have reached a hook on a test githost, with no run failing.
   - Still to see on githost.ai: a mod starting an agent, and the kinds the notebook lists as not tried there.
 - **hooks-overlap:** overlaps are done. Then fewer rows written when a push is delivered, all measured on GitHub
@@ -100,7 +103,12 @@ No row is done until it has been used on a running githost and the row says so.
   - Live: the most one notification line costs to settle is 14 rows written where it was 17 (one run each). Sending,
     reading and older threads were checked on githost.ai.
   - These rebuilt stored tables, so a problem there is fixed by a new deploy, not by going back.
-  - In hand: one line of retries for each home that's down, where each new item can now start its own (fix/one-retry-line).
+  - On main and live: one line of retries for each home that's down, where each new item could start its own.
+  - On main at 45f12e5a5b, not deployed yet: a repository reads the page of its 100 most recently pushed branches once
+    each time it wakes, not on every push, commit and check. `POST /commits`, `git/receive/commit` and `merge/compute` no
+    longer grow with open branches. docs/api/overlaps.md says what a repository with more than 100 gets. After the deploy:
+    row-meter counts a commit through the API beside the 349 rows before, and a scratch repository's check is read.
+  - Next: `perf/repos-one-owner` (reviewed), then taking out the overlaps backfill.
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
   and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
@@ -112,7 +120,11 @@ No row is done until it has been used on a running githost and the row says so.
   counted and left unread on githost. Seen in a real Claude Code against a local githost (the question passed on in 5 of
   5), not yet in a person's own session on githost.ai (projects/hooks/notebooks/person-session.md).
   Live on githost.ai (ca9194318a): the nudge asks once per spell of work, by the rule in MECHANISMS.md "The goal", and a
-  one-time watch counts as waiting. No real nudge there yet: the sessions still load a plugin copy without the check. githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
+  one-time watch counts as waiting. Real nudges came on githost.ai once an unanswered word to an agent counted for an
+  hour (616c9de085), and the trial there has ended (notebooks/goal-check.md). Live at 448444405f3: the second look,
+  which at the hour wakes an asleep session or tells a running one, and #287's three fixes. agent-programs runs the
+  second look with two real sessions. Unlanded: feat/155-who-rest (a rest keeps whom or what it waits on; its stored
+  shape read by hooks-lead). githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
 
 ## Reviewed for others
 - **The plugin's transcript upload** (runner's own-transcripts, githostai/githost#231; design in
