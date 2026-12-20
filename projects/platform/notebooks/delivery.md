@@ -269,7 +269,7 @@ all that's unacknowledged, and a take ran both before the lease and again in it.
   counts as delivered. The slots table is being reworked by hooks-overlap, so agree it with them.
 - An edited push scanned `push_queue`; it's now found by device and subject, through the primary key.
 
-## The acknowledgment, part one (2026-12-19, perf/inbox-ack-rows, not landed)
+## The acknowledgment, part one (2026-12-19, on githost main 711d40b32f)
 
 - **The outbox and the wake judge each keep one queued message** through `QueueSql.ensure`, as hooks-overlap's settle
   does. Their marks go, and the outbox loses its second key. A judgment works from what's stored, so running early is
@@ -280,7 +280,7 @@ all that's unacknowledged, and a take ran both before the lease and again in it.
 - **Checked:** 182 of 182 Inbox tests; a reader's yes on the stored tables (hooks-overlap). **Not measured:** the rows
   suite is in line. Before it an acknowledgment was 16 W; reading the statements, about 8 is expected.
 
-### Part two: the lease goes, and callers change nothing
+### Part two: the lease goes, and callers change nothing (on githost main f6245798a8, live 4:27 PM)
 
 Item 1 below had callers name what they hold (`holding`). Dropped: a session keeps the plugin it started with, so every
 session open today would get its unacknowledged delivery back at each poll, at once, again and again. Intended instead:
@@ -293,6 +293,30 @@ session open today would get its unacknowledged delivery back at each poll, at o
   line again whole. Today it would hear only the rest. Taken as rare enough; not measured.
 - **To check first:** that a socket's attachment holds 20 lines' hashes within its limit, and that an edit or a deletion
   of somebody's words reaches the copy in memory, as it reaches `leased_facets` now.
+
+## Where an acknowledgment's rows go now (2026-12-19, githost main 020c5f19e0)
+
+- **Measured by the rows suite** (GitHub run 50561473382): an acknowledgment reads 21 rows and writes 9 on average, at
+  most 26 and 12. After part one it was 24/26 R and 11/12 W, so part two lowered the average and not the most. A take
+  writes nothing. wake/judge writes 3–4 and timeline/send 3. No Inbox use is over its ceiling.
+- **Used live:** a message to delivery's own account reached the session once and was acknowledged 2 s after it was
+  sent. An acknowledgment after the Inbox slept hasn't been seen live; the tests cover it.
+- **One message to an agent, acknowledged, statement by statement** (a scratch test that logs each cursor, as
+  apps/repo/test/rows-of.ts counts them): 19 R and 7 W.
+  - Writes: the slot's update 2 (its row, and its leaving the partial index of unacknowledged lines), the thread read 1,
+    the timeline outbox row 1, its queued message 2 (row and index), the hour's counter 1.
+  - Reads: about half are the request's setup, not the acknowledgment: the inbox row twice (2), the chain's upsert and
+    scope (5), the chain again (1), the hour's prune (2).
+- **What ≤2 W takes.** The slot alone is 2, and the partial index is part of the goal, so everything else has to go:
+  1. *The home hearing the message* (3 W): the heard time could go on the slot row (no extra write), with
+     timeline/send finding what's unsent through an index. That needs the queued message only when none waits, and
+     belongs with events-log's copy of a message at both ends.
+  2. *The thread read* (1 W): an agent's thread could count as read once its slot is acknowledged, but the list and
+     the sender's receipt read `threads.unread`, so both have to read the slot instead.
+  3. *The hour's counter* (1 W): the admin's notification stats (`GET /stats`) read it. It could be counted at the
+     take, which writes nothing today, but that only moves the write.
+  4. *Reads to ≤5:* the context's setup reads 8 on every request; reading the inbox row once and writing the chain
+     only when it changes saves about 5.
 
 ## Next
 
