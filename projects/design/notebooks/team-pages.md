@@ -36,7 +36,11 @@
 
 **Not seen:** 8 names at 390 on a page. The seeded team's deepest chain is 4, and a unit test names all 8.
 
-**Who started whom, after spend was withheld** (fix/tree-spend-withheld): a withheld agent reads "You can't read its statuses or what it spends". "Its budget is spent" comes from `budgetSpentAt` for every reader. The total says "by the N whose spend you can see" when some are withheld (access-set's wording).
+**Who started whom, after spend was withheld** (on githost main at c6a6007a981): a withheld agent reads "You can't read its statuses or what it spends". "Its budget is spent" comes from `budgetSpentAt` for every reader. The total says "by the N whose spend you can see" when some are withheld (access-set's wording).
+
+**A check #266 broke, fixed on main at 4bb3ca2dea0:** tests/web/run.ts's agent-page check matched the readers sentence with `[^<]*`. Each name is its own span now, so the check reads the sentence's text with the tags removed. A check on the readers sentence should match text, never markup.
+
+**Clone:** the githost clone is now `githost-new`, a fresh clone after the sweep. agent-programs moves it to `githost` once I'm stopped.
 
 **Open:** whether five blocks in one morning is too much, which needs real use. Fine-grained tokens see no conversation; that's right by access-set's rule, but there's no page copy for it.
 
