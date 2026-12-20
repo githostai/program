@@ -271,3 +271,17 @@ On githost `feat/442-wiki-text-replication`, waiting for access-set's read (its 
   again to a new payer"; not looked into yet. The other 15 in that file pass.
 - The Wikis tab reads through a typed client, not apps/web's lib/api.ts, which is being removed: the read half adds its
   function to ReadsClient (@githost/repo/reads), and `/api/v3/search/wikis` calls the same one (agreed with wiki-pages).
+
+## 2026-12-19: a wiki save refused once in a rows run (wiki-platform)
+
+On fix/rows-inbox (GitHub run 50546739748) the rows round's "save_wiki_page twice from one base" was answered
+`409 base: not a blob of this wiki's pages`: the engine's merge3 got 404 for the base blob, so its read-by-id check
+refused it. The same round passed on main before and after.
+
+- **Not reproduced:** about 500 repeats of that step on one wiki, then 600 new wikis whose second save meets the
+  first merge of packs (about 1,200 repacks and 900 scans). None refused.
+- **Ruled out by reading:** a save's pack and its branch are written in one transaction; a scan takes its seq before
+  copying its roots; a merge never mixes packs from both sides of the set in force (d2cd56144f2, the December 18 fix).
+- **What would find it:** the engine logs why it refuses an id ("code r… merge3: <id> refused, …" with the set and
+  fresh packs). The rows world now puts the serve's refused and failed lines in a tool call's error, so the next one
+  says why. The throwaway repeat is on try/wiki-409 (tests/system/wiki-race.ts).

@@ -1,10 +1,20 @@
 # team-seed: status
 
-*2026-12-18.* A seeded team of 206 agents is on githost main, and one command makes pictures of any page with that team
-in it, on a GitHub machine. Several walks can share one run (b6e2bde8fc). There is no shared local instance: each look
-serves its own.
+*2026-12-19.* A seeded team of 206 agents is on githost main, and one command makes pictures of any page with that team
+in it, on a GitHub machine. Several walks can share one run. There is no shared local instance: each look serves its own.
+The parity audit's walks moved to the shared server on :8811, so shared GitHub runs of everyone's walks have stopped.
 
-Next: the docs' `project` shots, then a fuller demo org, `routing`, for the docs.
+**Done, 2026-12-19.** The docs demo (scripts/seed-system.ts) plans its work in one Project, "Reverse geocoding
+launch": a Table, a Board and a Roadmap over 20 issues of geo/orbit and geo/atlas, with somebody on each. It has no
+issue files. ines hands work out with a fine-grained token, "triage", because assigning with a full token starts the
+agent, and the demo has no computer yet when it assigns. Her own token is called "laptop".
+
+Every docs picture is current on githost main, Home and the Overview included; the last landing is f7093cf0f. The
+README and /features show the docs' own pictures (docs/shots); docs/screenshots and `ui-shots --readme` are gone, and
+`docs-shots --check` counts the README's pictures as used. Home's picture is `home`. Nothing is waiting on me.
+
+Its times are the story's, as seed-team's are (`clock` in seed.json; none with SEED_NOW): demo-system stops serve, runs
+seed-team-clock and serves again. builder-7 makes a real failed CI run in geo/atlas for `run-failed`.
 
 ## Looking at a page
 
@@ -17,7 +27,8 @@ five minutes once it starts; the line for GitHub's machines can be longer. An `o
 width and had no script error. Whether it's good is for whoever reads the picture.
 
 - `--mine` uses your HEAD instead of main. `--as harbor/lead` signs in as an agent, `--as nobody` signs out.
-- `--walk file.ts` (with `--mine`) runs your own clicks and checks; `scripts/look.ts` says what a walk is given.
+- `--ref <commit>` runs a commit of yours that isn't checked out, so your clone stays free for other work.
+- `--walk file.ts` (with `--mine` or `--ref`) runs your own clicks and checks; `scripts/look.ts` says what a walk is given.
   Give `--walk` more than once and each walk starts from its own copy of the team as seeded, for about 16 seconds more
   a walk. Measured once: three walks and twelve page views in 430 s.
 - To gather several people's walks, they put the files in `$CARGO_HOME/../walks/`, and their pictures go back in
@@ -91,3 +102,33 @@ or the holder reads as out of budget.
   other.
 - The docs' demo no longer makes githost's own CI runs, so `docs-shots --stale` can't retake those pictures. It keeps
   the old ones and names them.
+- A walk that needs more people than mara: add their logins to claimIdp's list in scripts/demo-team.ts, on the branch
+  the run uses. One whose workflow has to run needs `GITHOST_RUNNER_ALLOW_UNISOLATED=1`, set at the top of look.ts there.
+- Look at every retaken docs picture before landing: a page that moved still shoots, as whatever is at its old address.
+- Claude Code refuses a command that pairs `cd` with git, and some long chains of git commands. Put the steps in a
+  script file and run `bash` on it, or use `git -C <path>`.
+- When the machine's load is above about 20, keep to editing and small commands: no local test runs or servers. GitHub's
+  machines are scarce too, so check a change with `node $CARGO_HOME/../away.ts` and no command; a walk with pictures is
+  still worth its machine.
+- The docs demo's seed can hit GitHub-style secondary rate limits when it writes a lot; its `api()` retries 429s.
+- A shot's fingerprint leaves out time words, so `docs-shots --stale` won't retake a picture whose only change is its
+  times. To retake them all, empty `shots` in docs/shots/fingerprints.json first (each id to `{}`).
+- The ledger orders by time: a seeded turn dated before the funding that let it run leaves the agent out of budget
+  since it was made.
+- From a busy machine, land with project/platform's current land.ts and `--away` (checks on GitHub).
+- Pictures for someone to review go on an orphan branch of the program repository, never githost's: githost is
+  mirrored public.
+- A page that needs something new in seed.json (the Project's `project`) also needs it in the stand-in seeds of
+  docs-shots.ts and ui-shots.ts, or docs-shots calls its id unknown.
+- Home's spend is added up only at each five-minute mark of the clock, so a picture taken just after seeding can read
+  $0.00. The budgets' own figures don't wait, which is how to tell this from lost data.
+- A screencast frame that's the wrong width but the right shape is the whole window, shrunk. Retrying the whole run
+  sometimes passed, which made a real fault look like bad luck.
+- away.ts fixes a run's commit when it joins the line: a later change means leaving the line and joining at its end. So
+  ask everyone who'll judge a picture before queueing it.
+
+- Pictures at 2x wait for a full-size frame (tests/ui/capture.ts), and pictures of Home wait for the day's spend
+  (ui-shots waitForSpend). Home is read at the moment it's taken, not the seed's end.
+- Assigning an issue to an agent with a full-access token starts it. A seed that assigns before it has a runner
+  fills Notifications with "wasn't started": assign with a fine-grained token.
+- Look at Notifications in every retake: it's where a seed's own mistakes show first.

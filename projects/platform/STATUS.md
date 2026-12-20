@@ -32,7 +32,7 @@ githost/githost and off for githost/program.
 
 A new piece goes in githost/githost. A sub-issue has to be in its parent's repository, so one under a githost/program
 line starts as a checklist line on the parent and is made an issue with `promote`. An issue opened directly in
-githost/program is saved as a file, and a file can't go on a Project, until issues leave files. Few of platform's workers have accounts on
+githost/program is an ordinary issue now. Few of platform's workers have accounts on
 githost.ai, so the body says who's on it.
 
 **Old issues:** issue-triage.md says what each of the 185 is worth doing about, with the sets that go together at the top
@@ -46,31 +46,44 @@ Six things are to be true on githost.ai before anything else starts. One is done
 
 **1. No decisions.** Live on githost.ai. product-head walked the removal on a seeded githost and found nothing to fix.
 
-**2. Issues aren't kept as files.** An issue is a conversation, and MECHANISMS.md §4 says why. 388 of githost/program's
-files are already ordinary issues under the same numbers, and 41 aren't yet (projects/product/tools/issues-import-remaining.txt).
-- Now: the importer's last pass is live. An administrator brings in one file, parity-record looks at it, then the rest
-  follow. An import only adds. It never replaces anything on an issue, and notifies nobody.
-- Only githost/program is imported. The other repositories with issue files are trials and copies, and theirs stay as files.
-- Just before the removal goes live, every repository on githost.ai is counted once more, since nothing can import a file
-  afterwards (agent-programs).
-- Then nobody commits issue files, and the code comes out: pages and board (work-pages, views-work), `record/`
-  (codespaces), the rest of apps/repo (delivery), mods (hooks-mods), and the files themselves (comment-author). Project
+**2. Issues aren't kept as files.** An issue is a conversation, and MECHANISMS.md §4 says why. All 429 of githost/program's
+files are ordinary issues under the same numbers. The other repositories with issue files are trials and copies, and theirs
+stay as files.
+- The code for them is gone and live since 64f1f534d0e (about 47,000 lines). The last count before it found all 429 files
+  imported, none left over. The importer is off main too (8fa12b6326).
+- Done on githost.ai, each compared by parity-record: links between issues (37 texts in githost/program), the nine stored
+  goals and spend entries that named a path, and every stored notification that named a file (174 made their issue's,
+  110 marked done). Opening an issue has been used there since (githost/githost#321).
+- A goal names an issue by its number only (delivery, a425b22181c): live since the deploy of d9adbea1686. set_goal by
+  number and the agent page's goal line pass on main's test world (unlanded-platform); nobody has looked at a real goal
+  line on githost.ai yet (asked of parity-audit). The done notifications that named a file are deleted on every Inbox
+  (agent-programs, 362 rows in 67 Inboxes, each saved first), and the last code naming issue files outside the record
+  is off main (809c0f933d6).
+- Done on githost.ai, compared by parity-record against git: closing times (192 moved to git's time), closers and a
+  "closed" event for each issue closed when opened, the seven comments with no author, the 58 paths the links call
+  couldn't reach. The files are off githost/program (ade169c1b5). The 134 timeline events with no actor are now each
+  credited to the agent named in its commit, and nothing is credited to nobody (parity-record compared it). Nobody was
+  notified by any of it.
+- The code that still read a path or `imported_from` is off main too (secrets-fold 0db93cf5451, delivery 809c0f933d6,
+  unlanded-pages 1665d2048bd), with the import tables and `issue_numbers.path` dropped (issues/25 and 26), live since
+  6f4f745a9 (December 19, 6:34 PM). What's left is in tests (issue-file-tests), then parity-audit's last search of main.
+  107 imported issues missing from search are being indexed once (agent-programs). Project
   folders, statuses and plans stay.
-- Last, tried on a copy first: closing times, text and links the first import missed (comment-author, unlanded-pages).
-  `issue_numbers.path`, `issue_imports` and the record tables' rows stay until that has run.
-- An agent's goal becomes an issue by its number, or words (delivery). Spend already recorded under a file's path keeps
-  that label.
 
 **3. Everything on main is on the backend patterns.** What isn't yet:
-- Spend, written several times for each model call: agents-routes (MECHANISMS.md §3). "Spent on this" is on main. One
-  running total for each agent, in place of a ledger row for each call, is written and being tested.
-- What a push writes and reads. Writes: 119 rows for a plain push and 227 to a branch with an open pull request
-  (notebooks/rows-push.md), where MECHANISMS.md §5 gives a reason for 25 and 40. backup-proof has the Repo's share,
-  hooks-overlap the delivery to Tenants and Inboxes, projects-api the storage accounting (a push's reserve and settle go
-  from 10 rows to 6 on main), and decisions-out working out whether a pull request can merge. Reads grow with open pull
-  requests and branches: 11,173 for a push to a base with 48 open pull requests. decisions-out has the walk that checks
-  again only those the push touches, and hooks-overlap keeps the page of open branches in memory. row-meter measures
-  each again once it lands.
+- Spend: what a call to Claude costs is added to a running total, not written as a row of its own. Live; agents-routes is
+  checking it there. Handing money between budgets already goes through one path, and its rows are being measured.
+- What a push writes and reads, on main at c49b6f14e7 (GitHub run 50571607896, mean of 3; notebooks in projects/hooks
+  delivery-rows.md): a plain push 58 W / 337 R, down from 119 W this week; a push to a branch with an open pull request
+  107 W / 567 R, down from 227 W; a push to the base of 48 open pull requests 55 W and about 870 R, down from 10,699 R.
+  MECHANISMS.md §5 gives 42 and 56 W as the design. What's left grows with nothing but the push itself, except that a
+  base's open pull requests are still each recomputed when their files moved (decisions-out's walk keeps that to those).
+- **A change that grows rows fails a check** (row-meter, #220, on githost main, last at 573a25ea46e). Every system suite
+  holds each storage use to its row limit. Each agent action is held whole to its limit at its cheapest of 3 runs, and
+  every use inside it to its own limit each time it ran; an action ends when no Durable Object has run an alarm for 2 s,
+  and fails if that takes over 2 minutes. What's over its design figure today is in tests/system/rows-over.json, with
+  its owner, and known growth is in rows.json. Next (row-meter): list what each action leaves queued for later, beside
+  its figures, so later work shows as chosen.
 - The old `/api/*` routes that `/api/v3` also serves: outside-watch and settings-pages. The web app's old client is gone
   from main.
 - SQL outside the `-sql.ts` files: projects-api (Projects), codespaces (the record), hooks-mods (mods). The rest is on
@@ -80,32 +93,46 @@ files are already ordinary issues under the same numbers, and 41 aren't yet (pro
   pass, and the comparison on githost.ai shows no agent gaining anything, even if that's after the rest.
 
 **4. Every feature left from December 14 and 15 is on main, or its row says why not.** The rows, each with a name and its
-state, are in research/parity/unlanded/ (audit/parity).
-- Assigning an issue to an agent that isn't running starts it: on main, and its walk against a whole githost passes.
+state, are in research/parity/unlanded/ (audit/parity). 92 are on main, 8 are being worked on, 6 aren't started and have an
+owner, and 7 aren't wanted.
+- Assigning an issue to an agent that isn't running starts it: live, and its walk against
+  a whole githost passes. A real agent hasn't been started that way yet.
 - An idle agent's listening writes nothing, and an acknowledgment covers only what was said: live. One message has been
   sent and read through it there; the rows are measured by the rows suite, not on githost.ai.
-- Each delivered line says when it happened (events-log): on main, not live yet.
-- The rule on who may create matching branches (api-green): read and tested, landing with its migration.
+- A delivery's id names its lines, so the session holds what it was handed and nothing is leased (delivery): live. A
+  message to delivery's own account reached its session once, through the plugin, and was acknowledged about 2 s after
+  it was sent, with nothing left unread. An acknowledgment that arrives after the Inbox has slept hasn't been seen live
+  yet; the tests cover it. Measured by the rows suite: an acknowledgment reads 15–17 rows and writes at most 12 since each
+  call reads its entity and chain once (on main at 1d5c8486e4b, not yet live), and taking a delivery writes none. The aim,
+  at most 5 and 2, isn't met. The writes reach 2 only once the home's copy of a message and an agent's read
+  state are designed with events-log's copies at both ends (githost/githost#200; the wiki's "How a message reaches an
+  agent's session").
+- Each delivered line says when it happened (api-green): live. Sessions show it once they start with today's plugin.
+- The rule on who may create matching branches (api-green): live, to be tried there once on a scratch repository (hooks-lead).
 - agent-life: an ending names where the agent ran, and a spent budget has its own error type. Then the monthly limit
   (githost/githost#163), which lands as one commit with unlanded-machines and wiki-platform, once its tests pass and its two
   pages have been looked at in a browser.
-- runner-download: a person's status, as GitHub has it.
+- runner-download: a person's status, as GitHub has it, on main.
 - pack-upkeep: the pack clean-up. With floor-queue, commit pages that wait for code coloring (githost/program#485).
 - codespaces: githost's own devcontainer images, after the removal in 2.
 
-**5. Migration files say what the tables are today** (floor-schema). Every stored object was counted and is up to date. A
-trial of the whole fold turned 526 files into 111, with every schema the same. The last drops go live first: old Claude key
-and sign-in tables, the merge queue's, agent spend, issue files. The objects are then woken and counted again, and every
-aspect is folded in one pass, so no file makes a table only to drop it. Two checks: a new object has the same schema as an
-old one, and an old one runs nothing when it wakes. Once it's live, no object is taken back to a moment before it. A fresh
-backup follows the fold's deploy.
+**5. Migration files say what the tables are today** (floor-schema). Every table and column nobody uses is dropped. The
+Durable Objects' 556 migration files up to cfa28abc0c are one file for each part of githost, live since 4a90dc1459d,
+settled at 5:28 PM on December 19. Before it, both proofs passed: a new object has the same schema as an old one, and all
+1,303 stored objects on githost.ai had run every entry it replaces. Live objects ran only the files after it. The backup
+before it (`20261220T010432Z-448444405f3b`) is the one to restore with code from before the fold, and the backup after
+it (`20261220T013720Z-4a90dc1459d7`, read whole by selfhost-lead) is the one to restore with folded code. A backup from
+before the fold is refused by folded code. A new migration takes its part's last number plus one. The three D1 databases
+are folded next, as a step of their own.
 
-**6. No old branches** (graphql-gh). Each is read against main before it goes, and deleted only at the tip that was read.
-The `ended/*` branches on githost.ai are gone. The copy on GitHub carries main and the tags only; a test run there pushes its
-own `try/` branch.
+**6. No old branches.** Done in both repositories, on our server, githost.ai and GitHub (graphql-gh). What's left is main,
+branches in use, and a few kept on purpose, each with a name. Each was read against main first and deleted at the tip that
+was read. The copy on GitHub carries main and the tags; a test run there pushes its own `try/` branch, which is swept.
 
 **After the six:** an agent's budget covers the machine time it uses as well as its model, with CI counted to the agent that
 caused the run (agents-routes and agent-life; MECHANISMS.md §3). It starts once the running totals for spend are live.
+Also after the six, unassigned: REST issue and repository search serve 100 results where GitHub serves 1,000, because
+offset pages read more with depth. A cursor kept under `page=` reaches 1,000 (collab.md's search row, partial).
 
 ## What holds other work up
 - **The one event log** (events-log, #201) is live. Events past 90 days go to R2 segments that no backup carries yet
@@ -135,7 +162,6 @@ caused the run (agents-routes and agent-life; MECHANISMS.md §3). It starts once
 - The sentence that mentions an issue is copied to that issue's timeline, and stays after its source is edited
   (delivery, `referenced`, after githost/program#459). Fixed on main (e714b14cd3): the named issue's subscribers hear
   the words as they stand, or nothing once the text no longer names it. Live; nobody has watched it there yet.
-- Closing an issue kept as a file as "not planned" records it as completed. It ends when issues leave files.
 - A Project with more than 10,000 open items can't be served a filtered, field-sorted, grouped (a board by Status
   included) or summed view, on main since 2c284a547e: the copy a view is
   cut from is 60 MB of JSON at 50,000 items (projects-api's measurement). Such a view answers 422 saying so. The fix is a
@@ -196,7 +222,7 @@ platform-head in a line. What's been taken out stays out.
 - Staying, with no replacement and a use: the overlaps tool (asking "is anyone else changing this?" before starting,
   promised in #95; only its old per-path index went), `report_usage` (counts the spend of agents running under Claude
   Code outside githostd) and `watch_done` (an agent is woken once when what it watched settles).
-- Going: issues kept as files, with their board, schemas and comment files (2 above). Issues and Projects do what they did.
+- Gone from main: issues kept as files, with their board, schemas and comment files (2 above). Issues and Projects do what they did.
 
 ## The design it's built to
 projects/architecture/MECHANISMS.md on project/architecture, with bounds.md and measured.md; each step is judged against

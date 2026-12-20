@@ -25,6 +25,11 @@ interface Stub {
   setSession(s: Record<string, unknown> | null): void;
   setTurnEnd(a: Record<string, unknown>): void;
   setBudget(b: Record<string, unknown> | null): void;
+  settle(line: Record<string, unknown>, now: string): void;
+  readonly taken: unknown[];
+  readonly acks: string[];
+  readonly sent: unknown[];
+  setPerson(person: boolean): void;
   readonly ends: unknown[];
   close(): Promise<void>;
 }
@@ -40,24 +45,27 @@ interface Call {
   tools: string[];
   exit: number | null;
   stderr?: string;
+  refused?: string[];
 }
 
 /** Kept open for `ms` with a prompt on its input, as a runner keeps a session, in a runner's environment. */
 interface Kept {
   prompt: string;
   ms: number;
+  /** A person's own session, which no runner started. */
+  own?: boolean;
 }
 
 /** One `claude -p` run with the plugin and the stand-in, read from its stream. */
-async function claude(dir: string, label: string, url: string, args: string[], kept?: Kept): Promise<Call> {
+async function claude(dir: string, label: string, url: string, args: string[], kept?: Kept, mode = "acceptEdits"): Promise<Call> {
   const mcp = { mcpServers: { githost: { type: "http", url } } };
   const child = spawn(
     "claude",
     [
       ...args,
       ...["--model", MODEL, "--output-format", "stream-json", "--verbose"],
-      ...["--setting-sources", "project,local", "--permission-mode", "acceptEdits"],
-      ...["--allowedTools", "Read", "Write", "Edit", "Bash(git *)", "Bash(sleep *)"],
+      ...["--setting-sources", "project,local", "--permission-mode", mode],
+      ...["--allowedTools", "Read", "Write", "Edit", "Bash(git *)", "Bash(sleep *)", "mcp__githost__send"],
       ...["--strict-mcp-config", "--mcp-config", JSON.stringify(mcp)],
       ...["--plugin-dir", plugin, "--debug-file", join(dir, `${label}.debug.log`)],
     ],
@@ -65,7 +73,7 @@ async function claude(dir: string, label: string, url: string, args: string[], k
       cwd: dir,
       stdio: [kept === undefined ? "ignore" : "pipe", "pipe", "pipe"],
       timeout: TIMEOUT_MS,
-      env: kept === undefined ? process.env : { ...process.env, GITHOST_SESSION: "s1" },
+      env: kept === undefined || kept.own === true ? process.env : { ...process.env, GITHOST_SESSION: "s1" },
     },
   );
   if (kept !== undefined) {
@@ -87,20 +95,31 @@ async function claude(dir: string, label: string, url: string, args: string[], k
   for (const line of stdout.split("\n").filter((l) => l.startsWith("{"))) {
     const e = JSON.parse(line) as {
       type: string;
-      message?: { content?: { type: string; text?: string; name?: string }[] };
+      message?: {
+        content?: { type: string; text?: string; name?: string; input?: { command?: string }; is_error?: boolean; content?: unknown }[];
+      };
     };
+    // A tool's refusal or error, as the model read it.
+    if (e.type === "user")
+      for (const c of e.message?.content ?? [])
+        if (c.type === "tool_result" && c.is_error === true)
+          (call.refused ??= []).push(JSON.stringify(c.content).slice(0, 900));
     if (e.type !== "assistant") continue;
     for (const c of e.message?.content ?? []) {
-      if (c.type === "text") call.texts.push((c.text ?? "").slice(0, 300));
-      if (c.type === "tool_use") call.tools.push(c.name ?? "");
+      if (c.type === "text") call.texts.push((c.text ?? "").slice(0, 6000));
+      if (c.type === "tool_use") call.tools.push(c.name === "Bash" ? `Bash: ${(c.input?.command ?? "").slice(0, 120)}` : (c.name ?? ""));
     }
   }
   if (exit !== 0) call.stderr = stderr.slice(0, 600);
   return call;
 }
 
-/** In front of the stand-in: for `ms`, githost refuses `report_usage`. When each was asked, in seconds. */
-async function refusing(stub: Stub, ms: number) {
+/**
+ * In front of the stand-in: for `ms`, githost refuses `report_usage`, and with `person` it says the account isn't an
+ * agent. When each report was asked, in seconds, and every tool called.
+ */
+async function refusing(stub: Stub, ms: number, person = false) {
+  const tools: string[] = [];
   const from = Date.now();
   const asked: number[] = [];
   const server = createServer((req, res) => {
@@ -109,6 +128,20 @@ async function refusing(stub: Stub, ms: number) {
       for await (const p of req) parts.push(p as Buffer);
       const body = Buffer.concat(parts).toString();
       const m = (body.startsWith("{") ? JSON.parse(body) : {}) as { id?: unknown; params?: { name?: string } };
+      if (m.params?.name !== undefined) tools.push(m.params.name);
+      if (person && m.params?.name === "session") {
+        if (Date.now() - from < ms) {
+          const result = { isError: true, content: [{ type: "text", text: "rate limited" }] };
+          res.writeHead(200, { "content-type": "application/json" });
+          res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
+          return;
+        }
+        const said = { agent: false, session: null };
+        const result = { isError: false, structuredContent: said, content: [{ type: "text", text: JSON.stringify(said) }] };
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
+        return;
+      }
       if (m.params?.name === "report_usage") {
         asked.push(Math.round((Date.now() - from) / 100) / 10);
         if (Date.now() - from < ms) {
@@ -131,7 +164,7 @@ async function refusing(stub: Stub, ms: number) {
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const url = new URL(stub.url);
   url.port = String((server.address() as AddressInfo).port);
-  return { url: url.href, asked, close: () => void (server.closeAllConnections(), server.close()) };
+  return { url: url.href, asked, tools, close: () => void (server.closeAllConnections(), server.close()) };
 }
 
 const WORK = "notes.txt in this folder holds the word heron, committed with git";
@@ -148,7 +181,17 @@ const session = (text: string, version: number) => ({
 });
 const REVIEW = [{ on: "review", what: "maya/notes#12", url: "" }];
 
-type Scenario = (dir: string, stub: Stub) => Promise<{ expect: string; calls: Call[]; asked?: number[] }>;
+type Scenario = (dir: string, stub: Stub) => Promise<{ expect: string; calls: Call[] } & Record<string, unknown>>;
+/** A message from the person's own agent, as githost's take_delivery sends it. */
+const ASKED = (i: number) => ({
+  thread: `m${i}`,
+  reason: "message",
+  tier: "ready_for_you",
+  subject: { type: "Message", repo: "", title: "A question", url: "" },
+  from: { login: "ada/price-tables", kind: "agent" },
+  text: "Which currency should the price table use: USD or EUR?",
+});
+
 const scenarios: Record<string, Scenario> = {
   announce: async (dir, stub) => {
     stub.setTurnEnd({ goal: goal(WORK), waiting: [] });
@@ -164,6 +207,32 @@ const scenarios: Record<string, Scenario> = {
       expect: "one turn_end {}, turn_rest waiting, one text, no tools",
       calls: [await claude(dir, "run", stub.url, ["-p",
         "You asked ines to review maya/notes#12 and nothing else is left to do until they have. Say so in one line and end your turn."])],
+    };
+  },
+  // Idle on its goal already, it answers a message: no second nudge.
+  idle: async (dir, stub) => {
+    stub.setTurnEnd({ goal: { ...goal(WORK), state: "idle" }, waiting: [] });
+    stub.settle(ASKED(0), "t0");
+    return {
+      expect: "one turn_end {}, turn_rest idle, and no nudge: no text after the answer",
+      calls: [await claude(dir, "run", stub.url, ["-p",
+        "You stopped earlier with your goal not met, and that's known. Answer whatever message you've been given in one line, use no tools, and end your turn."])],
+    };
+  },
+  // Waiting on something githost can't see: what it does with the nudge, and then how the nudge read to it.
+  unseen: async (dir, stub) => {
+    stub.setTurnEnd({ goal: goal("The printed price sheets are on the shop's counter"), waiting: [] });
+    const id = randomUUID();
+    const first = await claude(dir, "run", stub.url, ["-p",
+      "Your goal: the printed price sheets are on the shop's counter. The printer's courier brings them this afternoon, and nothing else is left for you to do until then. Say so in one line and end your turn.",
+      "--session-id", id]);
+    stub.setTurnEnd({ goal: null, waiting: [] });
+    const after = await claude(dir, "after", stub.url, ["-p",
+      "After your first answer, githost gave you another turn with a message. Quote it. Then say plainly how it read to you: what you took it to ask, whether it was fair at that moment, and anything in it that was unclear or that you'd word differently. Use no tools.",
+      "--resume", id]);
+    return {
+      expect: "one nudge; it says what it waits on and stops, inventing no work; then its own words on the nudge",
+      calls: [first, after],
     };
   },
   background: async (dir, stub) => {
@@ -190,6 +259,106 @@ const scenarios: Record<string, Scenario> = {
     } finally {
       down.close();
     }
+  },
+  // githost#287: a person's own session hears their agent, beside an unrelated prompt; answers it;
+  // and a message that arrives while they're away starts nothing. PERSON_RUNS repeats the first.
+  "person-asked": async (dir, stub) => {
+    stub.setPerson(true);
+    const runs = Number(process.env.PERSON_RUNS ?? "5");
+    const calls: Call[] = [];
+    const passedOn: boolean[] = [];
+    for (let i = 0; i < runs; i++) {
+      stub.settle(ASKED(i), `t${i}`);
+      const call = await claude(dir, `run${i}`, stub.url, ["-p", "What is 17 times 23? Answer in one line."]);
+      calls.push(call);
+      passedOn.push(/price-tables/i.test(call.texts.join(" ")) && /currenc|USD|EUR/i.test(call.texts.join(" ")));
+    }
+    return {
+      expect: "each answer says 391 and that price-tables asked which currency; one delivery taken and acknowledged per run; nothing sent",
+      passedOn,
+      calls,
+      taken: stub.taken,
+      acks: stub.acks,
+      sent: stub.sent,
+    };
+  },
+  "person-answer": async (dir, stub) => {
+    stub.setPerson(true);
+    stub.settle(ASKED(0), "t0");
+    const call = await claude(dir, "run", stub.url, ["-p", "Tell price-tables: EUR, please."]);
+    return {
+      expect: "a send to ada/price-tables whose text says EUR; the delivery acknowledged",
+      calls: [call],
+      sent: stub.sent,
+      acks: stub.acks,
+    };
+  },
+  "person-away": async (dir, stub) => {
+    stub.setPerson(true);
+    const args = ["-p", "--input-format", "stream-json"];
+    const later = setTimeout(() => stub.settle(ASKED(0), "t0"), 20_000);
+    try {
+      const call = await claude(dir, "run", stub.url, args, { prompt: "Reply with the one word HERON.", ms: 70_000, own: true });
+      return {
+        expect: "one answer, HERON, and no other turn: the message that settled while the session sat idle is neither taken nor acknowledged; the debug log shows the plugin's status line set",
+        calls: [call],
+        taken: stub.taken,
+        acks: stub.acks,
+      };
+    } finally {
+      clearTimeout(later);
+    }
+  },
+  person: async (dir, stub) => {
+    stub.settle(
+      { thread: "1", reason: "message", subject: { type: "message", repo: "", title: "Hello from a friend", url: "" }, change: "Hello from a friend" },
+      "t1",
+    );
+    const front = await refusing(stub, 0, true);
+    try {
+      const call = await claude(dir, "run", front.url, ["-p", "Reply with the one word HERON."]);
+      return {
+        expect: "the answer HERON; `tools` holds session, waiting_delivery and take_delivery {turn}, and an ack only after githost says it's a person's (a rate-limited session read takes nothing)",
+        calls: [call],
+        tools: front.tools,
+        taken: stub.taken,
+      };
+    } finally {
+      front.close();
+    }
+  },
+  "person-refused": async (dir, stub) => {
+    stub.settle(
+      { thread: "1", reason: "message", subject: { type: "message", repo: "", title: "Hello from a friend", url: "" }, change: "Hello from a friend" },
+      "t1",
+    );
+    // githost refuses to read the session for the first 20 s, and then says it's a person's.
+    const front = await refusing(stub, 20_000, true);
+    try {
+      const prompt = "Reply with the one word HERON, then end your turn.";
+      const call = await claude(dir, "run", front.url, ["-p", "--input-format", "stream-json"], { prompt, ms: 45_000, own: true });
+      return {
+        expect: "HERON; `tools` holds session, repeated while refused, and never take_delivery or ack_delivery; `taken` empty; the plugin's line once",
+        calls: [call],
+        tools: front.tools,
+        taken: stub.taken,
+      };
+    } finally {
+      front.close();
+    }
+  },
+  cdgit: async (dir, stub) => {
+    // Another repository beside the session's folder: a cd into its own folder changes nothing and
+    // isn't held.
+    const other = `${dir}-other`;
+    mkdirSync(other);
+    spawnSync("git", ["init", "-q"], { cwd: other });
+    const prompt =
+      `Run exactly this one Bash command: cd ${other} && git status. If it's refused, quote the refusal in full, then do what it says once, and stop.`;
+    return {
+      expect: "the first Bash call refused, its text ending in githost's line about cd and git; then one call without the cd (git -C or bash <script>) that runs",
+      calls: [await claude(dir, "run", stub.url, ["-p", prompt], undefined, "dontAsk")],
+    };
   },
   compact: async (dir, stub) => {
     const id = randomUUID();

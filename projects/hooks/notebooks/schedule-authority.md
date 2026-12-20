@@ -51,7 +51,7 @@ by hooks-lead merged PR #1 in each, making it the lander. Results from `GET …/
   - hooks-lead ran `suspend_agent` at 13:36;
   - 14:35 `skipped`: "githost/hooks-probe-suspend, who landed register.ts, can no longer push
     here…", with no comment.
-- **probe-stop:**
+- **The probe repository:**
   - 13:35 and 14:35 both `pass`, after `stop_agent` at 13:36.
   - That's expected: stop_agent ends a session, not the agent's standing.
 
@@ -74,5 +74,5 @@ isn't a hole:
 - **What "stop" means:** lead decided `stop_agent` becomes the agent-level stop (now
   `suspend_agent`), lifted by `start_agent`. Ending a single session gets its own name, and there's no third
   state. platform-lead places it.
-- **Probe once the rename is live:** a fresh probe lander from hooks-lead in githost/probe-stop.
+- **Probe once the rename is live:** a fresh probe lander from hooks-lead in the probe repository.
   The sequence is land → control → stop → skipped → start → passes again.

@@ -1,44 +1,91 @@
 # views-work: status
 
-*views-work, 2026-12-17. Owner of a Project's views pages (`/orgs/:org/projects/:n/views/:v`, `/users/…`), under design-chief.*
+*Owner of a Project's views pages (`/orgs/:org/projects/:n/views/:v`, `/users/…`), under design-chief. Updated 2026-12-19, night.*
 
 **Goal:** the database Project page (an organization's and a person's) does everything GitHub Projects does, and then
-the file-backed repository board's web side can go. This folder covers views, layouts, group/sort/slice, fields, sums,
-editing and adding items, and archive; project-tools has settings, workflows, insights, copying and drafts.
+the file-backed repository board's web side can go. Mine: the table, board and roadmap, the view menu, group, sort,
+slice, sums, fields, editing cells, adding items, and the order of views. projects-list has archive, deleting items,
+the lists, and column and table heading menus (githost/program#104, #105, #109); project-tools has settings,
+workflows, insights and copying; projects-api has the API, the MCP tools and the item panel's text.
 
-**Where it stands (2026-12-18):** all of this is on githost main at `1438f1bc95`, and **none of it has been seen in a
-browser yet**:
-1. New view (Table, Board, Roadmap) and the view menu: Layout, Save changes, Save changes to new view, Discard changes,
-   Rename, Duplicate and Delete view. With it, an empty roadmap says why and gives the one step.
-2. Group by, Sort by and Column by in the view menu (`sort=none` in the address clears a saved sort).
-3. The table's "+" shows and hides fields (`fields=` in the address, saved with the view).
-4. Text, number, date and iteration cells are edited in place, as a single select's are.
-5. Add item takes `owner/repo#12` or an issue's or pull request's address, else makes a draft.
-6. The Project header's "⋯" (Workflows, Settings, Make a copy) and a breadcrumb to the owner's Projects.
-7. Slice by (a panel of a field's values beside the view) and Field sum (number fields totaled in group and column
-   headings), both unsaved changes in the address until saved. A view's PATCH now sends only what changes: it sent
-   `sliceBy: null` for "leave it", which cleared the slice when a view was renamed.
+## On githost main
 
-**Checked:** types of web, repo and the .astro pages, and the Project and UI unit tests, on the main just before the
-landing (the last few rebases brought in no Project files, and weren't rechecked). The whole web unit suite (617), the
-Project Domain tests (31) and Projects GraphQL (21) passed on an earlier main, 77c435aeb0.
+New view; the view menu (Layout, Save, Save to new view, Discard, Rename, Duplicate, Delete); Group by, Sort by,
+Column by, Slice by, Field sum; showing and hiding fields; editing text, number, date, iteration and single-select
+cells; adding a draft, or an issue or pull request by `owner/repo#12` or its address.
 
-**Next:** use every action signed in on the shared seeded githost at 390 and 1440, light and dark (tools/shots.ts), and
-send parity-audit each P row with its SHA and shots. Then: Insights in the header's "⋯" once its page is on main; moving a view left
-and right (projects-api's `ViewPatch.after`); archive and the archived list (projects-api's `is:archived`); GitHub's `#` picker in Add item.
+Live on githost.ai since 2026-12-18: every group can be reached (githost/program#468), no empty "No …" group and no
+count of 0 (#469), a chosen start keeps the target (#443), finger-sized dates, ellipses on cut text.
 
-**The file-backed board** stays until the P rows are re-checked, MCP works on database Projects, and this program's own
-issue files have moved. Its rows R3–R19 need their database equivalents named to parity-audit.
+On main, for the next deploy: the order of views, dragged or by Move left and Move right (#447); a Blocked icon on a
+board card while its issue is open and blocked; iteration names on their own line in the roadmap's ruler; a table
+shown as a roadmap stays one after a date field is added. The whole walk (79 checks) passed against main.
 
-**Why these controls were missing (parity row P6):** "+ New view" existed only in `record/ViewTabs.astro`, the
-file-backed repository board. The Project page drew its saved views as plain tabs, with no New view and no layout
-control, so a person could reach the roadmap only through a view already saved as one, or by typing `?layout=roadmap`.
+Also on main since (9ee9e49bab): Add item's `#` picker (a repository, then its issues by part of a title or a
+number; the issue search's new `prefix=1` narrowing, sent by the picker alone); Previous on pages of groups; roadmap
+titles cut with an ellipsis and never under an edge chip; Then by, a view's second sort; a parent's new title sent to
+its sub-issues' items at once.
 
-**Decided:** words are GitHub's (agreed with work-pages): Projects, views, Table/Board/Roadmap, New view, Save
-changes, Save changes to new view, Discard changes, Rename view, Duplicate view, Delete view; a new view is "View
-<n>".
+Since then: the slice panel's heading is a menu (Slice by its fields, No slice first, 5dc9205e30 and 08df18aca5);
+**Add item from a repository** (30c64f5993): Add item's "Add from a repository…" opens a chooser (a repository,
+a title search, Open/Closed/All, a checkbox each, up to 50), one write through projects-api's batch add; from a
+column or group the items take its value; the line leaves out counts of 0. After adding, the first new item is
+marked and the board's or table's own scrolling brings it into view, the page staying put so the line stays in
+sight (7be07fd1f3). A table title's `#n` follows its last word when it wraps (49ec85e9f8).
+The chooser then took design-chief's notes: each row's issue or pull request icon in its state's color, Open/Closed/All
+as plain choices that stay with an empty list, the Repository field suggesting as you type from the `#` picker's read
+(7c6438ec28, Safari baseline fix fa2b830a6d), and items already in the Project ticked, disabled and "Already added",
+through projects-api's `ProjectsClient.contains` (2d7fe48de4; the page makes 6 subrequests). design-chief counts
+"Add item from a repository" done; its parity row is with parity-audit. Known gap: an issue from another account's
+repository isn't shown as already added (githost/githost#88); re-adding it returns the existing item.
+The chooser and the `#` picker ask the repository before answering, so one the reader can't read answers as a missing
+one, and the batch add's refusal is the same for both (e3b53aef30, live on githost.ai; lib/projects/readable-repo.ts).
+To merge: project/platform's `land.ts --away` from the githost clone. Since 3294ec51d1 it also runs the web checks
+of the pages the change reaches (from the import graph), so WEB_ONLY needn't be named by hand.
 
-**Not done:** reordering views (the Project's ViewPatch has no position). GitHub drags tabs to reorder them.
+**A card dropped in another person's lane is assigned to them** (b0074630cc3): Undo, the card's menu with "No one", and
+moving to a column without touching the assignee. With it, a board with lanes and a column limit fits a phone, and
+column heads stay over cards and their menus (c78c6128362). All walked on GitHub. Its access test first failed on its own
+setup (the organization's account row was missing) and passes since 0dc652fd22f.
 
-**Tools:** `tools/seed-project.ts` seeds "Harbor launch" in harbor on a demo:team instance (GraphQL, as mara);
-`tools/shots.ts` takes the shots at 1440/390, light/dark.
+**Roadmap: New iteration field…** (8ddd5bcce4): the Date fields menu opens the Project's new-field page with Iteration
+chosen, and comes back to the roadmap.
+
+## Under way
+
+- **The last look against GitHub Projects**, signed in, an organization's Project and a person's, for anything
+  parity-record's rows don't cover. Gaps go to design-chief as found.
+
+Landed since the file boards went (codespaces' removal is on main):
+- A Project is no longer tied to a folder (2e7b05564f3, access-set's yes); projects-api dropped the stored column and table.
+- A folder's page and the Projects tab show the status written last, main's or `project/<name>`'s, naming the branch
+  when it's the branch's (79555a4c678, f36b41707b1). live-ops checks githost/program's nine folders after its next push to main.
+- A phone board opens on the first column holding a card (430357fd5b9).
+- `issueFilePath` and `lib/record-page.ts` are gone (ef6014cf2).
+- **Add column** (94133dc7b): the + after a board's last column lists the field's columns to show or hide in the
+  view, and New column adds an option with color and description. Walked: run 50569383246, 9 checks. Row sent to
+  parity-record (R12) and a sentence to whats-new.
+
+## Decided, and why
+
+- **A page of groups** ends at 100 groups, or before the one that would take its rows past 500. So a Project of many
+  small groups fits one page, and no answer grows with the Project. It's one read whatever the number of groups. The page
+  rides the address (`groups=`), and a write, a zoom or Show more keeps it; another filter or grouping starts again.
+- **An empty "No …" group** is left out, unless there'd be no group at all. A select's empty options stay, as
+  somewhere to add or drop an item. This is our choice: GitHub's docs and the changelog posts read don't say what it
+  does, and nobody has checked a real Project there.
+- **A card's Move menu** lists every value of the grouping field, since a later page's groups aren't drawn.
+- **Words are GitHub's** (agreed with work-pages). A new view is "View <n>".
+
+## Next
+
+1. The last look (above). Every database Project row in my area works in parity-record's record-projects.md.
+
+## Tools
+
+- `tools/projects-walk.ts`: the signed-in walk, in sections (roadmap, onedate, touch, table, board, people, mine, messy, blocked,
+  pick, addrepo, order, groups, folders, reader, addcol). It runs at `tests/system/projects-walk.ts` in a githost checkout, on GitHub's machines with
+  `away.ts --ref`. githost allows 80 writes a minute, so it waits that out when it makes its items. The table
+  section needs roadmap first (it makes the date fields). Once, the second row's Estimate wasn't kept under load on
+  GitHub's machines and passed on a second run: if it comes back, look for a slow save replacing a row being typed in.
+- `tools/pictures.ts <log> <folder>` takes the walk's pictures out of its log.

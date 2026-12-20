@@ -101,8 +101,8 @@ for (const theme of ["light", "dark"] as const)
         await save(p);
         if (p === hers) await p.waitForURL((u) => !u.pathname.endsWith("/_edit"), T);
       }
-      await other.locator(".wk-moved").waitFor();
-      const said = (await other.locator(".wk-moved").innerText()).replace(/\s+/g, " ");
+      await other.locator(".overlap").waitFor();
+      const said = (await other.locator(".overlap").innerText()).replace(/\s+/g, " ");
       must(said.includes("rhea saved this page") && said.includes("Nothing is saved yet") && said.includes("rhea wrote this line") && said.includes("ines wrote this line"), `${v} the overlap says: ${said}`);
       must((await body(other).inputValue()).includes("ines wrote this line"), `${v} the editor still has what ines wrote`);
       await shot("6-overlap", other);
@@ -169,8 +169,8 @@ for (const theme of ["light", "dark"] as const)
       await page.goto(`${wiki}/Architecture/_history`);
       await page.locator(".wk-msg").nth(1).click();
       await page.getByRole("button", { name: "Revert changes" }).click();
-      await page.locator(".wk-moved").waitFor();
-      must((await page.locator(".wk-moved").innerText()).includes("Later edits changed the same lines") && (await body(page).inputValue()).includes("## The parser"), `${v} undoing an edit a later one overlaps opens the editor, with both`);
+      await page.locator(".overlap").waitFor();
+      must((await page.locator(".overlap").innerText()).includes("Later edits changed the same lines") && (await body(page).inputValue()).includes("## The parser"), `${v} undoing an edit a later one overlaps opens the editor, with both`);
       await shot("23-undo-overlap");
       await page.goto(`${wiki}/_history`);
       must((await page.locator(".wk-edit").count()) > 3, `${v} the wiki's recent edits are listed`);
@@ -212,13 +212,37 @@ for (const theme of ["light", "dark"] as const)
       await page.getByRole("button", { name: "Delete page" }).click();
       await page.waitForURL(/deleted=1/, T);
       await shot("27-deleted");
+      // Come back to later: its old address says where it went, and Recent edits opens the edit that can be undone.
+      await page.goto(`${wiki}/${slug(to)}`);
+      must((await page.locator("main").innerText()).includes("isn't here any more"), `${v} a deleted page's address says it's gone`);
+      await shot("37-gone");
+      await page.getByRole("link", { name: "See its history" }).click();
+      await page.waitForURL(/_history\?file=/, T);
+      must((await page.locator(".wk-edit").count()) > 1, `${v} and leads to its history`);
+      await page.goto(`${wiki}/_history`);
+      await page.locator(".wk-msg", { hasText: `Rename ` }).first().click();
+      await page.waitForURL(/\/wiki\/[^/_]+\/_compare\//, T);
+      must((await page.locator("main").innerText()).includes("renamed"), `${v} a rename opens from Recent edits as its page's`);
+      await page.goto(`${wiki}/_history`);
       await page.locator(".wk-msg").first().click();
       await page.getByRole("button", { name: "Bring this page back" }).waitFor();
       await shot("28-the-deletion");
       await page.getByRole("button", { name: "Bring this page back" }).click();
       await page.waitForURL(/undone=1$/, T);
-      must((await page.locator("main").innerText()).includes("At dusk."), `${v} deleted, then brought back from its history`);
+      must((await page.locator("main").innerText()).includes("At dusk."), `${v} deleted, then brought back from Recent edits`);
       await shot("29-brought-back");
+      // A page in a folder (design/Data-Sources.md), deleted here once: its address says so on every walk after.
+      if (theme === "light" && width === 390) {
+        await page.goto(`${wiki}/Data-Sources/_edit`);
+        await page.locator(".wk-remove > summary").click();
+        await page.getByRole("button", { name: "Delete page" }).click();
+        await page.waitForURL(/deleted=1/, T);
+      }
+      await page.goto(`${wiki}/Data-Sources`);
+      must((await page.locator("main").innerText()).includes("isn't here any more"), `${v} a deleted page that was in a folder says it's gone`);
+      await page.getByRole("link", { name: "See its history" }).click();
+      await page.waitForURL(/_history\?file=design%2FData-Sources\.md/, T);
+      await shot("38-gone-from-folder");
       await page.goto(`${wiki}/_Sidebar/_edit`);
       must((await body(page).inputValue()).includes("[["), `${v} the sidebar opens in the editor`);
       await shot("30-sidebar-edit");
@@ -229,8 +253,10 @@ for (const theme of ["light", "dark"] as const)
       await page.keyboard.press("Enter");
       await page.waitForURL(/\/search\?.*type=wiki/, T);
       for (let i = 0; i < 40 && (await page.locator(".sr-hit").count()) === 0; i++) { if (i === 0) await shot("33-search-first"); await page.waitForTimeout(1000); await page.reload(); }
-      must((await page.locator(".sr-hit mark").count()) > 0 && !(await page.locator(".sr-sheet").innerText()).includes("_Sidebar"), `${v} the wiki's search finds ${(await page.locator(".sr-hit h3").allInnerTexts()).join(", ")}`);
+      must((await page.locator(".sr-hit mark").count()) > 0 && !(await page.locator(".sr-sheet").innerText()).includes("_Sidebar") && !/\*\*|\]\(|\[\[/.test(await page.locator(".sr-sheet").innerText()), `${v} the wiki's search finds ${(await page.locator(".sr-hit h3").allInnerTexts()).join(", ")}`);
       await shot("34-search");
+      const hits = await page.locator(".sr-hit h3").allInnerTexts();
+      must(new Set(hits).size === hits.length, `${v} each page is found once: ${hits.join(" | ")}`);
       await page.locator(".sr-hit h3 a").first().click();
       await page.waitForURL(/\/wiki\/./, T);
       must((await page.locator("main").innerText()).toLowerCase().includes("gazetteer"), `${v} what it found opens as the page, "${await h1()}"`);

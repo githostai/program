@@ -2,6 +2,147 @@
 
 *repo-pages, 2026-12-17. Goal: program#392; journeys program#393 (2: issue; 5: commit and PR).*
 
+## Where it stands (2026-12-19, evening)
+
+**Reading code and reviewing on a phone** (`phone-walk.ts`, a made-up repository at 390, light and
+dark; pictures on shots/repo-pages under `shots/repo-pages/phone/`). What got in the way, worst first,
+and what design-chief decided:
+1. A file and its blame didn't wrap: about 40 of each line's characters showed at 390. Now below 640px
+   they wrap as a diff does, hanging from the line's own indentation (`--ind`, lib/diff.ts
+   indentStyle), the number on the first row. Line links and copying are unchanged.
+2. The first line of code started 521px down. Now the path is one line scrolled to the file's name,
+   and the last commit folds to its subject and History. Watch stays: on a file it watches that file,
+   so it moved into the file's bar beside Code/Blame/Raw, on desktop too. Aim: code on the first
+   screen at 390×844.
+3. On branches, the pull's "#1" was a 12×18 target. The state label and number are one link now.
+4. A long branch name ended in "…" on a phone card. It wraps.
+Review end to end (comment, kept, Finish your review), pulls, overview and commits read fine.
+**On githost main at 7f1c1e306** with the Unified/Split spacing fix; measured after, the first line of
+code is 397px down at 390. A path cut at the left read as a word ("ings / availability"), so its left
+edge fades while its start is out of view (main 2d042d83a). How it's done:
+- The fold reaches the author line and short id only through `:global()`, because they're other
+  components' elements, which a scoped rule doesn't reach. The first walk showed it unfolded.
+- The path is a scroll box set to its end by a script. Without the script it shows its start, and the
+  file's name is a swipe away.
+- design-chief has seen all of it at 390 and 1440, light and dark.
+
+**REST `open_issues_count`** (unlanded-platform found it): it was 0 for every repository. Now it's open
+issues plus open pull requests, as GitHub counts them (main 65afa373088). Lists still say 0, as for
+`forks_count`, because they don't read each Repo.
+
+**Left, outside the goal** (agreed earlier, not started): branch search through GraphQL
+`Repository.refs(query:)` once GraphQL has refs; checking that `pulls.merged_oid` holds the merge
+queue's merge commit; R1's "Assigned to you" with due dates.
+
+**The code for older fork data** (platform-head's list, projects/platform/notebooks/code-for-old-data.md):
+written on branch chore/forks-older-data. It removes the recount, adopt messages with no `at`, head-gone
+messages with no `by`/`seq`, and the first-read copy for pulls opened before heads were stored. Forks
+migration 10 drops `recounted`, and floor-schema confirmed 10 stays its own file after the fold. It lands
+the day wiki-pages' counts (`forks_to_recount`, `waiting_recount`, `waiting_adopt_undated`,
+`waiting_head_gone_unsaid`, `pulls_without_head_row`) are all 0.
+
+## Earlier (2026-12-19, 20:30 UTC)
+
+**On githost main:**
+- 3b33e0a035: the branch picker (latest pushed first, says where it stops), Load diff in place, the
+  Activity page, a narrower Compare & pull request, diff lines wrapping with indent, /repos reading 50
+  events and showing 8, a non-account author drawn as a letter.
+- e0243f9ff9: design-chief's eight points. Past the latest 100, the picker asks the server
+  (`/<owner>/<repo>/branches.json?q=`, one bounded read, up to 30 names) and says "Searched all
+  branches" once it has answered; zero counts dropped everywhere through the shared
+  `components/LineCounts.astro` (home-feed and agent-page use it too); /repos shows a pull request
+  count only when there are some and wraps descriptions to two lines; an unkept Activity row is empty
+  (screen readers hear "nothing kept").
+- **0508943d7f: forks and the rules page** (githost/githost#281 and program#481 closed).
+  - A fork says "forked from owner/name" in its header; Overview and Code say how its branch stands
+    against the parent (repo `GET /forks/upstream`, +3 subrequests on both); Sync fork (writers only,
+    `sync.ts`) fast-forwards or merges, or says why not; the outcome shows once, as a flash.
+    `/<owner>/<repo>/forks` lists the forks the reader may see ("No forks you can see" otherwise; a
+    private fork is listed to its owner and maker only). Docs: docs/using/repositories.md, "Forks".
+  - `/<owner>/<repo>/rules` and `/rules/<id>` put rulesets in words (lib/rule-words.ts); the API's
+    `_links.html` for a ruleset now opens. Docs: docs/using/access.md.
+  - Faults found on the way, fixed: a fast-forward sync wrote no pack, so the push hooks were asked
+    for one that didn't exist and the page answered 500 (judgeWrite now passes no pack key; an API
+    check covers it); an acceptance repository's forks page 404'd because those repositories are
+    named bare (forks.ts prefixes ACCEPTANCE).
+  - Checked: walks at 390 and 1440, light and dark (forks 34 pictures, rules 18), the API forks shard,
+    and the whole web suite on the merged branch twice, failing only on main's own checks at the time
+    (Hide whitespace's signed-out form, projects pages, issue dependencies' error class). Landed by
+    fast-forward with gate-green's go after land.ts --away passed all but those.
+
+- **62db9a624c**: a sync's outcome is said inside the fork's card (`at=sync`), no Tags row at zero,
+  plainer rule words.
+- **68badc0328**: Fork beside the repository's name, and its page (`fork.astro`, rest's createFork).
+- **6b76a1a07a**: `forks_count`. The parent counts its public forks in a row of its own
+  (`fork_count`); a fork's deletion and return are told to the parent by the same queued walk that
+  tells a head's bases. Shown only above zero.
+- **17bd14d955**: the code pages and overview open for a reader whose grant leaves out issues or pull
+  requests: what the grant refuses is left out, not a refused page.
+
+**On githost main at 9a46a91769: compare across forks, and the fork recount:**
+- **Recount.** Each parent counts its forks once more at its next wake, 100 a step, asking the
+  directory which are live: forks deleted before the count existed stayed in it. The count a reader
+  sees adds their own private forks, so it agrees with the list.
+  - **It's meant to be deleted.** What goes: `fork_count.recounted`, `recountBackfill`, `recountStep`,
+    the `forks/recount` message and the directory's `liveRepos`. What stays: the count, and the two
+    indexes a reader's own forks are counted through.
+  - **When:** once every repository on githost.ai that has forks has been through it. It runs when
+    the repository next wakes, and opening its page is enough. To tell: take each distinct parent in
+    the directory, open it, and check that a visitor's `forks_count` equals the directory's live
+    public forks of it. Not `recounted = 1` alone, which is set when the recount is queued, not
+    when it ends.
+- **Compare across forks.** A comparison's head may be `owner:branch` or `owner:repo:branch`, in the
+  page, REST and the compare tool. Why it's built as it is:
+  - The head is a branch, never a commit id: its tip is what the lending repository answers, so
+    nothing unreachable there can be named.
+  - The answer skips the code cache. The cache belongs to the base's readers, who may not read the fork.
+  - No such repository, one outside the network, one you can't read and no such branch are one
+    sentence, so it doesn't say which. The lender's own refusal names its visibility before it checks
+    the reader, so that isn't passed on.
+  - The base must be in the repository asked (422 otherwise, saying where to ask). REST used to drop
+    the `owner:` prefix and compare this repository's own branch: a wrong answer, not a refusal.
+  - Someone who can only read the base may propose their fork's branch from the page.
+  - Assumed: naming a fork's branch is enough. A tag or a commit id in a fork can't be compared.
+  - **Tested:** the fork tests and the rows check on GitHub, on the last commit before main was merged in.
+    The web check passed on an earlier version of the branch; main's own run covers the final one.
+    Still to look at: the prompt for a branch just pushed in a fork, the card's counts as links, the file
+    list hidden for a single file. The click-through is compare-walk.ts, beside these notes.
+  - **What measuring found.** The recount's message had to declare its rows, and counting them showed two
+    things reading had missed, two readers included. The page skipped forks already marked gone, so it
+    could read past any number of them; it now reads 100 by id, whatever their state. And it moved the
+    count once per fork, 401 rows a page; it now moves it once per page. The test adds up the rows each
+    statement reports and holds them to the declaration.
+- **The list check is done, by reading the code** (not tried with hundreds of rows). Branches, Tags,
+  Commits, Actions, Releases, Activity, Forks and People page on or say how many they list. Compare's
+  pickers were the exception: they stopped at the latest 100 in silence, and now say so (same branch).
+  A branch past the 100 is still compared by its name in the address; the pickers don't search.
+  The repository choice lists the first 30 forks and doesn't say so yet.
+
+**On githost main at 1a78cb8f17: the old API client is out of the web app** (about 3,000
+lines), part of removing the `/api/*` routes v3 already serves.
+- No page called it. lib/api.ts held a gateway that refused every request, and only the middleware
+  set `locals.api`. Found by following imports from every page, not by the names: the loaders looked
+  alive because newer functions in lib/account/ have the same names.
+- What stays in lib/{api,agents,orgs,users,sessions,record,collab}.ts is shapes and wording the
+  pages import.
+- The `githost_bookmark` cookie went with it, since only that client set it. So a page after a form post
+  would read the directory from a D1 copy that may not have the write yet, if read replication were
+  on. It's off for githost.ai's directory (live-ops read the setting on 2026-12-19). Before anyone
+  turns it on, each write's bookmark has to reach the browser from auth's and repo's answers.
+- The tree page's link to the old tree route was dead. The page now names the API's `git/trees`.
+- Checked: types on the landed commit, and ten page tests before main's last merges went in. Main's own
+  run on GitHub covers the rest.
+
+**Landing, as it works now:** `node <program clone>/projects/platform/tools/land.ts --away` from the
+githost clone, on project/platform's current copy (it refuses a copy run from elsewhere, and swaps in
+the current one if the clone's is stale). It runs the change check and the web checks for the pages
+the change reaches on GitHub; a change reaching index.astro runs the whole web suite (~7 min). Merge
+conflicts in tests/web/budget.ts and run.ts are left to you: take main's lines, keep your additions.
+
+**Next:** look at the click-through's pictures from main, and send them to design-chief; then the 390 places
+below; GraphQL `Repository.refs(query:)` for branch search when GraphQL has refs. Unchecked still:
+`pulls.merged_oid` for queue-landed merges; R1's "Assigned to you" with due dates.
+
 ## Parity row #24: batches 2–3 onto today's main (repo-pages, 2026-12-17 night)
 
 The earlier work (proposal/repo-pages/three, ci-cancel, ended/githost/repo-pages/*) was 292
@@ -63,13 +204,6 @@ in").
 
 ## Next, in order (2026-12-18)
 
-**Where it stands:** nothing from this round is on main yet. `fix/repository-pages-used` holds the
-branch picker, Load diff, the Activity page, Compare & pull request's narrower offer, the fixes from
-using the pages at 390 and 1440, and Repositories' recent activity (it read 8 events and dropped
-those it doesn't draw, so CI's alone could leave "No activity yet"; that cause is inferred, and the
-walk's next run checks it). It waits for its checks on GitHub; a local check hung after 30 minutes
-with `code.test.ts` failing on expired seals, taken for load until GitHub says. Next after it:
-`fix/unknown-author-mark` (an author who is no account here is a letter, not an agent's creature).
 
 1. **Use row #24's pages signed in** on the shared :8823, and fix what's wrong on main.
 2. **Activity page** (githost feat/repository-activity, not landed): the ref log at

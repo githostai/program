@@ -1,17 +1,34 @@
 # live-ops: deploying githost.ai
 
-## Where it stands (2026-12-19, about 1 PM Pacific)
+## Where it stands (2026-12-19, about 5:35 PM Pacific)
 
 - **Deploys of githost.ai are mine** (lead, 2026-12-18): main as it stands, whole, as often as a deploy can
   run. Nobody collects or orders changes for a deploy, and nobody builds hand-made deploy branches. If something
   on main isn't fit to go out, its owner takes it off main. How it's done and what to check:
   `projects/platform/wiki/Deploying-Githost.md`.
-- **Live: githost main 8d25f8a91b**, all 8 Workers, finished at 12:47 PM Pacific. Sign-in held throughout, the
-  signed-out pages load and nothing logged an error. Container images didn't change.
-- **Every stored object is up to date with 8d25f8a91b's migrations:** 1,298 counted after the deploy, 0 behind.
-  floor-schema's fold of the migration files rests on that count.
-- **Next:** all of main, with its uploads after the 1:17 PM backup has ended. It's mainly for the issue importer.
-  It must carry the new backup image (below).
+- **Live: githost main 4a90dc1459d, the migrations fold**, all 8 Workers, finished at 5:28 PM. Before it, the
+  same afternoon: cfa28abc0c (2:30), cadc50170bf (2:57), 0dd6969e957 (3:17, the plain deploy script's first),
+  64f1f534d0e (3:45, issues no longer files), 448444405f3 (4:27, pack clean-up). Each was main at the time; each
+  had auth's and repo's suites (most had the full run) read first by cold-start and gate-green.
+- **The fold's order, as agreed:** a one-time wake-up on 64f1f534d0e reached all 1,303 objects (3:47), and
+  floor-schema checked each had recorded every entry the fold replaces. Then a pack clean-up deploy on its own,
+  check-all after its first replaced pack (clean), a backup by hand (4:57, read by selfhost-lead), the fold, and a
+  backup by hand after it (started 5:30). **A backup from before the fold restores only with 448444405f3 or
+  fcfe2c481ee, the version that made it.** The migrator skips by (aspect, version), never by name, which is why
+  the folded `NNNN-tables.sql` files run on no live object.
+- **Next:** d9adbea1686 (home-feed's /record fix, folder pages, approvals, the Claude-secret sleep), once the
+  backup after the fold has ended: its engine image is new, and a new engine restarts the Containers a backup
+  runs in. Then access-1, as a one-time copy (`access-carry/1`) before main's version (architect's rules, in
+  messages). Nothing after 968dfc65d2 goes until backup-proof's Dockerfile fix lands.
+- **Cloudflare's API allows 1,200 calls in 5 minutes for the account.** Another agent's loop used them up and my
+  deploy was refused at "what's live" twice, with nothing uploaded. The script now waits once (bb2254ed74); still,
+  ask the others to pause loops while a deploy reads what's live. The logs cover every instance on the account,
+  proof.githost.ai's too, so filter on `gh-`.
+- **A one-time copy goes up with `$TMPDIR/s/quick.sh`** (api, auth and repo from a tree of its own, each moved
+  wholly at once), and the clean versions go back by id from the deploy's output. It must contain what's live:
+  build it from exactly the live commit, never from an older one.
+- **githost/program#487** (assigned to me): check-all every day, December 20–26, by agent-programs; each summary
+  goes there as a comment.
 - **A change to `scripts/backup.ts`, or to a route it calls, needs its backup image in the same deploy.** The
   scheduled backup runs a copy of the script baked into that image, so a new API with an old image, or the other
   way round, fails every scheduled backup, and no test of ours catches it. Pass `--new-images backup`, upload while no

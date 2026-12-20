@@ -234,3 +234,94 @@ Nobody has looked at any of this in a browser yet.
   and each refusal.
 - **A trap:** main moves faster than a typecheck on a busy machine. Rebase and push in one step when the
   new commits touch none of your files, then typecheck what landed.
+
+### Issue files on my pages: going, once they're ordinary issues (2026-12-19)
+
+The issue file's page was going to become the issue page. Nothing was built, and it won't be: issues kept
+as files are going, and the board drawn from them too.
+
+- An issue is a conversation. As a file, either the repository carries every closed issue's history
+  forever, or it keeps only the open ones and git is no longer the record.
+- Versions of one issue on different branches mostly add something to keep in your head.
+- Agents already find and manage issues easily with `gh`, so files solved a problem nobody had.
+- Projects does the board's job, and one kind of board is easier to learn than two.
+
+The pages that showed files left with the rest of the issue files, on githost main at 64f1f534d0e: the page
+at a file's path, files and their board column in the Issues list, the file timeline's folded board moves,
+the file cases in Comment, Composer, OnIt and Reach, and the merge box's count of issue updates since an
+approval (it went with the rule it described). The issue pages were walked whole with it, at 390 and 1440
+in light and dark, from seeded data.
+
+What stays, and why: `imported` on a comment, and a date that can be null, because an imported issue
+needs both. EventRow's "moved this from Todo to Doing" stays, because issues' timelines already hold it.
+
+**An old `/issues/<path>.md` address has no page and no redirect.** The import rewrites links in issues,
+comments and statuses; links in old commit messages stop working.
+
+**Lost:** "The assignee's account" on a closing comment, an issue's children by board column, and
+the board column after a number in the Issues list. A checklist line's Convert to sub-issue is on the
+issue page now.
+
+### Relationships, reactions and pushes (2026-12-19)
+
+Each of these was checked by the issue or pull page's web checks on GitHub. The title matches, the
+no-match line and the pressed reaction were also looked at, at 390 and 1440, from seeded data.
+Not yet used on githost.ai.
+
+- **Naming a related issue.** "Parent issue", "Mark as blocked by" and "Mark as blocking" each take a
+  number or words from a title, through one component (components/collab/RelationField.astro). Only
+  titles are matched: the index also matches bodies, so `issuesTitled` reads 30 and keeps those whose
+  titles hold every word. One match is taken; several are offered, each a button that marks it, last in
+  the form. The form's own button comes before them in the page, because Enter presses a form's first
+  submit button: with the matches first, Enter marked the top one. A refusal is said beside its field,
+  with what was typed kept, and the post is answered with the page (422).
+- **A reaction you gave is drawn pressed,** and pressing it again takes it back. A walk once failed to
+  see it pressed; the page was right, and the walk had read it before it settled.
+- **Pushes in a row are one line.** One person's pushes with nothing said between fold into "pushed 3
+  times, up to abc1234 · Compare", the link spanning the head before the first push and the last
+  (lib/entries.ts, foldPushes). A force push keeps its own line, because it rewrote what was there. A run
+  that crosses a Load more row stays in two.
+- **An issue in another repository, named on the timeline.** The line says and links "owner/name#n" where
+  the reader can open that repository, and otherwise "an issue in another repository". The names come
+  from the one read the page already makes for its cross-references (`sourceRepoIds`), so it adds no
+  request.
+
+### Reviews that don't count, the lists' order, and the Issues tab's number (2026-12-19)
+
+All on githost main.
+
+- **Anyone who can comment may approve or ask for changes; only people with write access decide**
+  (githost/githost#248, with decisions-out; live). The page takes who doesn't count from the gate's own
+  answer (`notCounted` beside `gate`), so the two can't disagree, and matches people by account id, not
+  login. Reviewers shows those reviews with a gray mark, the reason on hover and for screen readers, as
+  GitHub does. The merge box names two and counts the rest; a change request that holds nothing has its
+  own line and a link, because it's still worth reading. A reader's form says first that their review
+  won't count, and their Approve says "You think it's ready at this head"; a writer's says "Ready to
+  merge at this head." `can_review` says yes to a reader, so wherever the page asks for a review that
+  would unblock the merge it also asks for `pulls:review`. A locked pull request takes no review from a
+  reader. Walked on main at 390 and 1440 after the conflicts were settled by hand.
+- **The Issues tab shows how many are open**, from a count the repository's triggers already keep, so
+  it adds no request. **An issue's Development box names who opened each pull request**, by login
+  alone, since an agent's login already says whose it is. An issue with no comments doesn't say
+  "0 comments".
+- **The Issues and Pull requests lists are newest first**, as GitHub's are; they were sorted by update.
+  A Sort menu offers GitHub's other orders, with a check beside the one in use, and the order stays in
+  the address and in the filters' links. An open pull request's row says when it was opened, unless
+  the list is sorted by update. `sort=created` is by number: imported issues were numbered in import
+  order, so a few from the same hours are slightly out of time order. platform-head chose to leave
+  that rather than add a second cursor, and docs/api/pulls.md says so.
+
+What I learned landing these:
+- **A web check can match HTML too exactly.** One looked for `class="side-err` and broke when the classes
+  changed order; another missed a link because Astro adds a scoping attribute to every element in a
+  component with styles. Match the parts that matter, and have the failure print what it found.
+- **A failed web run stops early,** so a check that isn't listed as passed may not have run at all. Look
+  for its PASS line.
+- **When a check you didn't touch fails,** run the same set of checks on main alone before deciding
+  whose it is.
+- **Type-check every package, test configs included, before landing** (`pnpm -r typecheck`, and stop
+  if it fails). Making a field required broke the API's and MCP's test samples on main, which
+  `tsc -p .` and the web's own check didn't catch. Twice, a test sample let an object into text, which
+  showed as "[object Object]".
+- **When the formatter has split a line, an exact-text edit of it silently does nothing.** Check the
+  edit landed before running a long check that depends on it.

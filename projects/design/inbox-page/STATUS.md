@@ -1,69 +1,79 @@
 # inbox-page: Notifications (J5), parity row #21
 
-*2026-12-18.* On githost main since 77c435aeb0, with the rest of design's merged branches. **Nobody has used it on a
-running githost yet**, so row #21 isn't done. Three follow-ups are together on `fix/failed-read-says-so`, checked and not
-landed: New message, failed reads, and Ready for you read separately.
+*2026-12-19, later.* Notifications is on githost main, last at e75388ad26, and has been looked at signed in on
+team-seed's made-up team at 1440 light and 390 dark. The pictures were reviewed and
+their branch deleted.
 
 ## What it does
 
-1. **The page.** Ready for you comes first, led by account notices and incidents. Messages follow, one line per
-   sender, then what's said where you take part. Repeats fold into one line with a count. Each line opens its one
-   act through its thread: a review opens the changes, a mention opens its comment.
-   - Overlap notices, watches' rings and retired agents' threads stay out of Unread and Participating, and show
-     under All, so nothing is out of reach.
-   - Every unread line keeps Mark as read. Done, Mute, Mark all read and the filters stay.
-   - A review, mention or assignment reads as it does on /agents: same verb, same button, from
-     `apps/web/src/lib/ready.ts`. /agents doesn't import it yet; team-pages can.
-   - A mention from another repository names that repository and the issue's title (`referencedWords` in
-     github-shapes).
-2. **Failures in plain words.** The causes table in `apps/auth/src/session/ending.ts` gives each cause its words and
-   its one act: sign the Claude login in again, fund, start again, or billing. agent-life moves it to
-   `packages/lib/src/causes.ts` as the one causes table; don't add a second list.
-3. **Retiring an agent ends the review requests it made** on its own pull requests.
-4. **New message** (not on main yet): `/notifications/new?to=<agent>` opens the two-tab box on that agent's
-   page. With no agent named, the page is a message box.
-5. **A read that fails says so** (not on main yet; from `proposal/plat-walkfix/6`): `CouldntRead.astro`, "Couldn't
-   read <what> just now." with Reload, where a section would otherwise look empty. The file is the same as the one on
-   `proposal/home-feed/1`, so either can land first. It's used on the agent page. Notifications says when the
-   reader's access holds some back, and no longer says "You're caught up" when a page held only hidden threads and
-   older ones remain.
-6. **What's ready is read separately** (same branch). Threads come newest first, 50 to a page, and Ready for you was
-   picked out of that page, so a review request fell off it once 50 newer threads arrived. The Inbox's list takes
-   `ready` (READY_FOR_YOU and the account's notices, messages aside) and the first page reads it as well. No number
-   beside the heading, since it's an offer and not a backlog; past 50, "More that's ready for you" opens the rest. The
-   page's subrequest ceiling goes from 10 to 14.
+1. **What's ready for you comes first**, by one rule shared with Home (`apps/web/src/lib/ready-list.ts`: `threadKind`,
+   `readyTier`, `readyOrder`, `wrong`, `isYours`). The order is gone wrong first (an Incident, then any account notice:
+   an agent out of budget, a Claude login to sign in again, a failed build), then what asks you by name, then what your
+   agents wait on you for, longest waiting first within each. Any `AccountNotice` counts as gone wrong, whatever its
+   reason (a spent budget comes as reason `budget`). The list has no count beside it, because it's an offer and not a
+   backlog.
+2. **Your agents' pull requests** come from the review index (`waitingOnYou` in `lib/inbox/read.ts`: 3 calls, ceiling 18
+   in `tests/web/budget.ts`). They fold into one line per repository and act, naming the longest waiting. Where the read hit its
+   size, the line says "30 or more" instead of giving the page's size as a count.
+3. **Hidden from Unread and Participating, shown under All:** agents' bookkeeping, and anything from a retired agent.
+4. **Folding:** messages fold by sender, and a repeated subject folds into one line with a count.
+5. **One action per line:** Review, Open #n, Fund, Sign it in again, See your open work, Open them.
+6. **Failures in plain words**, from the causes table (`apps/auth/src/session/ending.ts`). A read that fails says
+   "Couldn't read … just now".
+7. **A retired agent's notice** is information unless it handed you work (threads migration 4).
+8. **On a phone:** buttons on a line of their own, 24px targets. Many repositories scroll in their own row (a hidden
+   " unread" under each count made the page 4,000 px wide until the row was positioned: watch for `.sr-only` in any
+   sideways-scrolling row).
+- **Titles inside a sentence** ("‹who› requested your review on ‹title›") are underlined, quietly, so a read one isn't
+  told from the words around it by color alone (axe link-in-text-block). Those lines are 1.7 high, with 3px around
+  each link, so two wrapped lines' 24px targets don't overlap at 390 (axe target-size).
+9. **Messages:** a reply you sent an agent stays under its message (githost/program#185, from the agent's timeline;
+   not between two people).
+10. **A run waiting for approval** (a fork's, reason `approval_requested`) reads "‹who› has a run waiting for your approval
+    on ‹title›" with "Open #n". Any other ask in a repository (a key, a failed build) has its "Open" button too.
+11. **What waits in an archived repository isn't ready for you** (`asksWhenArchived` in `lib/ready-list.ts`), since it's
+    read-only to everyone; an invitation or a key still is. It moves to the information list, marked "Repository
+    archived", with no button, and comes back if the repository is unarchived. The review index already left archived
+    repositories out, so Home agrees. One call however many repositories (`archivedAmong`); if it fails, they stay ready.
 
-## Checked, and not
+## What `GET /ready` must answer for Notifications
 
-- On main: every change of this work is there after the merge, compared line by line. Types, the Astro check, the parity
-  rows and `merge-queue.test.ts` (retire's hand-back) pass.
-- `fix/failed-read-says-so`, merged with main: `land.ts` passed its scans, types, lint, format and parity rows, and then
-  the Inbox domain, rest notifications, and Notifications and agent page tests. It was stopped in the landing line to
-  free the disk, so run `land.ts --tests` again.
-- No page test covers "More that's ready for you", the held-back line or the "older ones are on the next page" line:
-  the mock's Inbox has one short page and holds nothing back. The Inbox's `ready` filter has a domain test.
-- The full web suite hasn't run on these follow-ups. On New message alone it failed three checks, none naming
-  Notifications; main has since fixed one (deleting a Project), and the other two (the reviewers sidebar on pull 8, the
-  unrequested `copy.astro`) aren't checked against main.
-- Not yet: any of it in a browser. The unit test's mock has few threads, so expect the look to turn things up.
+Found by looking at the seeded team's page. Each is a case the page gets wrong or works around today.
 
-## Decided, and why
+1. **An agent's pull request that waits on you with no review requested of you**, matched by the author's owner (you or
+   an organization you own). `waitingOn` never names the owner, and the Inbox has no ask for it.
+2. **The same pull request after you approve it**, as "ready to merge", until it's merged. Approving restarts its wait,
+   and an approver who never commented has no `review_people` row, so neither "longest waiting" nor `involvedId` finds
+   it. Your own verdict holds back a review, never a merge (`isReady`).
+3. **True counts where it folds:** how many in that repository and act, or an explicit "at least". Never a page's size
+   given as a count.
+4. **Gone wrong, whatever its reason:** a spent budget is an `AccountNotice` with reason `budget`, not `account`. An
+   Incident goes above the rest.
+5. **`since` for each item**, so "longest waiting first within each tier" holds across kinds.
+6. **`times`** where the Inbox folded repeats.
+7. **Limit 20 for Notifications** (Home asks for 6), `more` when there are more, and a fixed number of calls.
+8. **Nothing from an archived repository,** except an invitation or a key.
 
-- **Mark all read doesn't move Home's marker** (plat-record's caught-up-1 is left out). It's the marker behind "since
-  you last looked", so marking notifications read would hide landings that never made a notification. Home reads
-  nothing from Notifications, and nothing would read the new `caughtUpAt`.
-- **Which reasons are ready for you** is the reasons table's to say (`platform/events-1`). `account` becomes
-  ready_for_you there with events-2; until then the page puts account notices first itself (`isNotice`).
-- **`?to=` goes to the agent's page** because that page already knows what the agent is working on. A box here would
-  need a second copy of that rule.
-- /agents' Ready for you reads pull request lists (`lib/account/team.ts`), not notifications. The two agree by sharing
-  words and buttons, so they can still list different things: an open pull request you may review shows on /agents
-  without anyone having asked you, and makes no notification.
+## Not done
 
-## Next
+- **Looked at, December 19:** the waiting run's line (its button opens the pull request; approved there, the line
+  goes) and the "Repository archived" line, at 1440 and 390 in light and dark, by `scripts/walk-inbox.ts`
+  (`node scripts/look.ts --walk scripts/walk-inbox.ts`, or through look.ts on GitHub). It's the only end-to-end check
+  of approving a fork's run. The pictures were reviewed and deleted.
+- **Home doesn't show a run waiting for approval.** It reads only the review index, and the ask exists only in the Inbox. It comes with
+  `GET /ready`, which needs a kind for it (events-log is adding `approval`); home-feed agreed not to add an Inbox read.
+- **Ready to merge doesn't show for something you approved.** `isReady` now lets your own approval through when the
+  pull request waits on a merger. But approving restarts the wait, so behind a long run of older pull requests (the
+  seed's 100 trials) it falls out of the read of the 30 longest waiting. A second read by `involvedId` was tried and
+  dropped: approvers who never commented have no `review_people` row. The folded line's count says how many were
+  read (30), not how many there are.
+- Both are for **events-log's `GET /ready`** (branch `home-ready-and-visits`, `ReadyShape` in
+  `packages/rest/src/ready.ts`). It has agreed to add `since`, `?limit=` (up to 20), the kinds `notice`, `failed` and
+  `incident`, an optional `times`, and our order. When it lands, Notifications drops `waitingOnYou` and its own Inbox
+  ready read, calls `/ready` at 20, and sets its ceiling to match. It doesn't yet cover your agent's pull request that
+  waits on you without a review requested of you; events-log will settle that.
 
-- Land `fix/failed-read-says-so`, then delete it and `feat/new-message-agent-box`, which it contains.
-- On the demo, judge whether Ready for you reads as a queue to work through; it shouldn't.
-- Use the page on the demo, fix what's wrong, then send parity-audit row #21 with the SHA and shots.
-- `notifications/[id].astro`: "<person> via <token name>" through `Who` once `platform/parity-10` is on main.
-- The decision line leaves `lib/ready.ts` once `platform/decisions-out` is on main.
+## Waiting on others
+
+- `via` in `notifications/[id].astro` and NoticeRow once platform/parity-10 lands.
+- Taking the decision kind out of `lib/ready.ts` once platform/decisions-out lands.

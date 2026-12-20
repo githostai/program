@@ -15,18 +15,29 @@ open branch changes the same files. Every read answers from the same rows, one p
 
 ## Where it stands
 
-- **The check run** (first piece): on githost `hooks/land`, being landed by hooks-lead. Not on main yet.
-- **Rows, reads and backfill** (second piece): githost `hooks/overlap-2`, one commit on the first.
-  Every read above uses the rows; the path index's `overlap:` push line is gone.
-  - Run whole on GitHub (run 50428873686). Passed: types, 642 of 643 apps/repo tests in the suites it touches,
-    the MCP tools' 114, the overlap API checks, and tests/system/overlaps.test.ts. On a running githost the push
-    line and commit_files name the other branch, two pull requests' checks name each other, the tool answers by
-    path, and after one merges the other's check stops naming it.
-  - Its two failures: a lint error in the refs test, already right on fix/refs-page-reads, and merge.test.ts's
-    list of what a push to the default branch queues, which now has the sweep. The list is corrected; that test
-    hasn't been rerun.
-  - It lands after the check run is on main, rebased onto it.
-- **Removing the path index** (third piece): not started in code.
+- **The check run** (first piece): on main at 77dad04b02, and live on githost.ai. Two pull requests there
+  named each other, and after one merged the other said nothing overlaps.
+- **Rows, reads and backfill** (second piece): on main at 7369bf8a35, live on githost.ai since the deploy of
+  85d5f77732 (2026-12-19), and used there (below). A push's line,
+  commit_files, the MCP tool, the REST route and a mod's e.work all read the rows; the old `overlap:` line is gone.
+  Its whole run passed on GitHub: the change's 47 test files, types, lint and the Rust checks, the overlap,
+  watch and GraphQL API tests, and tests/system/overlaps.test.ts (real use, and 500 branches open).
+- **The refs paging fix** it needed: on main at 3595db0460.
+- **The AGENTS.md watch on the rows:** on main at bf0eeb666, live since the deploy of f44d1535a1, and used: adding
+  AGENTS.md to a scratch repository's main (752cf1e) told hooks-lead's session "AGENTS.md changed on main (752cf1e)".
+  Its link was by repository id (/repos/36/commits/…), which asks someone signed out to sign in; a delivery line now
+  links any by-id subject by name, and a commit at /commit/<sha>. A change to AGENTS.md, CLAUDE.md,
+  .github/AGENTS.md or CODEOWNERS on the default branch, pushed or merged, queues one overlaps/watched step. It reads
+  the PAGE most recently pushed branches and tells each agent among them whose work is open (othersWork), never
+  whoever changed the file, nor a person. ≤ PAGE + 1 rows read, an outbox row per agent. The old index stopped
+  queueing the watch in the same change. Agents whose only open work is older than the PAGE newest branches aren't
+  told: the same limit as the push line.
+- **Removing the path index** (third piece): on main at 5c9a814d22 (2026-12-19). Migration overlap/3 clears the old
+  queue messages and drops overlap_marks, overlap_seen, overlap_measured, overlap_pending and branch_paths; the
+  aspect's migrations moved to `retired-migrations.ts`. No overlap notification comes any more. A push that newly
+  shares files with someone's open work records one `overlap.found` feed row per push (never per pair, with `more`
+  for the rest), in the push's own transaction. Two gaps, named on githost/githost#251: no page draws that row yet,
+  and a force-push records none.
 
 ## How it works
 
@@ -88,15 +99,34 @@ run after it.
   `RefsSql.selectMany` gave SQLite two lower bounds on the name, and it seeks with one, the prefix, so each page
   read every earlier one again. Every ref listing by name used it. fix/refs-page-reads makes the bounds one.
 
+## Used on githost.ai (2026-12-19, a scratch repository)
+
+- **The backfill:** the repository's first read after the deploy, the tool by path on `overlap-try.txt`, already
+  had a row for the branch open before rows were kept (try-overlap-first). Its push time and pusher were empty
+  (`pushed_at: null`): the ref log held no move for that branch, so the sweep set 0. Unknown counts as old, so
+  without a pull request a push doesn't name it unasked. That's by design (othersWork). Once the branch had a pull
+  request, its row showed who last pushed it.
+- **A push prints the line:** a first commit_files on a new branch changing the same file printed nothing, as
+  above. After a pull request was opened from each branch (#167, #168), a second commit_files answered
+  "also changing these files: try-overlap-first (#167), by githost/hooks-lead, pushed 3 h ago: overlap-try.txt",
+  with the link to #167's files.
+- **The tool:** by ref, the new branch named try-overlap-first; by path, both branches, newest push first.
+- **The check:** #167's said "Overlaps #168 on overlap-try.txt" and #168's "Overlaps #167 on overlap-try.txt",
+  both neutral. #167 couldn't merge (it conflicts with main), so #168 merged. #167's check, the same check run
+  updated, then said "No other open branch changes these files", and the tool by path named only try-overlap-first.
+
 ## Next
 
-1. Read the test results, then hand the second piece over.
-2. Move the AGENTS.md watch, and see it tell a real agent on a running githost, before the index goes.
-3. Remove the index: its list moves to `retired-migrations.ts`, ending in a drop.
-4. Audit rows (branches.md #16, collab.md, mcp.md, api-git.md row 88) once there are main commits to cite.
+Nothing left of this goal. The `rows` ceilings are on main (fe2ea1bdd9). Per message, read / written: check 250 / 60,
+sweep 250 / 40, measure 250 / 80, pulls 250 / 100, watched 250 / 250. Check and sweep are about twice the 500-branch
+means per step. Measure and pulls are estimates from the code (25 branches or pull requests a step), still to be
+measured by the rows suite. The feed row's page and the force-push gap are on githost/githost#251.
 
 ## Worth knowing
 
 - A new table must be classified in `export-tables.ts` under its real name, or every export refuses to start.
   A new aspect must be added to `EVER` in `retired-aspects.test.ts`. Both caught this work.
+- Two of main's API tests counted a pull request's checks; the `overlaps` check, which comes a moment after
+  the pull request opens, changed their counts. A test that counts checks should leave it out by name or wait for it.
+- In zsh, `$F` holding a list of files is one word: `npx oxfmt $F` checks nothing. Use `xargs` or `${=F}`.
 - `away.ts` has no `--help`: any argument it doesn't know starts a default run.

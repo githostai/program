@@ -4,18 +4,21 @@
 and image tags are named beside them. An image tag hashes file contents, so a rewrite doesn't change it.)*
 
 ## Where it stands
-*(12-19, 03:05Z)*
-- **No good backup since 12-18 21:15Z.** The 02:17Z run on 12-19 didn't start (below). The start fix, githost main
-  aa993a6396, is live on every Worker since about 02:53Z, and the 03:17Z tick is its first real test. The engine and backup images are the ones from the 02:03Z deploy, which hold every fix listed next.
-- **Live:** checksums on every write, the read-back, every 6 hours, row zero (4e02e04ddc), tables githost doesn't know
-  (ddbeb925ed), packs reused between repeat backups (3fa2d059d3), wikis (365798ddc9).
-- **In review:** fix/backup-cut-off-downloads (cut-off downloads asked for again; a run that ended unseen judged by its
-  report; `storeDamaged` in the report) and feat/export-tenant-project-tables (githost/githost#190, first step).
-- **Good runs read from the engine's log:** 14:17Z → 15:21Z and 20:17Z → 21:15Z on 12-18. Their reports weren't read.
-- **Next:**
-  1. A run on the live images with 0 failed, its read-back whole, and the next one starting on schedule. Then row #32, and
-     the backup's folder name to restore-proof for its whole restore.
-  2. Projects out of a backup and back into an instance, then statuses.
+*(12-19, 21:54Z)*
+- **Row #32 is proven.** The schedule started a backup by itself at 15:17:52Z on 12-19 on 2a867dc970, and it ended at
+  15:32:32Z with exit 0: 89 of 89 repositories, 0 failed, 89 read back and verified, 4 Projects ("The scheduled run", below).
+- **Live on githost.ai:** checksums on every write, the read-back, every 6 hours, Projects (8059d9808a), the engine → api
+  binding (a30bb0ba1d), the parallel export (de08d1cf6f).
+- **On feat/access-set, landing with access-1:** what each agent holds now, and "all of an owner's repositories".
+- **On githost main, not live yet:** the read-back's byte count (1ebfd01a5a), and the backup's code reading only what this
+  version makes (c4dc822436): no lists without a sha256, no snapshots from before their triggers named columns. A hold on an
+  export ends 30 minutes after its last read, so no such snapshot is open. Backups whose list has no sha256 all started by
+  12-17 and expire by mid-January; the version each records still reads it. An organization restored with no owner says so
+  in its audit log (08016499b7).
+- **With the fold of the migrations:** docs/after-the-fold: recovery and upgrades, with Upgrading for who runs an
+  instance, and how storage changes as a contributors' page.
+- **Not proven:** restoring a whole githost.ai backup onto another instance (restore-proof, #300).
+- **Next:** statuses in the backup (githost/githost#190), githost/githost#197, the event segments (Open).
 - **Engine and image have to change together.** An old Container states no sha256 on its writes, so the new engine refuses
   them; a new Container gets no sha256 from an old engine's HEAD and stops. Either way the backup fails and says so. One
   deploy does both, since the engine starts the image its own Worker version pins. A deploy that changes what the two say to
@@ -41,7 +44,8 @@ and image tags are named beside them. An image tag hashes file contents, so a re
 - **It doesn't end it, by design, with or without new images.** Every Container here has the `durable-object` scheduling
   policy, and Cloudflare's docs say such a Container isn't part of a rollout and keeps running on the image it started with.
   The object restarts; its next call sets the inactivity timeout and watches the Container again.
-- **Seen:** 12-17 02:21Z, a Workers-only deploy during a run, which went on. Not seen: one with a new engine or backup image.
+- **Seen:** 12-17 02:21Z, a Workers-only deploy during a run, which went on; and three deploys during the 12-19 03:17Z run,
+  which finished whole. Not seen: one with a new backup image.
 - **What a deploy could cost:** a download cut off partway failed its repository and so the run. The client tried again only
   a request that got no answer. fix/backup-cut-off-downloads asks again for the body too.
 - **An end nobody saw** counted as a failure, and the run was made again 2 hours later, though its report said the copy read
@@ -62,6 +66,32 @@ and image tags are named beside them. An image tag hashes file contents, so a re
   inside `items.facts`. Field, option, iteration, item and view ids stay as they are, `item_ids.last` with them. A Project is
   whole only with its directory rows (`projects`, `project_numbers`, `project_links`) and each repository's `project_items`
   and `folder_projects`.
+
+## Projects out of a backup and back (githost/githost#190, 2026-12-19)
+- **Where they sit:** `_projects/<owner>/<number>/` in a backup, in the shape of a repository's export, so one check reads
+  both. No login starts with an underscore. Backed up and restored after the repositories whose issues they hold.
+- **Who may export one:** a site administrator, the scheduled backup, and a backup token; not the Project's own admins.
+  The token's list names the exact paths with digits for ids, and each export it starts is in its administrator's audit
+  log as `{project}`. Tests hold the token off every ordinary Project route, GraphQL and the restore.
+- **An issue's text isn't in a Project's export,** going out or coming back, since the repository's own backup has it and
+  its readers may be fewer. Only a draft's body is the Project's. Dropping it on the way in covers older backups too.
+- **Back as private,** whatever it was, like a restored repository: nothing is published before someone has looked.
+- **Ids of repositories that aren't back are moved up by 2^40,** so one can't be taken for another repository that has that id on
+  the new instance. Such an item shows as one nobody may read. Rests on directory ids staying far below 2^40.
+- **People come back by login,** live accounts only; anyone else gets no role, and what they did shows the ghost. Rests on a
+  login meaning the same person on both instances, as a repository's restore does.
+- **After the commit, a lost answer is asked again.** A second restore would find the number taken and repair nothing, so the
+  client sends the commit and each repository's telling again. The start isn't: it would claim the number twice. If the
+  start's answer is lost, the number is held for a day, and the failure line says so.
+- **Publishing still works:** telling a repository about its items records no event there. The round trip publishes a
+  repository that has an item on a restored board, so a change to that would fail it.
+- **Not carried:** an owner's last Project number. If the newest Project was deleted, its number is given out again. To be
+  backed up with statuses, since it's the owner's and in the directory.
+- **A mention's copied sentence:** main 7568aca9c3 clears those out of old mentions. Older backups still hold them. A restore
+  puts rows in at the export's migrations and then migrates forward, so they should be cleared again; from reading
+  restore-sql.ts, not a test. restore-proof checks it in the whole restore.
+- **A test that posted GraphQL an empty body got 200,** not 403: GraphQL answers "a query is required" before it reads the
+  credential. With a real query the token is refused. Worth knowing before calling it a hole.
 
 ## The gap on 12-17 was the schedule, not a fault
 No backup ran for over 11 hours after 13:07Z. `GET /api/admin/backup` and the engine's logs say why:
@@ -188,11 +218,163 @@ the Container would have been stopped as idle in the middle of proving its copy.
 - Not checked: a real disk without hard links (the test makes the link impossible another way), and whether git's checksum
   would have caught the selfhost-check pack under Open.
 
+## The 12-19 05:48Z run, before main's deploy (2026-12-19)
+- Started by hand at 05:48:41Z on 26fd7dd4ef11 (the first run on the new engine and backup images), ended 06:41:52Z, exit 0.
+  Report: 195 accounts, 89 repositories done, 0 failed, 0 gone, 0 damaged, 0 store-damaged; read back 89 of 89, 0 problems.
+- Exit 0 alone already says it: backup-scheduled.ts exits 0 only when nothing failed, the copy read back whole and the
+  index entry was written. The report's counts were read to cover what exit 0 doesn't (store-damaged packs).
+- It was the way back past the queue change. It holds no Projects (26fd7dd4ef predates them).
+- A hand-started run moves the schedule: the next starts on the first :17 tick at least 5.5 h after this one's start.
+
+## Where a backup's time goes (2026-12-19)
+- **restore-proof's split of the 12-19 03:17Z run,** from the copy's own timestamps (manifests, index, verify,
+  read-back files): accounts about 1 min; exports 40.5 min, one repository at a time; index at 41.7 min; then verify
+  7.7 min and read-back 5.6 min, one after another; end at 55.1 min.
+  - A small repository cost about 15 s whatever its size (median 15.5 s): 53 under 5 MB took 14 min between them.
+  - The slowest took 973 s: 4,052 stored CI objects of about 16 KB each (63.9 MB), fetched one at a time. Its 173k
+    rows (repo_events 85,834, ref_log 35,298, commit_pushes 30,551) were about 35 pages, a few seconds.
+  - The largest by bytes, 1.35 GB of packs, took 40 s. Bytes aren't the cost; calls one after another are.
+- **About 230 ms a call** through BackupEgress (the 12-17 upload: 546 s for 602 MiB at 8 at once, all small files).
+- **The page query isn't slow (measured):** export-sql.ts selectPage's union, on node:sqlite, plans as a MERGE of two
+  rowid searches and streams. 20k and 40k rows of 2 KB: 17 to 21 ms a page, the same whatever is left. A guess that
+  pages grew with the table was wrong.
+- **The fix written (perf/backup-in-parallel):** 4 repositories at once, each one's packs, tables and objects 6 at a time,
+  the read-back 4 repositories at once, the client beginning at most 40 requests a second (BACKUP_PER_SECOND).
+  - Why 40: the scheduled backup's own limiter key (`instance-export`, CredentialLimiter) allows 500 each 10 s, and past
+    it a request is told to wait 10 s. The key is the backup's, not the administrator's it reads as, so a fast backup
+    can't lock a person out.
+  - Rests on, unchecked: that the limiter counts per location, so one Container sees all 50 a second.
+- **Still to do:** read back each repository as its upload ends, not all after; and the egress through a service binding.
+
+## The egress through a service binding (2026-12-19; on main at a30bb0ba1d)
+- Every call from BackupEgress went to the instance's public origin with fetch(), through the front door and back to
+  api. The backend skills reach another Worker by service binding and a typed client, and the front door costs a TLS
+  round trip and the edge's own handling on each of a backup's ~11,000 calls.
+- **The graph:** config/workers.ts is a DAG deployed leaves first, and api and repo bind engine, so engine → api closes
+  a cycle. It is the one edge marked `against` the order; check:workers names it and fails any other cycle.
+- **Probe on Cloudflare (probe-bk-a/b, cf 1.1.0, wrangler 4.173.1, both deleted after):** a binding to a missing Worker
+  is refused ([10143]); a cycle between existing Workers deploys; a named entrypoint not yet exported deploys and falls
+  back to the default export; `workers delete --force` on either Worker of a cycle is refused ([10142]) until one side
+  is redeployed without its binding.
+- **What landed:** apps/engine/src/api-egress.ts calls api's default entrypoint through `ApiService`, with the
+  instance's origin as the URL api sees, the caller's own seal, and only the caller's methods under /api/. No fallback
+  to the public fetch. It asks api for `identity` encoding, so an answer keeps the length the Container's client holds
+  its body to (port-backup-auth.md, "The lost start"). The bucket half refuses writes for a Container that only reads.
+- **The deploy side (outside-watch's):** on a fresh instance engine goes up once without the edge, then api, then
+  engine again (scripts/selfhost/order.ts). On a live instance engine simply goes before api. Removal redeploys engine
+  without the edge before deleting, because of [10142]. A placeholder Worker under api's name would have needed a
+  package of its own, since cf can't upload a bare script.
+- **Not yet proven:** a fresh instance's first deploy and its removal across the cycle. restore-proof's #300 test
+  instance does both. The speed it buys is measured on the first githost.ai backup that runs with it, against the
+  ~230–240 ms a call measured through the public origin.
+
+## Projects in the backup (2026-12-19; on main at 8059d9808a, githost/githost#190)
+- A backup exports every Project with its fields, options, iterations, items, views, collaborators, workflows, charts,
+  auto-adds and auto-archive; a restore brings each back under its own number, after the repositories it holds, and
+  tells each restored repository which of its issues are items (and whether an auto-add takes from it).
+- An auto-add whose repository didn't come back is left out rather than pointed at another repository.
+- **Rows:** each export and restore route declares a ceiling worked out from the Project's limits (MAX_ITEMS 50,000 ×
+  MAX_FIELDS 50 values, MAX_STANDING_REPOS, PAGE_ROWS 5000), written as the sums in projects-routes.ts. A snapshot counts
+  and scans every table, so start, commit and drop scale with the Project up to those limits, not with history: the
+  Project's audit log isn't in the export. MECHANISMS.md's "≤ 50 R, ≤ 4 W per repository per run" doesn't hold for an
+  export of this shape; a per-page snapshot would be the work that makes it hold.
+- **Checked:** apps/repo's 150 test files locally on main's tip; projects-backup.test.ts round-trips a full Project and
+  fails if the auto-add registration is left out; backup suites on GitHub (444 s).
+- **Checked on githost.ai (12-19, the hand run below):** 4 Project folders, 19 files each (76, 0.66 MB). The same file
+  names in every folder. #190 stays open for a Project's restore (#300's second instance) and for statuses.
+- **The backup holds no Tenant's migrations:** repository manifests carry RepoDomain's `_migrations` only, and
+  owner-tables.ts lists the Tenant's as internal. A question about which Tenant migrations ran can't be answered from a
+  backup.
+
+## Two runs either side of the binding (2026-12-19, from R2's object times)
+| Run (Pacific) | Code | Export | Upload | Read-back | Total |
+|---|---|---|---|---|---|
+| 11:10 PM, 12-18 | public origin | 41 min | 4 min | 5.5 min | 50.5 min |
+| 1:12 AM, hand-started | e3b53aef30: Projects + engine→api binding | 35.5 min | 4 min | 5 min | 45 min |
+- The 1:12 run: 11,030 objects; 204 packs 3,178.3 MB; 6,654 table files 81.7 MB, 277,215 rows; 4,372 other 110.1 MB.
+  89 of 89 repositories read back, none failed, gone or damaged. The binding carried every call.
+- **Reading:** about 13% off the export by taking the front door out, while the run did more (Projects). Upload and read-back
+  barely moved: those go to the bucket, not to api. The export is still one repository at a time; the parallel export is
+  the next change, measured alone on the run after it deploys.
+
+## The scheduled run, on the parallel export (2026-12-19, from R2)
+- 7:17:52 to 7:32:32 AM Pacific on 2a867dc970. Started by the schedule. Its figures are below; the newest backup to
+  restore from is `backups/20261219T075121Z-85d5f7773288`.
+
+| Phase | 1:12 AM, one repository at a time | 7:17 AM, four at once |
+|---|---|---|
+| Export | 35.5 min | 7 min 18 s |
+| Upload | 4 min | 4.5 min |
+| Read-back | 5 min | 2 min 36 s |
+| Total | 45 min | 14 min 40 s |
+
+- 11,651 files, 3,428.1 MB: 204 packs (197 named as in the 1:12 run, 7 new), 7,010 table files (about 278,900 rows),
+  4,437 others. 196 accounts, 4 Projects. verify.json and readback.json: 0 problems.
+- **The schedule counts from the last good run's start** (backup-start.ts notDue: `now - last.startedAt`), not its end: 5.5 h
+  after 1:12:40 is 6:42, so the 7:17 tick took it. I had expected 8:17, counting from the end.
+- **readback.json's `bytes` is wrong** (330 MB of 3,428; the 1:12 run's 2,415 MB was short too). `out.bytes += await fetch()`
+  reads the total before the fetch, so fetches ending side by side lose each other's additions. `files` has no await in it
+  and is right. Every file was fetched and held to its sha256. The fix counts after the await, and a read-back with no
+  other problem whose bytes fall short of files.json's is now a problem, so the number checks itself.
+
+## The access set in the backup (2026-12-19; designing, on feat/access-set-backup from feat/access-set)
+A backup carries what an agent holds now, never the withdrawal marks: a mark lives only while its cascade runs, and a
+restore makes a fresh Tenant with none. So the export leaves out a row a live mark withdraws, and carries a capped row
+at its cap. The rule is one SQL term, not two copies.
+- **(a) The grants page, effective.** reach-sql gets one `accessRank(x)` = MIN(roleRank(x.role), withdrawnCap(x, …)),
+  which agentRank's own and all-of terms use too. listAccess joins `repos r` and selects it, leaving out rows where it
+  is 0. Each row's role is roleAt of it, with giver_root as main carries it. A person's row has no creator_path, so no
+  mark caps it.
+- **(b) "All of <owner>'s repositories", listed per owner Tenant.** An agent can hold all-of from several owners, and
+  the backup already walks every owner's account line, so it's a page per Tenant rather than a read per agent.
+  `GET /reach/agents/all?after=&limit=`, for site admins only, selects
+  `FROM agent_all al, (SELECT 0 AS repo_id) r`: withdrawnCap(al, false) then counts only owner-wide marks (a mark on
+  one repository that excepts becomes a shut_out row, which the repository's export already carries). It leaves out
+  0 and gives accountId, roleAt, giverRoot.
+- **(c) The writes.** The Tenant gets `PUT /reach/restore/agents/:accountId/all {role, giverRoot}`. given_at is the
+  restore's time, and creator_path is stamped by the give, as restoreAccess does for a collaborator row. The api
+  admin route takes logins and refuses (422) a giver outside the agent's own tree (inOwnTreeQuery, as the admin grant
+  route on main does). The export route maps ids to logins and leaves out a root that isn't in the tree.
+- **backup.ts:** each owner's account line gains `agentsAll: [{login, role, giverRoot}]`, restored after the
+  repositories and grants. Its calls go into RESTORE_CALLS (apps/api/src/admin/instance-restore.ts), and a round trip
+  goes through restore-run.ts.
+
 ## Open
-- **githost.ai's newest backup isn't whole.** In the 13:07Z backup of 12-17, downloaded on 12-18, one selfhost-check pack
-  fails its check: 61a7891e, stored damaged and carried forward by size. The first run on the new code sends every pack
-  under its sha256 key, so that pack gets a sound copy. #32 is proven when that run's backup, downloaded, passes every
-  file's sha256.
+- **Event segments (12-19, to do after access-1):** past 90 days a repository's events move to R2 segments, which
+  export-tables.ts says no export carries. So from about mid-March older history would be in no backup. Copy the
+  segments as they are (immutable), verify and read back like packs, and restore under the target's prefix,
+  repointing whatever indexes them. Deadline: no segment can exist on githost.ai before about 2027-03-14 (events-log:
+  a row moves once its `at` is past 90 days and the fan-out has passed it; the log came to main 2026-12-14).
+  - Format (apps/repo/src/events/events-window.ts): `r<repoId>/events/<firstSeq>-<lastSeq>.jsonl` in the packs bucket,
+    one log row per line, machinery rows left out. Index: the Repo's `event_segments` (first_seq, last_seq, first_at,
+    last_at, events, key; key "" for a page that held only machinery). Never rewritten; only a purge deletes one; the
+    orphan sweep matches packs only.
+  - So: export `event_segments` (export-tables.ts lists it as not exported today) and the segment objects; the restore
+    puts each object under the target's prefix and rewrites `key` to it.
+- **Closed (12-19):** the damaged selfhost-check pack of the 12-17 copy. The 12-19 03:17Z run's copy holds a sound one,
+  read back and downloaded whole.
 - **What a restore relies on:** files.json's sha256 for each file, index.json's `verified`, and the pack keys above. Restore
   is also learning to take an export from an older githost, so a backup won't be tied to its own commit.
 - The bucket's S3 key is refused (401), which a download straight from the bucket needs.
+
+## Statuses in the backup (12-19, `feat/190-statuses-in-backup`, in test)
+- **Where they're read:** a status lives in its owner's Tenant, and repositories hold copies. The backup reads the Tenant's, a
+  page at a time, into `_statuses/tables/<owner>.jsonl`, with counts and sums in `contents.json`. They are only ever added, so
+  paging by id misses nothing said before the first page.
+- **The restore** puts 20 back a page, under each speaker's name. It can be run again, since what's there already is skipped. It
+  refuses (409) where newer statuses were said on the restored instance, because ids would then be out of order.
+- **Removing one after a restore** has to reach the copies in repositories, whose ids a restore changed. They're found by speaker
+  and time instead.
+- **Checked by** the round trip, which restores into a second instance and compares every status. Not yet seen in a scheduled
+  backup on githost.ai.
+
+## The fold (12-19)
+- The fold of each Durable Object aspect's migrations into one file is on main at 4a90dc1459d. A backup or export made before
+  it restores only with a version from before it: fcfe2c481ee is the newest such, the fold merge's main parent.
+- The fold went live at 5:28 PM. The backups either side of it, both verified and read back whole (89 repositories, 198
+  accounts, 4 Projects), are `20261220T010432Z-448444405f3b` before, for fcfe2c481ee or earlier, and
+  `20261220T013720Z-4a90dc1459d7` after, for folded code. Each export after it names 58 migrations, where it named 249.
+- The proof's backup at 4:46 had 351 files the 5:04 one didn't: CI logs still in parts while their runs went on, whole
+  single files by 5:04. Nothing was missing.
+- So the first verified backup after the fold's deploy is the first one the running version restores. Both by-hand backups,
+  the one before the deploy and the one after, are to be checked whole, verified and read back.
