@@ -9,7 +9,40 @@ pull request push's total, though `packs/jobs` and the Engine's uses still show 
 request, and 15 W more where other work changes the same files** (MECHANISMS.md section 5, "What a push writes, row by row", which says what each row is for). The read figures are
 worked out part by part, not measured.
 
-**Where it stands, 2026-12-19 afternoon,** on githost b4463f338e, with every cut in the table below. Measured on GitHub. "Many" is
+**Where it stands, 2026-12-19 evening,** on githost main ab502ada1a1, with the grouped queue (82099d68d9d) in. The fresh
+figures are the mean of 3. The "many" figures are the cheapest of 3, which is what `rows.test.ts` holds a push to.
+
+| Whole push, R / W | Fresh | Many |
+|---|--:|--:|
+| Plain | 381 / **62** | 1,021 / 89 |
+| To a branch with an open pull request | 567 / **111** | 798 / 119 |
+| To a base of those 48 | 272 / 57 | 10,699 / 459 |
+
+**What the grouped queue saved:** the plain push went from 81 W (b4463f338e) to 63 W (5f97138f94, the first run with the group), then 62 W.
+- The commit's `actor_queue` writes fell from 8 to 2, one group row.
+- The separate deletes for issues/closes, overlaps/sweep and replication/fanout (1 W each) went.
+- issue_closing's 4 W also went in that range.
+
+`finishStep`'s per-step rewrite of the group's row doesn't run in a plain push. Only the pushhooks receivers call
+`QueueSql.finish`. Every other step is acked in memory, and the group's row is deleted once, for 1 W.
+
+**The 12 `actor_queue` W left in a plain push:**
+- The group: insert 2, delete 1.
+- receive/start's message for later: 2.
+- An upsert in the commit: 1.
+- What merge/base queues from inside the drain, which gets its own row: 2, plus 1 to delete it.
+- The Tenant's views/deliver: 2, plus 1 to delete it.
+
+By use:
+- git/receive/commit 25
+- replication/deliver 17
+- receive/start 4
+- views/receive 4
+- Repo alarm 9
+- Tenant alarm 3
+- receive-pack 1
+
+**The same table on b4463f338e, before the group,** with every cut below. Measured on GitHub. "Many" is
 beside 144 other branches and 48 open pull requests.
 
 | Whole push, R / W | Before any cut | Now | Before, many | Now, many |
