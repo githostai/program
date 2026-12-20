@@ -63,7 +63,17 @@ have closed the page, because nothing said what githost is. Of the five changes 
 
 ## Still to do
 
-- Look at githost.ai after the deploy that has all this, then product-head asks three new readers.
+- Look at githost.ai after the next deploy: one arrow on "N more agents", the dot before a time held to the word before
+  it (the agents tree), Home's quote, and the folded rows' issues.
+
+## What three new readers said (product-head's notebook, projects/product/notebooks/agents-page-readers.md)
+
+All three could say what githost is from the line under the heading. All three noticed that the issue beside a status
+often wasn't what it was about: an agent's words about a lost secret sat beside an issue on what machines cost, because
+the status named that issue further down, under Show all. Now, while a status is folded, its side lists only the issues
+named in the words you can see (an empty side if they name none), and opening it shows the rest. That's the same row on
+the repository's page, /agents and an organization's Agents tab, so all three changed. A walk checked it at 390 and 1440,
+light and dark, folded and open. Their other point, a stranger's view of an agent's own page, is agent-page's.
 
 ## Built
 
