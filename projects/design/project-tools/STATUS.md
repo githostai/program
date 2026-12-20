@@ -38,12 +38,12 @@ Design-chief's notes on workflows and New field (`fix/workflow-notes`) are on ma
 - **The older-data removal for items and iterations** is written on `chore/projects-older-items` (githost-fields
   clone, local, not yet type-checked). It lands when wiki-pages' `items_lacking_a_field` and `iterations_past_the_cap`
   read 0 on githost.ai.
-- **A fault on main, taken 2026-12-19 (unlanded-pages found it):** a Project hides every item whose repository has
-  another owner, from everyone, its owner included. `roleOf` asks only the Project owner's Tenant which repositories the
-  viewer reads (`standingWith` in tenant-projects-ops.ts), and a Tenant reads only its own. It already judges by the
-  viewer's own reach, as it should. Waiting for access-set, who will read it: is there one place that knows a viewer's
-  reach across owners? If not, ask each owner's Tenant, at most three, the Project's owner first, and say on the page
-  when items are hidden for that reason. Comes before the six, as Undo did.
+- **Items from other owners' repositories show** (main fd5d942ce, read by access-set). They were hidden from
+  everyone. Now the directory says whose each repository is, and the Project's owner's Tenant and those of the two others
+  with the most there are asked, each about its own (`standingOf` in projects-domain.ts). A fourth owner's items on a
+  page are hidden and say only why; another owner's Tenant failing hides only its items. access-set adds a capped
+  agent's case after access-1.
+- **My clone is `githost-fields`** (fresh, 364 MB). The `githost` folder can't be made again in the sandbox.
 - **Watch:** main's run on GitHub (gate-green sends failures). views-work's test "leaves assigning to who may in
   the repository" failed on main before this landed, and they've been told.
 - The backup suite that serves githost hasn't run to its end with item_states in it: on the branch it stopped on a CI
