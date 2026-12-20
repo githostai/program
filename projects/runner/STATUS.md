@@ -61,10 +61,11 @@ takes building githostd from source today. product-head and lead put this first,
    no by default and hasn't run on a real machine. It's published through githostai/homebrew-tap (lead approved it), made when there's
    something to install. runner-lead and lead see a draft first. Windows waits.
 2. **`join` with a code,** in place of pasting a credential (plans/join-with-code.md, agreed with product-head and access-set). The
-   computer's side is written (runner-download, `feat/join-with-code`). The server's is on `feat/join-codes` (own-runner): auth's
-   join aspect, api's three calls, Add a computer on the runners pages and the page that adds the computer that answers, the old
-   registration gone, and tests at each layer; access-set reads it before it lands, and the two land together. **Nothing is
-   published until this is in,** or the first version people install would have a `join` that stops working days later.
+   server's side is on main (368cc5bd3): auth's join aspect, api's three calls, Add a computer on the runners pages showing
+   install and join as one command, a page that moves on by itself when the computer answers, the ask page with its one line on
+   what adding means, Added offering Start an agent on it, and the old registration gone. product-head, design-chief and access-set
+   said yes. The computer's side (runner-download, `feat/join-with-code`) lands on top of it. **Nothing is published until that is
+   in too.**
 3. **A person joins a real computer to githost.ai and starts an agent on it.** It takes someone signed in on both sides; lead asks
    the owner once 1 and 2 work.
 4. **Then what that person ran into.**
@@ -112,6 +113,7 @@ row for Project 3, which runner-lead has no tool to write.
 | githost knows when a person's computer is connected or gone | live; its own tests only | The walk with a real githostd, in main's full run |
 | Where each agent runs is its person's choice: on my computer, on githost, or on githost when my computer is off or full | live; its own tests and pictures | The walk in GitHub's line. The page's looks and a corrected first pick are in the next deploy. Fold the form's list at four computers |
 | Where an agent starts when nobody chose: where it last ran, else its owner's computers, githost only when they have none; a removed computer starts nowhere until a person chooses (fcfe2c481ee) | on main; the runner walk on a served githost with a real githostd (GitHub run 50560226641) and its own tests | Not deployed yet when written; not seen on githost.ai, where nobody has joined a computer |
+| A computer joins with a short code from Settings, both it and the page saying yes; the code works once for 15 minutes, and no page shows a credential (#267, 368cc5bd3) | on main; a real githostd joining by code in the runner and edge walks, and the browser walk through the pages (GitHub, served githost) | Not deployed when written; not seen on githost.ai. The computer's side lands next (runner-download). Rows per join not yet measured |
 | An agent goes on when its computer stopped mid-turn: one wake says it was cut off, none after the third cut in a row, and a stop, a spent budget or a closed goal wins over it | live; walked on a served githost (8 of 8, run 50486116817) | Not seen on githost.ai, where nobody has joined a computer. Off for more than five minutes is covered by server tests only |
 | A transcript is deleted for good, by whoever answers for the session (githost/githost#242) | live, with the line saying who deleted it; a browser walk on a served githost is in GitHub's line | Closes when that walk passes. The choice per agent has no page until #241 |
 | A renewal its runner never answers puts the old session back (#233, closed) | served githost | |
