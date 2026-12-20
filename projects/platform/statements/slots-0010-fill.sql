@@ -9,8 +9,14 @@
 -- one that's answered. Nothing was put away (Done) before, so ask_done is 0 everywhere.
 -- ask_at is the slot's `at`, the newest event it holds: the closest the old rows know to when it asked.
 
+-- Size first: run step 1 on every Inbox before step 2 anywhere. Step 2 is one UPDATE over the slots,
+-- with json_extract on each, so on an Inbox of more than about 20,000 slots run it in pieces by key
+-- (slots is WITHOUT ROWID, so there's no rowid range): add `AND key >= ? AND key < ?` to its WHERE,
+-- with bounds from `SELECT key FROM slots ORDER BY key LIMIT 1 OFFSET ?` every 10,000. Any order of
+-- pieces is safe: it only touches rows whose ask is null and that nobody has put away.
+
 -- 1. Before: slots with no ask, of all.
-SELECT COUNT(*) AS without_ask FROM slots WHERE ask IS NULL;
+SELECT COUNT(*) AS without_ask, (SELECT COUNT(*) FROM slots) AS slots FROM slots WHERE ask IS NULL;
 
 -- 2. The fill.
 UPDATE slots SET ask_at = at, ask = CASE
@@ -51,9 +57,11 @@ UPDATE slots SET ask_at = at, ask = CASE
     ELSE 'ask'
   END
 END
-WHERE ask IS NULL;
+-- Not a row someone has put away (Done) since the deploy: its null ask is theirs.
+WHERE ask IS NULL AND ask_done = 0;
 
--- 3. Rows the fill left with an ask_at and no ask go back to null (a slot with nothing ready).
+-- 3. Rows the fill left with an ask_at and no ask go back to null (a slot with nothing ready). In pieces
+-- too, with the same key bounds, where step 2 was.
 UPDATE slots SET ask_at = NULL WHERE ask IS NULL AND ask_at IS NOT NULL;
 
 -- 4. After: what's ready, by kind.
