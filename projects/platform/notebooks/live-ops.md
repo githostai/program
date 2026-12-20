@@ -69,6 +69,7 @@ before the copy. Nobody has chosen its commit yet.
 
 **Right after it settles**
 - Time the first load of githost/githost and githost/program.
+- See a CI job check out a private repository (secrets-fold's 5739f86e47e: git opens a job's token before admitting it).
 - Tell: engine-fixes (an outside image in a README, #429; and when no old engine Container is left), decisions-out (search
   paging, #448), runner-lead (#333 is live, so a real computer may join), restore-gaps and backup-proof (the first backup with stopped agents in it, #197), floor-schema (the D1
   fold, #434 and #435), floor-queue (rewrite times again, after a few).
