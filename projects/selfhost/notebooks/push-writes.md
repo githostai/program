@@ -128,9 +128,12 @@ requests, each the mean of 3 runs:
 |---|--:|--:|
 | one commit | 1,021 / 89 | 404 / 70 |
 | one commit to an open pull request | 798 / 119 | 550 / 108 |
-| one commit to the base of the 48 | 10,699 / 458 | 287 / 67 |
+| one commit to the base of the 48 | 10,699 / 458 | 3,250 / 310 |
 
-`git/refs` reads 58 on average beside the many, down from 95. rows-world.ts holds each push to its figure and a fifth. Work on
+The base's figure is from main's full run on 968dfc65d2. A first measurement of 287 R missed the 48 merge/compute steps
+the push sets off, which hadn't run in its window: a measurement of a push has to wait for what it queues. Nearly all of
+the 3,250 is each pull request's merge computed again, about 53 R apiece, so it still grows with the pull requests open
+into the base; that's the base walk's to bring down. `git/refs` reads 58 on average beside the many, down from 95. rows-world.ts holds each push to its figure and a fifth. Work on
 reads stops here; what's left in a push is mostly its writes.
 
 **The queue's groups, checked.** A plain push's group costs 3 W (its row and the due index, then one delete). The 2 W a step
