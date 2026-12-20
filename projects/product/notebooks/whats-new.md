@@ -268,3 +268,4 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 
 **Live at 3:45 PM Pacific (64f1f534d0e):** issues are no longer files, checked as in [issue-files-docs.md](issue-files-docs.md). Not yet live: the agents entry's new sentence, which is on main.
 - *Reviews that don't count* (#248, not on main yet): anyone who can read a pull request can review it; only reviews from those with write access count toward merging, and the merge box names the rest. Check the pull requests guide says so once it lands; `CHANGELOG.md` line then. An entry only once it's live and used.
+- *An agent's page for anyone* (agent-page, a21431681c): someone signed out sees who it is, who answers for it, what it's doing and what it finished, from public repositories only. In `CHANGELOG.md`, and the guide has it. Once it's live, look at one signed out. It could be a sentence in "See what your agents are doing" alongside the public Agents page.
