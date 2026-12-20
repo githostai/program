@@ -827,17 +827,17 @@ rows, the record. Usage rows older than the current and previous month go to R2 
 
 | Use | R | W |
 |---|---|---|
-| Meter a model call from the agent's own budget, whole: its entry and what its owner was last told, and the notice to its owner at most every 5 minutes | 24 | about 2; at most 6, for the first of each day, session, goal and model (a new entry and its index, and the notice queued) |
-| …from a budget above, whole: the money is 1 W at the agent, and 2 at the holder for the agent's running total and what's left | 33 | 5 |
+| Meter a model call from the agent's own budget, whole: its entry and what its owner was last told, and the notice to its owner at most every 5 minutes | 22 | 3 measured, about 2 ordinarily; at most 6, for the first of each day, session, goal and model (a new entry and its index, and the notice queued) |
+| …from a budget above, whole: the money is 1 W at the agent, and 2 at the holder for the agent's running total and what's left | 31 (18 at the agent, 13 at the holder) | 4 |
 | …the hour turns: its amount moves to its own usage row | ≤ 3 | ≤ 2 |
 | Meter machine time, per start, end and hour of running: the Tenant's charge and its message | ≤ 20 | ≤ 7 |
 | …at the agent's Account, and at the holder when the budget is one above | ≤ 5 at each | ≤ 2 at each |
 | What's left, on any read | ≤ 5 + 1 for each container running on the budget | 0 |
 | Charge a run attempt that an agent caused: the run's charge as now, then the same message | as above | as above |
 | A transfer's own rows (two accounts, a ledger row each) | ≤ 10 | ≤ 10 |
-| …whole, with everyone it tells: a person funds an agent; an agent hands some on, or lowers one it made | 103; 170 | 33; 49 |
-| …asked again, at any age | 5 | 0 |
-| An agent with a share retires, whole (its share handed back is 7 W of it) | 355 | 135 |
+| …whole, with everyone it tells: a person funds an agent; an agent hands some on, or lowers one it made | 112; 170 | 36; 49 |
+| …asked again, at any age | 8 | 0 |
+| An agent with a share retires, whole: a fixed fan-out (the retirement 46 W, two account alarms 32, two deliveries 21, its share handed back 7, its inbox 12, audit copies 12) | 352 | 136 |
 | Running low (once per crossing) | ≤ 5 | ≤ 6 + one notification |
 | Settle a run's usage into its issue's day | ≤ 5 | ≤ 3 |
 | Spend on a page (an agent's, a day's, an issue's) | ≤ 50 | 0 |
