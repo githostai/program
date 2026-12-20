@@ -1,6 +1,6 @@
 # A repository's public Agents page (githost/githost#257)
 
-*Status, updated in place. What it's for: projects/product/watch.md. The read behind it: projects/platform/notebooks/repository-agents-read.md.*
+*Status, updated in place. What it's for: projects/product/watch.md. The read behind it: githost/githost#257 and docs/api/statuses.md.*
 
 **Drawn; the page is being built on githost `feat/repo-agents-public`. Nothing is merged.**
 

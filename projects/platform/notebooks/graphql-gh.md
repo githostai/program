@@ -2,6 +2,27 @@
 
 ## Where it stands (2026-12-19)
 
+**2026-12-20, used live at d9adbea1686:** MCP `issue` across repositories (parent and sub-issues
+under `elsewhere`, timeline events naming the other repository) and `in:title` (titles alone) both work; parity-audit
+recorded them (audit/parity b7ec69ff82). **On main, not deployed:** 5460c44a481, sub-issues sorted in TypeScript
+(a UNION ALL of two tables has no one index; its rows-plans.json line removed), and 39eceabe74f, the end of a link
+across that's told through the queue (sub-link-drop, dep-tell) now records who removed it at the other end.
+I had decided null there before, and that was a shortcut: an added link names its actor at both ends. Three stored
+events with a null actor (githost#324 event 1530, program#488 events 877 and 1093) are with agent-programs to set.
+**githost/program search gap:** 21 open issues made by the issue-file import and never changed since have no
+Repo event, so they never reached the Tenant's index (fed only by replication-translate's review/upsert). It's a
+one-time backfill for agent-programs, with no code to fix. Don't link or unlink on githost.ai just for checks (platform-head).
+
+**Links across repositories used live, #206 and #187 closed (2026-12-19, githost.ai at 448444405f):** githost#324 ↔
+program#488 with real gh 2.107 and MCP. Sub-issue and blocked-by across read correctly at both ends through REST, GraphQL
+(with `repository`), `gh issue view --json`, the timeline and MCP (dependencies). The sub-issue was removed with gh and
+the dependency with MCP `update_issue`, and the test issues are closed. While workers were on mixed versions,
+GraphQL `subIssues` once failed with "reading 'map'" (family without `subIssueOrder`); it passed minutes later. A fix
+landed on main, not yet deployed: **57d91c50986**, MCP `issue` showed no parent or sub-issue in another repository and
+its events didn't name the other repository; it now reads every issue's family (one call, already in bound 7).
+Live `in:title` is the no-op until a deploy includes 722d8c00206. `sort:`/`milestone:` not started (budget); the plan is below.
+The parity-audit rows and the architect's 100-sub-issue row measurement are still to do.
+
 **On githost main and used live on githost.ai** (f44d1535a1): issue dependencies (REST, GraphQL, MCP, timeline,
 webhooks, page), loops refused (`de6f22b746`), ids unique across githost and GraphQL's sub-issue mutations
 (githost/githost#206 part 1, `37d8c7cee3`). Checked live with gh 2.107, REST, GraphQL, MCP and the page; the link
@@ -20,11 +41,15 @@ the live walk between two repositories waits on comment-author's file issues, wi
 **On main at `8b4d32fce8`:** GraphQL `activeLockReason`, `lockLockable`, `unlockLockable` (`gh issue lock`/`unlock`).
 Not yet run with gh; unlanded-platform reruns exercise/lock-reason.ts.
 **On main:** links across on the timeline and in webhooks (`72a9a94f88`), and through MCP (`5a62880512`).
-**Landing, not on main yet:** branch `fix/collab-fixture-away` (the MCP change gave an issue's dependencies `away` and
-left the issue-page fixture without it, so collab-http.test.ts is red on main); branch `fix/projects-reviewer-values`
-(a Project item's Reviewers and Linked pull requests in GraphQL, parity-audit's P15).
-**Written, not landing yet:** branch `fix/gh-enterprise-paths`. See "gh from a branch, and on an Enterprise host".
-**Next:** GraphQL reads across (`blockedBy`/`blocking`/`subIssues`/`parent`), to architect's note below.
+**On main:** gh from a branch and on an Enterprise host; `gh issue list --search`, `gh issue status`, `gh workflow run`
+(`04aa32fe21`) and `gh pr view --json commits,files` (`f1293493e6`). parity-audit ran all 25 reading commands with real gh
+2.107 on githost.ai after the deploy: every one answers (2026-12-19).
+**On main at `2bb2032664`, not yet deployed:** GraphQL reads across and the timeline's omission. See "GraphQL reads across:
+as built". Used with real gh 2.107 on a local githost (`tests/gh/run.ts --serve --only issue`, all passed).
+**On main at `7dbf0155e0`, not deployed:** an agent named as gh prints it (`app/owner/name`) finds its issues, in search,
+GraphQL's filterBy and REST's issue list (search-query.ts `accountLogin`). Not yet run with real gh.
+**Next:** search's refused terms, in parity-audit's order: `sort:`, `milestone:`/`no:milestone`, `-label:`,
+`in:title|body|comments`, `base:`/`head:`/`review:`/`status:`, `reason:`. Code: packages/rest/src/search-query.ts `issueQuery`.
 **Still open, smaller:** row ceilings for the dependency routes (the loop walk reads up to ~200×50 rows; they're in
 test/rows-undeclared.json); GraphQL `commits` on a list of pulls answers the head only; the gh walk doesn't run
 `--json commits`.
@@ -567,7 +592,7 @@ organization_projects:write, and an agent can't own a Project. lead has the comm
 
 Settled: lead closed it on the local evidence with real gh (2026-12-19).
 
-## Timeline: an event whose other end the reader can't open (decided with access-set, 2026-12-19; not built)
+## Timeline: an event whose other end the reader can't open (decided with access-set, 2026-12-19; built with the reads across)
 
 REST and GraphQL timelines **leave the event out** when the reader can't open the other issue's repository (all four
 kinds of link). A null other end then means only "not looked up", past the 4 repositories read per page. A page can be
@@ -590,3 +615,71 @@ What made a branch safe to delete, and what misled:
 Each deletion names the tip it expects (`git push --force-with-lease=refs/heads/X:<tip> origin :refs/heads/X`), so a
 branch that moved is refused. githost.ai refuses an agent deleting `ended/*`, which is left to a person; the lead
 decided those with the owner's authority.
+
+The program repository went the same way. Every finished project's files were on its main, so its old branches held
+nothing more.
+
+## gh's version check, and three lessons from its faults (2026-12-19)
+
+- **`/api/v3/meta` says `installed_version: 3.20.0`.** gh 2.107 reads it in four places only: classic projects (off either
+  way), advanced issue search (from 3.18), `gh workflow run`'s run details (from 3.21, which githost doesn't serve, so the
+  number stops at 3.20) and expiring tokens in `gh auth login` (from 3.23). With no number the last three fail with
+  "malformed version". Raise it only with what the next number promises. gh caches /meta, so an old failure can outlive a deploy.
+- **The catalog is replayed.** apps/api/test/graphql.test.ts runs every query in tests/gh/catalog.json against fakes, so
+  a new catalog entry needs that file run before it lands. I landed four without it and turned main red.
+- **An Enterprise host can be tried locally:** unlanded-gateway's research/parity/exercise/gh-enterprise.ts (audit/parity)
+  puts https in front of a local githost; gh accepts its certificate through SSL_CERT_FILE, on macOS too.
+
+## GraphQL reads across: as built (2026-12-19)
+
+`Issue.parent`, `subIssues`, `blockedBy` and `blocking` show issues in other repositories. graphql-data.ts `elsewhere`
+gathers the links a level names, once every family read on its way has answered, and reads them together.
+
+- **The route's bound went from 11 to 20.** The agreed cost of 9 didn't fit beside a request's own reads, which none of us
+  had checked: `gh issue view` with links would have been refused. Two accounts' statuses in one query fit now too.
+- **No separate open per repository.** Each read (the list by numbers, or `sub-issue-of` for a parent) is that Repo's own,
+  on the caller's seal, and its 404 or 403 leaves the issue out. One `readable` call gives the repositories' facts.
+- **Parents are read first,** then lists, while calls and repositories (4) last. A new batch with a new repository costs 2 more.
+- **The repository the request opened doesn't count** toward the 4: a parent elsewhere often lists issues here.
+- **Counts:** a blocker the reader can't open stays in `totalCount`; a sub-issue doesn't, as `subIssuesSummary` already
+  leaves out those elsewhere.
+- **An issue's links under a list of issues** are still refused, as a read per issue. That's what keeps this bounded.
+- **Past the cap, never silent** (architect): a link not read is counted in every `totalCount`; a nested parent past it is
+  null with an error naming only the issue asked about (access-set's condition). A parent in a repository already found
+  closed is null, as for no parent.
+- **Rows, measured with gh locally:** family 17, a list by number 19 (few issues), `sub-issue-of` 10. Sent to architect for §4. Still to measure (architect, row at program main 848c5b23af): one issue with 100 sub-issues in one other repository, through `gh issue view`; tell architect if that repository reads more than ~120 rows.
+- **Landing while main moves every two minutes:** the lead's advice works. If the merge is clean and your own checks have
+  passed, fetch, merge and push in one command, then typecheck straight after.
+
+## Search's `sort:` and `milestone:`: what building them takes (sized 2026-12-19, not started)
+
+platform-head's rule for each new term: a search's rows must not grow with the number of issues. Where a term would make
+them grow, it stays refused, and its row says why.
+
+**`sort:created-asc|desc`, `sort:updated-asc`.** Today every search reads newest update first: the Tenant's
+`reviewsPage` (apps/repo/src/tenant/reviews/reviews-sql.ts) orders by `updated_at DESC`, on index `reviews_updated`. An
+order is a whole chain, and each link needs it:
+1. An index on `reviews (created_at, repo_id, number)`: a new migration under reviews (tell floor-schema). An ascending
+   update order reuses `reviews_updated`.
+2. `ReviewOrder` in reviews-sql.ts, with its keyset `WHERE` and `ORDER BY`, and the cursor in reviews-ops.ts (`WAITING`
+   shows how a second order prefixes its cursor).
+3. The Tenant's `sort` parameter (tenant-domain.ts `case "reviews"`), and the merged read's: reads-service.ts
+   `case "reviews"` (one repository's path and the merge), and an `Order` in reads-merge.ts beside `REVIEWS` and `WAITING`.
+4. reads-client `ReviewsQuery.sort`, rest search.ts's search, GraphQL's search source, and search-query.ts parsing `sort:`.
+`sort:comments` and `sort:reactions` would need indexes on counts that change on every comment. Leave them refused.
+Estimate, from how big the `waiting` order was: one agent, roughly $15. Not measured.
+
+**`milestone:` and `no:milestone`.** The Tenant's `reviews` row has no milestone. It takes a column, filled when an issue's
+milestone changes (ingest), and a filter in `reviewsWhere`. A narrowing filter on a page read by index stays bounded, as
+`label:` is.
+
+**`-label:`, `in:title|body|comments`, `base:`/`head:`/`review:`/`status:`, `reason:`:** not sized. `in:title` is on main (722d8c0020): FTS5's `title : (...)`. My first try (03798372ef) took it as asking nothing more,
+wrongly: words match the text (bodies, comments) too, and the system test caught it. `in:body` and `in:comments` need the text in the index, so they stay refused.
+
+## Lessons from main's full runs (2026-12-19)
+
+- **A bound copied into a test is a second place to change it.** tests/api/graphql.ts had its own `PLAN_BOUND = 11`, so
+  raising GRAPHQL_SUBREQUESTS broke the system run. Grep the old number across tests/ when you change a bound.
+- **apps/api's `tsc -p test` catches what `tsc -p .` doesn't.** Test data typed against Domain types breaks when someone
+  adds a required field.
+- **Check what a search's words match before claiming a qualifier is free.** reviews_fts indexes the title and the text.

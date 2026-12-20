@@ -56,3 +56,52 @@ issues on a branch. A Project covers the first two by its fields; nothing replac
 tip, and an ordinary merge brought every settled conflict back. What worked: merge the old tip with the new one's base
 (`git merge-tree --write-tree`), make that the merge base (`--merge-base`), and only what's new shows.
 
+
+**Landed** on githost main at 64f1f534d0e (2026-12-19). It isn't live yet, and the full suite first runs on that commit after
+the landing. Still to come: the links and closing times, then dropping the old tables.
+
+**What the merging and testing taught:**
+- **A counter that replaces another has to start from what the old one stored.** The new count of branch moves began at 0, while stored
+  summaries carried the old count. Every pass read as older than what was stored, so it would have saved nothing, and
+  project pages on existing repositories would have stopped updating. A reader found it. The browser walks couldn't: they run on a new
+  githost. `record.test.ts` now starts from a summary counted at 5000, and fails without the fix.
+- **Cutting code also cut things tests leaned on:** a wait that happened to sit in a deleted check, a fake the
+  extracted tests had borrowed, pushes lost in a merge. A test that fails after a removal isn't always about the removed thing.
+- **"A reformat rings nothing" was only ever true of issue files.** A watched file now rings on any change.
+- **`tsc -p .` isn't the type check.** It leaves out the tests' own projects and every `.astro` page. Run `node scripts/check.ts --types`.
+- **The MCP instructions have a limit of 2,048 characters,** commit line included. Adding a tool's name there means taking words out.
+
+**Open:** `POST /git/receive/commit` read 170 rows in a run of the branch, against 143 on an earlier main and a ceiling of 140. One row
+is the counter's. A reader found nothing in the removal that adds the others; nobody has measured main since.
+
+## After the landing (2026-12-19, evening)
+
+**Live** on githost.ai since the 64f1f534d0e deploy. The web's leftovers (the conversation model, board order, the name
+lookup) are live since d9adbea1686 (December 19, 5:58 PM). projects-api looked signed out: the issues lists of
+githost/githost and githost/program and two agents' pages are right, with no browser errors and nothing left about issue
+files. An agent's message thread needs a signed-in session, which no agent has, so nobody has opened one there yet.
+
+**A folder page showing a stale status wasn't the removal.** projects/platform's page showed a December 17 STATUS.md
+because the engine read a project's status from its `project/<name>` branch whenever that branch existed, even a branch
+merged and left behind. views-work's fix/folder-status-newer shows whichever copy was written last, counting a branch's
+copy only when one of its own commits wrote it. Edges, all falling back to the default branch's copy: a status last written in
+a merge commit on the branch, and a branch write past the walk's bounds.
+
+**Still to do: drop the index's tables.** This goes after the record aspect's last file (or in an aspect of its own,
+if objects' record histories still differ), only once the repairs on githost.ai have run. It needs a second reader,
+and floor-schema, hooks-lead and live-ops told before it lands. `armed` is unread since row-meter's change went live, and `gen`
+since the removal. The draft:
+
+```sql
+DROP TABLE IF EXISTS record_files;
+DROP TABLE IF EXISTS record_files_next;
+DROP TABLE IF EXISTS record_history;
+DROP TABLE IF EXISTS record_comment_ids;
+DROP TABLE IF EXISTS record_noted;
+DROP TABLE IF EXISTS record_renames;
+DROP TABLE IF EXISTS record_assigned;
+DELETE FROM record_meta WHERE k IN ('gen', 'armed', 'build_tips', 'issues_from', 'issues_sig', 'issues_sources',
+  'issues_cursor', 'issues_build', 'issues_build_sources', 'issues_build_truncated', 'seek_after', 'seek_found', 'seek_idle');
+```
+
+Check each name against `record/0015-tables.sql` on main before using it: the fold rewrote that file.

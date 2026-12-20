@@ -463,3 +463,46 @@ it's theirs or a flake.
 - **Which commit a run tested.** GitHub lists a run under the commit its workflow file came from. A deploy was held because runs of two
   other branches were read as runs of the deploy's commit. Each suites job now writes the commit it checked out on the run's page, and
   away.ts prints it.
+
+## 2026-12-19, 2 PM: tests take turns on this machine
+
+- **Asked for by lead** at a load of 197. The limit of 2026-12-18 had been taken off (`turns-at-once` is 99), because finished work waited
+  behind it. This one covers vitest only, in a line of its own (`cache/turns/tests`, its number in `tests-at-once` beside it, 4 unless
+  that file says otherwise). Each vitest.config.ts asks `testsTurn()` in scripts/turns.ts, so it doesn't matter how vitest is started.
+- **Measured before it:** 0% idle and 28% system time over 10 s (`os.cpus()` in node; `top` and `iostat` are refused in the sandbox).
+  apps/repo's test/retired-aspects.test.ts needed 10 s of processor time and took 127 s, and 95 s with one worker.
+- **Type checks were tried and left out:** six of apps/repo's at once took 11 s each time, and three at a time 21 and 22 s.
+- **Not shown yet:** that it makes tests finish sooner. My runs alone can't show it, since most of the load is checkouts without it. Time
+  the same file again once most have merged main. If it's no faster, or people wait longer than they did, raise the number or take it out.
+- scripts/turns.ts was there already. I nearly wrote a second one over it, in the same folder with other file names.
+- **The shared engine** for ca9194318a's Rust took 36 minutes to build here, and main's Rust had moved by then.
+- **An hour later (3 PM):** the same file took 43 s, and 37 with one worker, against 127 and 95. The load was about 75 to 100 then, where it
+  had been 190 to 220, so how much is the line's doing isn't known. The line itself got long: 16 waiting behind 6, up to 7 minutes,
+  behind whole suites that held a place for 15 to 20. `tests-at-once` went 4, 6, then 12. The load was back at 220 by then, with 6 tests
+  running, so vitest isn't most of it. If this comes up again, find out what else is running before changing the number.
+- **The engine builds here without link-time optimization** (`CARGO_PROFILE_RELEASE_LTO=off` in scripts/build.ts's cargoNative; the images
+  keep it). After a change to the engine: 234 s, against 1,213 s with it, though the machine was busier for the second. The first real
+  build that way took 518 s. The first build after the switch recompiles every dependency once (1,355 s on two cores).
+  Anyone timing the engine from a local build should know it isn't the binary a deploy runs.
+
+## 2026-12-19, evening: main's full runs are mine, and a flaky engine test that was its fake server
+
+- **Main's full runs passed from cold-start to me** (cold-start was stopped to save budget; their method is in
+  projects/runner/notebooks/cold-start.md on project/runner). From a githost clone:
+  `node $CARGO_HOME/../away.ts --ref <sha> --keep --gate -- --all > $TMPDIR/<name>.out 2>&1`, as a background command.
+  away.ts used to say "changes nothing main doesn't have; nothing to run" for a commit that is main; `--all` now always runs.
+  Run it on the exact commit live-ops names for a deploy, not main's tip.
+- **Deploy 37 (6f4f745a9):** 15 of 17. One real fault: Undo of a move across a Project's columns didn't put the item back.
+  The web sent the option as its id, and the holds check compared another shape, so every column move's Undo conflicted
+  (project-tools found and fixed it). The web's "never requested: .../projects/[n]/archive.astro" failure was only a
+  consequence: the walk visits that page later in the same test. The rows failure was an old ledger read that row-meter's
+  tightened check newly caught, now listed as known growth. Shipped, by my call and platform-head's.
+- **a_cold_fill_of_many_small_packs_takes_about_one_round_trip** failed on GitHub with 4 of 16 gets in flight, and here 2 runs in
+  10 with a 5 s read stall (Timeout(PerRead)), with no engine change. Longer simulated round trips (1 s, 2 s) didn't help, and
+  neither did holding answers until all were in. The cause was tiny_http 0.12's pool: `spawn` queues a task when it sees one
+  thread waiting, so two connections arriving together can both queue for that one thread, and a pool thread serves a
+  connection until the client closes it. ureq keeps connections for reuse, so a queued get waited seconds. The fake
+  gateway (upload_bench.rs `serve`) now sends `connection: close`: 12 of 12 pass under load (71c1de87e on githost main).
+  Any test server on tiny_http with a keep-alive client can stall the same way.
+- `fill_tests::a_commit_on_a_cold_cache_reads_by_range` fails here under load on main as it is (its highlighting comes late);
+  it passes on GitHub. Not looked into.

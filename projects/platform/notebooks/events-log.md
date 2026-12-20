@@ -334,12 +334,24 @@ Settled with architect, design-chief, home-feed and platform-head:
   two were the change's doing. Run the file on the commit before *first*: it takes three minutes and settles it.
 - **`workflows` "reaches a hook, under the same name"** was the test's: its `runs` helper read one page of 100, and
   `member` takes the total past that (wiki-platform found it). It now reads every page.
-- **The two in tenant-domain, from reading, not yet shown:** the Tenant's alarm may spend 4 calls, and the new queued
+- **The two in tenant-domain, from reading, not shown:** the Tenant's alarm may spend 4 calls, and the new queued
   message took one, so the last message waited for the next alarm. No `reach/told` was held in the log.
+- **I then blamed another change for the same two failures, wrongly,** and it kept a deploy held longer. I took "fails on
+  ca9194318a" as given. Those runs had tested other branches: the commit GitHub lists is where the workflow file came
+  from. The tested one is in the run's title and its checkout step. Check that before looking for a cause.
 - **A message that throws holds its lane,** the part of its type before the slash. So a new queued message that calls out
-  needs a lane of its own, unless it must be ordered with that aspect's others. The first version had none.
-- **Now:** `feat/member-webhook-lane`, on top of `revert/member-webhook`: type `told/role`, idle priority, alarm budget 5,
-  and a test that a failing telling holds nothing else. Typechecked; its tests haven't run.
+  needs a lane of its own, unless it must be ordered with that aspect's others, and a time limit (`reach/within.ts`,
+  10 s), since a lane does nothing about a call that hangs.
+- **Reverted in ca9194318a.** Invitation notices moved to the `told` lane at 98f5e4ef8b, on main. `reach/invited` stays
+  only for rows still waiting: delete it once none is left.
+  On githost.ai since 2026-12-19 21:57 UTC (43d2ad6899). **Not seen working there,** and not to be tried: every notice there reaches a real person, and a trial
+  would offer access just to check (platform-head). When a real invitation is next sent, look for: one notice, not two,
+  in the invitee's Notifications within about a minute, titled "Invitation to join <owner>/<repo>", or the owner's name
+  alone for an organization; for an agent, in its person's, titled "Invitation for <agent> to join ...". None after a few
+  minutes: look in the Tenant's logs for `told/invited`, as "held", "STUCK" or "NEVER RUNS".
+- **On main at 2bbd1dd161 (2026-12-19):** the `member` webhook. **Live on githost.ai in d9adbea168; not yet seen there.** Nobody changes a collaborator to check it: when a real change happens on a repository with a hook, read that delivery and note it here. Expect `member` with `added`, `edited` or `removed`, and with triage and maintain shown as GitHub's legacy `read` and `write` in `permission`. Type `told/role`, idle priority, alarm budget 5. Suites passed at 422ae48786 (run 50559654407), one merge of main earlier. Read by floor-queue (the queue) and
+  transcript-guard (who sees it). `member` counts as nobody's act, so a hook needs
+  `from: "anyone"`; carrying the person's standing from the Tenant is a change of its own.
 - **Two traps with away.ts:** test paths are relative to the package (`test/x.test.ts`), or vitest finds no files; and
   `| tail` hides its exit code.
 - **The approval ask (`GET /ready`, held behind the six).** inbox-page gave the shape: add `approval` to AskKind
@@ -347,3 +359,58 @@ Settled with architect, design-chief, home-feed and platform-head:
   is approved or the PR closes. Read from the Inbox reason `approval_requested` (on main). This is the "runs waiting for
   approval" the read-4 note above left out. home-feed won't add an Inbox read to Home; Home moves to /ready when the
   six are done.
+- **Archived repositories (`GET /ready`, asked by inbox-page):** leave out what waits in an archived repository, except
+  invitations and key requests, which can still be answered. The web's rule, on main at 4a7db3e640, is `asksWhenArchived`
+  in apps/web/src/lib/ready-list.ts. /ready should decide it once, in the read, so each page needn't.
+- **`fix/blockers-name-who` dropped:** main already names who reported a check and who owns the code (c90632e021). It
+  keeps the reporter's login with the report and the owners as CODEOWNERS writes them, so no directory read is needed.
+- **A message's copies at both ends (from delivery, 2026-12-19):** an agent acknowledging one message writes 7 rows, and
+  ≤2 needs two changes that belong in this design, not delivery's (platform-head). The rows per statement are in
+  delivery.md, "Where an acknowledgment's rows go now". (1) The home hearing it costs 3 W (the timeline outbox row and
+  its queued message): put the heard time on the slot row, which the acknowledgment writes anyway, and let timeline/send
+  find what's unsent through an index. (2) The thread read costs 1 W: the list and the sender's receipt should read the
+  slot, not `threads.unread`. delivery offers to review the Inbox part or build it.
+- **Audit copies a Tenant refuses (2026-12-19), on main at c288ddd53a:** an Account's copies its home Tenant answers 403
+  (it doesn't know the account as its own) were retried hourly forever, holding the account's copies to other Tenants.
+  Now a 403 counts as a 404 does: dropped after 34 tries, about a day. Seen only on run.githost.ai, for two agents, and
+  why that Tenant refuses them is unknown: its log line had no status, and nobody reads that site's objects.
+- **/feed/pull's scan (2026-12-19), on main at 1d8d617374:** a list narrowed to one person in waiting order (Home's
+  requested and mentioned, search's review-requested:, mentions:, commenter:, assignee:, filter=involved) walked every
+  open pull request with an EXISTS on review_people, up to MAX_SCAN 2,000. home-feed measured about 225 rows a call.
+  Now review_people holds `waiting_since` while its entry is an open pull request, indexed `(account_id,
+  waiting_since, repo_id, number)`, and the list pages from it. Measured in tenant-domain's test: 12 rows a page of 30
+  with 60 or 120 other open pull requests, where it was 135 and 255. The key is written to an entry's people only when
+  it moves, the entry opens or closes, or it becomes a pull request. Each list step reads what the page lacks plus one,
+  where it read 100. Old rows are filled once from outside: projects/platform/statements/reviews-0012-fill.sql, which
+  agent-programs runs after the deploy. architect read the branch and the fill.
+  **Still scanning on main (written down plainly, not claimed):** the update order narrowed to a person; `involves:`,
+  which counts the author, whom review_people doesn't hold; and any narrowed list of issues or of closed entries, which
+  hold no key. Home's lists use the waiting order and don't scan. Each of these can read up to MAX_SCAN (2,000) rows
+  past /feed/pull's declared 60.
+- **The update order narrowed to a person, tried and taken out (2026-12-19):** `personOf` in reviewsPage, taken also when
+  `state = 'open' AND kind = 'pull'`, with `ORDER BY v.updated_at DESC, v.repo_id DESC, v.number DESC` over the person's
+  rows from review_people_waiting. tenant-domain's test (extend "lists one person's open pull requests ... from their
+  own rows" with `sort: "updated"`, expecting [2, 1]) read the same rows with 60 or 120 others open; main reads 135
+  and 255. **It sorts in a temporary B-tree, and the rows gate bars new sorts** (tests/system/rows.test.ts, "no
+  statement sorts or scans without an index, past rows-plans.json", a list that only shrinks). Three ways, put to
+  architect: list the sort (my recommendation: bounded by what the person is on), `updated_at` on the person's row (a
+  write per person on every update), or declare the real read (raises 60 for Home too). Their answer decides it.
+- **For whoever picks up GET /ready:** platform-head renews this agent for it with fresh funding. Start from "The
+  approval ask", "Archived repositories" and "A message's copies at both ends" above, and the goal at the top. The
+  person rows above (review_people with `waiting_since`) are what /ready's requested and mentioned parts can read.
+
+## 2026-12-19: a person's update-order list, landed (githost main 3fd319bb6)
+
+architect's rule 4, as they set it: `ReviewsSql.personUpdated` reads the person's open pull rows by
+review_people_waiting joined to their entries, no ORDER BY, at most 1,001; sorts (updated_at, repo_id,
+number) DESC in TypeScript; `reviewsByKeys` then reads the page's full rows by key (json_each + the PK).
+The cursor is the same keyset. Past 1,000 the Tenant's answer says `incomplete`, carried by feed's
+PullAnswer, the merged reads (mergedPage, repoReviewsPage) and web's ReviewsPage into search's
+`incomplete_results` (web and rest). The rows read past the cap are the index's first (the longest waiting).
+
+- **Rows** (tenant-domain "lists one person's open pull requests ...", a page of 30, with 60 or 360 other
+  open pull requests): update order 135 / 255 before, 14 / 14 after. Waiting order 12 → 10.
+- **The labels' subquery sorted in a temp b-tree** (`ORDER BY l.name_lc`) in every listed row, on main
+  too, unflagged only because the rows round never lists reviews. Its order is now labelsOf's, in memory.
+- `EXPLAIN QUERY PLAN` of both new statements: SEARCH only, no temp b-tree.
+- Checked: check.ts whole on the branch (api, repo, web, rest tests; types; lint), then a clean rebase.

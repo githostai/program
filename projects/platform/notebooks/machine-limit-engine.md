@@ -3,8 +3,8 @@
 githost/githost#163. The counting and the refusals are in agent-life.md; this is the engine's half
 (apps/engine/src/container-life.ts) and the warning its agent hears.
 
-**Where it stands (wiki-platform, 2026-12-19):** done, its tests pass on GitHub, and githostd-edge has read it. It lands
-inside unlanded-machines' one commit for the whole limit (feat/machine-time-page), not by itself.
+**Where it stands (wiki-platform, 2026-12-19):** on githost's main at 269b3e027e7, inside the one commit for the whole
+limit (1899f8af298), landed by unlanded-machines after githostd-edge read it.
 
 **How it works**
 - The repo side answers `limited_at`, when the account reaches its limit. It may be in the future, and counts only once

@@ -116,7 +116,8 @@ if (behind > 20)
 
 /** --gate: githost's own gate, as its `--plan` cuts it into machines, for what this commit reaches. */
 function gatePlan(gateArgs: readonly string[]): string[] {
-  if (changed.length === 0) {
+  // `--all` is every suite whatever changed: main's own runs, on a commit that is main.
+  if (changed.length === 0 && !gateArgs.includes("--all")) {
     console.log("away: this commit changes nothing main doesn't have; nothing to run");
     process.exit(0);
   }
