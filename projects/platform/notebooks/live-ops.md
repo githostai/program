@@ -45,6 +45,26 @@
 - **apps/repo/test/recorded-migrations.json** must list every Repo migration on main. A landing that adds one
   without it turns main's test red; add what's live there when nobody else has.
 
+## The order a deploy goes in, and when engine Containers change (2026-12-19, about 9:15 PM Pacific)
+
+`scripts/selfhost-system.ts` uploads hooks, engine, repo, auth, git, web, api, mcp, each wholly at once. From
+deploy 38's output and the code on main:
+
+- **A new engine Container never meets an old engine Worker.** The engine's Containers use Cloudflare's
+  `durable_object` policy, so no platform rollout replaces them: the Engine object starts one, on the image its own
+  Worker version names (`c.images.engine`, engine-domain.ts). Only the new Worker can start the new image. That
+  includes a Container that starts by itself between two uploads.
+- **An old Container does meet the new Worker, for a while.** It keeps its image until its object is called and
+  nothing runs on it, at most 15 minutes if it's never idle (STALE_CEILING_MS), then a drain that waits for jobs. One
+  nobody calls stops on its own. If the object can't inspect its Container when it wakes, it doesn't know it's old, and
+  it stays until it idles out. So the new Worker has to accept the old image's calls.
+- **The script doesn't wait for that.** In deploy 38 repo went up right after the engine, with old Containers possibly
+  still running. Where repo mustn't meet an old Container's answers (#429), wait between the two.
+- **How to see it:** `cf containers applications list` gives the ids of `gh-engine` and `gh-engine-reader`, and
+  `cf containers applications instances list --application-id <id>` gives each instance's image and state. No old
+  Container is left when no instance that isn't `stopped` has another digest than the deploy's. Check it twice, a few
+  minutes apart, since an instance can be missing from the list while it starts (assumed, not seen).
+
 ## The second instance, for the restore proof (#300)
 
 Not started. It waits for #300 on main. selfhost-lead, restore-proof and outside-watch set these conditions:
