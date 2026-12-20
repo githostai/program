@@ -411,7 +411,10 @@ multipart uploads (start, part, complete), and keys. selfhost-lead's rule for th
 case the restore really has, the seed gets it; where the restore never calls a route with any data, the route leaves
 RESTORE_CALLS.
 
-## The commit in steps (fix/restore-commit-steps)
+## The commit in steps (on githost main: cf9464f89, 632a0d988, 46fbd8b1c)
+
+architect read it before it landed. At its word, the alarm arms in a `finally` (a minute on after a failure), a staging older code left counts as nothing staged and is never upgraded, and `committing` is held in memory, read once a wake. Measured on GitHub's machines at githost/githost's real size for its three largest tables: 162,451 rows in 82 calls, a median of 22 ms a call and 71 ms at most.
+
 
 `POST …/restore/:id/commit` is now one bounded call, at most 2,000 rows and 4 MB of their staged JSON, answering
 `{done, rows}`, and the client asks until it's done. Each call goes on where the last stopped:
