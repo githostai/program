@@ -26,13 +26,17 @@ const own = (a: Account): boolean =>
   OWN.has(a.login.toLowerCase()) ||
   (typeof a["owner"] === "string" && OWN.has(a["owner"].toLowerCase()));
 
-/** A value with its keys in order, and a list in its members' order, so only what it holds is compared. */
+/**
+ * A value with its keys in order, and a list in its members' order, so only what it holds is compared.
+ * Without ids: an account or a team has a new one on each instance.
+ */
 function plain(v: unknown): unknown {
   if (Array.isArray(v))
     return v.map(plain).sort((x, y) => (JSON.stringify(x) < JSON.stringify(y) ? -1 : 1));
   if (typeof v !== "object" || v === null) return v;
   return Object.fromEntries(
     Object.entries(v)
+      .filter(([k]) => k !== "id")
       .sort(([x], [y]) => (x < y ? -1 : 1))
       .map(([k, x]) => [k, plain(x)]),
   );
@@ -71,6 +75,7 @@ try {
       continue;
     }
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      if (k === "id") continue;
       const n = (fields[k] ??= { same: 0, differ: 0 });
       // A field left out says the same as one that's null.
       if (JSON.stringify(plain(a[k] ?? null)) === JSON.stringify(plain(b[k] ?? null))) n.same++;
