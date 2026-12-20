@@ -66,9 +66,10 @@ stay as files.
   notified by any of it.
 - The code that still read a path or `imported_from` is off main too (secrets-fold 0db93cf5451, delivery 809c0f933d6,
   unlanded-pages 1665d2048bd), with the import tables and `issue_numbers.path` dropped (issues/25 and 26), live since
-  6f4f745a9 (December 19, 6:34 PM). What's left is in tests (issue-file-tests), then parity-audit's last search of main.
-  107 imported issues missing from search are being indexed once (agent-programs). Project
-  folders, statuses and plans stay.
+  6f4f745a9 (December 19, 6:34 PM). The tests' leftovers went at 06a29a2198. **Done.** parity-audit's last search of main
+  finds only the retired-messages table (until the D1 fold), the true history in docs/api/pulls.md, and 17 declined parity
+  rows giving the reason. Search on githost.ai has all 481 issues: signed out, `repo:githost/program state:open` reads 85.
+  Project folders, statuses and plans stay.
 
 **3. Everything on main is on the backend patterns.** What isn't yet:
 - Spend: what a call to Claude costs is added to a running total, not written as a row of its own. Live; agents-routes is
