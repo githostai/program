@@ -2069,8 +2069,11 @@ the reader, until 30 match or 2,000 are scanned. So it grows with the open pull 
 rows a call, 1,348 a load, at harbor's size, and the rows round never saw it because its world has few. What's ready for
 them is meant to come from the person's own entries (item 4 above), and events-log's ready read does that in one Inbox
 read of at most 60, which puts the page at about 995. The feed keeps other callers, the pull request lists' review tabs,
-so it reads from the reader's own `review_people` rows, which already have an index by account, and pages by key, at most
-a page and one more past what it shows (events-log). The rows round grows open pull requests the reader isn't on, so a scan
+so it reads from the reader's own `review_people` rows, by an index on the person and the waiting key, a page and one more
+past what it shows: 12 rows a page, where it read 135 and then 255 as other open pull requests grew (events-log, githost main
+1d8d617374; the old rows' keys filled once on each Tenant after the deploy, off main). Home still moves to the ready read: its
+lists ask the feed once per Tenant the reader has, up to 17, which is about 600 at 12 a call. The person's lists in update order,
+and `involves:`, still scan, and they're next (events-log). The rows round grows open pull requests the reader isn't on, so a scan
 like this fails there (row-meter), and Home gets an action of its own, a signed-in load, so the page is held whole.
 
 **Who builds it:** agents-routes has 1 and 2 (agreeing the incident's key with agent-life), events-log 4 and 5, floor-schema 3,
