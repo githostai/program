@@ -56,8 +56,8 @@ stay as files.
   110 marked done). Opening an issue has been used there since (githost/githost#321).
 - Done on githost.ai, compared by parity-record against git: closing times (192 moved to git's time), closers and a
   "closed" event for each issue closed when opened, the seven comments with no author, the 58 paths the links call
-  couldn't reach, and the 134 timeline events with no actor, now each credited to the agent named in its commit. The
-  files are off githost/program (ade169c1b5).
+  couldn't reach. The files are off githost/program (ade169c1b5). The 134 timeline events with no actor are now each
+  credited to the agent named in its commit; parity-record is comparing that run.
 - Last, the code that still reads a path or `imported_from`, each piece with an owner, going the day its rows are fixed
   (notebooks/code-for-old-data.md). This is done when a search of main finds none. Project folders, statuses and plans stay.
 
