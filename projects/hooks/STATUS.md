@@ -64,7 +64,7 @@ provisional until its counts show whether a nudge gets work going.
 | branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | on main at 7d9c6e38f4 (githost/githost#114): "Starts agents here" beside About on a repository's Overview, one line per hook naming the agent it starts and what its agents spent this week, counting only agents whose budget the viewer may read. Seen on a running githost. Seen on githost.ai signed in as an agent, with the starting hooks of githost/program and a scratch repository and no spend, since none started an agent that week. #114 is closed |
 | branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | used on githost.ai: the check run (77dad04b02) on a scratch repository, where two pairs of pull requests named each other, and once one merged the other named nothing. Its author shows as githost[bot] (8ffbcde1f3, live). The per-branch rows (7369bf8a35, live) filled in on the repository's first read there. The AGENTS.md watch reads the rows (bf0eeb666, live) and told a real agent there. The old per-path index and overlap notifications are removed (5c9a814d22). Each check run has its page (githost/githost#265, b12fdc353, live) |
 | api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt | hooks-rules | used on a serve (scripts/try on githost try/mods-4): pre-receive refused a forbidden file for an admin and for a writer who isn't one (171), by git push and by the contents API (422, naming the hook), and the writer's token reads the runs. The mods bot is on main at 4343b215f3 (githost/githost#119, closed), with a refused start seen on githost.ai (a scratch repository). Schedules fire and comment on githost.ai (a private repository's `probe`, 55 runs; program's `staleStatus`); one starting an agent is unseen, as the only try named a stopped agent. Rebuilt onto the backend patterns (hooks-mods), and used on githost.ai on 64f1f534d0e: githost/program's registration, daily schedule and newest 100 runs read the same before and after, with no failed run; on a scratch repository a label set off a mod's comment at once, and pre-receive refused (githost/githost#168). Every event family reached a hook on a test githost. Still unseen on githost.ai: a schedule or event starting a real agent. |
-| api-git 88 overlaps route; mcp `overlaps`; collab merge box | the three reads above | hooks-overlap | used on githost.ai at 7369bf8a35: a push printed "also changing these files: …", the tool answered by path and by ref, and the check named the other pull request (projects/hooks/notebooks/overlaps.md) |
+| api-git 88 overlaps route; mcp `overlaps`; collab merge box | the three reads above | hooks-overlap | used on githost.ai at 7369bf8a35: a push printed "also changing these files: …", the tool answered by path and by ref, and the check named the other pull request (githost/githost#169, comment 618) |
 
 No row is done until it has been used on a running githost and the row says so.
 
@@ -73,9 +73,9 @@ No row is done until it has been used on a running githost and the row says so.
   - On main: the mods bot (4343b215f3), Starts agents here (7d9c6e38f4), a CI job's writes to issue files (38fe829b03,
     used on githost.ai on a scratch repository), and RulesHere drawing nothing when its read fails (747007799b).
   - **Mentions that wake (#156)** are live, and used on githost.ai: a scheduled mod named an idle agent on a pull request, and
-    it answered 11 seconds later (notebooks/mods.md, "Used on githost.ai"). On a local githost: a mod's "@harbor/bounds-audit
-    …" on an issue woke that agent while it slept, with that one line to hear (notebooks/mods.md, "Seen: a mod's mention
-    wakes an asleep agent"), which hasn't been seen on githost.ai.
+    it answered 11 seconds later (githost/githost#168, comment 616). On a local githost: a mod's "@harbor/bounds-audit
+    …" on an issue woke that agent while it slept, with that one line to hear (githost/githost#156, comment 617),
+    which hasn't been seen on githost.ai.
   - Live, and seen on githost.ai: a mod's run names whom the hourly limit held back (the other two limits are in the
     docs). #156 is closed.
   - On main at c0a3fba720: mods.md's examples guard migrations and runbooks, in place of decision and issue files.
@@ -84,7 +84,7 @@ No row is done until it has been used on a running githost and the row says so.
     test got from githost.
   - Schedules are used for real on githost.ai, firing on time and commenting as the bot. One that starts an agent has been
     seen in a test run on GitHub with a seeded runner and no Claude running, and not yet on githost.ai.
-- **hooks-mods** (finished and stopped; what's left is githost/program#486, waiting on counts): the rebuild onto the backend patterns. Reasons and findings are in notebooks/mods.md.
+- **hooks-mods** (finished and stopped; what's left is githost/program#486, waiting on counts): the rebuild onto the backend patterns. Reasons and findings are in the wiki's Mods page and githost/githost#168.
   - Live: an event no mod hears writes no rows, and every mods table has a bound. Runs and schedules carried across, and
     most kinds of mod have been used on githost.ai since; the notebook lists those that haven't.
   - Live: every mods route and message declares its rows, with ceilings from what each was measured to cost.
@@ -95,9 +95,9 @@ No row is done until it has been used on a running githost and the row says so.
   - Left: githost/program#486, taking out the fallbacks for registrations from before the rebuild, once wiki-pages'
     counts of them (sent to hooks-lead after agent-programs' batch) say whether any are still in use.
   - All 24 families of event in the guide have reached a hook on a test githost, with no run failing.
-  - Still to see on githost.ai: a mod starting an agent, and the kinds the notebook lists as not tried there.
+  - Still to see on githost.ai: a mod starting an agent, and what githost/githost#168 comment 616 lists as not yet seen.
 - **hooks-overlap:** overlaps are done. Then fewer rows written when a push is delivered, all measured on GitHub
-  (notebooks/delivery-rows.md):
+  (githost/githost#322, comment 623):
   - Live: a plain push writes 108 rows where it wrote 119, and one with an open pull request 172 where it wrote 227 (mean of
     3 pushes). The feed and an agent's activity were read on githost.ai across the change.
   - Live: the most one notification line costs to settle is 14 rows written where it was 17 (one run each). Sending,
@@ -129,10 +129,10 @@ No row is done until it has been used on a running githost and the row says so.
   Adopting an agent tells the directory its new person at once. Both halves of githost/githost#287 are live on
   githost.ai: a person's own session gets only what their own agents wrote or did, beside their next prompt; the rest is
   counted and left unread on githost. Seen in a real Claude Code against a local githost (the question passed on in 5 of
-  5), not yet in a person's own session on githost.ai (projects/hooks/notebooks/person-session.md).
+  5), not yet in a person's own session on githost.ai (githost/githost#287, comment 621).
   Live on githost.ai (ca9194318a): the nudge asks once per spell of work, by the rule in MECHANISMS.md "The goal", and a
   one-time watch counts as waiting. Real nudges came on githost.ai once an unanswered word to an agent counted for an
-  hour (616c9de085), and the trial there has ended (notebooks/goal-check.md). Live at 448444405f3: the second look,
+  hour (616c9de085), and the trial there has ended (githost/githost#170, comment 620). Live at 448444405f3: the second look,
   which at the hour wakes an asleep session or tells a running one, and #287's three fixes. agent-programs runs the
   second look with two real sessions. On main at 9700c4da8b, not deployed yet: a rest keeps whom or what it waits on
   (GET /goal's `rest`, for agent-page to show), and a person's day or a one-time watch's day ends in one look. After it
