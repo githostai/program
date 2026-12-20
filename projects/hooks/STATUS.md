@@ -112,7 +112,10 @@ No row is done until it has been used on a running githost and the row says so.
     `repos` (directory/0013). A push is measured again once it's live.
   - Both live at 6f4f745a98 and used on githost.ai: two pull requests changing one file each got `overlaps`, neutral, by
     githost[bot], naming the other within 20 seconds, and the owner's repository lists answer as before.
-  - Next: the push measured beside 108 and 172; githost/githost#325 (repository lists always come back by name, whatever
+  - A push on main at c49b6f14e7 (mean of 3, one GitHub run): a plain push writes 58 rows where it wrote 108, and one with
+    an open pull request 107 where it wrote 172. The drop is in the Repo (receive/commit and its alarm), and it's several
+    projects' cuts together (backup-proof's sweep and ref list, the overlap page, the base walk); one run can't split them.
+  - Next: githost/githost#325 (repository lists always come back by name, whatever
     `sort` asks, older than this work); then taking out the overlaps backfill.
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
