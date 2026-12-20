@@ -60,6 +60,9 @@ before the copy. Nobody has chosen its commit yet.
   record tables in every repository as the backup starts and again as it ends, and saves the rows of repositories no
   backup holds. The upload waits for selfhost-lead's yes, and that backup is kept.
 - With #429: wait between engine and repo until no old engine Container runs (the order is below).
+- The wait leaves the old repo Worker on the new engine for up to about 20 minutes, so read
+  `git diff <live>..<commit> -- apps/engine/src/engine.ts`, the contract between them. Up to main at about 9:25 PM the
+  only change is a short id too many objects share (#442), which the old repo reads as a 404, as today.
 
 **Right after it settles**
 - agent-programs runs hooks-overlap's statement for ci/30 on each repository that has artifacts, then checks each total
@@ -69,6 +72,8 @@ before the copy. Nobody has chosen its commit yet.
   paging, #448), restore-gaps and backup-proof (the first backup with stopped agents in it, #197), floor-schema (the D1
   fold), floor-queue (rewrite times again, after a few).
 - No repo version from before 3b96c602cb goes back after it: the older code would misread a failed clone cover's row.
+- Once anyone has taken a budget away (#445), no auth version from before 3beb00bb3 goes back: the older code reads that
+  ledger entry as a retirement and would stop the agent.
 - GITHOST_PROXY_KEY is read by nothing then. Tell platform-head before deleting it.
 
 ## The order a deploy goes in, and when engine Containers change (2026-12-19, about 9:15 PM Pacific)
