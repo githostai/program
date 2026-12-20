@@ -66,10 +66,11 @@ export default async function walk(w: any): Promise<void> {
     const form = page.locator("form.line-form");
     const under = await page.evaluate(() => {
       const f = document.querySelector("form.line-form");
-      const prev = f?.closest("tr")?.previousElementSibling;
+      let prev = f?.closest("tr")?.previousElementSibling;
+      while (prev?.classList.contains("note")) prev = prev.previousElementSibling;
       return { pair: prev?.classList.contains("pair") ?? false, text: prev?.textContent?.replace(/\s+/g, " ").trim().slice(0, 120) ?? "" };
     });
-    check(`${side === "RIGHT" ? "new" : "old"} line 2: the form opens under its pair, still split`, (await form.count()) === 1 && under.pair && /second line/.test(under.text) && (await page.locator("table.code.split").count()) > 0, { url: page.url(), under });
+    check(`${side === "RIGHT" ? "new" : "old"} line 2: the form opens under its pair (after any thread on it), still split`, (await form.count()) === 1 && under.pair && /second line/.test(under.text) && (await page.locator("table.code.split").count()) > 0, { url: page.url(), under });
     await form.locator("textarea").fill(words);
     await Promise.all([page.waitForLoadState("load"), form.getByRole("button", { name: "Add single comment" }).click()]);
     await page.waitForTimeout(1500);

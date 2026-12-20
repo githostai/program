@@ -107,7 +107,8 @@ for (const repo of [R, F])
     check("edited", !(await tool(w, "edit_comment", { repo, comment: id, markdown: "Second thought." })).error && (await timeline()).includes("Second thought."));
     check("deleted", !(await tool(w, "delete_comment", { repo, comment: id })).error && !(await timeline()).includes("Second thought."));
     const m = await rest("ines", "POST", `/api/v3/repos/${repo}/issues/${n}/comments`, { body: `@ines/${w} please look at the hinge.` });
-    const heard = await tool(w, "notifications", {}, 900);
+    let heard = await tool(w, "notifications", {}, 900);
+    for (let i = 0; i < 15 && !heard.text.includes("hinge"); i++) { await new Promise((r) => setTimeout(r, 1000)); heard = await tool(w, "notifications", {}, 300); }
     check("ines's comment naming the agent reaches its notifications", m.status === 201 && heard.text.includes("hinge"), m.status);
     check("a comment on an issue that isn't there is refused", (await tool(w, "comment", { repo, number: 99999, markdown: "Hello?" }, 200)).error);
   });

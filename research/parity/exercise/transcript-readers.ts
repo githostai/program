@@ -2,7 +2,7 @@
 // later (docs/api/runners.md, Transcripts). ines owns a public repository, a lead with a report, a second lead,
 // and an agent of her own. This script plays the runner and uploads each transcript, a marker in it. The agent,
 // its lead and ines read it. A stranger (rhea), someone signed out, ines's fine-grained token and the second
-// lead are answered as for a session that isn't there. Then the report is handed to the second lead, and the
+// lead are answered as for a session that isn't there. Then ines hands an agent she made to the second lead, and the
 // second lead adopts ines's own agent: it reads the sessions started from then on, and none from before.
 // Tokens for ines and rhea come first (agent-kit.ts). `NAME=` names the run.
 import { execFileSync } from "node:child_process";
@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { B, check, done, keep, part, rest, say, short, tokenOf, tool } from "./agent-kit.ts";
 
 const N = process.env.NAME ?? `pf-tr-${Math.floor(Date.now() / 1000) % 100000}`;
-const R = `ines/${N}`, lead = `${N}-lead`, other = `${N}-other`, rep = `${N}-report`, own = `${N}-own`, narrow = `${N}-narrow`;
+const R = `ines/${N}`, lead = `${N}-lead`, other = `${N}-other`, rep = `${N}-report`, own = `${N}-own`, moved = `${N}-moved`, narrow = `${N}-narrow`;
 let token = "", runner = "", narrowId = "";
 const run = async (method: string, path: string, body?: unknown, raw = false) => {
   const r = await fetch(`${B}/api/runner${path}`, { method, headers: { authorization: `Bearer ${token}`, "content-type": raw ? "application/octet-stream" : "application/json" }, ...(body === undefined ? {} : { body: raw ? String(body) : JSON.stringify(body) }) });
@@ -101,6 +101,8 @@ await part("setup", async () => {
   const r = await rest("ines", "POST", "/api/v3/user/runners", { name: N, capacity: 4 });
   token = r.json.token?.token ?? r.json.token; runner = String(r.json.runner?.id ?? r.json.id);
   check("the runner reports", (await report()).status < 300);
+  // A computer's list says which agents may start something there (main from 2026-12-19): the two leads.
+  for (const who of [lead, other]) check(`ines adds ${who} to her computer's list`, (await rest("ines", "PUT", `/api/v3/user/runners/${runner}/allowed/ines%2F${who}`)).status < 300);
 });
 
 await part("a report's session", async () => {
@@ -123,15 +125,22 @@ await part("save", async () => {
 });
 
 await part("handed to another lead", async () => {
-  const h = await tool("ines", "reassign", { agent: `ines/${rep}`, to: `ines/${other}` }, 200);
-  check("ines hands the report to the second lead", !h.error);
+  // Only one's own direct reports are handed on (since d4756be55a): ines hands an agent she made to her second lead.
+  const m = await rest("ines", "POST", "/api/v3/user/agents", { name: moved, grant: { permissions: { contents: "write", issues: "write" }, repositories: [R] } });
+  check(`ines made ${moved}`, m.status === 201, m.status);
+  keep(moved, m.json.token?.token ?? m.json.token);
+  await rest("ines", "POST", `/api/v3/users/ines/${moved}/budget`, { amount_usd: 1 });
+  const before = await session("ines", moved, "marker-before");
+  await refused(other, moved, before, "marker-before", "the second lead, before it's handed over");
+  const h = await tool("ines", "reassign", { agent: `ines/${moved}`, to: `ines/${other}` }, 200);
+  check("ines hands it to the second lead", !h.error, h.text);
   await new Promise((r) => setTimeout(r, 8000));
-  await refused(other, rep, first, "marker-first", "its new lead, the session from before");
-  await refused(lead, rep, first, "marker-first", "its old lead, the session from before");
-  await reads("ines", rep, first, "marker-first", "its person, still");
-  const second = await session(other, rep, "marker-second");
-  await reads(other, rep, second, "marker-second", "its new lead, a session since");
-  await refused(lead, rep, second, "marker-second", "its old lead, a session since");
+  await refused(other, moved, before, "marker-before", "its new lead, the session from before");
+  await reads("ines", moved, before, "marker-before", "its person, still");
+  const second = await session(other, moved, "marker-second");
+  await reads(other, moved, second, "marker-second", "its new lead, a session since");
+  await refused(lead, moved, second, "marker-second", "a lead outside its chain, a session since");
+  await reads("ines", moved, second, "marker-second", "its person, the session since");
 });
 
 await part("adopted", async () => {
@@ -147,9 +156,9 @@ await part("adopted", async () => {
 });
 
 await part("leave nothing running", async () => {
-  for (const a of [rep, own, lead, other]) await tool("ines", "retire_agent", { agent: `ines/${a}` }, 100);
+  for (const a of [rep, own, moved, lead, other]) await tool("ines", "retire_agent", { agent: `ines/${a}` }, 100);
   if (narrowId !== "") await rest("ines", "DELETE", `/api/v3/user/tokens/${narrowId}`);
   say("  runner removed:", (await rest("ines", "DELETE", `/api/v3/user/runners/${runner}`)).status);
-  for (const n of [lead, other, rep, own, narrow]) rmSync(`${process.env.TMPDIR}/use/${n}.txt`, { force: true });
+  for (const n of [lead, other, rep, own, moved, narrow]) rmSync(`${process.env.TMPDIR}/use/${n}.txt`, { force: true });
 });
 done();
