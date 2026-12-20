@@ -257,6 +257,14 @@ tight on W and loose on R.
    per-object ceilings still catch a single object going wrong. The whole-action ceiling catches the case where each
    object stays under its own ceiling but together they go over the design's figure.
 
+   **An action is counted once everything it set off has run** (githost main 573a25ea46e). It's done when no alarm has run
+   in any object for 2 s, past the shortest delay the code schedules itself (the record pass's 1.5 s), and it fails if the
+   serve isn't quiet within 2 minutes, never measured short. An earlier wait of half a second, given up silently after 10,
+   let a push's 48 merge computes run outside the count, and that's the cost that grows. Within the action, every use it
+   reaches is held to its own ceiling each time it runs. Work queued on purpose for later is the action's too, so the
+   round lists what each action left queued, by kind and count, beside its figures. A kind that's new there is a question
+   to answer. Once receive-expire is swept at the next start, a push leaves nothing, and that's held (row-meter, next).
+
    **A batch is held per item** (row-meter). One figure sized for the largest batch lets a batch of 3 cost what 100 may. So a
    route or message that takes a list declares a fixed part, `each` for one item, and the most items it takes; its handler
    counts the items (`countItems`), and the ceiling for that call is the fixed part plus `each` times the count. What's
@@ -1251,6 +1259,10 @@ and 48 open pull requests; the plain push is to the default branch, which is als
 Measured again on githost 5f97138f94, before what a push queues went into one row: a plain push 395 / 63 in a fresh repository and
 1,293 / 95 beside many; to an open pull request 595 / 119 and 1,087 / 117; to the shared base 11,117 / 458. With the ref list and the grouped queue in (githost ab502ada1a1): in a fresh repository plain 381 / 62 and to an open pull request 567 / 111; beside many: plain 1,021 / 89, to an open pull
 request 798 / 119, to the shared base 10,699. The tests hold pushes to those figures, with a margin, until each cut lowers them.
+
+Held whole, cheapest of 3, once actions wait for all they set off (githost main 573a25ea46e, row-meter): plain 355 / 58, or
+about 379 / 61 with the record pass a run sometimes leaves to the next; to an open pull request 505 / 106; to the shared base
+3,221 / 305. The figures below agree.
 
 **With the listing of refs kept in memory, the overlap page kept, and the sweep measuring only the branches whose files a push
 changed** (githost main 454816717f, backup-proof), beside many: a plain push reads 404 and writes 70, one to an open pull request
