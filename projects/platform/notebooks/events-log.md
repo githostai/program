@@ -439,7 +439,7 @@ The wake still fires on news only. `turn_end` answers `ready` from the same `lis
 - The ready read catches its own failure, so it can't cost the agent its goal nudge (hooks-lead's catch).
 - Never said to an agent that's stalled, in the background or in `look`.
 - **Waiting on:** the rows suite. Its first run started at 20:34 PST and had no result about 40 minutes later, on a loaded machine. "a turn's end, the agent resting with its goal unmet" is held at 60 read and 1 written, and may need raising. hooks-lead has said to land it once that holds.
-- Then: the case goes on the wiki page "An agent's account and goal", with the rows read and the final words.
+- Then: what the agent is told, and when, stays in githost's docs (docs/api/mcp.md and docs/using/claude-code-plugin.md, on the branch). The wiki page "An agent's account and goal" gets only why, with the rows read (lead's rule, 2026-12-19: how githost works goes in docs/, why and what we learned in the wiki, and both say what it does, not what it stopped doing). The same test applies when this notebook is folded.
 
 ## 2026-12-19: where the rest stands
 
