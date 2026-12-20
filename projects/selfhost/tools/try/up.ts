@@ -15,10 +15,10 @@ import { join } from "node:path";
 
 /** Each instance and the first of its rate limiters' ids, which are the account's. githost.ai's are 3001 on. */
 const NAMES: Record<string, number> = { try: 3101, run: 3201, proof: 3301 };
-/** proof is the restore's proof (githost#300): githost.ai's backup restored whole, so it has no acceptance fixtures of its own. */
-const ACCEPTANCE = name !== "proof";
 const name = process.env.TRY ?? "try", namespace = NAMES[name];
 if (namespace === undefined) throw new Error(`TRY is one of ${Object.keys(NAMES).join(", ")}`);
+/** proof is the restore's proof (githost#300): githost.ai's backup restored whole, so it has no acceptance fixtures of its own. */
+const ACCEPTANCE = name !== "proof";
 const host = `${name}.githost.ai`, base = `https://${host}`;
 /** try's folder is everyone's; run's is open only to whoever deploys it, since its administrator can spend the Claude token set there. */
 const folder = join(homedir(), name === "run" ? ".config/githost-prod/run" : `.config/githost/${name}`), at = (f: string) => join(folder, f);
