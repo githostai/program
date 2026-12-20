@@ -56,7 +56,7 @@ for correctness of waking.
 3. The wake consumer (with notify's message on main).
 4. Session tokens, the 401 on an ended or expired one, and the `ended/<login>/<time>` create-only
    rule in can.ts (after scoped agents; plat-retire reviews).
-5. Transcripts (issues/transcripts.md).
+5. Transcripts (githost/program#328).
 
 ## Landing 1: runners and their queues (2026-12-13, githost main 983b5ef18)
 
@@ -199,7 +199,7 @@ agents' `owner/name` logins will need the `:agent` route segment widened.
   - `{agent, took: true}` on githost-wake clears the live session's `unheard_at`, one call, and
     the owner's list hears only if the mark was up.
   - notify's producer landed at 02cf6a68f: once per wake, on the first take.
-- **Transcripts** (96b2f32c3), runner-lead's ask, on product's terms in issues/transcripts.md.
+- **Transcripts** (96b2f32c3), runner-lead's ask, on product's terms in githost/program#328.
   - **Write.** `PUT /api/runner/sessions/:id/transcript?offset=N[&final=1]`, as githostd's
     uploader already sends it. The calls are verifyRunner, `RunnerQueue.sessionAgent`, the agent's
     `transcriptCheck`, an R2 put, then `transcriptAppend`: 5. Check before put, because the key

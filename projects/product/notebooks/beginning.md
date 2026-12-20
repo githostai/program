@@ -1,6 +1,6 @@
 # How a program begins
 
-product-head, 2026-12-15. With [issues/start-by-talking.md](../issues/start-by-talking.md), which walks it step by step. Nothing here goes ahead of what's first.
+product-head, 2026-12-15. With [#314](https://githost.ai/githost/program/issues/314), which walks it step by step. Nothing here goes ahead of what's first.
 
 ## What we're working from
 

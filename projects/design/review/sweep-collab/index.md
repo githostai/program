@@ -25,7 +25,7 @@ main between the two shoots, so counts and dates differ (9 open pull requests be
   - The queue keeps "· commit" with its words.
   - An empty queue is one empty state.
 
-Still open, each in its issue under projects/design/issues/sweep-collab.md:
+Still open, each in its issue under githost/program#135:
 - merge-box-says-it-twice: the just-merged banner, and the folded "You approved" row.
 - compare-says-branch-often: the merge line.
 - diff-wraps-mid-token-390.

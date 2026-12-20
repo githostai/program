@@ -21,11 +21,11 @@ frames are in `frames/walk/`.
 - It covers installing the app, adding a device, an agent assigning and commenting three times,
   exactly one push, one unread thread, and the click that clears it.
 - The card step waits for notify-core's record-reasons to reach main. After that: add the drag
-  and drag-back, rerun, and update `issues/lead-sees-it-work.md`.
+  and drag-back, rerun, and update githost/program#177.
 
 **Parked:**
 - The Inbox row showing the push's line is on branch `notify/inbox-line`. See
-  `issues/inbox-row-net-change.md`. fmt, lint, tsc and unit pass; the rest of the gate hasn't run.
+  githost/program#175. fmt, lint, tsc and unit pass; the rest of the gate hasn't run.
 - `not-overwhelmed-measure` waits for notify-core's count() calls, then a report from real
   traffic.
 - `delegated-push-names-agent` waits for the emitter to carry the agent.

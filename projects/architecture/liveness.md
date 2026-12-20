@@ -137,8 +137,8 @@ waiting for that clone. Estimate: a cold start drops to about 15 s, launch inclu
    `idle_timeout_minutes`, set from the rule and carried on each start or wake job. githostd keeps the container up while
    anything in it is active (a turn, a door or ssh shell, a process its owner started) and for that long after. It then
    stops what's running there, saves the home, and exits. "Reached by a client githost can't hear" is the value *none*.
-   rc-awake (#145's code) is rewritten as exactly that: githostd reads the container's value, and nothing anywhere names
-   Remote Control.
+   On `main` it is exactly that: githostd reads the value on the job, and Remote Control is named only where the rule sets
+   it (`idle-timeout.ts`).
 3. **Cold start under the target.** The breakdown above says where the time goes: the restore. The candidates, in the order I first expected them to
    matter:
    - **The image on a new host.** Cloudflare places the container wherever it likes. The probe's second start landed on
@@ -168,6 +168,11 @@ waiting for that clone. Estimate: a cold start drops to about 15 s, launch inclu
    Until it's built, a container that loses the login says so on the agent (#145's reachability check), never silently.
 6. **The reachability check:** githostd reports each link a session has (`links`, below), and the check reads it
    together with what githost sees from its own side. The design is in "The reachability check" below (plat-watch).
+
+**Where the work is tracked** (2026-12-19): githost/githost#238 (an agent stays awake while its person can reach it from
+the Claude app), #230 (a fast wake) and #280 (being told when a working agent isn't getting its messages). githost/githost#145
+is closed. Of step 2, githost's `main` has the timeout carried on each job, and *none* for a client githost can't hear.
+Every other agent still has githostd's own 120 s, not the 30 minutes proposed above.
 
 Sequenced, from the mechanism's side:
 1. **Opening the agent's page starts it** (the same start as a delivery). web + auth.

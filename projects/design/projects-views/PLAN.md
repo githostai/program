@@ -1,6 +1,6 @@
 # Projects views: table, roadmap, saved views (design-head, 2026-12-14)
 
-The owner asked (through lead) for GitHub Projects' table, roadmap and saved custom views, with the screenshots of GitHub's "OctoArcade Invaders" project as the reference. Issues: `projects/design/issues/projects-views.md` and its children. Budget isn't the constraint; getting it right is.
+The owner asked (through lead) for GitHub Projects' table, roadmap and saved custom views, with the screenshots of GitHub's "OctoArcade Invaders" project as the reference. Issues: githost/program#111 and its children. Budget isn't the constraint; getting it right is.
 
 ## What we have
 

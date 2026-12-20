@@ -363,7 +363,10 @@ tests, and a real Claude Code kept to its own files. `GITHOSTD=<path>` points an
   were made after. The Mac is GitHub's Apple silicon one; the Intel build was built there.
 - It ran before the background service and `join` with a code existed, and those change what's tried.
 
-**Starting at sign-in is built** (feat/runner-release), and no real machine has run it. `join` asks, at a terminal, and no is the
+**Starting at sign-in is built** (feat/runner-release), and **it passed on GitHub's Mac (launchd) and Ubuntu (systemd)**
+(runs 50553818639 for Linux, 50556534497 for both): `join` asks, Enter is a no, `start` runs it by a path an upgrade keeps, `start`
+again gives a new process, `stop` takes it away, and `leave` takes it away too. With githost down, `leave` didn't leave and kept it
+running. On Linux the trial turned lingering on first, so signing out wasn't tried. `join` asks, at a terminal, and no is the
 default. `githost-runner start` and `stop` do the same for somebody who changes their mind, and `leave` takes it away.
 
 - The service file is ours (why is above, in "As a service"). It carries `PATH` and `CLAUDE_CONFIG_DIR` and nothing more of the
@@ -393,8 +396,12 @@ Found by reading and by trials, not yet by a person. **Seen** means it happened 
 | `join` on a computer with no Claude Code, an old one, or no sandbox | it said "start it with…", and the first agent was refused later, on the website | `join` says what's missing and how to get it (on the release branch) |
 | **Ubuntu 24.04 and later** (seen on GitHub's) | bubblewrap is installed and can't start. Claude Code's page gives a fix that names `/usr/bin/bwrap`, and Homebrew's is elsewhere, so following the page changes nothing | the message names the path to write (on the release branch) |
 | Claude Code is there, and nobody has signed in | nothing says so before the first agent fails | open: its documentation gives no command that checks |
-| the computer restarts, or the person signs out | githost-runner isn't running, so no agent starts or wakes | `join` asks whether to start by itself; built, not yet tried on a real machine |
+| the computer restarts, or the person signs out | githost-runner isn't running, so no agent starts or wakes | `join` asks whether to start by itself; tried on GitHub's Mac and Linux |
 | `join` asks for a long credential | it's shown once, and is pasted into a terminal | `join` with a code, before anything is published; the computer's side is written |
 | `--host` | `join` won't go on without the address of githost | githost.ai is what it assumes, on the branch that joins with a code |
 | `join` marks the agents' folder trusted (seen) | it prints the setting's name and two long paths, which reads like a warning | one short line, on the branch that joins with a code |
 | the program is upgraded | the one in the background goes on as the old version | `githost-runner start` again; the docs say so, and nothing reminds them |
+
+Seen once and not since: in run 50556534497 the Mac's walk timed out waiting for the second agent to run (120 s), so `leave` had no
+work to save. That Mac was slow throughout (a step that takes half a second took 42 s), and the same code passed in the run before.
+Watched for in the next run. Its other failure is main's own check of the agent page, which own-runner's branch fixes.

@@ -10,6 +10,24 @@
 | api-git "Jobs run on the runner" | Works: a plain job ran to success on the real runner beside the stuck one, its log read back, on a GitHub machine | Nothing here; it was this machine's sandbox that refused it |
 | #6 cold start | On githost main at b9c692c7e5, live on githost.ai since 85d5f77732: the first act no longer waits for the clones, and a restore killed partway loses nothing. Walked on GitHub against a test githost: 3.3, 3.4, 3.2 s from message to first act (7.2 s before), by a walk that's on main (765b999bc4). **Not yet timed on githost.ai** | Waits like #228, for the owner: a probe's turns are real Claude turns in githost's containers, on the owner's own Claude secret (lead, tonight). If the owner agrees, with the grant (agents: write, about $3), a probe woken three times on standard-1. Without one, nothing can be read there: the org's agent list answers 403 to githost/cold-start, and I don't borrow anyone's agent. Snapshots: marked removed as written (runner-lead, 2026-12-19), since the first act no longer waits for the home's clones; what was worth keeping is githost/githost#314 |
 
+| Main's full runs (platform-head's loop) | Kept going all evening: each run's failures went to whoever caused them. Runs went from 10 of 17 failed (00114a64f9) to 3 of 17 (d9adbea168, aa65004ffa), every failure fixed on main since | Handed to gate-green after the run on 4bb3ca2dea0 (run 50567074351). How to run one: below |
+
+## 2026-12-19, evening: main's full runs, and how to keep them going
+
+- The script is `$TMPDIR/main-suites.ts` (not in any repository): from a githost clone, `AT=<commit> node main-suites.ts`. It checks
+  out the commit detached, runs `scripts/gate.ts --plan --all` (17 parts) on GitHub through away.ts with `--keep`, and writes one
+  line per part (`ok`/`FAIL`, seconds, log path) to `$TMPDIR/main-<sha10>.out`. Anyone can do the same with away.ts directly.
+- Run it as a background command, never under `nohup`: under the harness, away.ts then can't detach and the run never starts.
+- Reading a part: `grep -E '^FAIL|✖|AssertionError|error TS|Format issues'` in its log. Finding the owner: `git log -S`/`git blame`
+  on the failing line, or `git log <last passing commit>..<this one> -- <paths>`. One run's commit is usually behind the fixes
+  of the last run's failures, so check `git merge-base --is-ancestor <fix> <commit>` before calling a failure new.
+- What most failures were: tests or lists behind a deliberate change (readers may now approve; delivery ids got longer; a status
+  from a branch; pages removed while a test or a tool still linked to them; routes that declare rows still listed as undeclared).
+  The real ones: a backup image that didn't COPY a file it imports (fixed before any deploy), an MCP tool linking to a removed
+  `/record` (deployed with the fold, fixed in the next), and branch rows 3px taller on desktop.
+- The rows check prints entries that never ran as a reminder; only the unindexed statements and the over-limit uses fail it.
+- Owners not running (graphql-gh, unlanded-pages, inbox-page, transcript-guard, ui-green at times): platform-head routes them, or
+  the fix is small enough to make (e87627caa: a web mock's status issue, and a formatting fix).
 
 ## 2026-12-19, afternoon: the walk is on main, and what the container test says
 
@@ -31,8 +49,9 @@
   fixed (d8a192c0c4) all 13 steps pass on 43d2ad6899, with a key and with a token (run 50545479501), the container-start fix included.
 - **A mistyped model's name isn't told to anyone** (same run): an agent started on `claude-opus-55` sleeps with "The model refused its last
   turn, and would refuse it again." The case is on `test/unknown-model`; githostd-edge is giving it a cause of its own and lands both.
-- **RunnerDomain's removal is on main** (85be4e6fa7). Cloudflare deletes the class's 244 empty objects at the next gh-engine upload. After
-  that, `deletes` in config/workers.ts loses the name.
+- **RunnerDomain is gone.** Its removal (85be4e6fa7) was deployed with cfa28abc0c, and Cloudflare's upload said "Deleted: RunnerDomain".
+  The deletion mark came out of config/workers.ts at 328a56d283. ARCHITECTURE.md now says when a class's name leaves `deletes`: once the
+  release that deletes it is live.
 
 ## 2026-12-19: the walk again, on codespaces' stand-in, and the container start
 

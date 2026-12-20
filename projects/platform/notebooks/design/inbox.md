@@ -116,7 +116,7 @@ subrequests (a WebSocket send from the DO to its own accepted sockets).
 
 ## Room for what's coming (notify-lead, 2026-12-15)
 
-- A sender keeps a copy of what they sent (notify's issues/sender-keeps-a-copy.md): a read line in
+- A sender keeps a copy of what they sent (notify's githost/program#185): a read line in
   their own threads, linked to what it answers. `threads` gains it as a new migration (a sent
   kind and the link), with no change to today's rows.
 - "Just send": a line marked not to wake or interrupt (with design-head, pending). The line gains

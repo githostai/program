@@ -28,9 +28,9 @@ three words and the place don't match.
 | What | What stops it |
 |---|---|
 | Somebody is talked into adding a stranger's computer | Nothing on githost accepts a code from outside. Name and system are shown as what it *says*, never as checked |
-| Somebody is talked into running `join` with a **stranger's** code, which would let that stranger's agents run on their computer | The question in the terminal names the account, and no is the default. Without a terminal to ask in, `join` refuses unless the account is named (`--account ada`). **This is the worst of the four,** and only the computer's side can stop it |
+| Somebody is talked into running `join` with a **stranger's** code, which would let that stranger's agents run on their computer | The question in the terminal names the account and the host `join` really talks to, and no is the default. Without a terminal to ask in, or under Claude Code, `join` refuses, and no flag says yes for the person: whoever wrote the command would have written the flag too. **This is the worst of the four,** and only the computer's side can stop it |
 | A code is guessed, or used twice | 60 bits, 15 minutes, tries limited by address. The first to answer has it, in one write. Wrong, used, expired and refused get the same words |
-| An organization's computer | Making the code and adding the computer each check that the person owns the organization, then and there. Someone removed as an owner in between can't finish |
+| An organization's computer | Making the code, adding the computer and collecting its credential each check that the person owns the organization, and that their own account still stands, then and there. Someone removed as an owner, or suspended, in between can't finish |
 
 Only a session somebody signed in to themselves can make a code or add a computer, the rule `/login/device` has: never a token, an
 agent, or a session a token opened.
@@ -42,17 +42,24 @@ agent, or a session a token opened.
 - **One row in auth's sign-in database,** from the code's hash to the account. The computer knows only the code, and something has
   to say whose object to ask. It decides nothing.
 - **The credential is made when it's collected,** so its text is never stored. If the answer is lost, the same secret
-  collects again and gets a new one, which replaces the first, until the code's time is up or the computer has connected.
+  collects again and gets a new one, which ends the first in the same write, until the code's time is up or the computer
+  has used it.
+- **A join's id starts with its account's id,** so the computer's later calls go straight to that account. The number grants
+  nothing: an invented one names an account with no such join, which answers the same 404 and writes nothing.
 
 ## Calls, for `join`
 
 | Call | Sends | Answers |
 |---|---|---|
-| `POST /api/runner/join` | `code`, `secret`, `name`, `system`, `capacity` | `join` (its id), `account`, `words`, `expires_at`. 404 for any bad code. Asked again with the same secret: the same answer |
-| `POST /api/runner/join/answer` | `join`, `secret`, `yes` | 204 |
-| `POST /api/runner/join/collect` | `join`, `secret` | `waiting`, `refused`, or `id` and `token`. Asked every 3 seconds |
+| `POST /api/runner/join` | `code`, `secret` (32 random bytes, 64 hex characters), `name`, `system`, `capacity` | `join` (its id), `account`, `words` (three), `expires_in` (seconds: the computer's clock may be wrong). 404 for any bad code; 429 past the address's limit. A lost answer needs a new code |
+| `POST /api/runner/join/answer` | `join`, `secret`, `yes` | 204. A no ends the code |
+| `POST /api/runner/join/collect` | `join`, `secret` | `{state: waiting}`, `{state: refused}`, or `{state: joined, id, token}`. Asked every 3 seconds |
 
-Waiting writes no rows on either side.
+Waiting writes no rows on either side. Every try on all three is charged to the address first; the code and the secret go
+only in a body, never an address or a log line; and what the computer says of itself is cut short and has its control
+characters taken out before a page shows it.
+
+The page's command carries `--host` only where the githost isn't githost.ai: there it's just `githost-runner join 7QK2-M4XD-9TWH`.
 
 ## Where this differs from what was agreed, and why
 
@@ -65,7 +72,9 @@ separate change. If that one is coming soon, it would be better to have the key 
 
 - The page's "Register" form and the credential it shows to paste, and `join`'s reading of one.
 - `githostd register`, and a person's bare token on `POST /user/runners`.
-- About 15 tests and seeds that make a computer that way. They register as the page does, with a signed-in session.
+- About 15 tests and seeds that make a computer that way. They join with a code through `tests/runner/join.ts`, with a
+  signed-in session.
+- The record of which token registered which computer: a token can no longer add one.
 
 ## What I'm assuming
 

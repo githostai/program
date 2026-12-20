@@ -316,7 +316,7 @@ main at cf4b5d3b9 (auth tree migration 0009).
   (inbox-marks.ts ~120, wake/wake-ops.ts ~190-251). Fix: arm the successor before the send.
 - Drop-allowed handlers that clear their mark first (`record/compute`): the queue gives up after 6
   tries (~2 min), and the record stays stale until the next push or an `armOwed` read. The old
-  retain backed off to an hour and kept going. Issue: issues/do-record-compute-gives-up.md.
+  retain backed off to an hour and kept going. Issue: githost/program#385.
 - Within a lane, one key's failure holds the others for up to ~62 s (e.g. a failing `session/stop`
   for one agent holds another's `session/retire`).
 - Not a race: if a Tenant asks a sender to resend from a seq the sender already pruned (only after

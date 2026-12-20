@@ -51,7 +51,7 @@ Read that way, the bus is mostly the wrong tool:
    consumer invocation for work the DO could schedule for itself.
 3. **It couples consumers that shouldn't know about each other.** notify needs the tenant to have
    ingested an event first, so it holds and retries, and a lag past about 10 s can dead-letter a
-   notification (`issues/notify-behind-check.md`). That happens only because two consumers of one bus
+   notification (githost/program#268). That happens only because two consumers of one bus
    need each other's progress.
 4. **A shared bus has noisy neighbors.** Queues have no per-tenant fairness, so one tenant's burst
    puts everyone's events behind it. Sharding by tenant tried to fix this, which is the sharding's one
