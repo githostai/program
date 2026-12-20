@@ -102,7 +102,9 @@ if (import.meta.main) {
     .filter((l) => l.trim() !== "")
     .map((l): [string, number] => {
       const [path = "", n = ""] = l.split("\t");
-      if (!path.endsWith(".md") || !/^\d+$/.test(n))
+      // An imported file's path, or an issue written in path form, `issues/<n>`, which is its own number.
+      const own = /^issues\/(\d+)$/.exec(path);
+      if (!/^\d+$/.test(n) || !(path.endsWith(".md") || own?.[1] === n))
         throw new Error("not a path and a number: " + l);
       return [path, Number(n)];
     });
