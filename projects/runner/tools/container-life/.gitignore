@@ -1,6 +1,0 @@
-node_modules
-.cloudflare
-.wrangler
-.key
-.secrets.json
-dist
