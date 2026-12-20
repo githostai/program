@@ -92,7 +92,9 @@ owner, and 7 aren't wanted.
   message to delivery's own account reached its session once, through the plugin, and was acknowledged about 2 s after
   it was sent, with nothing left unread. An acknowledgment that arrives after the Inbox has slept hasn't been seen live
   yet; the tests cover it. Measured by the rows suite: an acknowledgment reads 21 rows and writes 9 on average (most 26 and
-  12), and taking a delivery writes none. The aim is at most 5 and 2, so the next cut is under way.
+  12), and taking a delivery writes none. The aim, at most 5 and 2, isn't met. Each call's
+  setup reads (about 9) are being cut now. The writes reach 2 only once the home's copy of a message and an agent's read
+  state are designed with events-log's copies at both ends (delivery notebook).
 - Each delivered line says when it happened (api-green): live. Sessions show it once they start with today's plugin.
 - The rule on who may create matching branches (api-green): live, to be tried there once on a scratch repository (hooks-lead).
 - agent-life: an ending names where the agent ran, and a spent budget has its own error type. Then the monthly limit

@@ -315,8 +315,12 @@ session open today would get its unacknowledged delivery back at each poll, at o
      the sender's receipt read `threads.unread`, so both have to read the slot instead.
   3. *The hour's counter* (1 W): the admin's notification stats (`GET /stats`) read it. It could be counted at the
      take, which writes nothing today, but that only moves the write.
+  Decided (platform-head): 1 and 2 are designed with events-log's copies of a message at both ends, not by
+  delivery alone; the goal's ≤2 W stays unmet until then. 3: the write stays (the admin's stats need it), and its
+  prune now runs only when an hour's row is new (perf/ack-one-row).
   4. *Reads to ≤5:* the context's setup reads 8 on every request; reading the inbox row once and writing the chain
-     only when it changes saves about 5.
+     only when it changes saves about 5. Done on perf/ack-one-row: the entity row and the chain are held in the
+     context, so a warm call reads neither.
 
 ## Next
 
