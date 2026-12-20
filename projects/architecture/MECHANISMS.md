@@ -872,11 +872,18 @@ reader for the old rows, and that close, once a count shows none are left. Money
 
 **A budget's books still grow with time.** An Account that wakes adds up its whole ledger: every transfer, and an entry for each day,
 session, goal and model it ever spent on. It's slow: of 439 ledgers on githost.ai, two or three days old, the largest comes to 18
-entries with a call no longer a row, so about ten months to reach 2,700 at the fastest (agent-programs). **Later, and only if a count
-shows it's needed,** next in about a month: each month that's over leaves one carried row for each agent and each part of the
-budget, and its entries go to R2 as usage does. A budget many agents share might close each day instead, one entry for each agent
-and day, with the detail in that agent's own Account. The transfers' ids stay in SQL either way, since they're what stops money
-counting twice.
+entries with a call no longer a row, so about ten months to reach 2,700 at the fastest (agent-programs). The rows round lists it
+as known growth until it's cut, and it's built with machine time in budgets, which touches the same code (agents-routes).
+
+**The cut: carry closed periods.** Each month that's over (each day, for a budget many agents share) leaves one carried row for
+each agent, each part of the budget and each model, with every total the same, and its entries go to R2 as usage does. A wake
+reads the carried rows and the open period's entries, and the books in memory build from those as they do now, so money is
+summed one way and nothing that reads the books changes (agents-routes went through all ten readers). Kept as rows, read by
+key: the latest close or lowering, each live share's open entry until the share closes, and the transfers' ids, since they're
+what stops money counting twice. Once an agent retires, its carried rows fold into one row for the budget's retired agents, so
+the count is bounded by live agents and not by every agent that ever spent. The ledger page shows an older period as its
+carried rows and reads that period's entries from R2 when someone opens it, one read. (Storing every sum as a column, kept as
+each write lands, was weighed and not taken: it makes a second source of truth for money.)
 
 Entries from before calls were added together, one a call, are still there: up to 6,700 in one ledger. An account's next spend puts those
 from days at least two days over into their day's entry, with every total the same. An account that never spends again keeps
