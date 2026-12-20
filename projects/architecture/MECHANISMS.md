@@ -1244,7 +1244,7 @@ and 48 open pull requests; the plain push is to the default branch, which is als
 | To a base 48 pull requests share, 3 of them on its files | | | 10,958 / 465 | 510 / 63 |
 
 Measured again on githost 5f97138f94, before what a push queues went into one row: a plain push 395 / 63 in a fresh repository and
-1,293 / 95 beside many; to an open pull request 595 / 119 and 1,087 / 117; to the shared base 11,117 / 458. With the ref list in (githost ab502ada1a1), beside many: plain 1,021 / 89, to an open pull
+1,293 / 95 beside many; to an open pull request 595 / 119 and 1,087 / 117; to the shared base 11,117 / 458. With the ref list and the grouped queue in (githost ab502ada1a1): in a fresh repository plain 381 / 62 and to an open pull request 567 / 111; beside many: plain 1,021 / 89, to an open pull
 request 798 / 119, to the shared base 10,699. The tests hold pushes to those figures, with a margin, until each cut lowers them.
 
 The reads come to about 590 once two cuts are in: the listing of refs, which no longer tells a push of pull requests' heads and is kept in memory (githost main 87575cd28c), and the overlaps sweep, which measures only the branches whose files a push changed (its tests pass; it lands after the overlap page). That's about 5,300
@@ -1256,7 +1256,7 @@ alarms 7, opening the push 4, the pusher's home 4, the Engine 1.
 
 | What goes | Why it can | Saves |
 |---|---|---|
-| Four queued messages become one | what one transaction queues for now waits in one row; on main since the measurement | 6 in the commit, and more in the alarm |
+| Four queued messages become one | what one transaction queues for now waits in one row (githost 82099d68d9d) | expected 6 in the commit; measured whole, the plain push went from 63 to 62, so where the rest goes is being traced |
 | The row for what a push's commits close | the range travels in the message, and a row is written only when it needs a second step; on main since the measurement | 2, and its removal |
 | The Tenant's two orders by owner | a Tenant's repositories are all one owner's (hooks-overlap, its tests running) | 2 |
 | The refs' index by target commit | the index by object and the one by a tag's target answer the same question between them | 1 |
