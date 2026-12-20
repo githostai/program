@@ -269,7 +269,10 @@ Neither has been through a real deploy yet.
 - **A watching run on old code ignores a `backup` issue.** So a run on the new code has to have taken over before
   the drill, or nothing closes the drill's issue.
 - **Drill, 6:22 PM:** githostai/githost#2 opened. agent-programs saw it within a minute. It reached live-ops and
-  selfhost-lead at 6:25, but only after I asked: its first reply left telling them to them. Closing: see below.
+  selfhost-lead at 6:25, but only after I asked: its first reply left telling them to them. The watching run closed
+  it by itself at 6:37 PM, about 14 minutes after it opened: the ten-minute minimum plus up to five until the next
+  check. Its comment said it was a drill and that backups hadn't stopped. githost.ai runs the watch's route since
+  6f4f745a98 went live at 6:34 PM.
 
 ## The second instance for #300's proof (2026-12-19)
 - **Set up with the program's try tools** (`TRY=proof`, limiter ids 3301, no `--acceptance`), deployed from exactly
