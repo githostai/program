@@ -131,6 +131,8 @@ was read. The copy on GitHub carries main and the tags; a test run there pushes 
 
 **After the six:** an agent's budget covers the machine time it uses as well as its model, with CI counted to the agent that
 caused the run (agents-routes and agent-life; MECHANISMS.md §3). It starts once the running totals for spend are live.
+Also after the six, unassigned: REST issue and repository search serve 100 results where GitHub serves 1,000, because
+offset pages read more with depth. A cursor kept under `page=` reaches 1,000 (collab.md's search row, partial).
 
 ## What holds other work up
 - **The one event log** (events-log, #201) is live. Events past 90 days go to R2 segments that no backup carries yet
