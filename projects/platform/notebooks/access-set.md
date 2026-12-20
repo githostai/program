@@ -340,3 +340,4 @@ after it. The last full run before the fold passed everything once main's own se
   access-follows.test.ts.
 - **Owed:** three ceilings the system suite found over on access-1 and nobody has traced: a turn's end (65 read
   of 60), a call to Claude from its own budget (23 and 5 of 22 and 3), and the Engine's alarm (5 written of 4).
+- **After a deploy, a busy Tenant can keep answering from the old code for minutes.** The githost organization's did for about five, with 200s, and a check made then tests the old code. Before trusting a check, look for something only the new code says: here, a collaborator's source `all`. A list saved from the old code is worth keeping, to compare with the same list from the new.
