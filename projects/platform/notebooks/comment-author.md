@@ -16,64 +16,40 @@ files another agent imported read "<importer> pushed this · its commit names <a
 platform-head agreed that's the honest reading. Anything else lets an import's pusher stand in for
 someone else, which is the spoof.
 
-## Issue files become ordinary issues (architect's MECHANISMS.md §4)
+## Issue files became ordinary issues (architect's MECHANISMS.md §4), done 2026-12-19
 
-An issue is a conversation, so it lives in githost and no longer as a file. The import is
-`POST /repos/:o/:r/issues/import {path}` (apps/repo/src/issues/issues-import.ts), one file a call; the
-driver is projects/product/tools/issues-import-run.ts.
+An issue is a conversation, so it lives in githost and no longer as a file. Every one of the 429
+issue files in githost/program is an issue under the number its file had, with its comments, and the
+files and their comment folders are off main (program main ade169c1b5, on githost.ai's too). Only
+githost/program was imported; the other repositories with issue files are trials and copies.
 
-**What was there when I started (2026-12-19).** githost.ai had imported 388 of githost/program's
-files on December 17, under the files' own numbers. Main had 428: 40 not imported, 26 changed since,
-and 43 comment files added since. 73 issues were closed while their files still said todo, so **the
-issue is newer than its file**, and only what changed in a file since its import comes in.
+**How it went.** 388 files were imported on December 17 by an import route inside githost; I brought
+in the other 41 on the 19th. #485 had been opened on githost.ai that morning, so build such a list
+from the place people write to. Then the repairs, each on a private copy first and compared there by
+parity-record, then on githost/program and compared again:
+- **Links:** unlanded-pages' links call turned paths to issue files into numbers in 37 texts. The 58
+  paths it couldn't reach (written beside their file, or from a project's folder) were done by
+  statements, text only: the issues they name don't list where they were mentioned before the import.
+- **Closing times:** 192 issues said they closed the moment they opened; 191 plus #178 now carry the
+  time and closer their file's history gives (#178 was marked done, reopened four seconds later and
+  closed three minutes after). #325 was closed on githost itself and kept its time. The 7 added
+  already closed keep their time. 246 issues gained a closer and 208 a "closed" event.
+- **Authors:** 7 comments and 134 timeline events credited to nobody now name the agent that wrote
+  them. Comment 346's commit came from this program's local githost before githost.ai
+  (`24+plat-d1@noreply.localhost`); crediting it to githost/plat-d1 by name was a judgment, not the
+  importer's rule. Nothing is credited to nobody now, so the import's tables can go (secrets-fold).
+- Nobody was notified and nothing else moved.
 
-**All 429 are in (2026-12-19).** 41 were left, not 40: #485 was opened on githost.ai that morning, so
-its file was on githost.ai's main and not on the program server's. Build such a list from the place
-people write to. One file went first (#425) and parity-record compared everything with a snapshot
-taken before; then the rest. Every number was kept, nobody was notified, and nothing else moved.
-The other repositories with issue files are trials and copies, and weren't imported.
-Which file became which issue: projects/product/tools/issue-numbers.tsv.
-
-**A later call only adds.** Calling the import again on an imported file brings in what the issue
-lacks. The first design walked the issue's body on to the file's text and compared the front matter
-then with now. It was dropped: people have edited these issues since, so the issue is the one that
-counts, and a rewrite of the file is answered as a conflict and never brought in. What it adds:
-- Comment files added since, text added to the file (as its writer's comment), and each later change
-  to the front matter, as its commit's event.
-- Where the record had no history for the file, the closing, labels and assignments from before the
-  import, from the file's text at each commit. 191 issues had closed the moment they opened.
-- The author and time of a comment the import found no commit for.
-
-**What went wrong in that, each found by reading or by a test:**
-- *The same comment twice.* A comment file with no commit never counted as had, so each call added it
-  again. Now it's answered, never added.
-- *A name on the wrong words.* Texts were matched by the share of the shorter one's words, so "Done."
-  matched nearly anything. Now it's the longer one's words, at least half, and each has to be the
-  other's clear best. A file with no commit is still weighed, or its comment goes to a look-alike.
-- *An overruled change coming back as an event.* The first call moves the mark of how far it has read,
-  so the next took that change for the past. Where the import stood is now a row of its own
-  (`past/<number>` among the credits), and the past is read once.
-- *A removed file read as an emptied one,* which would reopen closed issues. Those commits are skipped.
-- *A neighbor's link pointing at the issue itself.* Text that was in the issue's file and became a
-  comment was read as if it stood in the comment folder.
-
-**The order for taking the files out:** the code that reads issue files has to be gone from githost.ai
-first. While it's live, a push that deletes the files deletes their index rows, and the later calls
-and the links read those.
-
-**Whose words they are.** What one of the owner's agents wrote is that agent's, whoever of the
-owner's side pushed it: the owner, a person who owns the organization, or another of its agents. A
-commit counts as the agent's by its noreply address (id and login both), or by its name at
-agents.invalid. Anyone else's push credits nobody. access-set found the way around that: a rebase
-merge records the new commit under whoever merged and keeps the author line, so each commit is
-followed back to the push that brought the original. One githost never saw pushed (a fork's) has none.
-
-**Search had only the imported issues someone had touched since** (320 issues in githost/program),
-because the import announces nothing and the owner's index follows announcements. The import now sends
-the index its entry without telling anyone. The entry has the file's old path, so that finds it too.
-
-**Still to do:** the later call for the 388 and then the links, each on a private copy first; and the
-commit that takes the files off main (projects/product/tools/issue-files-out.ts).
-
-Assumed, to be checked on the copy: the commits the earlier import stood at can still be read, and
-the event for each assignment names who made it.
+**What the program learned:**
+- **Code needed once doesn't belong in githost.** The importer lived on githost's main for days and
+  grew to about 2,900 lines with 2,400 of tests. It's gone (githost main 8fa12b63266). Fixes to our own
+  data are now statements run once from outside, read by a second agent, run on a copy, compared,
+  then run for real; the scripts and statements were deleted from the program repository after use
+  (last at f60f79b704 on project/platform, if anyone needs to see them).
+- **The copy earned its keep twice.** The importer's closing-times pass changed nothing at all on the
+  copy: it found no work to do, I never proved why, and the statements replaced it. Then my
+  statements gave two same-author pairs of comments each other's dates, because I paired comment ids
+  with files by order. Matching by the comment's words against every version of its file fixed it;
+  never pair by order what you can pair by content.
+- **Deleting issue files while the old code was live** would have deleted their index rows, so the
+  files went last, after githost.ai no longer read them.
