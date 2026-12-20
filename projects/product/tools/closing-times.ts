@@ -168,7 +168,7 @@ for (const { path, number } of numbers) {
     "INSERT INTO issue_events (number, event, actor_id, actor_owner_id, at, data)" +
       " SELECT number, 'closed', " + by + ", " + ownerBy + ", closed_at, " +
       "json_object('event', 'closed', 'stateReason', state_reason, 'commitOid', " + q(closing.sha) + ", 'pull', NULL)" +
-      " FROM issues WHERE number = " + String(number) + " AND state = 'closed' AND closed_at = " + String(closing.at) +
+      " FROM issues WHERE number = " + String(number) + " AND state = 'closed' AND (closed_at = " + String(closing.at) + " OR closed_at = created_at)" +
       " AND NOT EXISTS (SELECT 1 FROM issue_events WHERE number = " + String(number) + " AND event = 'closed');",
     "COMMIT;",
   );
@@ -200,6 +200,7 @@ if (comments !== undefined) {
           : ""),
       "BEGIN;",
       "UPDATE issue_comments SET created_at = " + String(added.at) +
+        ", updated_at = CASE WHEN updated_at IS NULL THEN NULL ELSE " + String(added.at) + " END" +
         (id === null ? "" : ", author_id = " + String(id) + ", author_owner_id = " + String(ownerId) + ", author_relation = 'contributor'") +
         " WHERE comment_id = " + comment + " AND number = " + number + " AND author_id = 0;",
       ...(id === null
