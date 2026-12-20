@@ -862,8 +862,8 @@ and pre-receive refused. Summary on githost/githost#168. pushhooks/0012 and reco
 
 pushhooks/0012, record/0016 and record-retired/1 are live. live-ops read no NEVER RUNS in the logs after the deploy. In a private
 scratch repository, a labeled issue opened two minutes after the deploy: `issues.opened`, then `issues.labeled`, then the mod's
-comment from `githost-mods[bot]`, all within the same second, with every run passing. githost/program had no run yet in that time
-(its newest was before the deploy). Its next push or its 07:00Z `staleStatus` is the first run on that repository's migrated object.
+comment from `githost-mods[bot]`, all within the same second, with every run passing. githost/program's first runs on the migrated object came
+at 00:28Z and 00:29Z: `unrouted` on two issues opened there, both passing.
 
 ### To do before this is done
 
