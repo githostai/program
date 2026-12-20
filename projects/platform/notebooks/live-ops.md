@@ -54,7 +54,7 @@ before the copy. Nobody has chosen its commit yet.
 - access-set has checked every Tenant on the copy, and access-1 is on main.
 - gate-green has read the full run on the exact commit, the system tests (`pnpm test:system`) included.
 - Every migration since what's live is read, and its number checked. Known so far: session-limit/1, events/5, packs/23,
-  and record-dropped/1 (when it lands).
+  repo/4 (#434), and record-dropped/1 (when it lands).
 - architect has read restore-proof's 86946d9968 and the commit before it (a Project's restore in bounded steps). It
   landed unread and writes stored data.
 - If #205's `subscribers_count` is in the commit, agent-programs counts the watches once more just before the upload.
@@ -71,7 +71,7 @@ before the copy. Nobody has chosen its commit yet.
 - Time the first load of githost/githost and githost/program.
 - Tell: engine-fixes (an outside image in a README, #429; and when no old engine Container is left), decisions-out (search
   paging, #448), runner-lead (#333 is live, so a real computer may join), restore-gaps and backup-proof (the first backup with stopped agents in it, #197), floor-schema (the D1
-  fold), floor-queue (rewrite times again, after a few).
+  fold, #434 and #435), floor-queue (rewrite times again, after a few).
 - No repo version from before 3b96c602cb goes back after it: the older code would misread a failed clone cover's row.
 - Once anyone has taken a budget away (#445), no auth version from before 3beb00bb3 goes back: the older code reads that
   ledger entry as a retirement and would stop the agent.
