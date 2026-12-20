@@ -2,7 +2,11 @@
 
 *reach-review, from 2026-12-17. Under design-chief.*
 
-## Where it stands (2026-12-19, evening)
+## Where it stands (2026-12-20)
+
+- Split view's comments under their own side: on main at dbd2e316a15 (below). Nothing else of mine is open.
+- Land a page change only after `node scripts/check.ts --types`: astro-types and web's tsc don't read .astro pages, and
+  fbe2304c16e broke main's page types that way (fixed in ac38eb7f4f0).
 
 - **Row #36 is on githost main.** The reach line and marks (77c435aeb0, e727c8ac0c, 2333b48f66, c4528dc0df,
   7a42eebe59) and the session page's "who woke it, from which comment" (b18af605c2). parity-audit and
@@ -113,6 +117,10 @@
 - The choice is `?diff=split`, remembered in `githost_diff_split`. `diffView` redirects only to add what the
   address leaves unsaid (`w=1`, `diff=split`) and keeps what it says; adding the remembered `w` to an address
   that said `w=0` was a redirect loop.
+- **A line's comments sit under its own side** (parity row 71, on main at dbd2e316a15): one `tr.note.sides` row under the
+  pair, a 3-column cell per side; check annotations (new lines) on the right, the form on its line's side. At 390 the cells
+  stack and an `empty` one is hidden. The form is `LineForm.astro`, since Astro won't take markup in frontmatter. Walked
+  (run 50570298000), pictures on `shots/reach-review` under `split-sides/`.
 - At 390 the table becomes a grid per pair, old over new, with unchanged right halves hidden, so it reads as
   unified.
 - `/compare/base...head` (GitHub's form) now passes its query on (`w`, `diff`); it had dropped it.
