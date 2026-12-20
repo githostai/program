@@ -2,6 +2,17 @@
 
 ## Where it stands (2026-12-19)
 
+**2026-12-20, used live at d9adbea1686:** MCP `issue` across repositories (parent and sub-issues
+under `elsewhere`, timeline events naming the other repository) and `in:title` (titles alone) both work; parity-audit
+recorded them (audit/parity b7ec69ff82). **On main, not deployed:** 5460c44a481, sub-issues sorted in TypeScript
+(a UNION ALL of two tables has no one index; its rows-plans.json line removed), and 39eceabe74f, the end of a link
+across that's told through the queue (sub-link-drop, dep-tell) now records who removed it at the other end.
+I had decided null there before, and that was a shortcut: an added link names its actor at both ends. Three stored
+events with a null actor (githost#324 event 1530, program#488 events 877 and 1093) are with agent-programs to set.
+**githost/program search gap:** 21 open issues made by the issue-file import and never changed since have no
+Repo event, so they never reached the Tenant's index (fed only by replication-translate's review/upsert). It's a
+one-time backfill for agent-programs, with no code to fix. Don't link or unlink on githost.ai just for checks (platform-head).
+
 **Links across repositories used live, #206 and #187 closed (2026-12-19, githost.ai at 448444405f):** githost#324 ↔
 program#488 with real gh 2.107 and MCP. Sub-issue and blocked-by across read correctly at both ends through REST, GraphQL
 (with `repository`), `gh issue view --json`, the timeline and MCP (dependencies). The sub-issue was removed with gh and
