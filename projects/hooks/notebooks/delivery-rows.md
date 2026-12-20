@@ -67,6 +67,15 @@ With an open pull request the whole push fell by 55, and 54 of that is in these 
 (70 to 56) and isn't touched by this change; its row covers pack upkeep, which the push's total leaves out, so the rows of
 the table don't add up to the total.
 
+**Today's main, 2026-12-20.** Same command, main c49b6f14e7 ([run](https://github.com/githostai/githost/actions/runs/50571607896),
+checkout step "HEAD is now at c49b6f1"), mean of 3 pushes, one run. The whole push writes **58** where the table's after says
+108, and **107** with an open pull request where it says 172. The delivery rows hardly moved (plain: Tenant deliver 15, views/receive
+4, Tenant alarm 3, together 22; open PR: Tenant deliver 26 over two calls, views/receive 7, alarm 4, Inbox 5, together 42), so
+nearly all of the drop is elsewhere, in the Repo's own work: `POST /git/receive/commit` now writes 25 and 37 rows, and the Repo
+alarm 21 and 40. That is everyone's cuts landing together, including backup-proof's sweep and ref list, the overlap page kept
+in memory, and decisions-out's base walk. This run can't tell which saved what. Other cases from the same run: a base with many
+open pull requests 55 W (279 R), and pushes with mods 56 W (no hook's paths) and 84 W (judged by one hook, heard by another).
+
 
 ### A line that settles
 
