@@ -1,6 +1,6 @@
 # inbox-page: Notifications (J5), parity row #21
 
-*2026-12-19, later.* Notifications is on githost main, last at 4a7db3e640, and has been looked at signed in on
+*2026-12-19, later.* Notifications is on githost main, last at e75388ad26, and has been looked at signed in on
 team-seed's made-up team at 1440 light and 390 dark. The pictures were reviewed and
 their branch deleted.
 
@@ -24,6 +24,9 @@ their branch deleted.
 8. **On a phone:** buttons on a line of their own, 24px targets. Many repositories scroll in their own row (a hidden
    " unread" under each count made the page 4,000 px wide until the row was positioned: watch for `.sr-only` in any
    sideways-scrolling row).
+- **Titles inside a sentence** ("‹who› requested your review on ‹title›") are underlined, quietly, so a read one isn't
+  told from the words around it by color alone (axe link-in-text-block). Those lines are 1.7 high, with 3px around
+  each link, so two wrapped lines' 24px targets don't overlap at 390 (axe target-size).
 9. **Messages:** a reply you sent an agent stays under its message (githost/program#185, from the agent's timeline;
    not between two people).
 10. **A run waiting for approval** (a fork's, reason `approval_requested`) reads "‹who› has a run waiting for your approval
@@ -53,8 +56,10 @@ Found by looking at the seeded team's page. Each is a case the page gets wrong o
 
 ## Not done
 
-- **Not looked at in a browser:** the waiting run's line and the "Repository archived" line. Both are in the rendered
-  page's test (`apps/web/test/ui.test.ts`).
+- **Looked at, December 19:** the waiting run's line (its button opens the pull request; approved there, the line
+  goes) and the "Repository archived" line, at 1440 and 390 in light and dark, by `scripts/walk-inbox.ts`
+  (`node scripts/look.ts --walk scripts/walk-inbox.ts`, or through look.ts on GitHub). It's the only end-to-end check
+  of approving a fork's run. The pictures were reviewed and deleted.
 - **Home doesn't show a run waiting for approval.** It reads only the review index, and the ask exists only in the Inbox. It comes with
   `GET /ready`, which needs a kind for it (events-log is adding `approval`); home-feed agreed not to add an Inbox read.
 - **Ready to merge doesn't show for something you approved.** `isReady` now lets your own approval through when the
