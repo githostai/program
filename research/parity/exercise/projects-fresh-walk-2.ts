@@ -19,6 +19,8 @@ export default async function walk({ page, base, seed, shot, check }: Walk): Pro
     if (json.data == null || json.errors) saw("GraphQL errors", JSON.stringify(json.errors ?? json).slice(0, 400));
     return json.data;
   };
+  // As a person would: open the fold it's in, then click it, with the browser's own checks.
+  const choose = async (input: any) => { if (!(await input.isVisible())) await input.locator("xpath=ancestor::details[not(@open)][1]/summary").click(); await input.check({ timeout: 15000 }); };
   const part = async (name: string, f: () => Promise<void>) => { console.log(`\n== ${name}`); try { await f(); } catch (e) { check(`${name} ran to its end`, false, String(e).slice(0, 300)); } };
   const flash = async () => (await page.locator(".flash").allInnerTexts()).map((x: string) => x.replace(/\s+/g, " ").trim()).join(" | ");
   const ids = await gql(`query($o:String!){organization(login:$o){id} viewer{id login}}`, { o: ORG });
@@ -46,7 +48,7 @@ export default async function walk({ page, base, seed, shot, check }: Walk): Pro
       await page.goto(board);
       const card = page.locator(`[data-pj-item], .pj-card, article`, { hasText: `Undo me ${tag} ${what}` }).first();
       await card.locator('summary[aria-label^="Move, archive or delete"], button[aria-label^="Move, archive or delete"]').first().click();
-      await Promise.all([page.waitForLoadState("load"), page.locator('.pj-move-menu button[name="to"]', { hasText: "Done" }).first().click()]);
+      await Promise.all([page.waitForLoadState("load"), card.locator('.pj-move-menu button[name="to"]', { hasText: "Done" }).first().click()]);
       await page.waitForTimeout(3000);
       const moved = await flash(); saw(`${what}: after moving to Done`, moved);
       check(`${what}: moving to Done closed the issue`, /closed the issue/.test(moved) && (await api("GET", `/api/v3/repos/${REPO}/issues/${issue.number}`)).json.state === "closed");
@@ -83,9 +85,9 @@ export default async function walk({ page, base, seed, shot, check }: Walk): Pro
     await page.goto(`${base}/${REPO}/issues/new`);
     await page.fill("#title", `Filed from the page ${tag}`);
     await page.fill("#body", `Two steps:\n\n- [ ] Check the first thing ${tag}\n- [x] Done already`);
-    const box = page.locator(`input[name="label"][value="walk-${tag}"]`); (await box.count()) ? await box.check({ force: true }) : await page.fill("#labels", `walk-${tag}`);
-    const mi = page.locator(`input[name="milestone"][value="${ms.number}"]`); (await mi.count()) ? await mi.check({ force: true }) : await page.fill("#milestone", String(ms.number));
-    const pick = page.locator('input[name="assignee"][value="mara"]'); if (await pick.count()) await pick.check({ force: true }); else if (await page.locator("#assignees_text").count()) await page.fill("#assignees_text", "mara");
+    const box = page.locator(`input[name="label"][value="walk-${tag}"]`); (await box.count()) ? await choose(box) : await page.fill("#labels", `walk-${tag}`);
+    const mi = page.locator(`input[name="milestone"][value="${ms.number}"]`); (await mi.count()) ? await choose(mi) : await page.fill("#milestone", String(ms.number));
+    const pick = page.locator('input[name="assignee"][value="mara"]'); if (await pick.count()) await choose(pick); else if (await page.locator("#assignees_text").count()) await page.fill("#assignees_text", "mara");
     await shot("new-issue");
     await Promise.all([page.waitForNavigation(), page.locator('main form button[type="submit"]', { hasText: /Submit|Create|Open/ }).last().click()]);
     const n = Number(/\/issues\/(\d+)/.exec(page.url())?.[1]);
