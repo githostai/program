@@ -181,17 +181,33 @@ for (const { path, number } of numbers) {
 // ---- comments credited to nobody: their author and time, from the commit that added their file
 const comments = argv("comments");
 if (comments !== undefined) {
-  rows.push("", ["comment", "number", "path", "created_at", "sha", "author", "login", "id"].join("\t"));
+  rows.push("", ["comment", "number", "path", "created_at", "sha", "author", "login", "id", "body is the file's at one of its commits"].join("\t"));
   sql.push("", "-- Imported comments credited to nobody: their author and time, from the commit that added their file.");
   for (const line of readFileSync(comments, "utf8").split("\n")) {
     if (line === "" || line.startsWith("#")) continue;
     const [comment = "", number = "", path = ""] = line.split("\t");
     const added = history(path)[0];
     if (added === undefined) throw new Error(path + " has no history at " + ref);
+    // The comment is this file's only if its text is the file's, past its front matter.
+    const words = (t: string): string => t.replace(/^---\n[\s\S]*?\n---\n/, "").replace(/\s+/g, " ").trim();
+    const stored = (
+      JSON.parse(
+        execFileSync("gh", ["api", "--hostname", "githost.ai", "repos/" + repoName + "/issues/comments/" + comment], { encoding: "utf8" }),
+      ) as { body: string }
+    ).body;
+    // Its text at some commit of the file: one edited later still holds the words it was imported with.
+    const matches = history(path).some((c) => {
+      try {
+        return words(stored) === words(git("show", c.sha + ":" + path));
+      } catch {
+        return false;
+      }
+    });
+    if (!matches) throw new Error("comment " + comment + "'s text isn't " + path + "'s");
     const who_ = loginOf(added.email);
     const login = who_?.login;
     const id = login === undefined ? null : await idOf(login);
-    rows.push([comment, number, path, iso(added.at), added.sha, added.name + " <" + added.email + ">", login ?? "", id ?? ""].join("\t"));
+    rows.push([comment, number, path, iso(added.at), added.sha, added.name + " <" + added.email + ">", login ?? "", id ?? "", "yes"].join("\t"));
     sql.push(
       "",
       "-- comment " + comment + " on #" + number + ": " + path + ", added " + iso(added.at) + " in " + added.sha.slice(0, 12) + " by " + (login ?? "nobody") +
