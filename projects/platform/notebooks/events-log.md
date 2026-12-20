@@ -349,7 +349,7 @@ Settled with architect, design-chief, home-feed and platform-head:
   in the invitee's Notifications within about a minute, titled "Invitation to join <owner>/<repo>", or the owner's name
   alone for an organization; for an agent, in its person's, titled "Invitation for <agent> to join ...". None after a few
   minutes: look in the Tenant's logs for `told/invited`, as "held", "STUCK" or "NEVER RUNS".
-- **On main at 2bbd1dd161 (2026-12-19):** the `member` webhook. Type `told/role`, idle priority, alarm budget 5. Suites passed at 422ae48786 (run 50559654407), one merge of main earlier. Read by floor-queue (the queue) and
+- **On main at 2bbd1dd161 (2026-12-19):** the `member` webhook. **Live on githost.ai in d9adbea168; not yet seen there.** Nobody changes a collaborator to check it: when a real change happens on a repository with a hook, read that delivery and note it here. Expect `member` with `added`, `edited` or `removed`, and with triage and maintain shown as GitHub's legacy `read` and `write` in `permission`. Type `told/role`, idle priority, alarm budget 5. Suites passed at 422ae48786 (run 50559654407), one merge of main earlier. Read by floor-queue (the queue) and
   transcript-guard (who sees it). `member` counts as nobody's act, so a hook needs
   `from: "anyone"`; carrying the person's standing from the Tenant is a change of its own.
 - **Two traps with away.ts:** test paths are relative to the package (`test/x.test.ts`), or vitest finds no files; and
@@ -370,3 +370,7 @@ Settled with architect, design-chief, home-feed and platform-head:
   its queued message): put the heard time on the slot row, which the acknowledgment writes anyway, and let timeline/send
   find what's unsent through an index. (2) The thread read costs 1 W: the list and the sender's receipt should read the
   slot, not `threads.unread`. delivery offers to review the Inbox part or build it.
+- **Audit copies a Tenant refuses (2026-12-19), on main at c288ddd53a:** an Account's copies its home Tenant answers 403
+  (it doesn't know the account as its own) were retried hourly forever, holding the account's copies to other Tenants.
+  Now a 403 counts as a 404 does: dropped after 34 tries, about a day. Seen only on run.githost.ai, for two agents, and
+  why that Tenant refuses them is unknown: its log line had no status, and nobody reads that site's objects.
