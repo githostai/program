@@ -823,7 +823,7 @@ rows, the record. Usage rows older than the current and previous month go to R2 
 
 | Use | R | W |
 |---|---|---|
-| Meter a model call from the agent's own budget, whole: the money 2 W, the session's last activity 1, and a share of the notice to its owner (at most every 5 minutes) | 24 | 4 |
+| Meter a model call from the agent's own budget, whole: its entry and what its owner was last told, and the notice to its owner at most every 5 minutes | 24 | about 2; at most 6, for the first of each day, session, goal and model (a new entry and its index, and the notice queued) |
 | …from a budget above, whole: the money is 1 W at the agent, and 2 at the holder for the agent's running total and what's left | 33 | 5 |
 | …the hour turns: its amount moves to its own usage row | ≤ 3 | ≤ 2 |
 | Meter machine time, per start, end and hour of running: the Tenant's charge and its message | ≤ 20 | ≤ 7 |
@@ -842,10 +842,10 @@ The whole figures are measured (agents-routes, a local run, 3 uses each), and th
 reads stay above the 10 it could do with: it reads a few small rows more than once, none of it grows, and at 110 calls an hour
 it's under 4,000 of the 50,000. What adding calls together saves is the ledger, which no longer gains a row for each, and not the call.
 
-**The session's last activity is written when it changes, and otherwise at most once a minute.** `main` writes it on every call,
-though nearly every call says "working" again. It's shown as when the session last reported, where a minute is close enough, and a
+**The session's last activity is written when it changes, and otherwise at most once a minute,** since nearly every call
+says "working" again. *(On githost main 116fdbd6309.)* It's shown as when the session last reported, where a minute is close enough, and a
 token's last use is kept the same way. The newest time heard stays in memory, so a late report still can't undo a newer one.
-*(Next: agents-routes.)*
+
 
 **Replaces:** about 12 rows written per model call in Account alone (reservation in and out, five usage tables,
 budget, ledger, pace, queue), and 30–40 W in all with 3–5 Account requests up the chain; the ledger deleting and re-inserting a row
