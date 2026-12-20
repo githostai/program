@@ -423,10 +423,14 @@ ACTIONS='budget:', local). R read, W written.
   needs that write back, page by key with a cursor and drop the index in a migration.
 - **A wake reads the whole ledger** (ledger-sql booksOf). The sums are cached in memory by SpendTold.rev, so a warm
   object reads 1 row. But every wake reads every Ledger row: 2–18 on githost.ai today, 58 in the round, and a few
-  more each day an agent works. row-meter lists it as known growth with that reason (platform-head). The fix is to
-  store the sums in SpendTold.books, each kept as written, and have the ~10 readers of `money` and `used` (last close
-  or lowering, shares' open entry, unpriced models, who spent from it, the ledger page) read by key. It's built
-  together with budgets covering machine time, with architect reading. platform-head funds it then.
+  more each day an agent works. row-meter lists it as known growth with that reason (platform-head). The fix (architect's shape,
+  MECHANISMS §3) is to **carry closed periods**. When a month closes (or a day, for a budget many share), its entries
+  become one carried row for each agent and each part (given, back, gone, spent by model), and the entries go to R2.
+  A retired agent's rows fold into one "others" row. A wake reads the carried rows plus the open period, and the books
+  build as now, so the ~10 readers don't change. Kept as rows: transfers' ids (no double count), the last close or
+  lowering by key, and each live share's newest `open`. The ledger page shows old periods as carried rows. I rejected
+  storing every sum as its own column, since that makes two sources of truth for money. It's built together with budgets
+  covering machine time, with architect reading. platform-head funds it then.
 - **Spend withheld from non-readers** (79cb7ed079c, docs 69b247522c6): the list and tree give `budget` to the agent,
   its chain and org owners, and to everyone else `spendWithheld` plus `budgetSpentAt` (access-set: keep it, as it's
   a reason with a time and no amount). team-pages' tree says so (c6a6007a981).
