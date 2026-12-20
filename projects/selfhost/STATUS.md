@@ -91,8 +91,8 @@ githost's and no real keys. Delete everything afterwards, and list it to show it
 through agent-programs, in one line; deploys are live-ops'.
 
 ## Where to look
-- How backups, restores, deploys and the outside watch work: the githost/githost wiki (Backups-and-restores,
-  Deploying-githost, How-githost-ai-is-watched-from-outside).
+- How deploys and the outside watch work: githost's docs/selfhost/deploy.md and watch.md. Backups and restores:
+  docs/selfhost/backup.md, and the githost/githost wiki's Backups-and-restores while it's being moved there.
 - The work itself: githost/githost#172 (backups, restore and the watch), #300 (restore), #190 (Projects and statuses in
   the backup), #197 (what a restore doesn't bring back yet), #195 (the watch).
 - The rest of this folder is being folded into those or deleted (sh-fold). This page goes too, once the second restore
