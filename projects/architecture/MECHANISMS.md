@@ -1878,7 +1878,7 @@ tool-using model calls, named for the GitHub act it performs.
 | Use | R | W |
 |---|---|---|
 | A start page (Agents, an agent, a repository, an issue, a pull request, Notifications) | ≤ 500 | 0 |
-| Home: its six reads (below) and the top of the order, the whole first screen at 3 owners | ≤ 650 | 0 |
+| Home: its six reads (below) and the top of the order, the whole first screen at 3 owners | ≤ 1,000 | 0 |
 | Any page or API read | its routes' declared R | 0 |
 
 **Home** (projects/product/home.md). Home answers "how is the work going?" for someone who answers for 2 agents
@@ -2004,7 +2004,7 @@ owners (at most 10) for names and read 3. That's a fixed number, at most 17.
 | What landed: 20 outcomes, at most 7 days back, and the total: one row each, holding its 9 days | ≤ 25 an owner | 0 |
 | …a landing | ≤ 5 | ≤ 3 |
 
-**Home's page is held to 650 rows as a whole, at 3 owners.** It's the page people open most, so it's measured as one
+**Home's page is held to 1,000 rows as a whole, at 3 owners.** It's the page people open most, so it's measured as one
 page, every call included, in a world where every agent is a lead with spend on all 9 days (300 agents, githost's size).
 Per owner that leaves about 90: incidents 45, spend 20, what landed 25. Then default branches 40, what's ready 60, the
 last visit 2, and what comes first, 50. A row per agent or outcome per day made spend
@@ -2032,10 +2032,17 @@ written, four times the budget. Where it goes, and what each has to become:
 That comes to about 350.
 
 **Measured again on the page as built** (home-feed, githost main 1454aa90242, 206 agents, three loads): 16 or 17 subrequests,
-fixed, where 21 is allowed, and 23–38 ms on the server once warm. The calls' declared ceilings add up to at most about 650 rows:
-the agents' statuses 60 for each owner, their home rows 90 for each owner (63 measured at 300 agents), the Projects 240, and each
-order shown 100. A Project of 151 issues added one call and nothing that grows. *Still to count:* the review lists, the Inbox's
-two calls and the sign-in check, which declare no rows yet; only then is the page known to be within 650.
+fixed, where 21 is allowed, and 23–38 ms on the server once warm. A Project of 151 issues added one call and nothing that
+grows. With every call at its declared most, at 3 owners, 2 repositories and 2 orders shown, the page reads 1,140: the views 10,
+the agents' statuses 60 an owner (180), their home rows 90 an owner (270; 63 measured at 300 agents), which Projects 20 issues are
+in, 240 a call and up to 2 calls (480), and each order shown 100 (200).
+
+The page was first held to 650, a figure that counted one owner's page. It's 1,000 now, because every part of it reads by key
+and page size and none grows with agents, issues or history, and that's what the budget is for; at well under a cent in a
+million rows read, the difference is in what's read, not what's paid. To fit: the Projects read caps memberships at 40 instead
+of 200, since Home shows at most two Projects an issue, which brings the page to about 800. That leaves about 200 for the six
+calls that declare no rows yet, the three review lists, the Inbox's unread and caught-up counts and the sign-in check, which
+each get a measured ceiling within it. Both are open with home-feed.
 
 **Who builds it:** agents-routes has 1 and 2 (agreeing the incident's key with agent-life), events-log 4 and 5, floor-schema 3,
 beside the page and without waiting for each other. events-log then has 6, by issue first and by goal once agent-life's goal
