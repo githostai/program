@@ -1323,7 +1323,7 @@ touches. And a push reads the page of open branches' overlap rows in several pla
 reads, 60 a pull request checked. The Repo is those rows' only writer, so it holds that page in memory while it's awake, read once
 a wake and not once a use: at most 101 rows, about 5 MB by estimate, and bounded by size too. A write names the branch it
 touched, and reads take that row again by its key until the write's transaction has ended, so a rollback can't leave the copy
-wrong. *(Built, its tests running: hooks-overlap.)*
+wrong. *(On githost main 45f12e5a5b, not live yet. A commit through the API, a push and a merge check no longer grow with the open branches.)*
 
 On top of that come one row a pack where the packs are listed, and at most 100 a page of open branches for the overlaps in a push's
 answer (both in the table above). Nothing else may grow with the repository. At 9 pushes an hour this is about 2,000 of the
