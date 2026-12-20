@@ -520,7 +520,8 @@ one ask and three of the queue's other messages. alarms.test.ts now covers every
   stopping a real container on githost.ai.
 - **A session closed on a person's computer** is a plain end, no longer `runner-lost`: 833c2400e6f. It had told the agent's
   maker "stopped without being asked". agent-page's page half is on main with it.
-- **No Claude secret** (`feat/no-claude-secret`): read and agreed by githostd-edge and transcript-guard. githostd's sentences
+- **No Claude secret** is on main at da5c2350acb: read and agreed by githostd-edge and transcript-guard. Needs the
+  agents' image rebuilt; to see on githost.ai with walk-secret.ts once live. githostd's sentences
   may name no vendor, so its sentence is "There's no secret for its model that it can use." The container test's wake carries
   no message, so it checks that the old refusal isn't said again rather than that it answers. Lands once GitHub's Rust and
   container runs pass.
