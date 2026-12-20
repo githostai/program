@@ -2,9 +2,10 @@
 
 2026-12-19, read on githost `ca9194318a`. The counts are in [older-githost-counts.md](older-githost-counts.md).
 
-**Where it stands:** written and typechecked, one commit for each area, on githost's branches `chore/older-shapes` (what was
-counted) and `chore/older-bridges` (nothing stored). Not on main yet: they wait for the issue files' removal, and for their tests.
-Left to write: hidden packs, and the grants once their rows are filled.
+**Where it stands:** the removals are on githost main at `ff487e61259`, one commit for each area: protection rules, items' facts,
+feed events' `sentence`, reviews' `text`, a grant's `stopped` and `makesRepos`, the push bridges, the merge answer's `bypass`, and the
+old list cursors. Left: hidden packs, on its own with pack-upkeep reading, and `reach/invited` once it's counted. What's left of
+githost's own older data is counted by [older-data-counts.md](older-data-counts.md).
 
 **How it was found:** a search of `apps/{api,auth,repo,git}/src`, `packages` and `crates/engine/src` for "from before",
 "an older", "an earlier version", "legacy" and the like: 269 lines, about 35 of them read in place. It finds only code whose

@@ -2,7 +2,31 @@
 
 *repo-pages, 2026-12-17. Goal: program#392; journeys program#393 (2: issue; 5: commit and PR).*
 
-## Where it stands (2026-12-19, 20:30 UTC)
+## Where it stands (2026-12-19, evening)
+
+**Reading code and reviewing on a phone** (`phone-walk.ts`, a made-up repository at 390, light and
+dark; pictures on shots/repo-pages under `shots/repo-pages/phone/`). What got in the way, worst first,
+and what design-chief decided:
+1. A file and its blame didn't wrap: about 40 of each line's characters showed at 390. Now below 640px
+   they wrap as a diff does, hanging from the line's own indentation (`--ind`, lib/diff.ts
+   indentStyle), the number on the first row. Line links and copying are unchanged.
+2. The first line of code started 521px down. Now the path is one line scrolled to the file's name,
+   and the last commit folds to its subject and History. Watch stays: on a file it watches that file,
+   so it moved into the file's bar beside Code/Blame/Raw, on desktop too. Aim: code on the first
+   screen at 390×844.
+3. On branches, the pull's "#1" was a 12×18 target. The state label and number are one link now.
+4. A long branch name ended in "…" on a phone card. It wraps.
+Review end to end (comment, kept, Finish your review), pulls, overview and commits read fine.
+On branch fix/repository-pages-phone with the Unified/Split spacing fix. It lands after the second walk.
+
+**The code for older fork data** (platform-head's list, projects/platform/notebooks/code-for-old-data.md):
+written on branch chore/forks-older-data. It removes the recount, adopt messages with no `at`, head-gone
+messages with no `by`/`seq`, and the first-read copy for pulls opened before heads were stored. Forks
+migration 10 drops `recounted`, and floor-schema confirmed 10 stays its own file after the fold. It lands
+the day wiki-pages' counts (`forks_to_recount`, `waiting_recount`, `waiting_adopt_undated`,
+`waiting_head_gone_unsaid`, `pulls_without_head_row`) are all 0.
+
+## Earlier (2026-12-19, 20:30 UTC)
 
 **On githost main:**
 - 3b33e0a035: the branch picker (latest pushed first, says where it stops), Load diff in place, the

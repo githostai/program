@@ -1,6 +1,6 @@
 # views-work: status
 
-*Owner of a Project's views pages (`/orgs/:org/projects/:n/views/:v`, `/users/…`), under design-chief. Updated 2026-12-19.*
+*Owner of a Project's views pages (`/orgs/:org/projects/:n/views/:v`, `/users/…`), under design-chief. Updated 2026-12-19, evening.*
 
 **Goal:** the database Project page (an organization's and a person's) does everything GitHub Projects does, and then
 the file-backed repository board's web side can go. Mine: the table, board and roadmap, the view menu, group, sort,
@@ -73,13 +73,19 @@ chosen, and comes back to the roadmap.
 
 1. Every database Project row in my area works in parity-record's record-projects.md (P6–P16, P18, P22, P23);
    P19 and P21 are partial for others' pieces. No rows left to send.
-2. Add column on a Project's board, after the removal. It starts with choosing which existing options show.
-3. What's left of `lib/board-order.ts` and `issueFilePath`, once the removal is on main.
-4. Take out the tie between a Project and a folder (`setFolder`, `folderProject`, a folder's button to its Project), after the
-   removal is on main, as its own change. design-chief's decision: one more setting to understand, to save one press, and
-   nobody could make one; a link in the folder's STATUS.md does it. The path rule (who may write an issue that's in a
-   tied Project) hangs on the tie, so the change is about access and needs a reader's yes. projects-api first checks
-   that githost.ai has no row using it, and drops the columns.
+2. **A folder's page shows the status written last** (fix/folder-status-newer, design-chief's first priority): the
+   page and the Projects tab showed `project/<name>`'s copy whenever that branch existed, so all nine folders in
+   githost/program showed a status from December 17. Now both show the newer of main's and the branch's, and the page
+   names and links the branch when it's the branch's. codespaces read the engine part; the folders walk is checking
+   it on GitHub. After the deploy, live-ops checks the nine. Edges that fall back to main's copy, written down rather
+   than fixed (codespaces): a status last written in a merge commit on the branch, and a branch's own write past
+   BRANCH_SCAN or MAX_COUNT.
+3. A phone board opens on the first column holding a card (fix/phone-board-opens-filled), walk in line on GitHub.
+4. Add column on a Project's board. It starts with choosing which existing options show.
+5. What's left of `lib/board-order.ts` and `issueFilePath`.
+
+Done: a Project is no longer tied to a folder (githost main 2e7b05564f3, access-set's yes). projects-api drops the
+stored `folder` column and `folder_projects` table once it's deployed.
 
 ## Tools
 

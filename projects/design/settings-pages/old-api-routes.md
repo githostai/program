@@ -31,8 +31,12 @@ the backup, seeds and tests.
   moves scripts/backup.ts onto it with today's role names; then the old file and spellings go. The script
   won't translate old names. platform-head and selfhost-lead have both read the code for this: once the migrations are folded, the code refuses a backup made before, because it names
   migrations that are gone. So the role names go in after the fold's deploy, and a backup is made and read back
-  with them before anybody relies on it. Still to check: whether a backup made since the fold could hold the old
-  names. If one could, they go in with the fold's deploy.
+  with them before anybody relies on it. Checked December 19: one made since the fold can't. The export's grant
+  pages (apps/api/src/rest/export-ops.ts, grantsPage) give the Tenant's roles as today's five, and the script
+  sends no old name anywhere; only a pre-fold export held them, in its own tables, and it's refused. So nothing
+  waits for the fold's deploy. What's left is the script's `/api/principals` calls (make a person or agent,
+  revoke a token) and tests/backup's, onto outside-watch's new route. Since the issue files went (December 19),
+  outside-watch is making it.
 - **An organization's lists are paged by id, and say who is retired.** By login, a retired agent last on a page
   lost the place: the old route then answered an empty page, which the backup took for the end. The backup reads
   every row and saves only live members, since the accounts file holds no retired ones and a retired agent's name

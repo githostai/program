@@ -40,6 +40,7 @@ SELECT
   (SELECT count(*) FROM actor_queue WHERE type = 'forks/recount') AS waiting_recount,
   (SELECT count(*) FROM actor_queue WHERE type = 'forks/adopt' AND json_type(payload, '$.at') IS NULL) AS waiting_adopt_undated,
   (SELECT count(*) FROM actor_queue WHERE type = 'forks/head-gone' AND (json_type(payload, '$.by') IS NULL OR json_type(payload, '$.seq') IS NULL)) AS waiting_head_gone_unsaid,
+  (SELECT count(*) FROM pulls p JOIN issues i ON i.number = p.number WHERE i.state = 'open' AND p.head_repo_id != (SELECT repo_id FROM repo) AND p.head_gone_at IS NULL AND p.let_go_at IS NULL AND NOT EXISTS (SELECT 1 FROM fork_pull_heads h WHERE h.number = p.number)) AS pulls_without_head_row,
   (SELECT count(*) FROM merge_checks WHERE json_type(methods, '$.merge.conflictCount') IS NULL OR json_type(methods, '$.squash.conflictCount') IS NULL OR json_type(methods, '$.rebase.conflictCount') IS NULL) AS checks_without_count,
   (SELECT count(*) FROM said WHERE removed_at IS NULL AND (names IS NULL OR visibility IS NULL)) AS said_without_names,
   (SELECT count(*) FROM push_hook_registration r WHERE EXISTS (SELECT 1 FROM json_each(r.hooks) h WHERE json_type(h.value, '$.work') IS NULL)) AS mods_without_work,
