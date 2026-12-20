@@ -133,6 +133,8 @@ requests, each the mean of 3 runs:
 Measured again with rows-actions.ts waiting for every queued step (2 s with no alarm in any object), cheapest of 3, on
 main before decisions-out's base walk: one commit 355 R / 58 W, to an open pull request's branch 505 / 106, to the base of
 the 48 3,221 / 305. A plain push's record/compute (24 R / 3 W) runs 1.5 s after it and isn't always in a run's window.
+With decisions-out's base walk (main at f72526e5d), the push to the base of the 48 is 722 R / 79 W: the walk looks at
+the 48 once (260 R) and computes again only the 3 the move can have changed (148 R). rows-world.ts holds it at 870 / 95.
 The base's figure is from main's full run on 968dfc65d2. A first measurement of 287 R missed the 48 merge/compute steps
 the push sets off, which hadn't run in its window: a measurement of a push has to wait for what it queues. Nearly all of
 the 3,250 is each pull request's merge computed again, about 53 R apiece, so it still grows with the pull requests open
