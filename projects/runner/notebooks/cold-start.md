@@ -31,8 +31,9 @@
   fixed (d8a192c0c4) all 13 steps pass on 43d2ad6899, with a key and with a token (run 50545479501), the container-start fix included.
 - **A mistyped model's name isn't told to anyone** (same run): an agent started on `claude-opus-55` sleeps with "The model refused its last
   turn, and would refuse it again." The case is on `test/unknown-model`; githostd-edge is giving it a cause of its own and lands both.
-- **RunnerDomain's removal is on main** (85be4e6fa7). Cloudflare deletes the class's 244 empty objects at the next gh-engine upload. After
-  that, `deletes` in config/workers.ts loses the name.
+- **RunnerDomain is gone.** Its removal (85be4e6fa7) was deployed with cfa28abc0c, and Cloudflare's upload said "Deleted: RunnerDomain".
+  The deletion mark came out of config/workers.ts at 328a56d283. ARCHITECTURE.md now says when a class's name leaves `deletes`: once the
+  release that deletes it is live.
 
 ## 2026-12-19: the walk again, on codespaces' stand-in, and the container start
 
