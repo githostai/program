@@ -872,7 +872,8 @@ can read the repository may read the runs. The doc was right: a public repositor
 anyone may read. Both the API's route and the Repo's accepted only signed-in callers; both now accept a signed-out one,
 and the Repo's contents:read check still decides. A private repository answers 404 to outsiders, and runs on a draft
 release stay writers-only. collab-http.test.ts "mods' runs over HTTP" failed with 401 before the fix and passes after.
-After the deploy: read githost/program's runs signed out on githost.ai.
+Used on githost.ai at 6f4f745a98b9: signed out, githost/program's and githost/githost's runs answered 200, and a private
+scratch repository's 404, as the repository itself does.
 
 ### To do before this is done
 
