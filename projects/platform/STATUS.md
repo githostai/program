@@ -54,6 +54,11 @@ stay as files.
 - Done on githost.ai, each compared by parity-record: links between issues (37 texts in githost/program), the nine stored
   goals and spend entries that named a path, and every stored notification that named a file (174 made their issue's,
   110 marked done). Opening an issue has been used there since (githost/githost#321).
+- A goal names an issue by its number only (delivery, a425b22181c): live since the deploy of d9adbea1686. set_goal by
+  number and the agent page's goal line pass on main's test world (unlanded-platform); nobody has looked at a real goal
+  line on githost.ai yet (asked of parity-audit). The done notifications that named a file are deleted on every Inbox
+  (agent-programs, 362 rows in 67 Inboxes, each saved first), and the last code naming issue files outside the record
+  is off main (809c0f933d6).
 - Done on githost.ai, compared by parity-record against git: closing times (192 moved to git's time), closers and a
   "closed" event for each issue closed when opened, the seven comments with no author, the 58 paths the links call
   couldn't reach. The files are off githost/program (ade169c1b5). The 134 timeline events with no actor are now each
