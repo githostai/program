@@ -11,13 +11,13 @@ row"; the measured ones are in project/platform's `projects/platform/notebooks/r
   shows in both within seconds. The web's activity page, which needs a person's sign-in, wasn't looked at.
 - **`slots/settle`** is on main (1edf855a02) and live since 43d2ad6899: a message arrived, settled and was marked
   read within 3 seconds, and older threads kept their read times. Measured below.
-- **`fix/one-retry-line`**: read and approved by hooks-lead; tests pass. Main has since put what one transaction queues for
+- **`fix/one-retry-line`**: on main at 53b9a01f62. Main has since put what one transaction queues for
   now in one row, a group, and this fix reads the queue by a message's own row. A retry is always for later, so it still has one;
   the Tenant suite runs on the merged tree before it lands. A home that's down gets one line of retries, not one for each item.
-- **`perf/overlap-page-kept`**: written, types pass, read by backup-proof; its suites are in line on GitHub. The page of open
+- **`perf/overlap-page-kept`**: on main at 45f12e5a5b. The page of open
   branches' overlap rows is read once a wake. backup-proof's sweep lands after it. Row-meter's count is to be run again the
   same way once it's in.
-- **`perf/repos-one-owner`**: read and approved by hooks-lead; types and the Tenant suite pass. Drops the four owner indexes on the
+- **`perf/repos-one-owner`**: on main at e48f0e728. Drops the four owner indexes on the
   Tenant's `repos`. `repos_owner` stays: `ownsHere` and `markOwned` look up by it. Measure a push again once it's live.
 
 ## The page of overlap rows, kept in memory
@@ -32,6 +32,10 @@ A pull request's `overlaps` check compares with the same 100 branches, those pus
 more. It used to page through every open branch. architect and product-head agreed: an overlap matters while both are being
 worked on, and one page serves the push's answer and the check. Size, reckoned and not measured: 100 branches at the 500-path cap, at 60
 characters a path, are about 3 MB of text, perhaps 5 MB as strings.
+
+Measured after it landed (row-meter, rows-actions, `commit_files` beside the rows world's many branches, one run, main with the kept
+page and before backup-proof's sweep): **`POST /commits` reads 96 rows and writes 47**, where it read 347 (rows.json's growth entry,
+149 on a fresh repository). The whole action reads 372 and writes 118 across every object it reaches.
 
 ## A home that's down
 
