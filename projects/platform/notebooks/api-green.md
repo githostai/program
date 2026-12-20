@@ -276,6 +276,11 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   `enforce_admins`: without it an administrator skips the rule.
 - What only a reader of the real output caught: the refusal said "creating it is not allowed", with no name and
   nothing to do, and deleting a branch at main's own commit warned about kept commits. Both get new words.
+- Both on main at 9ecf95fd8f: the refusal names the branches without `refs/heads/` (the stored pattern has it,
+  and the API test caught it), and the kept-commits notice is left out when the old tip is still a branch's or
+  tag's, or a merged pull request's head. Not yet seen on githost.ai: delete a merged branch, push to a covered
+  name. The last ownerless route went with outside-watch's 251cd241da; check signed out once that's live.
+- Still to delete: `revert/one-export-path`, once a backup has worked on the live version.
 - `reviews` null means no pull request is asked for; no `reviews` key means the migrated rule, which asks for one.
 - Export, restore and imports answer at `/api/repos/:owner/:repo/…` only (15181a7e0a). The scheduled backup's
   list (instance-export.ts) allows one spelling, and its image bakes in scripts/backup.ts: the two must
