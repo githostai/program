@@ -73,13 +73,11 @@ stay as files.
 **3. Everything on main is on the backend patterns.** What isn't yet:
 - Spend: what a call to Claude costs is added to a running total, not written as a row of its own. Live; agents-routes is
   checking it there. Handing money between budgets already goes through one path, and its rows are being measured.
-- What a push writes and reads. Measured on GitHub by the rows suite, each push whole at its cheapest of 3 runs, beside
-  144 branches and 48 open pull requests (githost 573a25ea46e): 355 R / 58 W for a plain push, 505 / 106 to a branch
-  with an open pull request, and 3,221 / 305 to a base those 48 share, down from 11,000 R before backup-proof's sweep.
-  The design's figures are 32 W, or 49 with an open pull request (MECHANISMS.md §5). What's left of the push to a base
-  is each pull request's merge computed again; decisions-out's walk takes it to about 870 / 95. Cuts in hand: the
-  receive's expiry swept at the next start rather than queued (backup-proof, about 3 W and a wake), refs_target, and a
-  drain step's queued messages joining a group (notebooks/rows-push.md has every queue write).
+- What a push writes and reads, on main at c49b6f14e7 (GitHub run 50571607896, mean of 3; notebooks in projects/hooks
+  delivery-rows.md): a plain push 58 W / 337 R, down from 119 W this week; a push to a branch with an open pull request
+  107 W / 567 R, down from 227 W; a push to the base of 48 open pull requests 55 W and about 870 R, down from 10,699 R.
+  MECHANISMS.md §5 gives 42 and 56 W as the design. What's left grows with nothing but the push itself, except that a
+  base's open pull requests are still each recomputed when their files moved (decisions-out's walk keeps that to those).
 - **A change that grows rows fails a check** (row-meter, #220, on githost main, last at 573a25ea46e). Every system suite
   holds each storage use to its row limit. Each agent action is held whole to its limit at its cheapest of 3 runs, and
   every use inside it to its own limit each time it ran; an action ends when no Durable Object has run an alarm for 2 s,
