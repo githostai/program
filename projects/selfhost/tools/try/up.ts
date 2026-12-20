@@ -3,7 +3,8 @@
 // our own (./signin). From the githost checkout to deploy:
 //   NODE_USE_ENV_PROXY=1 node <program>/projects/selfhost/tools/try/up.ts [signin] [deploy] [claim]
 // signin: the provider. deploy: githost. claim: its administrator, `operator`, once per instance.
-// With none named, signin and deploy. TRY=run is another instance, run.githost.ai, its own folder.
+// With none named, signin and deploy. TRY=run is another instance, run.githost.ai, its own folder; TRY=proof the
+// restore's proof, proof.githost.ai, with no acceptance token.
 // VARS='{"NAME":"value"}' adds settings (never a secret) to what the instance has, kept for later deploys.
 // Every credential stays in the instance's folder (mode 600), and none is printed.
 import { execFileSync, spawn } from "node:child_process";
@@ -13,9 +14,11 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 /** Each instance and the first of its rate limiters' ids, which are the account's. githost.ai's are 3001 on. */
-const NAMES: Record<string, number> = { try: 3101, run: 3201 };
+const NAMES: Record<string, number> = { try: 3101, run: 3201, proof: 3301 };
 const name = process.env.TRY ?? "try", namespace = NAMES[name];
 if (namespace === undefined) throw new Error(`TRY is one of ${Object.keys(NAMES).join(", ")}`);
+/** proof is the restore's proof (githost#300): githost.ai's backup restored whole, so it has no acceptance fixtures of its own. */
+const ACCEPTANCE = name !== "proof";
 const host = `${name}.githost.ai`, base = `https://${host}`;
 /** try's folder is everyone's; run's is open only to whoever deploys it, since its administrator can spend the Claude token set there. */
 const folder = join(homedir(), name === "run" ? ".config/githost-prod/run" : `.config/githost/${name}`), at = (f: string) => join(folder, f);
@@ -63,7 +66,7 @@ if (steps.includes("signin")) {
   await run("signin", [join(checkout, "node_modules/.bin/cf"), "deploy", "--mode", "production", "--secrets-file", at("signin.json")], dir, { TRY_NAME: name, TRY_HOST: host });
 }
 if (steps.includes("deploy")) {
-  await run("deploy", ["pnpm", "selfhost", "--host", host, "--prefix", name, "--env", "prod", "--acceptance", "--namespace", String(namespace), "--config", at("githost.config.jsonc"), "--secrets-dir", folder], checkout, {});
+  await run("deploy", ["pnpm", "selfhost", "--host", host, "--prefix", name, "--env", "prod", ...(ACCEPTANCE ? ["--acceptance"] : []), "--namespace", String(namespace), "--config", at("githost.config.jsonc"), "--secrets-dir", folder], checkout, {});
   save("version", `${sha}\n`);
   console.log(`${base} runs ${sha}`);
 }
