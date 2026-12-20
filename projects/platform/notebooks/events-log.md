@@ -374,3 +374,15 @@ Settled with architect, design-chief, home-feed and platform-head:
   (it doesn't know the account as its own) were retried hourly forever, holding the account's copies to other Tenants.
   Now a 403 counts as a 404 does: dropped after 34 tries, about a day. Seen only on run.githost.ai, for two agents, and
   why that Tenant refuses them is unknown: its log line had no status, and nobody reads that site's objects.
+- **/feed/pull's scan (2026-12-19), on main at 1d8d617374:** a list narrowed to one person in waiting order (Home's
+  requested and mentioned, search's review-requested:, mentions:, commenter:, assignee:, filter=involved) walked every
+  open pull request with an EXISTS on review_people, up to MAX_SCAN 2,000. home-feed measured about 225 rows a call.
+  Now review_people holds `waiting_since` while its entry is an open pull request, indexed `(account_id,
+  waiting_since, repo_id, number)`, and the list pages from it. Measured in tenant-domain's test: 12 rows a page of 30
+  with 60 or 120 other open pull requests, where it was 135 and 255. The key is written to an entry's people only when
+  it moves, the entry opens or closes, or it becomes a pull request. Each list step reads what the page lacks plus one,
+  where it read 100. Old rows are filled once from outside: projects/platform/statements/reviews-0012-fill.sql, which
+  agent-programs runs after the deploy. architect read the branch and the fill.
+  **Still scanning, next:** the update order narrowed to a person (read their open pull rows by the new index and sort,
+  bounded by what they're on), and `involves:`, which counts the author and so can't drive from review_people:
+  declare what it can really read.
