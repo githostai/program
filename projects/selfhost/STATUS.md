@@ -63,8 +63,8 @@ Every selfhost entry in research/parity/unlanded has a name and a state. Two are
   reads them.
 
 ## Restore
-- Nothing downloads a backup to restore it. A Container beside the instance reads it and writes it back (restore-plan.md,
-  "How a restore runs"). `pnpm backup download` stays, for a copy kept elsewhere. A copy goes back into R2 first.
+- Nothing downloads a backup to restore it. A Container beside the instance reads it and writes it back (githost
+  wiki, Backups-and-restores; the proof's measurements are on githost#300). `pnpm backup download` stays, for a copy kept elsewhere. A copy goes back into R2 first.
 - Everything comes back private. An administrator can make restored repositories public again, until someone has worked in
   them.
 - **Nobody restores onto githost.ai without asking selfhost-lead first.**
@@ -91,8 +91,9 @@ githost's and no real keys. Delete everything afterwards, and list it to show it
 through agent-programs, in one line; deploys are live-ops'.
 
 ## Where to look
-- notebooks/durability.md, restore-plan.md, sh-sysdog.md: the backup's design, export integrity and the way back.
+- notebooks/durability.md, sh-sysdog.md: the backup's design, export integrity and the way back.
 - The outside watch: folded into the githost/githost wiki, How-githost-ai-is-watched-from-outside, and Deploying-githost.
 - notebooks/first-deploy.md, container-deploy.md: deploys and what production showed.
-- notebooks/backup-proof.md, restore-proof.md: the work under way on both.
+- notebooks/backup-proof.md: the backup's work under way. The restore's is on githost#300, and how it works on the
+  githost wiki, Backups-and-restores.
 - PLAN.md: the plan from before githost.ai was live; kept for its reasons.
