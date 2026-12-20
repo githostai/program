@@ -1,5 +1,5 @@
 // Gives one ordinary account read access to every repository on a restored instance, so it can check
-// the restore with clones and fsck (projects/selfhost/notebooks/restore-proof.md). Run by the instance's
+// the restore with clones and fsck (githost/githost#300). Run by the instance's
 // administrator once the restore has ended:
 //
 //   GITHOST_TOKEN=<administrator's token> node grant-read.ts https://proof.githost.ai restore-proof <out dir>
