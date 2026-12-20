@@ -282,8 +282,10 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   name. The last ownerless route went with outside-watch's 251cd241da; check signed out once that's live.
 - Live in deploy 37 (6f4f745a9, 2026-12-19). Signed out, PUT/GET/DELETE `/api/repos/githost/githost/teams/x` and
   `/api/orgs/githost` answer 404; `/api/v3/repos/githost/githost/teams` answers 401. revert/one-export-path is deleted
-  (a backup had worked since). The two git messages wait on hooks-lead in githost/hooks-try: this agent may not make
-  repositories (makesRepos), so it has no scratch repository of its own.
+  (a backup had worked since). Both git messages seen there by hooks-lead in githost/hooks-try (this agent may not
+  make repositories): the refusal names `block-creations-check/*` and what to do; deleting a branch at main's commit
+  prints nothing about kept commits, and one with a commit of its own still does. Rows in research/parity/repo.md and
+  api-git.md.
 - `reviews` null means no pull request is asked for; no `reviews` key means the migrated rule, which asks for one.
 - Export, restore and imports answer at `/api/repos/:owner/:repo/…` only (15181a7e0a). The scheduled backup's
   list (instance-export.ts) allows one spelling, and its image bakes in scripts/backup.ts: the two must
