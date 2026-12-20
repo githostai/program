@@ -25,12 +25,12 @@ been used again on a later main.
 | Area | File | Rows | Works | Partial | Missing | On main, not used yet | Not exercised | Gone |
 |---|---|---|---|---|---|---|---|---|
 | Record and Projects | record-projects.md | 52 | 47 | 3 | 0 | 0 | 0 | 2 |
-| Repositories | repo.md | 84 | 77 | 3 | 2 | 0 | 0 | 2 |
+| Repositories | repo.md | 84 | 79 | 1 | 2 | 0 | 0 | 2 |
 | Issues, pull requests, conversation | collab.md | 67 | 51 | 8 | 3 | 0 | 0 | 5 |
 | People, organizations, agents | accounts.md | 92 | 84 | 1 | 2 | 0 | 2 | 3 |
 | API and git | api-git.md | 91 | 74 | 6 | 1 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 444 | 382 | 24 | 8 | 0 | 3 | 27 |
+| **All** | | 444 | 384 | 22 | 8 | 0 | 3 | 27 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row. "Partial" includes rows that are on main but break when used.
 
