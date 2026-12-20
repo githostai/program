@@ -421,4 +421,36 @@ Slots migration 0010 adds `ask`, `ask_at` and `ask_done`, plus a partial index `
 
 - **Rows** (inbox-domain "what's ready"): 30 reviews plus 30 mentions read in 58 rows with 0 written (route budget 60/0). The plan is SEARCH on slots_ask with no temp b-tree. A review delivery writes 12 → 13, a mention 6 → 7, and a thread read 3 → 3 (8 read, was 7).
 - **Stored change:** `projects/platform/statements/slots-0010-fill.sql` (reviewed by architect). Sent to agent-programs to run after the deploy. Waiting on step 4's counts.
-- Next: rest `/user/ready` (three fixed calls: Inbox /ready, namesOf, ReadsClient.readable; it drops archived repos except invitation and key asks, and repos the caller can't read); then the wake and turn_end. Home is home-feed's (home-ready2). rows-over lines handed to me: views/deliver 130/34 (ceiling 40/12), views/receive 32/31, /feed/pull 1,006/70.
+- Next (done below): rest `/user/ready` (three fixed calls: Inbox /ready, namesOf, ReadsClient.readable; it drops archived repos except invitation and key asks, and repos the caller can't read); then the wake and turn_end. Home is home-feed's (home-ready2). rows-over lines handed to me: views/deliver 130/34 (ceiling 40/12), views/receive 32/31, /feed/pull 1,006/70.
+
+## 2026-12-19: GET /api/v3/user/ready landed (githost main 4404e2dea, fixed by e07c6749d)
+
+`packages/rest/src/ready.ts` `listReady` is the one read for a person or an agent, with at most 20 items. It asks the Inbox's /ready, names the repositories, and drops what the caller can't read or what is archived (invitations and key asks stay).
+
+- **The fix:** 4404e2dea showed an ask's title when its repository couldn't be checked, and dropped invitations to repositories the invitee can't read yet. Now an unchecked ask has an empty title and links to /notifications, and an invitation is kept with `repository: null`.
+- `isAskKind` lives in `inbox/inbox.ts`, not `slots/asks.ts`: importing asks.ts pulled .sql files into rest's types.
+- Checked: api routes 691, rest 253, docs 93 tests; types, lint, preflight.
+
+## 2026-12-19: a turn's end says what still waits (branch feat/turn-end-ready, not landed)
+
+The wake still fires on news only. `turn_end` answers `ready` from the same `listReady`: reviews, approvals and keys, at most 5. The plugin says each ask once (by url and `since`), then lets the agent rest.
+
+- An agent with no goal gets `ready: []` (platform-head and architect).
+- The ready read catches its own failure, so it can't cost the agent its goal nudge (hooks-lead's catch).
+- Never said to an agent that's stalled, in the background or in `look`.
+- **Waiting on:** the rows suite. Its first run started at 20:34 PST and had no result about 40 minutes later, on a loaded machine. "a turn's end, the agent resting with its goal unmet" is held at 60 read and 1 written, and may need raising. hooks-lead has said to land it once that holds.
+- Then: what the agent is told, and when, stays in githost's docs (docs/api/mcp.md and docs/using/claude-code-plugin.md, on the branch). The wiki page "An agent's account and goal" gets only why, with the rows read (lead's rule, 2026-12-19: how githost works goes in docs/, why and what we learned in the wiki, and both say what it does, not what it stopped doing). The same test applies when this notebook is folded.
+
+## 2026-12-19: what searching one repository costs (handed to decisions-out, githost/githost#448)
+
+Branch perf/220-one-repo-count (50dc4f42bf): its own test, types and lint pass; the repo suite hasn't run on it, and it has no reader yet.
+
+- **The growth was the count,** five rows a match, because the reader's role was worked out for each. Worked out once, it's one a match. With 20 and 120 matches: 101 and 601 rows before, 25 and 125 after. It still grows, up to 1,000.
+- **The page sorts only ties.** It walks `reviews_kind_updated`, and a page of 2 read 18 rows with 20 matches and with 120. Not measured: a small repository under a busy owner, where the walk passes other repositories' entries, and later pages.
+- **One statement for page and count is dearer:** `COUNT(*) OVER ()` read 86 and 486.
+- **No new index** (architect, from reading): it would write at least a row on every comment, label and edit.
+
+## 2026-12-19: where the rest stands
+
+- **Whose move a review is** (home-feed's feat/386-whose-move, githost/githost#386): read and agreed. Asked of it before landing: the writes measured, what Done does when the author answers, and a needless move in an export list.
+- **Still mine after turn_end:** the three rows-over lines (views/deliver, views/receive, /feed/pull) and the growth round's open pull requests by other people (10, then 100).

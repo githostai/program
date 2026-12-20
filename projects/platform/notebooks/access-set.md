@@ -321,3 +321,23 @@ The fold (main 4a90dc1459d) made reach one entry, `reach/22` "tables", with `giv
 SQL is unchanged, two comment lines say where `giver_root` lives. The branch is merged with main at the fold and
 after it. The last full run before the fold passed everything once main's own search and export fixes were in
 (repo 810 s on 49b399b148); the run on the fold is going.
+
+## Before access-1 goes to main (2026-12-19, evening)
+
+- **"All the suites" had never included `pnpm test:system`.** It's the only one that walks the rules across
+  Workers, and it was run on access-1 for the first time today. Its access files stopped early on setup or
+  wording that still expected the old rule, so their later checks had shown nothing. Corrected, they pass. A file
+  that stops in its setup is not a file that fails on one thing: count what never ran.
+- **An agent another agent made has a row of its own**, so a repository's people say `direct` where they said
+  `maker`. The people answer now names who made each agent (a person or an agent) beside its sources, from its
+  home's copy of the tree, or from the path its rows carry when it's another owner's.
+- **Retiring an agent deleted every role it had in one step:** about 8 read and 8 written a repository, and it
+  grew with them. Now 4 go as the news arrives and the rest 50 a message (`reach/retired`: 576 read and 356
+  written at a full page; a delivery with one retirement, 84 and 45). Queuing them all was tried first: the agent
+  stayed listed until the queue ran, and three tests caught it.
+- **A role an administrator raises** may pass the maker's, by design (checked once, at making). The person at the
+  top of the chain still caps it on every request, and lowering the maker brings it down. Both are tested in
+  access-follows.test.ts.
+- **Owed:** three ceilings the system suite found over on access-1 and nobody has traced: a turn's end (65 read
+  of 60), a call to Claude from its own budget (23 and 5 of 22 and 3), and the Engine's alarm (5 written of 4).
+- **After a deploy, a busy Tenant can keep answering from the old code for minutes.** The githost organization's did for about five, with 200s, and a check made then tests the old code. Before trusting a check, look for something only the new code says: here, a collaborator's source `all`. A list saved from the old code is worth keeping, to compare with the same list from the new.
