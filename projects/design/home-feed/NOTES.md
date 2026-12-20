@@ -55,8 +55,20 @@ Declared ceilings of the calls Home makes (2026-12-19 night):
 | Repo /project-items/projects | ≤ ORDER_REPOS (2) | 240 each: 20 issue numbers and at most PROJECTS_OF_ROWS (200) memberships, read by key, whatever the number of Projects |
 | Project /items | ≤ ORDERS_SHOWN (2) | 100 each |
 
-With every call at its most (3 owners, 2 repositories, 2 orders) the declared ceilings sum to 1,140, not 650: 10 + 180 + 270 + 480 + 200. The 650 was one owner's page. The largest term is the 200 memberships, which allows 20 issues on 10 Projects each; Home shows two orders, so a cap near 40 would do and would bring the most to about 820. Open, with the undeclared calls (architect asked for both, 2026-12-19 night).
-| Repo service /reads/reviews ×3, /reads/readable, Inbox unread and caught-up, identify | | not declared yet |
+With every call at its most (3 owners, 2 repositories, 2 orders), after fix/home-rows (2026-12-19 night, with
+platform-head to merge): sources 10 + statuses 180 + agents/home 270 + /project-items/projects 160 (40 memberships,
+declared 80 a call) + /items 200 + identify (auth /verify/front) 20 + Inbox unread (/threads/count, now counted to 10)
+10 + the marker (/marks/:thing, 5/5) 5 + /reads/readable (Tenant /directory/repos/by-name, 20 × ≤ 4) 80 = **935
+without the review lists**. architect's budget is 1,000 at 3 owners.
+
+**Open, and what doesn't fit: the three review lists.** /reads/reviews reaches Tenant /feed/pull once per Tenant
+(home and up to 16 sources). /feed/pull declares 60, but ReviewsOps.list loops until 30 match or MAX_SCAN (2,000)
+entries are scanned, and the requested and mentioned lists filter by an EXISTS on review_people while walking every
+open pull request in waiting order: rows grow with the open pull requests the reader isn't on. Measured on harbor,
+about 225 a call. Home is about 2,300 measured and 1,295 declared. Recommended: Home's lists move to events-log's
+GET /ready (≤ 60), which makes 995; /feed/pull's 60 is raised to what it can read, or its scan keyed. A fresh row
+measurement of Home needs a Home action in tests/system/rows-world.ts (a person's web session there): look.ts's
+serve doesn't count rows.
 
 Measured before the cuts (main, 206 and 300 agents alike), about 2,500 read:
 
