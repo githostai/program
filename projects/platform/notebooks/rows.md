@@ -372,6 +372,30 @@ On githost main at 573a25ea46e (fix/rows-action-own). The rows suite passed 6 of
 **The record pass's queue row:** a push that finds a pass waiting writes nothing (the queue's join writes only when
 it moves the pass earlier). Pushes share a pass only within `COMPUTE_DELAY_MS`, 1.5 s, so in practice it's 3 W a push.
 
+## An action counted by what it caused, and what it leaves (2026-12-20)
+
+On githost main at f16d383cdd4 (feat/rows-left-queued). Its last GitHub run (run 50574046807, on d8c09114f6) passed
+4 of 6. The two failures were both restore-proof's `_r_state` sqlite_master scan (451 R on each repository object's first
+use), which is on main too. The actions test passed.
+
+- **Cause, not the window.** The meter's span now carries `trace` (the collector's trace_id), `queued` (hashes of
+  the messages this use joined or replaced, FNV-1a of type and key) and `waiting` (what the object still has queued
+  when the use ends, by type, marked retrying, overdue, or due in over a minute). `causedUses` takes an action's
+  own traces (those with no alarm use), then follows its queued hashes into the alarms whose parts ran them, to a
+  fixpoint. A caused alarm keeps only its caused parts and its own share. That's what lets an action be held at its
+  costliest run (`mostOf`) instead of its cheapest: background no longer lands in the count, and the cheapest run
+  had been hiding runs that missed the action's own work.
+- **Leftovers by snapshot.** Each object's last `waiting` before the action, compared with its last after: whatever
+  grew is a leftover. architect approved this over counting at write time, which couldn't tell an insert from a join
+  that moves a due time. Leftovers are compared by bare type with rows.json `left`, and a mismatch is printed as a
+  question, never a failure.
+- **Figures, at the costliest of 3 runs:** a plain push 391 R / 60 W, a push to an open pull request's branch
+  590 / 107, a push to the base of 48 open pull requests 793 / 79. The limits are 485 / 84, 660 / 130 and 870 / 95.
+- **What's left unexplained:** `record/compute ×1` waits after 6 of 9 push runs on GitHub. It isn't retrying,
+  isn't overdue and is due within a minute. Locally it always ran inside the push. It's on #220 as open work, along
+  with wake/judge (MCP project view), and listing/spend and views/agent-reach (a retirement with a share).
+- packs/commits and packs/index left `left` after none of 9 push runs left them.
+
 ## What an audited act writes, and who reads it (2026-12-18)
 
 Measured statement by statement in an Account object (workerd, `cursor.rowsWritten`, the lib's own functions and
