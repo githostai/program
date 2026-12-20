@@ -181,33 +181,58 @@ for (const { path, number } of numbers) {
 // ---- comments credited to nobody: their author and time, from the commit that added their file
 const comments = argv("comments");
 if (comments !== undefined) {
-  rows.push("", ["comment", "number", "path", "created_at", "sha", "author", "login", "id", "body is the file's at one of its commits"].join("\t"));
+  rows.push("", ["comment", "number", "path", "created_at", "sha", "author", "login", "id", "words alike its file's (and the nearest other listed file's)"].join("\t"));
   sql.push("", "-- Imported comments credited to nobody: their author and time, from the commit that added their file.");
-  for (const line of readFileSync(comments, "utf8").split("\n")) {
+  const lines = readFileSync(comments, "utf8").split("\n").filter((l) => l !== "" && !l.startsWith("#"));
+  const listed = lines.map((l) => l.split("\t")[2] ?? "");
+  for (const line of lines) {
     if (line === "" || line.startsWith("#")) continue;
     const [comment = "", number = "", path = ""] = line.split("\t");
     const added = history(path)[0];
     if (added === undefined) throw new Error(path + " has no history at " + ref);
-    // The comment is this file's only if its text is the file's, past its front matter.
-    const words = (t: string): string => t.replace(/^---\n[\s\S]*?\n---\n/, "").replace(/\s+/g, " ").trim();
-    const stored = (
-      JSON.parse(
-        execFileSync("gh", ["api", "--hostname", "githost.ai", "repos/" + repoName + "/issues/comments/" + comment], { encoding: "utf8" }),
-      ) as { body: string }
-    ).body;
-    // Its text at some commit of the file: one edited later still holds the words it was imported with.
-    const matches = history(path).some((c) => {
-      try {
-        return words(stored) === words(git("show", c.sha + ":" + path));
-      } catch {
-        return false;
+    // The comment is this file's when its words are nearest this file's, at any of its commits, of all
+    // the files listed: a comment edited here since keeps nearly all its words.
+    const words = (t: string): string[] => t.replace(/^---\n[\s\S]*?\n---\n/, "").split(/\s+/).filter((w) => w !== "");
+    const alike = (a: string[], b: string[]): number => {
+      const left = new Map<string, number>();
+      for (const w of a) left.set(w, (left.get(w) ?? 0) + 1);
+      let both = 0;
+      for (const w of b) {
+        const n = left.get(w) ?? 0;
+        if (n > 0) {
+          both++;
+          left.set(w, n - 1);
+        }
       }
-    });
-    if (!matches) throw new Error("comment " + comment + "'s text isn't " + path + "'s");
+      return both / Math.max(a.length, b.length);
+    };
+    const stored = words(
+      (
+        JSON.parse(
+          execFileSync("gh", ["api", "--hostname", "githost.ai", "repos/" + repoName + "/issues/comments/" + comment], { encoding: "utf8" }),
+        ) as { body: string }
+      ).body,
+    );
+    const nearest = (file: string): number =>
+      Math.max(
+        0,
+        ...history(file).map((c) => {
+          try {
+            return alike(stored, words(git("show", c.sha + ":" + file)));
+          } catch {
+            return 0;
+          }
+        }),
+      );
+    const own = nearest(path);
+    const others = Math.max(0, ...listed.filter((f) => f !== path).map(nearest));
+    if (own < 0.9 || own <= others)
+      throw new Error("comment " + comment + " is " + own.toFixed(3) + " like " + path + " and " + others.toFixed(3) + " like another");
+    const match = own.toFixed(3) + " (next " + others.toFixed(3) + ")";
     const who_ = loginOf(added.email);
     const login = who_?.login;
     const id = login === undefined ? null : await idOf(login);
-    rows.push([comment, number, path, iso(added.at), added.sha, added.name + " <" + added.email + ">", login ?? "", id ?? "", "yes"].join("\t"));
+    rows.push([comment, number, path, iso(added.at), added.sha, added.name + " <" + added.email + ">", login ?? "", id ?? "", match].join("\t"));
     sql.push(
       "",
       "-- comment " + comment + " on #" + number + ": " + path + ", added " + iso(added.at) + " in " + added.sha.slice(0, 12) + " by " + (login ?? "nobody") +
