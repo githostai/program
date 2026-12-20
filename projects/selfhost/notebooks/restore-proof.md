@@ -332,7 +332,14 @@ restore routes, while grants and teams still take `owner%2Fname`.
    - A name that's taken is refused, and the administrator can give a new one.
    - An account that's still there is left alone, so this is about repositories, not accounts.
    - It never touches the instance's name, join policy or invites, which a whole restore puts back last.
-. **A restore leaves join closed.** Today its last step puts back the backup's join policy, so an instance that was open opens
+   - Its statuses' `said` copies come back numbered from Said.RESTORED, but the speaker's home isn't restored, so
+     the status they copy is the home's own, said live. Removing it, which is how a secret or a person's details
+     come out everywhere, has to find those copies. That depends on backup-proof's index of every status said
+     (fix/190-statuses-restore-names); a partial index on restored rows wouldn't reach them. Land after it.
+6. **Progress within a repository, and its files several at a time.** On proof, githost/githost's 4,443 files went one
+   call at a time at about 200 a minute. The count and bytes moved only when the repository finished, so for over 20
+   minutes progress looked like a stall until api's logs showed the calls. Report files and bytes as they're written.
+7. **A restore leaves join closed.** Today its last step puts back the backup's join policy, so an instance that was open opens **A restore leaves join closed.** Today its last step puts back the backup's join policy, so an instance that was open opens
    by itself at the end. It should put back the name and invitations, leave join closed, and report the backup's policy, as
    `wasPublic` does for repositories, so the administrator opens it once they've looked. Agreed with selfhost-lead, Dec 19.
 
