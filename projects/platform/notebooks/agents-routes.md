@@ -399,6 +399,32 @@ ACTIONS='budget:', local). R read, W written.
 - A funding asked again answers with the budget as it stands (main 1082edad93a).
 - The whole measurement runs on this machine in about four minutes. GitHub's line took over an hour.
 
+### 2026-12-19 (evening): the budget limits on main, and what retirement reaches
+- **On main (e3a09c0a4a3, then 667b32ee5 and 88c0eff28).** Route limits for /usage/claude 26R 8W, /budget/below/spend
+  15R 8W (a day's first entry plus its queue row is 7W), fundable, land, fund and PUT /budget. Whole-action limits for
+  funding 115/38, hand on 175/49, lower 160/49, and a retirement with a share 360/140. Measured alone, a call reads 22R
+  3W from its own budget and 31R 4W from above, and a retirement 334–352R and 132–136W.
+- **The calls have no whole-action limit, on purpose (architect agreed).** Even after row-meter's fix
+  (573a25ea46e), a whole action still counts other objects' alarms that land in its window: the own-budget call measured
+  35R 7W, of which 13R 4W were a Repo alarm, pack jobs and an Engine alarm. Its routes' limits hold it on every use.
+  Room for background would be a hole, not a margin. architect has asked row-meter to count only the work an action
+  set off. Once that lands, set 22/3 and 31/4.
+- **Retirement is a fixed fan-out.** The 8,110 rows the full round showed came from the round's own retirements. One
+  retirement: /retire 86R 46W, two account alarms 95R 32W, two replication deliveries 79R 21W, /budget/land 24R 7W, the
+  inbox 21R 12W, and audit copies 8R 12W.
+- **What it newly reached, and why each is allowed** (tests/system/rows-plans.json): `audit_out` and `TreeMove`
+  LIMIT 1 read one row. The connector grant and token revocations run once, as the agent retires. audit_names sorts
+  one subject's few names. `inbox` and `tenant` are each one row. replication/deliver's limit went from 36 to 43 fixed
+  reads for made_agents' primary-key delete and its two triggers (7R 3W).
+- **slots_unheard (slots/0009).** The retired inbox's handoff reads its unheard slots oldest first, a page at a time,
+  and before this each page scanned and sorted every slot. delivery pointed out that it costs one write on each settle and
+  acknowledgment, on the hot path for a rare one. I kept it, because the other ways are a full scan per page (N²/page
+  over a retirement) or paging by key, which hands the heir what it missed out of order. If the acknowledgment's design
+  needs that write back, page by key with a cursor and drop the index in a migration.
+- **Spend withheld from non-readers** (79cb7ed079c, docs 69b247522c6): the list and tree give `budget` to the agent,
+  its chain and org owners, and to everyone else `spendWithheld` plus `budgetSpentAt` (access-set: keep it, as it's
+  a reason with a time and no amount). team-pages' tree says so (c6a6007a981).
+
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
   from it, and whoever funded them when their own budgets ran out (session-ops.ts `aboutOf`). One incident can hold both,
