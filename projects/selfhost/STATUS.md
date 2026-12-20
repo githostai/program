@@ -92,7 +92,7 @@ through agent-programs, in one line; deploys are live-ops'.
 
 ## Where to look
 - notebooks/durability.md, restore-plan.md, sh-sysdog.md: the backup's design, export integrity and the way back.
-- notebooks/watch.md: the outside watch.
+- The outside watch: folded into the githost/githost wiki, How-githost-ai-is-watched-from-outside, and Deploying-githost.
 - notebooks/first-deploy.md, container-deploy.md: deploys and what production showed.
 - notebooks/backup-proof.md, restore-proof.md: the work under way on both.
 - PLAN.md: the plan from before githost.ai was live; kept for its reasons.
