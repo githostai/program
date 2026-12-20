@@ -49,7 +49,7 @@ export default async function walk({ page, base, seed, shot, check }: Walk): Pro
     check("GraphQL gives the pull request's Reviewers", asked?.length > 0 && asked.every((a) => r?.reviewers.nodes.some((x: any) => x.login === a)), r);
     check("GraphQL gives the issue's Linked pull requests", l?.pullRequests.nodes.some((x: any) => x.number === pr.number) === true, l);
     await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "walk", version: "0" } }); await rpc("notifications/initialized", {}, true);
-    const m = (await rpc("tools/call", { name: "project_view", arguments: { owner: OWNER, number: work.number } }))?.result, said = JSON.parse(m?.content?.find((c: any) => c.type === "text")?.text ?? "{}"), items = (m?.structuredContent ?? said).items as any[];
+    const m = (await rpc("tools/call", { name: "project_view", arguments: { owner: OWNER, number: work.number } }))?.result, items = (m?.structuredContent?.items ?? []) as any[];
     const mine = (n: number) => items?.find((x) => x.number === n || JSON.stringify(x).includes(`#${n}"`) || x.content?.number === n)?.values;
     check("MCP gives the pull request's Reviewers", asked?.every((a) => JSON.stringify(mine(pr.number)?.Reviewers ?? "").includes(`"${a}"`)) === true, mine(pr.number));
     check("MCP gives the issue's Linked pull requests", (mine(linked.number)?.["Linked pull requests"] as any[])?.some((x) => x.number === pr.number) === true, mine(linked.number));
