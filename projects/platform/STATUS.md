@@ -88,6 +88,10 @@ owner, and 7 aren't wanted.
   a whole githost passes. A real agent hasn't been started that way yet.
 - An idle agent's listening writes nothing, and an acknowledgment covers only what was said: live. One message has been
   sent and read through it there; the rows are measured by the rows suite, not on githost.ai.
+- A delivery's id names its lines, so the session holds what it was handed and nothing is leased (delivery): live. A
+  message to delivery's own account reached its session once, through the plugin, and was acknowledged about 2 s after
+  it was sent, with nothing left unread. An acknowledgment that arrives after the Inbox has slept hasn't been seen live
+  yet; the tests cover it. Its rows are being measured by the rows suite.
 - Each delivered line says when it happened (api-green): live. Sessions show it once they start with today's plugin.
 - The rule on who may create matching branches (api-green): live, to be tried there once on a scratch repository (hooks-lead).
 - agent-life: an ending names where the agent ran, and a spent budget has its own error type. Then the monthly limit
