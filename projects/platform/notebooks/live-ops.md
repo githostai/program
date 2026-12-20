@@ -67,7 +67,7 @@ before the copy. Nobody has chosen its commit yet.
 **Right after it settles**
 - Time the first load of githost/githost and githost/program.
 - Tell: engine-fixes (an outside image in a README, #429; and when no old engine Container is left), decisions-out (search
-  paging, #448), restore-gaps and backup-proof (the first backup with stopped agents in it, #197), floor-schema (the D1
+  paging, #448), runner-lead (#333 is live, so a real computer may join), restore-gaps and backup-proof (the first backup with stopped agents in it, #197), floor-schema (the D1
   fold), floor-queue (rewrite times again, after a few).
 - No repo version from before 3b96c602cb goes back after it: the older code would misread a failed clone cover's row.
 - Once anyone has taken a budget away (#445), no auth version from before 3beb00bb3 goes back: the older code reads that
