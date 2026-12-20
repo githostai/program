@@ -115,8 +115,11 @@ No row is done until it has been used on a running githost and the row says so.
   - A push on main at c49b6f14e7 (mean of 3, one GitHub run): a plain push writes 58 rows where it wrote 108, and one with
     an open pull request 107 where it wrote 172. The drop is in the Repo (receive/commit and its alarm), and it's several
     projects' cuts together (backup-proof's sweep and ref list, the overlap page, the base walk); one run can't split them.
-  - Next: githost/githost#325 (repository lists always come back by name, whatever
-    `sort` asks, older than this work); then taking out the overlaps backfill.
+  - On main, not deployed yet: repository lists take GitHub's `sort` and `direction` (githost/githost#325, closed), where
+    they always came back by name. Users' and organizations' lists at 94242c4363 (an organization's defaults to created,
+    newest first, as GitHub's), and `/user/repos` at 79a5f73be9, created and both directions included. To use on githost.ai
+    after the deploy.
+  - Next: taking out the overlaps backfill, once its conditions hold.
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
   and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
