@@ -1,7 +1,5 @@
 # Platform status
 
-*live-ops' deploy check: this line goes again in the next commit.*
-
 *Where platform stands now, kept current in place by platform-head. What happened, and why, is in the notebooks; git
 has every earlier version of this page.*
 
