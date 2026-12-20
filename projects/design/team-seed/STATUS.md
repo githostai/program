@@ -4,18 +4,14 @@
 in it, on a GitHub machine. Several walks can share one run. There is no shared local instance: each look serves its own.
 The parity audit's walks moved to the shared server on :8811, so shared GitHub runs of everyone's walks have stopped.
 
-**The docs demo** (scripts/seed-system.ts) plans its work in one Project, "Reverse geocoding launch": a Table, a Board
-and a Roadmap over 20 issues of geo/orbit and geo/atlas, with somebody on each. Its issue files are gone. That change
-is ready on feat/seed-without-issue-files, on top of codespaces' removal of issue files, and lands with it or right
-after it. It also deletes the old board's picture, seed-demo and seed-tonight.
+**Done, 2026-12-19.** The docs demo (scripts/seed-system.ts) plans its work in one Project, "Reverse geocoding
+launch": a Table, a Board and a Roadmap over 20 issues of geo/orbit and geo/atlas, with somebody on each. It has no
+issue files. ines hands work out with a fine-grained token, "triage", because assigning with a full token starts the
+agent, and the demo has no computer yet when it assigns. Her own token is called "laptop".
 
-**On main already:** the Project's board as /features' planning picture, and as docs/screenshots/board.* for the README.
-
-**Still to land,** on docs/project-board-pictures and not yet tested on GitHub: pictures at 2x wait for a full-size
-frame, and pictures of Home wait for the day's spend. Then the docs' pictures are retaken, since most pages moved.
-
-**Next, when design-chief says Home is ready:** the README's hero and its Overview, with brand-lead's words.
-The folder's page (`project`) is in the same retake, and docs/program/status-and-plans.md still uses it.
+Every docs picture is current on githost main, Home and the Overview included; the last landing is f7093cf0f. The
+README and /features show the docs' own pictures (docs/shots); docs/screenshots and `ui-shots --readme` are gone, and
+`docs-shots --check` counts the README's pictures as used. Home's picture is `home`. Nothing is waiting on me.
 
 Its times are the story's, as seed-team's are (`clock` in seed.json; none with SEED_NOW): demo-system stops serve, runs
 seed-team-clock and serves again. builder-7 makes a real failed CI run in geo/atlas for `run-failed`.
@@ -130,3 +126,9 @@ or the holder reads as out of budget.
   sometimes passed, which made a real fault look like bad luck.
 - away.ts fixes a run's commit when it joins the line: a later change means leaving the line and joining at its end. So
   ask everyone who'll judge a picture before queueing it.
+
+- Pictures at 2x wait for a full-size frame (tests/ui/capture.ts), and pictures of Home wait for the day's spend
+  (ui-shots waitForSpend). Home is read at the moment it's taken, not the seed's end.
+- Assigning an issue to an agent with a full-access token starts it. A seed that assigns before it has a runner
+  fills Notifications with "wasn't started": assign with a fine-grained token.
+- Look at Notifications in every retake: it's where a seed's own mistakes show first.
