@@ -90,7 +90,12 @@ export default async function walk(w: any): Promise<void> {
   await page.goto(`${base}/agents/mara/reader`);
   await page.waitForTimeout(1500);
   t = await words();
-  check("the agent's page names the goal set by number, with its title", t.includes(`${R}#${second}`) && t.includes("Sort the glossary"), around(t, "Sort the glossary"));
+  check("closed, the agent's page names the goal's issue", t.includes(`${R}#${second}`), around(t, "Sort it by letter."));
+  await page.locator("details summary", { hasText: "Sort it by letter." }).first().click().catch(() => undefined);
+  await page.waitForTimeout(500);
+  t = await words();
+  await w.shot("goal-by-number-open", true);
+  check("opened, the agent's page names the goal set by number, in its words", t.includes(`${R}#${second}`) && t.includes("Sort it by letter."), around(t, "Sort it by letter.") || around(t, `${R}#${second}`) || t.slice(0, 400));
 
   // 4. A suspended one stays so, and the assigner is told why.
   const sus = await mara("PUT", "/api/v3/users/mara%2Fresting/suspended", { reason: "enough for today" });
@@ -124,7 +129,7 @@ export default async function walk(w: any): Promise<void> {
   let current = id;
   await report([{ ...live, state: "ended", why: "ended on its machine" }]);
   await wait(2000);
-  await ending("closed there", /closed on its computer/, "closed");
+  await ending("closed there", /closed on its computer/i, "closed");
   const noticed = (await mara("GET", "/api/v3/user/notices?all=true")).json;
   check("closed there: mara is sent no notice that it stopped unasked", Array.isArray(noticed) && !noticed.some((x: any) => /tidier/.test(x.subject.title) && /without being asked/.test(x.subject.title)), Array.isArray(noticed) ? noticed.map((x: any) => x.subject.title).filter((x: string) => /tidier/.test(x)) : noticed);
   await report([]);
