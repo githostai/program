@@ -672,3 +672,9 @@ row-meter, on GitHub at b4463f338e and not live: a plain push writes 81 rows whe
 - **Undo reopening an issue** and **what agents spent on a Project's issues** are project-tools' too. The second is a design only, built once the six are done.
 - **The refusals about issue files are gone from Projects.** The removal on main (64f1f534d0) took them; I looked for more and found none.
 - **Mine, each waiting on something:** opening githost/3 as a board and counting its first draw (the deploy with f9bbea483ca); whether pushed bytes are counted (a backup since cfa28abc0c); dropping the folder column and `folder_projects` (views-work's change live, then a backup checked for rows).
+
+### The folder tie's storage dropped (December 19, 4:20 PM Pacific)
+
+On githost main at 4dc10c0d8e8, after views-work took the code out at 2e7b05564f3: project-items/6 drops `folder_projects`, projects/20 drops `project.folder`, directory 0020 drops `projects.folder`, and the export no longer lists the table. No backup was checked for rows first: the tie is gone, so they'd mean nothing. Code from before 2e7b05564f3 can't run against the result.
+
+Running export.test.ts locally found one failure that's main's own, from packs/22 (e1c4b9eca49): an older export names packs/22 without packs/21. pack-upkeep has been told.
