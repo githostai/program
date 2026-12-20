@@ -29,7 +29,7 @@
   "A closer look" has six from docs/shots: a repository's Overview, a Project's board, one agent's page, its issue, its pull
   request and a failed run. Seen in a GitHub-style render, light and dark; 89 links, none bad. Live on githost.ai, looked at
   at 1440 light and 390 dark. On a phone its picture grid is lopsided, because of how githost.ai lays out Markdown tables;
-  that's sent to design, to fix in githost rather than in the README.
+  fixed in githost main at 76de71149 (CSS): look at the grid at 390 after the next deploy.
 - **Still to look at live:** each picture on the front page beside its approved version, after the Fork button comes out of the
   "GitHub compatible" one (fix/front-repository-picture in githost).
 - **The front page says a mention wakes an agent that's asleep,** in "Steer agents without derailing them": "@-mention an agent
