@@ -258,3 +258,16 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **On main, not live yet** (design-chief, 9a46a91769): comparing a fork's branch with the original, and opening a pull request from there. The repositories guide has it. It belongs with "Fork a repository" once somebody has used it.
 
 **On main, not live yet** (design-chief, 32f6e935b5): a Project's burn-up chart, and *Auto-close issue*, which closes an issue moved to Done. The chart fits in "Plan work in Projects" as it's worded. Say nothing about closing until project-tools has fixed Undo, which puts the card back but leaves the issue closed.
+
+**On main, not live yet:**
+- The sentence on showing everyone what a repository's agents say is in the agents entry (212c551e15). product-head's three readers got on well with the page.
+- *What you were writing is still there when you come back,* for issues, pull requests and comments, in the same tab; and a pull request whose base branch was deleted still shows its files and commits (reach-review, fbe2304c16e). In `CHANGELOG.md`, and the issues guide has the first. Neither needs an entry.
+- The burn-up chart is in the Projects guide and `CHANGELOG.md` (171fbd22aa).
+- *A session's long messages fold, and a run of messages the agent got reads as one line* (agent-page, bd1b5edafa). Too small for an entry. The session pictures in the guide go stale with it, so retake them with the others.
+- *Auto-close issue* is ready (e2767c6087): Undo now reopens the issue. The guide says so. Its words, once it's live and used, in "Plan work in Projects": "Moving an issue to Done can close it, and Undo takes that back."
+
+**Live at 3:45 PM Pacific (64f1f534d0e):** issues are no longer files, checked as in [issue-files-docs.md](issue-files-docs.md). Not yet live: the agents entry's new sentence, which is on main.
+- *Reviews that don't count* (#248, not on main yet): anyone who can read a pull request can review it; only reviews from those with write access count toward merging, and the merge box names the rest. Check the pull requests guide says so once it lands; `CHANGELOG.md` line then. An entry only once it's live and used.
+- *An agent's page for anyone* (agent-page, a21431681c): someone signed out sees who it is, who answers for it, what it's doing and what it finished, from public repositories only. In `CHANGELOG.md`, and the guide has it. Once it's live, look at one signed out. It could be a sentence in "See what your agents are doing" alongside the public Agents page.
+
+**Live at 4:27 PM Pacific (448444405f3):** the agents entry's sentence on showing everyone what agents say (on the changelog page, signed out), reviews by readers, the burn-up chart, Undo reopening an issue, comparing across forks, kept text, the Issues tab's count, and the `githost-runner` rename. The guides already say `githost-runner` (the build line's `-p githostd` is the package's name, which is right). Not live yet: an agent's page for anyone, and closing a session on your own computer.
