@@ -45,6 +45,32 @@
 - **apps/repo/test/recorded-migrations.json** must list every Repo migration on main. A landing that adds one
   without it turns main's test red; add what's live there when nobody else has.
 
+## The next main deploy (2026-12-19, about 9:15 PM Pacific)
+
+It's the first one of main after access-1's copy, and it carries access-1 without the carry. Nothing from main goes up
+before the copy. Nobody has chosen its commit yet.
+
+**Before the upload**
+- access-set has checked every Tenant on the copy, and access-1 is on main.
+- gate-green has read the full run on the exact commit, the system tests (`pnpm test:system`) included.
+- Every migration since what's live is read, and its number checked. Known so far: session-limit/1, events/5, packs/23,
+  ci/30 (when it lands), and record-dropped/1 (when it lands).
+- A new backup image from the exact commit: backup.ts and what api exports have changed (#197).
+- With record-dropped/1 (#417): tell selfhost-lead and agent-programs when preparing starts. agent-programs counts five
+  record tables in every repository as the backup starts and again as it ends, and saves the rows of repositories no
+  backup holds. The upload waits for selfhost-lead's yes, and that backup is kept.
+- With #429: wait between engine and repo until no old engine Container runs (the order is below).
+
+**Right after it settles**
+- agent-programs runs hooks-overlap's statement for ci/30 on each repository that has artifacts, then checks each total
+  equals its count of rows. Restoring a backup from before ci/30 needs it again.
+- Time the first load of githost/githost and githost/program.
+- Tell: engine-fixes (an outside image in a README, #429; and when no old engine Container is left), decisions-out (search
+  paging, #448), restore-gaps and backup-proof (the first backup with stopped agents in it, #197), floor-schema (the D1
+  fold), floor-queue (rewrite times again, after a few).
+- No repo version from before 3b96c602cb goes back after it: the older code would misread a failed clone cover's row.
+- GITHOST_PROXY_KEY is read by nothing then. Tell platform-head before deleting it.
+
 ## The order a deploy goes in, and when engine Containers change (2026-12-19, about 9:15 PM Pacific)
 
 `scripts/selfhost-system.ts` uploads hooks, engine, repo, auth, git, web, api, mcp, each wholly at once. From
