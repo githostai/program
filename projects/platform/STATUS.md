@@ -66,9 +66,10 @@ stay as files.
   notified by any of it.
 - The code that still read a path or `imported_from` is off main too (secrets-fold 0db93cf5451, delivery 809c0f933d6,
   unlanded-pages 1665d2048bd), with the import tables and `issue_numbers.path` dropped (issues/25 and 26), live since
-  6f4f745a9 (December 19, 6:34 PM). What's left is in tests (issue-file-tests), then parity-audit's last search of main.
-  107 imported issues missing from search are being indexed once (agent-programs). Project
-  folders, statuses and plans stay.
+  6f4f745a9 (December 19, 6:34 PM). The tests' leftovers went at 06a29a2198. **Done.** parity-audit's last search of main
+  finds only the retired-messages table (until the D1 fold), the true history in docs/api/pulls.md, and 17 declined parity
+  rows giving the reason. Search on githost.ai has all 481 issues: signed out, `repo:githost/program state:open` reads 85.
+  Project folders, statuses and plans stay.
 
 **3. Everything on main is on the backend patterns.** What isn't yet:
 - Spend: what a call to Claude costs is added to a running total, not written as a row of its own. Live; agents-routes is
@@ -78,12 +79,15 @@ stay as files.
   107 W / 567 R, down from 227 W; a push to the base of 48 open pull requests 55 W and about 870 R, down from 10,699 R.
   MECHANISMS.md §5 gives 42 and 56 W as the design. What's left grows with nothing but the push itself, except that a
   base's open pull requests are still each recomputed when their files moved (decisions-out's walk keeps that to those).
-- **A change that grows rows fails a check** (row-meter, #220, on githost main, last at 573a25ea46e). Every system suite
-  holds each storage use to its row limit. Each agent action is held whole to its limit at its cheapest of 3 runs, and
-  every use inside it to its own limit each time it ran; an action ends when no Durable Object has run an alarm for 2 s,
-  and fails if that takes over 2 minutes. What's over its design figure today is in tests/system/rows-over.json, with
-  its owner, and known growth is in rows.json. Next (row-meter): list what each action leaves queued for later, beside
-  its figures, so later work shows as chosen.
+- **A change that grows rows fails a check** (#220, on githost main, last at f16d383cdd4; row-meter has handed it on).
+  Every system suite holds each storage use to its row limit. Each agent action is counted by what it caused (its
+  traces, and the queued messages they asked for, through the alarms that ran them) and held whole at its costliest of
+  3 runs, with every use inside it held to its own limit; an action ends when no Durable Object has run an alarm for
+  2 s, and fails if that takes over 2 minutes. What it leaves queued is listed each run against rows.json's `left`.
+  How it works: the wiki's What-storage-costs. Open work for platform-head to place is the handoff on #220: growing
+  `/feed/pull`'s open pull requests, a signed-in Home held whole, a stray record/compute left on GitHub, and three
+  other leftovers. Main's rows suite fails today only on the restore state's `_r_state` sqlite_master scan
+  (restore-proof's fix/restore-state-pragma).
 - The old `/api/*` routes that `/api/v3` also serves: outside-watch and settings-pages. The web app's old client is gone
   from main.
 - SQL outside the `-sql.ts` files: projects-api (Projects), codespaces (the record), hooks-mods (mods). The rest is on
