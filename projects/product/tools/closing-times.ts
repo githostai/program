@@ -167,7 +167,7 @@ for (const { path, number } of numbers) {
     // Its timeline's closing, where it has none.
     "INSERT INTO issue_events (number, event, actor_id, actor_owner_id, at, data)" +
       " SELECT number, 'closed', " + by + ", " + ownerBy + ", closed_at, " +
-      q(JSON.stringify({ event: "closed", stateReason: "completed", commitOid: closing.sha, pull: null })) +
+      "json_object('event', 'closed', 'stateReason', state_reason, 'commitOid', " + q(closing.sha) + ", 'pull', NULL)" +
       " FROM issues WHERE number = " + String(number) + " AND state = 'closed' AND closed_at = " + String(closing.at) +
       " AND NOT EXISTS (SELECT 1 FROM issue_events WHERE number = " + String(number) + " AND event = 'closed');",
     "COMMIT;",
@@ -194,7 +194,10 @@ if (comments !== undefined) {
     rows.push([comment, number, path, iso(added.at), added.sha, added.name + " <" + added.email + ">", login ?? "", id ?? ""].join("\t"));
     sql.push(
       "",
-      "-- comment " + comment + " on #" + number + ": " + path + ", added " + iso(added.at) + " in " + added.sha.slice(0, 12) + " by " + (login ?? "nobody"),
+      "-- comment " + comment + " on #" + number + ": " + path + ", added " + iso(added.at) + " in " + added.sha.slice(0, 12) + " by " + (login ?? "nobody") +
+        (LOCAL.test(added.email)
+          ? " (a judgment, not the importer's rule: this address is the program's local githost, credited by name to the placeholder the mapping gives for that name)"
+          : ""),
       "BEGIN;",
       "UPDATE issue_comments SET created_at = " + String(added.at) +
         (id === null ? "" : ", author_id = " + String(id) + ", author_owner_id = " + String(ownerId) + ", author_relation = 'contributor'") +
