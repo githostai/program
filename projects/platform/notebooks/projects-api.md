@@ -663,7 +663,7 @@ row-meter, on GitHub at b4463f338e and not live: a plain push writes 81 rows whe
 
 **It still reads 26 rows, and stays that way** (architect: about 5,300 rows an hour for an agent pushing 9 times, of 50,000). If it ever matters, from reading the code: the account's three largest repositories are looked up with their names on every push, for a refusal that rarely happens; the answer's `warnings` has no reader; and three tables are pruned though a push below 80% adds to none.
 
-**The bytes counted on githost.ai aren't confirmed yet.** A push went through at 2:28 PM. live-ops reads `heard` for repositories 23 and 24 from the first backup since: above 0 means the new path works. Still 0 after a push the new version took means it's broken.
+**The bytes counted on githost.ai work (checked December 19, about 5:00 PM Pacific).** agent-programs read `usage_repos` on the githost org's Tenant: repository 23 has bytes 14,614,334,700 and heard 28,105,973; repository 24 has bytes 2,394,717,100 and heard 126,321. Both have `heard` above 0, so pushes are counted the new way.
 
 ### Handed over, and what I still hold (December 19, 3:20 PM Pacific)
 
