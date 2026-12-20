@@ -478,6 +478,18 @@ try {
     const real: number[] = [];
     for (let n = 1; n <= ISSUES.length; n++) if ((await api("GET", `/repos/rhea/harbor/issues/${String(n)}`)).assignees.some((x: any) => x.login === "rhea")) real.push(n);
     check("assignee:@me shows what's assigned to whoever is looking, and nothing else", mine.length > 0 && same([...mine].sort(), real), [mine, real]);
+    // On a phone, a board the filter has left a card or two opens on a column holding one, not on an empty first.
+    const plain = await newView(main.path, "board");
+    const { ctx: small, page: sp } = await context(session, { width: 390, dark: true });
+    await sp.goto(BASE + plain + "?filter=" + encodeURIComponent("assignee:@me")); await sp.waitForLoadState("load");
+    const first = await sp.locator(".pj-cols").evaluate((box) => {
+      const frame = box.getBoundingClientRect();
+      const slot = [...box.querySelectorAll<HTMLElement>(":scope > .pj-slot")].find((s) => { const r = s.getBoundingClientRect(); return r.right > frame.left + 8 && r.left < frame.right - 8; });
+      return { name: slot?.querySelector(".pj-col-name")?.textContent ?? null, cards: slot?.querySelectorAll(".pj-card").length ?? 0, firstEmpty: (box.querySelector(".pj-slot")?.querySelectorAll(".pj-card").length ?? 0) === 0 };
+    });
+    await picture(sp, "board-mine.phone-dark");
+    check("a filtered board on a phone opens on a column with a card", first.cards > 0, first);
+    await small.close();
   });
 
   // As real work looks: 150 items, names too long for their place, options nobody trimmed, half the dates missing.
@@ -752,12 +764,12 @@ try {
     check("with no folder yet, the tab offers the first", (await page.locator("#folders").innerText()).includes("New project folder"), await page.locator("#folders").innerText());
     await four("folders-none", tab);
     await put("STATUS.md", "# Tiles\n\nServing maps at 1x; 2x is next.\n");
-    await put("render/STATUS.md", "# Rendering\n\nLabels draw twice as fast since Tuesday, and the legend is next.\n\n## Waiting on\n\n- A font that has every script we draw.\n");
-    await put("render/PLAN.md", "# Plan\n\n1. Warm the cache.\n2. Draw at 2x.\n3. A legend for the layers.\n");
+    await put("render/STATUS.md", "# Render\n\nLabels draw twice as fast since Tuesday, and the legend is next.\n\n## Waiting on\n\n- A font that has every script we draw.\n");
+    await put("render/PLAN.md", "# Maps that read at a glance\n\nDraw at 2x first, since most people look on a phone.\n\n## Warm the cache\n\nBefore the morning.\n\n## A legend for the layers\n\nOne line each.\n");
     await put("render/labels/STATUS.md", "# Labels\n\nPlacing them along rivers.\n");
     const listed = async () => page.locator("#folders li").allInnerTexts();
     for (let i = 0; i < 60; i++) { await page.goto(BASE + tab); if ((await page.locator("#folders li").count()) >= 2) break; await page.waitForTimeout(1000); }
-    check("the tab lists its project folders, each with where it stands", (await listed()).some((t) => /Rendering/.test(t) && /twice as fast/.test(t)) && (await listed()).some((t) => /Labels/.test(t)), await listed());
+    check("the tab lists its project folders, each with where it stands", (await listed()).some((t) => /Render/.test(t) && /twice as fast/.test(t)) && (await listed()).some((t) => /Labels/.test(t)), await listed());
     await four("folders-tab", tab);
     await four("folders-new", tab, session, async (p) => { await p.getByRole("button", { name: "New project folder" }).click(); await p.locator("#nf-name").waitFor({ state: "visible" }); });
     await page.goto(BASE + tab);
@@ -781,35 +793,86 @@ try {
 
     // Its page: the status and plan, and a way to its work.
     const folder = tab + "/render";
-    await page.goto(BASE + tab); await page.locator("#folders a", { hasText: "Rendering" }).click(); await page.waitForLoadState("load");
+    await page.goto(BASE + tab); await page.locator("#folders a", { hasText: "Render" }).click(); await page.waitForLoadState("load");
     check("a folder leads to its page", new URL(page.url()).pathname === folder, page.url());
     const text = await page.locator("main").innerText();
     check("which shows its status, its plan and the folders in it", /twice as fast/.test(text) && /Draw at 2x/.test(text) && /Labels/.test(text), text.slice(0, 500));
     const projects = page.locator("main a.btn", { hasText: /^\s*Projects\s*$/ }).first();
     check("with no Project tied to it, its button leads to the repository's Projects", (await projects.getAttribute("href")) === tab, await projects.getAttribute("href"));
     await four("folder-page", folder);
+    // A push that changes a folder's status, then its plan: each shows on the page it already had.
+    const change = async (path: string, text: string) => {
+      const was = await api("GET", `/repos/rhea/tiles/contents/${path}`);
+      await api("PUT", `/repos/rhea/tiles/contents/${path}`, { message: `Change ${path}`, content: Buffer.from(text).toString("base64"), sha: was.sha });
+    };
+    const says = async (what: RegExp): Promise<boolean> => {
+      for (let i = 0; i < 40; i++) { await page.goto(BASE + folder); if (what.test(await page.locator("main").innerText())) return true; await page.waitForTimeout(1000); }
+      return false;
+    };
+    await change("render/STATUS.md", "# Render\n\nThe legend is in, and tiles draw at 2x on phones.\n");
+    check("a changed status shows on the folder's page", await says(/The legend is in/), (await page.locator("main").innerText()).slice(0, 400));
+    check("and in the tab's list", await (async () => { for (let i = 0; i < 20; i++) { await page.goto(BASE + tab); if ((await listed()).some((t) => /The legend is in/.test(t))) return true; await page.waitForTimeout(1000); } return false; })(), await listed());
+    await change("render/PLAN.md", "# Maps that read at a glance\n\nHikers asked for height, so that comes next.\n\n## Contour lines\n\nEvery ten metres.\n\n## A legend for the layers\n\nOne line each.\n");
+    const all = async () => (await page.locator("main").textContent()) ?? "";
+    let shown = ""; for (let i = 0; i < 40; i++) { await page.goto(BASE + folder); shown = await all(); if (/Contour lines/.test(shown)) break; await page.waitForTimeout(1000); }
+    check("a changed plan shows there too, and the old one is gone", /Contour lines/.test(shown) && !/Warm the cache/.test(shown));
+    await four("folder-changed", folder);
+
+    // The folder's own branch, project/render: the page shows whichever status was written last, and
+    // says so when it's the branch's.
+    const tip = await api("GET", "/repos/rhea/tiles/git/ref/heads/main");
+    await api("POST", "/repos/rhea/tiles/git/refs", { ref: "refs/heads/project/render", sha: tip.object.sha });
+    const onBranch = await api("GET", "/repos/rhea/tiles/contents/render/STATUS.md?ref=project/render");
+    await page.waitForTimeout(1500);
+    await api("PUT", "/repos/rhea/tiles/contents/render/STATUS.md", { message: "Render, on its branch", branch: "project/render", sha: onBranch.sha, content: Buffer.from("# Render\n\nContours drawn on the branch, not yet on main.\n").toString("base64") });
+    check("a status the folder's branch wrote last shows on its page", await says(/Contours drawn on the branch/), (await page.locator("main").innerText()).slice(0, 400));
+    const named = await page.locator(".status-file", { hasText: "project/render" }).getAttribute("href").catch(() => null);
+    check("and the page says it's the branch's, linked to the file there", named !== null && /project(%2F|\/)render/.test(named), named);
+    await four("folder-on-branch", folder);
+    await page.waitForTimeout(1500);
+    await change("render/STATUS.md", "# Render\n\nContours are on main now, for everyone.\n");
+    check("once main's is newer, the page shows main's, a branch left behind or not", await says(/Contours are on main now/), (await page.locator("main").innerText()).slice(0, 400));
+    check("and no longer names the branch", (await page.locator(".status-file", { hasText: "project/render" }).count()) === 0);
+    check("and the tab's line is the page's", await (async () => { for (let i = 0; i < 20; i++) { await page.goto(BASE + tab); if ((await listed()).some((t) => /Contours are on main now/.test(t))) return true; await page.waitForTimeout(1000); } return false; })(), await listed());
+    await four("folder-on-main", folder);
 
     // Addresses from before: an ordinary "not found", never an error.
     for (const old of ["/rhea/tiles/projects/board", "/rhea/tiles/projects/render/board", "/rhea/tiles/projects/-/views/board", "/rhea/tiles/projects/board?lanes=assignee", "/rhea/tiles/issues/issues/warm-tiles.md"]) {
       const r = await page.goto(BASE + old); const said = (await page.locator("main").innerText()).slice(0, 160);
       check(`${old} is an ordinary not found`, r?.status() === 404, [r?.status(), said]);
     }
-    await four("old-board", "/rhea/tiles/projects/board"); await four("old-file", "/rhea/tiles/issues/issues/warm-tiles.md");
+    await four("old-board", "/rhea/tiles/projects/board", null); await four("old-file", "/rhea/tiles/issues/issues/warm-tiles.md", null);
     const over = await page.goto(BASE + folder + "/overview");
     check("a folder's older /overview address leads to its page", over?.status() === 200 && new URL(page.url()).pathname === folder, [over?.status(), page.url()]);
     // Someone who can only read, and someone signed out.
     for (const [name, who] of [["ines", ines.session], ["signed out", null]] as const) {
       const r = await context(who); await r.page.goto(BASE + tab); await r.page.waitForLoadState("load");
       const t = await r.page.locator("#folders").innerText();
-      check(`${name} reads the folders, with no New project folder`, /Rendering/.test(t) && !/New project folder/.test(t), t.slice(0, 200));
+      check(`${name} reads the folders, with no New project folder`, /Render/.test(t) && !/New project folder/.test(t), t.slice(0, 200));
       const p = await r.page.goto(BASE + folder); check(`${name} opens a folder's page`, p?.status() === 200, p?.status());
       if (who !== null) {
         const sent = await r.page.evaluate(async (a) => { const f = await fetch(a, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "op=folder&name=sneaky&parent=" }); return f.status; }, BASE + tab);
         const there = await fetch(BASE + "/api/v3/repos/rhea/tiles/contents/sneaky/STATUS.md", { headers: { Authorization: "Bearer " + token } });
-        check("and a folder they post by hand isn't made", there.status === 404, [sent, there.status]);
+        check("and a folder they post by hand is refused as not found, and isn't made", sent === 404 && there.status === 404, [sent, there.status]);
       }
       await r.ctx.close();
     }
+  });
+
+  // Forms a page won't take: each answer is an ordinary page with its own status, never an error page.
+  await section("refused", async () => {
+    const post = async (p: Page, path: string, body: string) => p.evaluate(async ([a, b]) => { const f = await fetch(a!, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: b! }); return { status: f.status, text: (await f.text()).replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 3000) }; }, [BASE + path, body]);
+    const i = await context(ines.session); await i.page.goto(BASE + "/rhea/harbor/projects");
+    for (const op of ["op=folder&name=sneaky&parent=", "op=link&project=1", "op=unlink&project=1"]) {
+      const r = await post(i.page, "/rhea/harbor/projects", op);
+      check(`a reader who posts ${op.split("&")[0]!} by hand is answered "not found"`, r.status === 404 && /Page not found/.test(r.text), [r.status, r.text.slice(0, 200)]);
+    }
+    await i.ctx.close();
+    const out = await context(null); await out.page.goto(BASE + "/signin");
+    let r = { status: 0, text: "" }; let n = 0;
+    for (; n < 400; n++) { r = await post(out.page, "/signin", "name=rhea&token=not-a-token"); if (r.status !== 401) break; }
+    check("signing in over the limit says to wait, with a 429", r.status === 429, [n, r.status, r.text.slice(0, 300)]);
+    await out.ctx.close();
   });
 
   await section("reader", async () => {

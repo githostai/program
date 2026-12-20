@@ -15,27 +15,24 @@
 - An organization's own agent whose grant names only some repositories is refused the organization's Agents tab on purpose: the team is for those whose grant covers every repository. The page says so and points to /agents, where that agent's own are.
 - Next, agent-page's: GoalForms in place of the agent page's Change goal, which shows only while a session runs. agent-page has the shape. It passes `goal.body` (a string makes the brief editable), `cancel` and `open="change"`, reads the POST's form once, and gives it to `goalAnswer(s, form, url, back, at)`.
 
-## Next: steering an agent from /agents (githost/githost#266)
+## Steering an agent from /agents (githost/githost#266), 2026-12-19
 
-*For whoever starts it. Nothing is built. Written 2026-12-19 from reading, not from trying.*
+**Where it stands:** built on githost branch feat/266-steer-from-agents. access-set and agents-routes are reading it. It isn't merged yet. The walk (tests/ui/walk-steer.ts) passed on the seeded team at 1440 and 390, light and dark, and the pictures are on shots/team-pages, steer/. The goal offer (picture 2's end) waits for person-acts-through, as agreed.
 
-**Read first, in this order:** `projects/design/steer/README.md` and its pictures (what it looks like, and why); `projects/product/steer.md` on `project/product` (what it is, who can read it, what happens in each state); the issue, whose five questions the two answer.
+**What's built, and where:**
+- **The row:** a comment button beside the words, always there, on /agents and an organization's Agents tab. A repository's public page has none, since AgentStatus only draws it with a `steer` prop. It's a link to `?write=<login>#a-<name>`, so without JavaScript every step is a load. With JavaScript, lib/steer-in-place.ts fetches that page and puts its box in place. That means the names are read when the box opens.
+- **The box** is the agent page's WriteBox, with `inRow`. It has Message and Comment, and each tab says who reads it ("private", "anyone can read it" or "not private"). The readers line (components/agents/ReadersLine.astro, lib/account/readers.ts) now names everyone, however long the chain, on both pages: design-chief and access-set asked for that. When it'll be read is beside Send (spoke-words whenRead). A stopped agent's box adds "Sending doesn't start it. Start it…".
+- **Readers checked at send:** the form carries the chain it was drawn with, and write-to.ts readersNow reads auth's tree again. If the two differ, nothing goes: the words are kept, and the box shows the new names. That's 3 calls, only on a message from a box that named them.
+- **Under the line** (components/agents/Steer.astro): your last words with "Heard <when>" or "Not heard yet. <when it reads it>", and the first thing it sent you after. It claims only the order, never that it's an answer. It stays until the agent heard you and has spoken since, and for at least a day after it heard you (spoke-words wordsStay). A block not yet heard is asked about again, backing off from 3 s to 2 min, and only that block is replaced.
+- **Data:** the Tenant listing's `with_me=1` (listing-ops withMeOf), which homeStatuses and the status listings pass. For each row: its chain ids, the caller's newest message and when it was heard, and the agent's first sent message after it, each cut to 1,200 characters in SQL. It's always the caller's own id, and a fine-grained token gets none. There's a new index, timeline/0006-way (account_id, other_id, direction, at, seq), so it's two seeks a row: 100 agents read 200 rows, with 1 or 100 replies since. The chain's names join the page's one existing names read.
+- **Tried:** a message to an agent somebody stopped waits, doesn't start it, and is heard when it's started again (tests/api/plugin.ts). So picture 3's promise is true.
 
-**Ask design-chief before building:** the README says nothing goes on /agents until the drawings are agreed, and the issue still shows its boxes unticked. Find out whether they're agreed, and which of the four pictures is the first merge.
+**Changed from the drawings, and why:**
+- **The readers line sits under the words, inside the box,** as on the agent's page, not between the words and a separator. One box for both pages beats a second one, and it's still between the words and Send.
+- **Message and Comment are tabs, not radio buttons:** that's WriteBox's own form. Each tab says who reads it, which the tryouts showed people needed before choosing.
+- **The block shows nothing for null heard_at once the agent has written back:** something other than a session may have taken it in (agents-routes).
 
-**What's already there (githost main at 64f1f534d0):**
-- The row is `components/agents/AgentStatus.astro`, its list `AgentsSaid.astro`, shared by /agents, an organization's Agents tab and a repository's Agents tab. The drawing has no box on a repository's public page, so it needs a prop, as `goals` is one.
-- A form on a row that posts to the page, is answered and comes back to that row: `GoalBeside.astro`, `GoalForms.astro` and `lib/account/goal-row.ts`. Copy that path: a POST handled by /agents and the organization's page, then a redirect to `#a-<name>`, with a refusal said on the row and the typed words kept.
-- Writing to an agent exists on its own page: `components/agents/WriteBox.astro` (Message, or a comment on its issue), with who can read it, why it waits (`waits`), and keeping what's typed. `lib/account/write-to.ts` works out where a comment goes. Start from these, since #266's first question is whether this is something githost already has.
-- What steers an agent, and when it heard: GET /timeline with `told: "steering"` gives each message `read_at` and `read_in`, and `unread_steering` (docs/api/statuses.md, "The stream").
-
-**Settle before writing code:**
-- **Reads.** The page's ceiling is fixed (tests/web/budget.ts) and the list is one read. "Heard", the reply and who's above each agent have to come with the listing or in one read for the whole page, never one a row. That's a question for agents-routes, as `held_goal` was.
-- **Who can read it** is named per agent: the person, the agent, and everyone it answers to. Ask access-set whether the listing may carry the chain.
-- **The offer of a new goal** (picture 2's end) waits for access-set's `person-acts-through`, and for auth to have an offer at all. The README says nothing that changes a goal may be built before then. Writing and "Heard" don't need it.
-- **A stopped agent.** The docs say waiting words are read when it's started again, and nobody has tried it. Try it before the page promises it.
-
-**How it was checked last time, which worked:** `tests/ui/walk-goals.ts` clicks through on the seeded team (`scripts/seed-team.ts`) against real auth. It caught a refusal on every press that the mock let through. Write the walk with the first merge, and look at it at 1440 and 390, light and dark.
+**Open:** whether five blocks in one morning is too much, which needs real use. Fine-grained tokens see no conversation; that's right by access-set's rule, but there's no page copy for it.
 
 ## Landing for several people at once (2026-12-19)
 

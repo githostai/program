@@ -18,6 +18,8 @@ On githost main since the settings batch (a819db3ea5) and the model-choice fixes
 - d483715fc8: in an agent's browser, Tokens offers no Generate new token and says to make one with the
   token itself, from the API. Seen live by agent-life.
 
+- c15f193d4d: each role on Members says how many hold it, counted in the Tenant's one read (up to 500 people;
+  past that, no counts; none for a trimmed list). The later pages' way back says "First page". Walked signed in.
 - 1dd1c4effe (#308, closed): Members by role, highest first, people before agents, each group with its own Show
   more (0116000f3f), and the space above the pager. Pictures at 390 and 1440, light and dark: shots/settings-pages,
   from scripts/walk-people.ts.
