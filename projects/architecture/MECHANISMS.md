@@ -1254,8 +1254,10 @@ request 798 / 119, to the shared base 10,699. The tests hold pushes to those fig
 
 **With the listing of refs kept in memory, the overlap page kept, and the sweep measuring only the branches whose files a push
 changed** (githost main 454816717f, backup-proof), beside many: a plain push reads 404 and writes 70, one to an open pull request
-550 / 108, and one to the shared base 287 / 67, where it read 10,699. A push now costs about the same beside 500 open branches as
-beside 5. That's about 3,600 R an hour at 9 pushes, so the reads stop there; the commit's own 101 are the largest share. The pusher's role is asked twice, 25 R each, and stays so: the first answer sets the paths
+550 / 108. A plain push now costs about the same beside 500 open branches as beside 5: about 3,600 R an hour at 9 pushes, so
+its reads stop there, and the commit's own 101 are the largest share. A push to the base 48 pull requests share still grows with
+them: 3,250 R and 310 W, where it read 10,699, nearly all of it each pull request's merge worked out again (about 53 R apiece).
+decisions-out's walk, which checks only those sharing a changed file, is what brings that down. The pusher's role is asked twice, 25 R each, and stays so: the first answer sets the paths
 the push is held to, and the second catches a role taken away while it uploaded. The writes are still about twice what they should be.
 
 **Where the plain push's 81 W are, and which go:** the commit 31, its steps in the Repo's alarm 17, the owner's Tenant 17 and its
