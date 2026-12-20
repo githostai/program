@@ -51,10 +51,12 @@ files are ordinary issues under the same numbers. The other repositories with is
 stay as files.
 - The code for them is gone and live since 64f1f534d0e (about 47,000 lines). The last count before it found all 429 files
   imported, none left over. The importer is off main too (8fa12b6326).
-- Now, from that deploy, in the hour after it: the links between issues and closing times, on a copy first, each compared
-  by parity-record; the few stored goals and spend entries that name a path; and stored notifications that name a file,
-  each made its issue's or marked done, none deleted (agent-programs runs them). Then the files leave githost/program
-  (comment-author).
+- Done on githost.ai, each compared by parity-record: links between issues (37 texts in githost/program), the nine stored
+  goals and spend entries that named a path, and every stored notification that named a file (174 made their issue's,
+  110 marked done). Opening an issue has been used there since (githost/githost#321).
+- Now: closing times, closers and the seven comments with no author, and the 58 paths the links call couldn't reach, as
+  statements worked out from git history (comment-author; unlanded-gateway read them). They run on a copy first, then
+  on githost/program. Then the files leave githost/program (comment-author).
 - Last, the code that still reads a path or `imported_from`, each piece with an owner, going the day its rows are fixed
   (notebooks/code-for-old-data.md). This is done when a search of main finds none. Project folders, statuses and plans stay.
 
@@ -96,11 +98,11 @@ owner, and 7 aren't wanted.
 - codespaces: githost's own devcontainer images, after the removal in 2.
 
 **5. Migration files say what the tables are today** (floor-schema). Every table and column nobody uses is dropped, live at
-cfa28abc0c. The fold of the 556 files up to that commit into 110 is written and read (`fold/v3`), and lands once its checks
-pass again with the removal's two files in. A new object has the same schema as an old one. Not shown yet: that every
-stored object is up to date. One that's behind would lack a column without any error, so every object is woken first, its
-record compared with every entry the fold replaces, and any that's behind or doesn't answer stops the deploy. Once it's
-live, no object is taken back to a moment before it. A fresh backup comes before and after. It has a deploy of its own.
+cfa28abc0c. The fold of the 556 files up to that commit into 110 is written and read (`fold/v3`), and both its proofs pass:
+a new object has the same schema as an old one, and all 1,303 stored objects on githost.ai, woken from Cloudflare's own
+list, have run every entry it replaces. It goes to main once pack-upkeep's clean-up (live at 448444405f3) has replaced its
+first pack, then deploys alone with a backup before and after. Once it's live, no object is taken back to a moment before
+it. The three D1 databases are folded afterwards, as a step of their own.
 
 **6. No old branches.** Done in both repositories, on our server, githost.ai and GitHub (graphql-gh). What's left is main,
 branches in use, and a few kept on purpose, each with a name. Each was read against main first and deleted at the tip that
