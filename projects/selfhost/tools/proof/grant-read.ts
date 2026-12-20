@@ -4,7 +4,7 @@
 //
 //   GITHOST_TOKEN=<administrator's token> node grant-read.ts https://proof.githost.ai restore-proof <out dir>
 //
-// It prints counts only, never a repository's name: a restored instance holds another instance's private
+// It prints the instance's accounts by type, then counts only, never a repository's name: a restored instance holds another instance's private
 // data. Any names that failed go to <out dir>/grant-read.failed.json, for whoever runs it to read and
 // then delete.
 import { writeFileSync } from "node:fs";
@@ -32,6 +32,28 @@ async function* all(): AsyncGenerator<Listed> {
     url = next === undefined ? undefined : new URL(next, base).href;
   }
 }
+
+/** A page list's every row, by the Link header's next. */
+async function* rows<T>(first: string): AsyncGenerator<T> {
+  let url: string | undefined = `${base}${first}`;
+  while (url !== undefined) {
+    const r: Response = await fetch(url, { headers });
+    if (!r.ok) throw new Error(`GET ${new URL(url).pathname}: ${String(r.status)}`);
+    for (const x of (await r.json()) as T[]) yield x;
+    const next = /<([^>]+)>;\s*rel="next"/.exec(r.headers.get("link") ?? "")?.[1];
+    url = next === undefined ? undefined : new URL(next, base).href;
+  }
+}
+
+// The instance's accounts by type, which only its administrator can list, to compare with the backup's.
+const accounts: Record<string, number> = {};
+for await (const a of rows<{ type: string; revoked: boolean }>(
+  "/api/admin/export/accounts?limit=500",
+)) {
+  const k = a.type + (a.revoked ? " (revoked)" : "");
+  accounts[k] = (accounts[k] ?? 0) + 1;
+}
+console.log(`accounts here: ${JSON.stringify(accounts)}`);
 
 const names: string[] = [];
 for await (const r of all()) names.push(r.full_name);
