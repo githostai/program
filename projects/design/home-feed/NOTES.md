@@ -52,8 +52,10 @@ Declared ceilings of the calls Home makes (2026-12-19 night):
 | Tenant /views/sources | 1 | 10 |
 | Tenant /statuses/latest | 1 an owner (≤ 3) | 60 |
 | Tenant /agents/home | 1 an owner (≤ 3) | 90 (measured 63 at 300 agents) |
-| Repo /project-items/projects | ≤ ORDER_REPOS (2) | 240 |
-| Project /items | ≤ ORDERS_SHOWN (2) | 100 |
+| Repo /project-items/projects | ≤ ORDER_REPOS (2) | 240 each: 20 issue numbers and at most PROJECTS_OF_ROWS (200) memberships, read by key, whatever the number of Projects |
+| Project /items | ≤ ORDERS_SHOWN (2) | 100 each |
+
+With every call at its most (3 owners, 2 repositories, 2 orders) the declared ceilings sum to 1,140, not 650: 10 + 180 + 270 + 480 + 200. The 650 was one owner's page. The largest term is the 200 memberships, which allows 20 issues on 10 Projects each; Home shows two orders, so a cap near 40 would do and would bring the most to about 820. Open, with the undeclared calls (architect asked for both, 2026-12-19 night).
 | Repo service /reads/reviews ×3, /reads/readable, Inbox unread and caught-up, identify | | not declared yet |
 
 Measured before the cuts (main, 206 and 300 agents alike), about 2,500 read:
