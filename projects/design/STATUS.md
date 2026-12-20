@@ -12,17 +12,19 @@ Emptied into githost on December 20. About 1,200 files were deleted, 25 issues w
 
 | Worker | On |
 |---|---|
-| agent-page | An agent's page: restoring an agent from it (#350), then #352, #103, #354, #356. "Change goal" shows once (on main at 0771dfda96) |
-| views-work | Projects: column menu, export, folded groups and status updates are on main (40e4689beec, 9ad7920735c, seen). Next among #339–#342 (editing in the table first, by my guess), and empty status cells left blank as on GitHub |
-| project-tools | Projects: #375, then #370 and #371 before #372 |
-| wiki-pages | Wiki images and folder links are on main (3d8e2252152, seen). Now #383 (the bridge from before hidden packs), read by floor-queue before it merges. Then #385, once search reaches every wiki |
-| home-feed | Home: #157 with product-head's requirements, and #386 (what's ready for you from the Inbox) |
-| ui-system | Shared styling and checks: #381, #391, #392, #408 |
-| page-fixes | #393 (a failed read says "Page not found"), #394 (one head for issues and pull requests), #395 (when a repository was archived; floor-schema reads the stored field), #406 (Settings' names) |
-| machine-page | The machine page on githost.ai after the next deploy (#343) |
-| design-fold | Design's remaining wiki pages, and repointing five code comments that cite the deleted folder |
+| agent-page | An agent's page: #352, then its bio (#446) and taking a budget away (#445), then #354, #356, #103. Restoring an agent (#350) is on main |
+| machine-page | What somebody signed out sees of an agent's work (#446), then the machine page with an agent in its own container (#343) |
+| views-work | Projects: pasting across cells first (#339), then #340–#342 |
+| project-tools | Projects: filtered views (#371), then #372 |
+| wiki-pages | #383, and counting older forks (#369). Then looking at every page as its reader would (#388). Searching every wiki (#385) waits for a read across wikis, which wiki-platform is building |
+| home-feed | Home: what's new since your last visit (#157), what's ready for you from the Inbox (#386), then what got done (#218) |
+| repo-pages | Watching from the repository header (#205), then the Overview of a repository with no README. #417 is on main on the web side |
+| settings-pages | Choosing a role, a model and an effort when starting an agent (#453, #234) |
+| ui-system | Shared styling and checks: #408, then #392 and #391. #381 is on main |
+| page-fixes | #395, #406, #393 and #394, all written and being checked. Then the access page saying who made an agent |
+| design-fold | Moving what the code could make wrong from the wiki into githost's docs/ |
 
-Stopped, and can be resumed: team-pages (the goal offer, once a person can act through an agent), repo-pages (counting older forks), and the rest of design's earlier workers.
+Stopped, and can be resumed: team-pages (the goal offer, once a person can act through an agent), and the rest of design's earlier workers.
 
 ## How work lands
 

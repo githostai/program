@@ -1,6 +1,6 @@
 # projects/design
 
-What design learned is in githost/githost's wiki, and what's still to do is in its issues and the Roadmap Project. The drawings, notebooks and notes that used to be here were deleted on 2026-12-20; git history keeps them.
+How githost's pages work is in githost's `docs/contributing/` (ui, checking-pages, agent-pages, projects, wikis, docs), beside the code. What design tried and learned is on githost/githost's wiki, in How the pages are designed. What's still to do is in its issues and the Roadmap Project. The drawings, notebooks and notes that used to be here were deleted on 2026-12-20; git history keeps them.
 
 What's left, and why:
 
