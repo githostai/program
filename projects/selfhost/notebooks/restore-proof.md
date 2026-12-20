@@ -339,7 +339,7 @@ restore routes, while grants and teams still take `owner%2Fname`.
 6. **Progress within a repository, and its files several at a time.** On proof, githost/githost's 4,443 files went one
    call at a time at about 200 a minute. The count and bytes moved only when the repository finished, so for over 20
    minutes progress looked like a stall until api's logs showed the calls. Report files and bytes as they're written.
-7. **A restore leaves join closed.** Today its last step puts back the backup's join policy, so an instance that was open opens **A restore leaves join closed.** Today its last step puts back the backup's join policy, so an instance that was open opens
+7. **A restore leaves join closed.** Today its last step puts back the backup's join policy, so an instance that was open opens
    by itself at the end. It should put back the name and invitations, leave join closed, and report the backup's policy, as
    `wasPublic` does for repositories, so the administrator opens it once they've looked. Agreed with selfhost-lead, Dec 19.
 
@@ -366,3 +366,87 @@ goes to nobody outside the program.
 
 **Not yet tried:** the docs' advice to claim a new instance with your own login from the backup. This proof claims
 with a login that isn't in the backup, because signing in as a backup's person needs the owner.
+
+## The proof's first run, and what it found (Dec 19)
+
+**What ran.** proof.githost.ai ran githost 448444405f3b, claimed by `operator`. selfhost-lead took a backup of githost.ai
+by hand on the same version (`backups/20261220T004626Z-448444405f3b`: 89 repositories, 198 accounts, 4 Projects,
+11,849 files, all with sha256). outside-watch started the restore at 4:56 PM, and it ran on one start (its Container was
+never restarted) until 6:03 PM, when it ended not ok. agent-programs wrote what the backup holds, as counts and refs, to
+a file outside any repository. I checked with an ordinary account that a grant script (projects/selfhost/tools/proof/)
+gave read on every restored repository. Then `proof/check.ts` cloned each repository, ran `git fsck --full`, and compared
+its refs with the backup's refs.jsonl. The files that named anything are deleted, and proof was torn down the same evening.
+
+**What came back, in counts:**
+- Accounts: 198 in the backup = 171 restored + 27 of the acceptance interface's left out (its two holders and their
+  agents). 208 retired accounts named.
+- Repositories: 66 of the 68 restorable, plus 21 of the interface's left out. **All 66 cloned, passed fsck, and had
+  every branch, tag and landing ref the backup had, at the same commit.** Their only difference is 159 `refs/pull/…` refs
+  in 34 of them, which githost serves from pull requests and a backup's refs don't list. 7 have no refs, as in the
+  backup.
+- Projects: 4 of 4. Invitations: the backup had none, so this run didn't test them.
+- Rate: about 200 files a minute, one call each. githost/githost's 4,443 files (mostly CI logs) took about 25 minutes,
+  and 4.0 GB went in all.
+
+**What didn't, and why: two bugs in #300 that only a real backup reached.**
+1. **githost/githost's commit never took effect** (0 of its 78 refs). Its object's log says `Durable Object storage
+   operation exceeded timeout which caused object to be reset`. The commit put all 186,866 staged rows in from JS, one
+   INSERT each, rebuilt what's derived, and brought the aspects forward, all in one request. A Durable Object writes a
+   request's changes at once, and that outgrew it, so all of it rolled back. The Container had given up at 60 s already.
+   Its wiki was then rightly skipped. The repository's mix is 75 tables and 59.2 MB of JSON, led by repo_events (90,836
+   rows, 36.4 MB), ref_log (36,013), commit_pushes (35,592) and ci_checks (3,298). The round trip's repositories are a
+   few hundred rows each, so nothing there came near it. Fix: fix/restore-commit-steps, below.
+2. **The restore stopped at the first agent's grant.** `PUT /api/admin/accounts/:login/grant` asked auth's `GET /tree`
+   with S(api, admin), which /tree doesn't take (403 "This route takes other claims"). It asks only when the person who
+   chose an agent's grant isn't its owner, i.e. an organization's agent, and the round trip had none. So no agent's
+   grant came back, and the steps after it (sign-in, invitations, join) never ran: join stayed `invite`. Fixed on main
+   as e203cb691: it asks with the front's `tree` seal, as the backup's export does. admin.test.ts checks the seal, and the
+   round trip gives uporg's tr-org a person's choice.
+- Not a bug: githost.ai's plan for `githost` couldn't be put back, because proof had no `PLANS` set (404 plans-off). That
+  was a setting proof lacked, not something the restore did.
+
+**Every restore route reached.** The round trip now prints the RESTORE_CALLS routes its restore never calls. On
+e203cb691 that's 10: PUT accounts/:name, revoke, the principal token's DELETE, plan, rate_limit, DELETE restore/:id,
+multipart uploads (start, part, complete), and keys. selfhost-lead's rule for them: where the round trip's data lacks a
+case the restore really has, the seed gets it; where the restore never calls a route with any data, the route leaves
+RESTORE_CALLS.
+
+## The commit in steps (fix/restore-commit-steps)
+
+`POST …/restore/:id/commit` is now one bounded call, at most 2,000 rows and 4 MB of their staged JSON, answering
+`{done, rows}`, and the client asks until it's done. Each call goes on where the last stopped:
+- **Begin** (the first call): reserve the bytes at the payer, make the rebuilt aspects at the export's migrations, and
+  put the repository's own row back at once, since the object is this repository throughout. Bounded by the migrations:
+  the repository is empty.
+- **Rows:** each table after every table it references, from PRAGMA foreign_key_list (releases before assets, issue
+  numbers before issues, deployments before their statuses; acts reference earlier acts and go in staged order). Each
+  row put in leaves staging, so a call asked again takes the next. The references a call's rows make are looked up
+  before it ends, because SQLite checks deferred ones only when the request's transaction ends, after we've answered,
+  and a whole `foreign_key_check` grows with the tables. In-flight CI ends cancelled, unfinished uploads and automatic
+  merges are dropped, and pack keys are moved as each row goes in, not by UPDATEs over whole tables at the end.
+- **Forward:** the aspects up to this githost's migrations (schema, as any object's wake after a deploy), the identity
+  with the export's settings, and the counters and fan-out.
+- **Derive:** the latest check and status, review verdicts, watch globs, open merges and their bases, each a page at a
+  time by its key, charged the rows it takes.
+- **Last:** the push-hook schedule (one registration), the sweep request, the settle, the `repo.edited` event, and
+  staging dropped but for its state, so a done commit asked again answers done.
+
+While a commit holds the repository, every other route answers 503 `restoring`, and the queue waits: RepoDomain arms
+its alarm for the staging's end instead. A commit dropped, or still unfinished when its day is up, is **undone** a
+step at a time by the alarm, at most 2,000 rows each, referencing tables first. Then its aspects are made again
+empty and the reservation released. The first step refuses while a drain is running (503, which the client retries),
+so no drain carries on into a half-made repository.
+
+**Why the Container drives it, not the repository's own queue.** The restore already has one driver that survives a
+stop: RestoreDomain starts the Container again, and it goes on from what it recorded. The Container now records a
+repository as committing before its first commit call, and once started again it goes on committing instead of abandoning
+and re-uploading (4,443 files was 25 minutes). A second driver inside the repository would duplicate that and need its
+own way to report progress to the run. The repository's alarm also belongs to its queue (scheduleNextAlarm moves and
+deletes it), so a self-stepping commit would have to share it. What can't wait for a Container, undoing a commit nobody
+will finish, is the alarm's, and only that.
+
+**Assumptions, not yet measured in production:** that 2,000 rows a call sits well inside the storage limit. The staging
+pages of 5,000 rows went in fine on proof, but those are one table with no index. That dropping a table emptied a step at a
+time is cheap. That migrations stay schema (docs/contributing/storage.md), since a data migration over a restored repository
+would be one step. The measurement test (export.test.ts, `RESTORE_SCALE=1`) builds githost/githost's three largest tables
+at their real size and times each call locally on GitHub's machines.
