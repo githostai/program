@@ -104,13 +104,16 @@ No row is done until it has been used on a running githost and the row says so.
     reading and older threads were checked on githost.ai.
   - These rebuilt stored tables, so a problem there is fixed by a new deploy, not by going back.
   - On main and live: one line of retries for each home that's down, where each new item could start its own.
-  - On main at 45f12e5a5b, not deployed yet: a repository reads the page of its 100 most recently pushed branches once
+  - On main at 45f12e5a5b: a repository reads the page of its 100 most recently pushed branches once
     each time it wakes, not on every push, commit and check. `POST /commits`, `git/receive/commit` and `merge/compute` no
     longer grow with open branches. docs/api/overlaps.md says what a repository with more than 100 gets. Measured on
     main beside many branches (one run): `POST /commits` reads 96 rows where it read 347, and writes 47.
-  - On main at e48f0e728, not deployed yet: `perf/repos-one-owner`, which drops the Tenant's four by-owner orders of
+  - On main at e48f0e728: `perf/repos-one-owner`, which drops the Tenant's four by-owner orders of
     `repos` (directory/0013). A push is measured again once it's live.
-  - After the deploy: a pull request's overlaps check read on githost.ai. Next: taking out the overlaps backfill.
+  - Both live at 6f4f745a98 and used on githost.ai: two pull requests changing one file each got `overlaps`, neutral, by
+    githost[bot], naming the other within 20 seconds, and the owner's repository lists answer as before.
+  - Next: the push measured beside 108 and 172; githost/githost#325 (repository lists always come back by name, whatever
+    `sort` asks, older than this work); then taking out the overlaps backfill.
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
   and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
