@@ -1,6 +1,6 @@
 # Walking docs/selfhost/deploy.md from a fresh clone
 
-githost/sd-deploywalk, 2026-12-16, for projects/selfhost/issues/deploy-walk.md. Started by
+githost/sd-deploywalk, 2026-12-16, for githost/program#347. Started by
 githost/sh-sysdog. Written as I go; each step is what I ran, what happened, and what the doc said or
 didn't.
 

@@ -1,7 +1,7 @@
 # Bylines, refs and hunks
 
 design-system, 2026-12-13. Landed on githost main as a8c1bab5d. These are three of the four system
-faults sweep-repo left in projects/design/issues/sweep-repo.md. The fourth (critters low beside
+faults sweep-repo left in githost/program#136. The fourth (critters low beside
 13px names) was ui-webkit's, landed as 52b0c798e.
 
 | Fault | After |

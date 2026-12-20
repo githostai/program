@@ -16,19 +16,22 @@
 //   (scripts/check.ts, which a pull request runs too): format and lint of the files it touches, types of the
 //   packages it touches and of those that import them, and the tests that bear on it. A couple of minutes.
 //   `node scripts/check.ts --list` says what it would run.
-// - To choose the tests yourself, --tests: repeat it, or `--tests none`. The rest of the check still runs.
+// - To choose the tests yourself, --tests: repeat it, or `--tests none`. The scans, format, lint and types still run, and no other test does.
 // - --away: the check (and your --tests) run on GitHub with away.ts, on the exact commit this would push, instead of
 //   here; the scans and the parity record still run here, as they're light. For when this machine is loaded.
-//   A run on any other commit doesn't count, and a look after main moves goes there too.
+//   A run on any other commit doesn't count. The look at the types after main moves stays here: it takes seconds.
 // - It runs no suite that serves githost, and no test it can't see a link to. Every suite runs on main's tip on
 //   GitHub, nobody waiting on it, and a red there is fixed on main (gate-green watches it).
-// - Nobody waits in line. When main moved meanwhile, this merges it in and pushes again at once. Only where main
-//   changed a file this change did too does it look again, at the types alone, and once at most: a clean merge goes
-//   straight in, so a busy main can't keep a change out. What two changes break together is found by the check of
-//   each push to main and by main's full run.
+// - Nobody waits in line. When main moved meanwhile, this merges it in, checks the types of the exact commit it
+//   will push, and pushes. Types are a whole-program check: two changes that touch no file in common can still
+//   break them together (a message type one adds, a dispatch the other makes exhaustive), so every move that
+//   changed code is checked, however many came before. Main moving faster than that check means trying again
+//   (for up to CATCHING_UP_MS), never pushing unchecked. What the types can't see two changes break together is found by the
+//   check of each push to main and by main's full run.
 // - What passed is remembered for a day. Stopped halfway (a restart, a signal), run it again on the branch as it left
 //   it, with the same --tests or `--tests none`, and it goes on from there.
-// - Your branch stays on githost, if you pushed it: branches are kept until the repository's older history is settled.
+// - Once it lands, your branch is deleted from each remote this clone has that holds it, if main has all of it there. Yours
+//   here stays. Pushed somewhere this clone has no remote for, it's yours to delete.
 //
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
@@ -37,8 +40,12 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-/** How often this merges main and pushes again before it gives up. */
-const TRIES = 8;
+/**
+ * How long this keeps merging main and pushing again before it gives up. A time, not a count: each look at the types
+ * takes about a minute, and with main this busy a count of 8 ran out on changes nobody else touched (own-runner,
+ * runner-download); a look that fast just tries again.
+ */
+const CATCHING_UP_MS = 60 * 60_000;
 /** How long one check may run before it's taken as hung: well past the slowest, so only a hang reaches it. */
 const CEILING_MS = 30 * 60_000;
 /** This run's logs, a folder of its own: kept when it stops, to be read; removed when it lands; swept after a day. */
@@ -50,16 +57,6 @@ const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 const argv = process.argv.slice(2);
 /** `--tests "<command>"`, each one: the tests its author chose, run instead of those scripts/check.ts would. */
 const chosen = argv.flatMap((a, i) => (a === "--tests" ? [(argv[i + 1] ?? "").trim()] : []));
-const unknown = argv.filter((a, i) => a !== "--dry-run" && a !== "--away" && a !== "--tests" && argv[i - 1] !== "--tests");
-const noTests = chosen.some((c) => c === "" || c.startsWith("--"));
-if (unknown.length > 0 || noTests) {
-  // Landing is no answer to a mistyped flag, or to --help.
-  console.error(
-    `land: ${noTests ? '--tests needs a command, or "none"' : `no such option: ${unknown.join(" ")}`}\n` +
-      `usage, inside your githost clone: land.ts [--tests "<command>"]... [--dry-run]`,
-  );
-  process.exit(2);
-}
 const dryRun = argv.includes("--dry-run");
 /** The check runs on GitHub (away.ts), on the commit this would push. */
 const away = argv.includes("--away");
@@ -127,6 +124,18 @@ function stop(why: string): never {
   }
 }
 
+// Read only once this is the current copy: an older one would refuse an option the current one has.
+const unknown = argv.filter((a, i) => a !== "--dry-run" && a !== "--away" && a !== "--tests" && argv[i - 1] !== "--tests");
+const noTests = chosen.some((c) => c === "" || c.startsWith("--"));
+if (unknown.length > 0 || noTests) {
+  // Landing is no answer to a mistyped flag, or to --help.
+  console.error(
+    `land: ${noTests ? '--tests needs a command, or "none"' : `no such option: ${unknown.join(" ")}`}\n` +
+      `usage, inside your githost clone: land.ts [--tests "<command>"]... [--away] [--dry-run]`,
+  );
+  process.exit(2);
+}
+
 /**
  * Main's tip as this run last read it, by a ref of its own and not origin/main: another fetch in the same clone
  * moves that one under a run, or holds its lock just when this wants it. One trip to the server each time: under
@@ -169,6 +178,24 @@ function orphaned(): void {
 setInterval(orphaned, 5000).unref();
 
 /** Run one check with its output in a log; say how it went, and how long it took. */
+/** How often a running check looks at main for a commit this change can't merge with. */
+const WATCH_MS = 2 * 60_000;
+/**
+ * The files where main, as it is now, conflicts with this change (the parity record's aside, which a merge settles):
+ * empty where it merges, or hasn't moved. Read with merge-tree, so nothing here changes.
+ */
+function clashes(): { at: string; files: string[] } {
+  const ahead = `${MAIN}-ahead`;
+  if (!git("fetch", "-q", "--refmap=", "--no-write-fetch-head", "origin", `+refs/heads/main:${ahead}`).ok) return { at: "", files: [] };
+  const at = git("rev-parse", ahead).out;
+  if (at === main) return { at, files: [] };
+  const r = git("merge-tree", "--write-tree", "--name-only", "HEAD", ahead);
+  if (r.ok) return { at, files: [] };
+  const files = (r.out.split("\n\n")[0] ?? "").split("\n").slice(1).filter((f) => f !== "" && !f.startsWith("tests/parity/"));
+  return { at, files: [...new Set(files)] };
+}
+process.on("exit", () => git("update-ref", "-d", `${MAIN}-ahead`));
+
 async function check(
   name: string,
   cmd: string,
@@ -181,6 +208,15 @@ async function check(
   const fd = openSync(log, "w");
   const began = Date.now();
   let hung = false;
+  // A check that would pass on a merge main has since made impossible is time spent for nothing (own-runner's
+  // computer-conditions: 13 minutes on GitHub, then the conflict): look now and then, and stop at once.
+  let clash: { at: string; files: string[] } | undefined;
+  const watch = setInterval(() => {
+    const c = clashes();
+    if (c.files.length === 0) return;
+    clash = c;
+    end("SIGKILL");
+  }, WATCH_MS);
   const status = await new Promise<number>((done) => {
     const child = spawn(cmd, args, { stdio: ["ignore", fd, fd], env: { ...process.env, ...env }, detached: true });
     running = child;
@@ -198,7 +234,12 @@ async function check(
     child.on("exit", (c) => over(c ?? 1));
     child.on("error", () => over(127));
   });
+  clearInterval(watch);
   closeSync(fd);
+  if (clash !== undefined)
+    stop(
+      `Main moved to ${clash.at.slice(0, 9)} while ${name} ran, and conflicts with your change; it was stopped. Merge origin/main yourself, then run this again:\n  ${clash.files.join("\n  ")}`,
+    );
   const took = `${String(Math.round((Date.now() - began) / 1000))} s`;
   if (hung) {
     console.log(`HUNG ${name}  ${log}\n     ended after ${took}: that says nothing about your change yet; run this again`);
@@ -317,10 +358,37 @@ for (const e of readdirSync(LAND_LOGS, { withFileTypes: true })) {
   if (Date.now() - statSync(at).mtimeMs > LOGS_KEPT_MS) rmSync(at, { recursive: true, force: true });
 }
 
-/** githost's check of the change on HEAD against main: here, or with --away on GitHub, on exactly HEAD's commit. */
-const checked = (...flags: string[]): Promise<boolean> =>
+/**
+ * The web checks that request the pages this change reaches, as githost's gate plans them (scripts/gate.ts --plan:
+ * WEB_FOR, or the whole web suite where a change reaches too many pages or none it can name): none where it reaches
+ * no page. Only with --away; here, serving githost for the web suite is what a loaded machine can't spare.
+ */
+function webChecks(): string[] {
+  if (!away) return [];
+  const files = changed(`${main}...${mine}`);
+  const r = spawnSync(process.execPath, ["scripts/gate.ts", "--plan"], {
+    encoding: "utf8",
+    maxBuffer: 1 << 26,
+    env: { ...process.env, GATE_FILES: files.join(",") },
+  });
+  const last = r.stdout.trim().split("\n").pop() ?? "";
+  if (r.status !== 0 || !last.startsWith("[")) stop(`scripts/gate.ts --plan failed:\n${r.stderr}${r.stdout}`);
+  const web = (JSON.parse(last) as string[]).filter((c) => /--only web\b/.test(c));
+  // The whole suite is main's to run, not each landing's: web-watch.ts runs it on main every hour, on one machine,
+  // and gate-green sends what fails to its owner. Asked for by each landing that reaches more than its own pages, it
+  // was in 17 of the 47 asks waiting for GitHub's machines (2026-12-19), and finished work waited behind it. Whoever
+  // wants it for a change (its own check in tests/web/run.ts, say) names it with --tests.
+  const few = web.filter((c) => c.includes("WEB_FOR="));
+  if (few.length < web.length) console.log("land: this reaches more of the web than its own pages; main's hourly run of the whole web suite covers it");
+  return few;
+}
+/**
+ * githost's check of the change on HEAD against main: here, or with --away on GitHub, on exactly HEAD's commit.
+ * `web`: with it, on machines of their own at the same time, the web checks of the pages the change reaches.
+ */
+const checked = (flags: readonly string[], web: readonly string[] = []): Promise<boolean> =>
   away
-    ? check("check", process.execPath, [AWAY_TS, "--ref", mine, "--", `node scripts/check.ts ${flags.join(" ")}`.trim()], {}, AWAY_CEILING_MS)
+    ? check("check", process.execPath, [AWAY_TS, "--ref", mine, "--", `node scripts/check.ts ${flags.join(" ")}`.trim(), ...web], {}, AWAY_CEILING_MS)
     : check("check", "node", ["scripts/check.ts", ...flags], { GATE_BASE: main });
 /** The files a range changes, words aside. */
 const changed = (range: string): string[] =>
@@ -330,9 +398,7 @@ interface Passed {
   /** The main it was merged with. */
   main: string;
   tests: string[];
-  /** Whether the one look after a merge has been used. */
-  again: boolean;
-  /** Whether that look is still owed. */
+  /** Whether the types of the merge with `main` are still to be checked. */
   owed: boolean;
 }
 const passedAt = (sha: string): string => join(LAND_LOGS, `passed-${sha}.json`);
@@ -347,29 +413,32 @@ function remembered(): Passed | undefined {
   }
 }
 
-let again = false;
 let tested: string[] = chosen;
-/** The one look after a merge that met this change: the types of the two together. */
+/** The look after a merge: the types of the two together, on the commit that would be pushed. */
 async function lookAgain(): Promise<void> {
-  again = true;
   if (!(await check("install", "pnpm", ["install", "--frozen-lockfile"]))) stop("The install failed; see above.");
-  if (!(await checked("--types"))) stop("With main's newest commits merged in, the types don't hold; see above.");
-  remember({ main, tests: tested, again, owed: false });
+  // Here, even with --away: the types alone take seconds here, where a GitHub machine is minutes away in its line,
+  // and main moving meanwhile means checking again (projects-list's archive request went round for half an hour).
+  if (!(await check("types", "node", ["scripts/check.ts", "--types"], { GATE_BASE: main }))) stop("With main's newest commits merged in, the types don't hold; see above.");
+  remember({ main, tests: tested, owed: false });
 }
-/** Merge in what main gained since `before`, and look again if it changed a file this change did. */
+/** Merge in what main gained since `before`, and look again at the types if it changed any code. */
 async function catchUp(before: string): Promise<void> {
   // The parity record's pointers move with every change; the repoint settles those and checks the record itself.
   const ours = new Set(changed(`${before}...${mine}`).filter((f) => !f.startsWith("tests/parity/")));
-  const met = changed(`${before}..${main}`).filter((f) => ours.has(f));
+  const moved = changed(`${before}..${main}`);
+  const met = moved.filter((f) => ours.has(f));
   mergeMain();
   if (!(await repoint())) stop("With main's newest commits merged in, the parity record doesn't hold; see above.");
-  const owed = met.length > 0 && !again;
-  remember({ main, tests: tested, again, owed });
+  const owed = moved.length > 0;
+  remember({ main, tests: tested, owed });
   console.log(
     `land: main moved to ${main.slice(0, 9)}, ` +
-      (met.length === 0
-        ? "in no file this change touches: pushing"
-        : `and changed ${met.slice(0, 3).join(", ")}${met.length > 3 ? ` and ${String(met.length - 3)} more` : ""} too: ${owed ? "checking the types again" : "checked again once already, so pushing"}`),
+      (!owed
+        ? "in words alone: pushing"
+        : `changing ${String(moved.length)} file${moved.length === 1 ? "" : "s"}` +
+          (met.length > 0 ? `, ${met.slice(0, 3).join(", ")}${met.length > 3 ? ` and ${String(met.length - 3)} more` : ""} among this change's` : "") +
+          ": checking the types again"),
   );
   if (owed) await lookAgain();
 }
@@ -379,6 +448,42 @@ if (git("merge-base", "--is-ancestor", mine, main).ok) {
   console.log(`landed already: main holds ${mine}`);
   process.exit(0);
 }
+/** main's web failures in its last whole run, each its whole FAIL line (check and why): web-watch.ts writes them. */
+const REDS = join(dirname(AWAY_TS), "web-reds.json");
+function mainsReds(): Set<string> {
+  try {
+    return new Set((JSON.parse(readFileSync(REDS, "utf8")) as { failing: string[] }).failing);
+  } catch {
+    return new Set();
+  }
+}
+/**
+ * Whether the check failed only in web checks that fail on main too: each command away.ts marks FAIL is a web run,
+ * and every failure its log names failed the same way (the same line, check and why) in main's last whole run. Those are reported, not this change's to
+ * fix: only a check red here and green on main holds a landing back (platform-head, after keys-lead's fix waited).
+ */
+function onlyMainsReds(): boolean {
+  if (!away) return false;
+  const failed = readFileSync(join(LOGS, "check.log"), "utf8")
+    .split("\n")
+    .filter((l) => /^FAIL\s+\d+ s {2}/.test(l));
+  if (failed.length === 0) return false;
+  const reds = mainsReds();
+  const named = new Set<string>();
+  for (const line of failed) {
+    const log = /\s(\/\S+\.log)\s*$/.exec(line)?.[1];
+    if (!/--only web\b/.test(line) || log === undefined) return false;
+    const here = readFileSync(log, "utf8")
+      .split("\n")
+      .map((l) => /^(?:\S+Z )?(FAIL .+)$/.exec(l)?.[1])
+      .filter((n): n is string => n !== undefined);
+    if (here.length === 0 || here.some((n) => !reds.has(n))) return false;
+    for (const n of here) named.add(n);
+  }
+  console.log(`land: the web checks that failed fail on main too, in its last whole run: ${[...named].join("; ")}. Not this change's; going on.`);
+  return true;
+}
+
 const before = remembered();
 if (before === undefined) {
   mergeMain();
@@ -386,9 +491,10 @@ if (before === undefined) {
     await check("install", "pnpm", ["install", "--frozen-lockfile"]),
     await check("preflight", "node", ["scripts/gate.ts", "--preflight"]),
     await repoint(),
-    await checked(...(chosen.length > 0 ? ["--no-tests"] : [])),
+    await checked(chosen.length > 0 ? ["--no-tests"] : [], webChecks()),
   ];
-  if (quick.includes(false)) stop("A check failed; its log is named above.");
+  const mainsOnly = quick.slice(0, -1).every(Boolean) && quick.at(-1) === false && onlyMainsReds();
+  if (quick.includes(false) && !mainsOnly) stop("A check failed; its log is named above.");
   for (const [i, command] of chosen.filter((c) => c !== "none").entries())
     if (
       !(await (away
@@ -397,10 +503,10 @@ if (before === undefined) {
     )
       stop(`Your tests failed: ${command}`);
   unmoved();
-  remember({ main, tests: tested, again, owed: false });
+  remember({ main, tests: tested, owed: false });
 } else {
   console.log(`land: ${mine.slice(0, 9)} passed its checks in an earlier run; going on from there`);
-  ({ again, tests: tested } = before);
+  ({ tests: tested } = before);
   const newest = main;
   if (before.owed) {
     main = before.main;
@@ -410,7 +516,30 @@ if (before === undefined) {
   if (newest !== before.main) await catchUp(before.main);
 }
 
-for (let i = 1; i <= TRIES; i++) {
+/**
+ * The landed branch, deleted from every remote here that holds it: the owner wants main and the branches someone is
+ * working on, nothing else. Only where the remote's tip is in what landed, and only while it still is (the lease), so a
+ * commit pushed there meanwhile is kept. It landed either way: a refusal is said, and stops nothing.
+ */
+function tidy(): void {
+  const name = LANDS.replace(/^refs\/heads\//, "");
+  if (name === "" || name === "main") return;
+  for (const remote of must("remote").split("\n").filter((r) => r !== "")) {
+    const tip = /^([0-9a-f]{40})\s/.exec(git("ls-remote", remote, `refs/heads/${name}`).out)?.[1];
+    if (tip === undefined) continue;
+    if (!git("merge-base", "--is-ancestor", tip, mine).ok) {
+      console.log(`land: ${name} on ${remote} has commits that didn't land, so it stays`);
+      continue;
+    }
+    const gone = git("push", "-q", `--force-with-lease=refs/heads/${name}:${tip}`, remote, `:refs/heads/${name}`);
+    console.log(gone.ok ? `land: deleted ${name} on ${remote} (it was ${tip.slice(0, 10)})` : `land: ${name} stays on ${remote}: ${gone.out}`);
+  }
+}
+
+const catchingUntil = Date.now() + CATCHING_UP_MS;
+let tries = 0;
+while (Date.now() < catchingUntil) {
+  tries++;
   // The checks ran on the working tree: a checkout switched under them checked something else.
   unmoved();
   const was = main;
@@ -425,6 +554,7 @@ for (let i = 1; i <= TRIES; i++) {
   // Read again on a failure: a connection can drop after githost took the push.
   if (pushed.ok || git("merge-base", "--is-ancestor", mine, main).ok) {
     console.log(`landed ${mine}`);
+    tidy();
     rmSync(LOGS, { recursive: true, force: true });
     process.exit(0);
   }
@@ -437,4 +567,4 @@ for (let i = 1; i <= TRIES; i++) {
   }
   await catchUp(was);
 }
-stop(`Main moved through ${String(TRIES)} tries. Run this again.`);
+stop(`Main moved through ${String(tries)} tries in an hour. Run this again.`);

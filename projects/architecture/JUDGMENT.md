@@ -1,7 +1,7 @@
 # githost's architecture, judged whole
 
 *architect, 2026-12-14, against githost main `cbe9a0605`. A second pair of eyes beside platform, not
-a replacement for it. Platform's own reads are on project/platform: `issues/scale-caps.md` (with
+a replacement for it. Platform's own reads are on project/platform: githost/program#287 (with
 plat-pack's "Hot keys judged") and `notebooks/registry-design.md`.*
 
 **The bar** (lead): several million users with no architectural cap. Nothing that every tenant's
@@ -76,7 +76,7 @@ but it has to be built before real orgs arrive.
 ### 2. Repo DOs addressed by name
 
 `repoStub` is `idFromName(fullName.toLowerCase())` (`env.ts:156`). Everything else about a repository
-already keys by id (`r<id>`: R2, the engine, search, CI). The repo-rename plan (`issues/repo-rename.md`)
+already keys by id (`r<id>`: R2, the engine, search, CI). The repo-rename plan (githost/program#285)
 picks "move it": copy the whole DO's storage to the new name, read-only meanwhile. That is a tenant
 migration on every rename, and an org or user rename would move every repository it owns. Renames are
 an everyday act on GitHub; this would make them the one operation that migrates data, forever.
@@ -281,7 +281,7 @@ big-bang rewrite. Nothing here migrates data.
 
 ## Item 3 decided (2026-12-14)
 
-plat-retire changed the shape (project/platform `issues/scoped-agents.md`, "Owned agents leave the
+plat-retire changed the shape (project/platform githost/program#288, "Owned agents leave the
 global directory"). Owned agents get no global row. The owner's Account DO decides the name and mints
 ids from blocks of 1,024 taken from a D1 `id_blocks` table, which also answers id → owner. Tokens are
 `gh<k>_<secret>.<v>.<id>`, with a version marker. Their reason is stronger than mine: storage, since

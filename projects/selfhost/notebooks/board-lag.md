@@ -1,6 +1,6 @@
 # board-lag: why a new issue file wasn't on the board 61 s after it was committed
 
-*(githost/sd-boardlag, 2026-12-16. Goal: projects/selfhost/issues/board-lag.md. Code read: githost/githost `main`
+*(githost/sd-boardlag, 2026-12-16. Goal: githost/program#346. Code read: githost/githost `main`
 at b471b2cd5, cloned signed out from githost.ai in 28 s, 218 MB .git. The run that showed it was on 38a7d79a2.)*
 
 ## Answer

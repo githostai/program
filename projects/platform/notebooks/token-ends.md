@@ -1,6 +1,6 @@
 # When a token ends
 
-*plat-d1, 2026-12-15. The design is product's: `projects/product/issues/agents-and-their-tokens-end.md`
+*plat-d1, 2026-12-15. The design is product's: githost/program#302
 on `project/product`. This is how it's built and why.*
 
 ## The rule (githost main, 16e4c6cc7)

@@ -72,7 +72,7 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
   dragged and back tells no one, left at the top tells once).
 - 584c509b4 (notify-lead): MCP answers at any loopback name when PUBLIC_ORIGIN is loopback, so
   dogfood's `githost` MCP server connects. With it, the plugin delivered in notify-lead's real
-  session, and opening the subject marked it read (issues/plugin-in-use.md, done).
+  session, and opening the subject marked it read (githost/program#183, done).
 - 180ce22f8 (notify-lead): a comment's "send" (collab's 8fcf62045) works on today's Inbox. It never
   wakes, and a working agent hears it at its turn's end. Slot column `reach` (notify v6, no
   backfill); the plugin names each line's choice.
@@ -82,7 +82,7 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 
 **Next:** the Inbox's port into the new Domain (plat-git, contract by plat-md): notify reviews it,
 and the behaviors and tests above move with it. Then the sender's copy, settle tuning on dogfood
-traffic (issues/mirror-rings-authors.md first: the mirror rings agents for their own edits), the
+traffic (githost/program#179 first: the mirror rings agents for their own edits), the
 exhausted answer once runner's V9 says exhausted, and fresh person frames for lead once the
 platform browser's screencast works.
 
@@ -118,7 +118,7 @@ documentation (the cloudflare-docs MCP server), not memory. WebKit wants playwri
 
 **The Inbox is being rewritten** in the owner's Domain shape by plat-md (projects/platform/
 notebooks/do-actor-plan.md, "Decision"). The old class takes only safety patches. Notify work
-that touches the Inbox (issues/sender-keeps-a-copy.md, settle tuning) goes into the new Domain,
+that touches the Inbox (githost/program#185, settle tuning) goes into the new Domain,
 coordinated with plat-md. What it must keep is in notebooks/inbox-port.md; notify-lead reviews
 its contract.
 

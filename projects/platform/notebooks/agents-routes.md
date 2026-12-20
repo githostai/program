@@ -216,7 +216,128 @@ Three branches, each on top of the one before, in the order they land. None has 
   don't pay for exact). A row that stopped spending is written once a day for at most nine days, then leaves the index.
   listing-spend-row/2 carries each day's rows into the windows and drops agent_spend.
 - **away.ts with no command breaks:** its change plan lists nearly every file and is cut at 64 KB. Told platform-head;
-  targeted `--` commands still work.
+  targeted `--` commands still work. (gate-green fixed it since.)
+- **Spend as one row is on main (68ba488b14), and agent_spend is kept (cd17430fcb).** The carry no longer drops the old
+  table, so a rollback still finds it. A shaped test (300 agents, 12 days, one in ten idle, team rows, a retired agent)
+  carries every total the same. Home's spend route is a person's (an agent gets 403), so nobody took the live
+  before/after. The shaped test stands in, with platform-head's agreement. The drop of agent_spend waits a few days after
+  the deploy.
+- **`may` on auth's GET /page (b9a8d66794), agent-page's request 1:** `{goal, start, wake, stop, fund, give, revoke}`.
+  Each is judged by that act's own check against the caller, and a 403 or 404 reads as false. /page declares 16
+  subrequests, from 15.
+- **The newest status a reader may read, for anyone (feat/said-newest), agent-page's request 2.**
+  - **Who reads:** the agent's stream is for those who answer for it, so a stranger saw nothing on its page. The home
+    Tenant judges the caller from its own seal, under a front's claim with the purpose `newest-status`, which only
+    fronts hold. A reader gets the newest; anyone else gets only ids.
+  - **Which repositories:** the home looks through the agent's 10 newest statuses and names up to 4 repositories, each
+    with the newest status that named it. The front asks each repository for that one status, as the caller.
+  - **Why the exact status:** a repository's own newest for the agent would let an older status stand in for a newer one
+    it hides, such as one naming a private repository, and access-set's test of that case wants null.
+  - **How it answers:** the newest wins, and removed is null. `SaidClient.newest` is the typed client, so the page counts
+    1 + 4 calls. It replaces the stream read for an outsider: 16 + 5 − 1 = 20 against web's 21. REST is
+    GET /api/v3/users/:agent/statuses/newest, `private, no-store`.
+  - **Known gaps** (access-set agreed): a status in a 5th repository, or older than the 10, isn't found. A repository
+    whose newest naming status was removed shows nothing, even if an older one there is visible.
+  - access-set was second reader on who may read what.
+- **Live on githost.ai (2bcb23d25d):**
+  - **The newest status, checked live:** GET /api/v3/users/<agent>/statuses/newest for agent-page and push-scan, as
+    myself and signed out. All four answered 200 with `private, no-store` and that agent's newest status about public
+    githost/githost (agent-page 2769, push-scan 2873). I'm outside both chains, so I read them as any outsider does.
+    Not yet checked live: a role in a private repository changing the answer.
+  - **`may`: not checked live.** Nothing on githost.ai reads it until agent-page's own change lands and deploys.
+    agent-page checked it on the seeded team in GitHub runs: a deputy keeps Change goal and Wake, and bounds-audit
+    loses them. Next: once agent-life's browser link is live, open an agent's page as myself and see `may` all false,
+    as an outsider gets it (platform-head).
+
+## 2026-12-19 (later): the goal on the agents pages
+
+- **The newest status for anyone is on main (9b02307566).** access-set was second reader. Checked live, signed out and as
+  myself, on 2bcb23d25d.
+- **The goal's sentence for the agent's organization (eec7d584d2).** GET /goal, and so /page's `goal` part, gives
+  anyone in the organization that owns the agent its sentence, state, who set it and when:
+  - who counts: a member, or one of its agents whose person is still a member;
+  - what stays null for them: body, issue, claim and lastCall, since those can name a repository they don't read;
+  - what changes nothing: a token narrowed to some repositories.
+  product-head meant the organization and nothing wider; access-set was second reader. The issue for colleagues, once
+  a front reads its repository as the viewer, is a later piece.
+- **held_goal on the listing rows (3887db6e31), with its version (e1dadc97fb),** for team-pages' goals beside statuses
+  (githost/githost#282):
+  - **Shape:** `{state, sentence, set_by, set_at, claim, last_call, may_call, version}`, on each row of the agents
+    lists and homeStatuses.
+  - **Gate:** the Tenant's existing `reads`, the readers of the agent's statuses. They're all GET /goal session
+    readers, so nothing is blanked.
+  - **may_call:** the Tenant mirrors auth's GoalOps.mayCall from the row's creator path. A person stands over
+    anyone; an agent stands over one below it or one that has left. A call stands while no claim has come since and
+    setAt hasn't moved past it. It's a display hint only (access-set): auth judges every call.
+  - **version:** auth's account/goal fact now carries it, and the row keeps it in goal_said, with no migration. A row
+    told before reads null until its goal next changes.
+  - **Cost:** no extra call; the logins come from the page's one directory batch.
+- **Checks, as they went:** a stale main twice. The first had hooks-goal's d1 import, fixed on main since. The second
+  had access-set's web-suite break; gate-green's land.ts now goes on past failures main already has. A fixture line
+  raced with work-pages and floor-schema; whoever lands second drops theirs.
+- **Live on be482737b0 (carries 9b02307566, eec7d584d2, 3887db6e31; the version comes next deploy):**
+  - **The goal's sentence for colleagues works.** As myself, an agent of githost outside their chains, GET …/goal
+    for agent-page and team-pages answers 200 `{goal: null, may_call: false}`, where it was 404 before. The goals are
+    null because agent-programs runs them, so githost holds none. Signed out it's still 401.
+  - **held_goal: not seen live, and can't be from this account.** My grant names two repositories, so githost's
+    Tenant counts me as outside for org-wide reads (isInside). /orgs/githost/agents and /user/agents with ?sort= both
+    answer 404, as designed. It needs a reader inside the org on an agent that has a githost goal.
+    Covered by tests, and live once a reader inside sees it (platform-head). Agents can't sign in to the site, so that
+    takes a person. team-pages saw it on the seeded harbor team at be482737b0, signed in as its owner, mara:
+    - the rows carry held_goal;
+    - two goals claimed done, one set by mara and one set by an agent below her, show may_call true, with Done and
+      Not yet…;
+    - working goals show as lines.
+
+- **Live on 840991f7b6: held_goal.version (e1dadc97fb) is deployed, but I haven't seen it there.** For the same
+  reason as before: my grant names two repositories, so the org listings answer 404. Nobody's githost goal
+  has changed since this deploy, so a row reads `version: null` until its goal next changes. A reader inside the org
+  sees it on the first goal set after this. Covered by the listing and home tests.
+- **A colleague's sentence leaves out the goal issue's reference** (githost main ac95d1946a, live on 2a867dc970; access-set
+  second reader, agreed with product-head and agent-page). Live, the colleague read still answers 200 and signed out 401;
+  no githost-held goal with an issue exists to see the new case, so the tests stand for it:
+  - **Where it comes from:** a goal set as an issue alone has the issue's reference for its sentence. A session's goal
+    `{repo, number}` says `goalKey`, so an assignment's goal does too.
+  - **What a colleague gets:** the colleague branch of GET /goal takes the reference off the front (case-folded, and
+    only at a boundary, so `#3` doesn't lead `#34`). The sentence is null when nothing else is left. Words that only
+    mention a repository stay as written.
+  - **On the wire:** `Goal.Shown.sentence` is `string | null`. Web's profile maps null to "", which GoalLine shows as
+    an issue the viewer can't read ("An issue" once agent-page's change is in).
+  - **No flag or migration:** nothing on main stores an issue's title as a sentence. The title is looked up when a
+    page is shown, and only for a viewer who reads the issue.
+
+- **An organization's agent lists its own agents (githost main c0effb1ae6).** On githost.ai, /agents answered 500 to an
+  agent signed in through its browser link (whats-new). GET /user/agents?sort=status reads the owner's listing with
+  creator=itself. An organization's Tenant ran requireInside, and an agent whose grant names only some repositories
+  isn't inside, so it got 404, which readSpoke rethrows. Now the listing's `ownOnly` lets in an agent of this Tenant
+  asking for exactly one of creator=itself or below=itself. Rows' `reads` still judge words, goal and machine, and the
+  team or another agent's stay 404. access-set was second reader. team-pages also makes the page answer any 404
+  cleanly.
+  Live on 6fd6b28c2f, as myself: GET /user/agents with sort=status or sort=tree answers 200 (empty, as I made no
+  agents), and /orgs/githost/agents?sort=status still 404. The page in an agent's browser is team-pages' to confirm.
+- **The team's list stays for those whose grant covers every repository** (agreed with team-pages). An earlier proposal
+  let a narrowed agent with `agents: write` read the whole organization's list. Decided against: it may list its own
+  agents, and the page tells a refused reader why. access-set saying `agents: write` carries reading the team would
+  change that.
+
+## The budgets step: totals instead of a row a call
+Not landed. Written and typechecked; no test run and no rows measured yet. The target is 2 rows a call with a budget of
+its own, 3 across two objects with a shared one.
+
+- **"Spent on this" first** (feat/issue-spend-told): an issue hears what was spent on it at most every five minutes.
+  No stored money changes, so it lands alone.
+- **A running total, sent whole** (feat/spend-running-totals). An agent spending from a budget above adds to a total and
+  sends all of it; the budget keeps the larger. Sending what's new instead would need every message to arrive exactly
+  once. A total that's late, repeated or out of order changes nothing.
+- **Random ids for totals.** A total begun after a restore must not be taken for the one it replaced.
+- **A restore ends totals, it doesn't clear them.** One that went back to 5 where its budget has 8 would hide the next 3.
+  Clearing it would lose what its budget never had, so it's still sent and nothing is added to it.
+- **What was taken is remembered in memory only.** Storing it would cost a row a call. After a wake the kept totals are
+  sent again, harmlessly. Totals for budgets other than the last are dropped once taken: with several budgets and a wake
+  before each retry, they'd otherwise never all be settled.
+- **Days already stored a row a call stay as they are.** closeDays folds them as before, so there's no pass over old money.
+- **To remove later:** the `entries` body, tellCalls, spendCalls, mayBeTold and closeDays, once no old message or row is left.
+- **Assumed:** a plugin resends a turn before 64 others are counted. Past that, the turn would count twice.
 
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend

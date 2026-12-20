@@ -342,7 +342,7 @@ These come from what agent-programs measured building its own MCP servers.
   - The page speaks `ui/initialize`, `ui/notifications/tool-result`, `ui/open-link` (for every link out, the live page included) and `ui/notifications/size-changed`, and takes the host's style variables for light and dark.
   - A Refresh button calls the tool again through the host.
   - agent-programs' `packages/mcp/src/views.ts` is a working instance to read before writing the bridge.
-- **Views draw only in Claude chats, from remote connectors.** Claude Code passes a view along without drawing it, so a Claude Code user sees the bare call. The live-page link in every result is what that user gets, so links must resolve. tests/api/mcp.ts GETs every `page` a tool returns and expects 200 (issue projects/platform/issues/mcp-page-links.md).
+- **Views draw only in Claude chats, from remote connectors.** Claude Code passes a view along without drawing it, so a Claude Code user sees the bare call. The live-page link in every result is what that user gets, so links must resolve. tests/api/mcp.ts GETs every `page` a tool returns and expects 200 (issue githost/program#266).
 - **Waiting tools answer within about 100 s** (V10a). Claude Code cuts a call at about 120 s in a background session and about 300 s in the SDK, and progress notifications don't extend that.
   - When githost lists `ask_lead` and `lead_replies`, `ask_lead` returns a handle at once, and `lead_replies` holds at most about 100 s and then answers "nothing yet". A longer wait is a series of calls. Only the caller's newest call takes the result, and a new call ends the previous one empty.
   - A reply is matched to its question by the lead's response that first had the question in context, not by clock order.

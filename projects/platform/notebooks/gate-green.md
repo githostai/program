@@ -338,3 +338,128 @@ after the scans alone. Run lint and the types on the exact commit before pushing
 push.yml now measures itself. Run 1184 (standard-4, 13 affected test files): 4 vCPUs 47% busy over
 241 s, memory peak 6.5 GiB (the cgroup's peak, file cache included). About $0.017 a run, about $2.50 a
 day at one sync every ~10 min. standard-2's 6 GiB is under that peak. One sample; take more.
+
+## A change runs the web checks of the pages it reaches (2026-12-19)
+
+design-chief's ask: a page change ran the whole web suite (or none). Now:
+- **The map.** `tests/web/pages.json`, written by a whole web run (`WEB_PAGES=<file>` or `-`): page file → the checks that
+  request it. 173 pages, median 1 check each. Landed 3294ec51d1.
+- **The plan.** `gate.ts --plan` walks the import graph up from a change's files to `apps/web/src/pages/` and adds a web
+  machine with `WEB_FOR=<pages>`. More than 40 pages, or an `apps/web/src` file that reaches no page, runs the whole web
+  suite; so does a page the map doesn't know. `away.ts` with no command, and `land.ts --away`, both use it
+  (land.ts since project/platform 973118e58: it had run check.ts alone, work-pages noticed).
+- **First proof.** AddFromRepo.astro → two `add.astro` pages → one check, 139 s on one machine.
+
+### Checks that leaned on another check's setup
+Run alone, about fifteen checks failed: what they read was made by an earlier check. Each shared setup is now a
+`once(async () => …)`, made by whichever check needs it first and once in a whole run: `seedCi` (the CI runs), `guild`,
+`adaBot`, `e2eNew`, `blankRepo`, `atlasFork` and `searchable` (indexes + ada's grant), `adaRuns`, `seedMq`. b signs in up
+front when the sign-in check isn't selected; the docs header finds its island itself. Checks named for ids made by a seed
+(the CI pages, the mq pull pages) seed first when any of them is selected (`selectsSome(prefix)`). On main at b2b4bb861c,
+the rest on fix/subrequests-own-routes.
+
+### subrequests, filtered
+- Its fixed list of ~40 routes no page visit asks for: 33 pages are requested by that list alone. Each route now runs
+  where its page is in WEB_FOR (all under WEB_ONLY or unfiltered), building its setup first. None left to a whole run
+  (platform-head asked how many; first I'd skipped the list when filtered, which missed exactly those 33).
+- "never requested" and "grew with data" are whole-run rules: in a filtered run the first read of a page happens with
+  whole kinds of data missing (no queue, no runs), so a page that reads them later looks like it grew (reach-review's
+  GET / 14 → 17). The ceiling still binds.
+
+### Main's whole run, every three hours
+`projects/platform/tools/web-watch.ts`: main's whole web suite on GitHub (`away.ts --logs`), each failure with the pages
+its check requests and who last changed each, the map rewritten and landed when it's stale, and main's failures written
+to `<cache>/web-reds.json`. design-chief's condition for filtered runs: failures go to the pages' owners (design workers'
+straight to them). I run it every three hours (a session cron, lost on restart: re-create it).
+
+## land.ts this round
+- **Types on every move** (agent-life's #280 broke main: its last move brought an exhaustive dispatch, in no file the two
+  shared, and land.ts had "looked once already"). Every move that changed code checks the types of the exact commit
+  pushed. First on GitHub: too slow (each look ~10 min in line; projects-list went round for half an hour, landed by hand
+  at 96b054952a). Now here: `check.ts --types` with GATE_BASE, ~10 s. project/platform 4a17a8c76.
+- **A check stops when main gains a conflicting commit** (own-runner's 13 minutes): every 2 minutes `git merge-tree`
+  against main; a conflict outside tests/parity/ ends the check and names the files. Ending away.ts doesn't cancel its
+  GitHub run.
+- **Main's own web reds don't block** (platform-head): a web failure whose whole FAIL line is in `web-reds.json` is
+  reported and the landing goes on. Whole lines, as check names hold colons: a new failure in a check main already fails
+  still blocks. a88045996.
+
+## Routed this round
+- ci-reports 401→404: bisected on GitHub to api-green's 1130083143 (private repositories answer 404 to a stranger);
+  the test changed (081105e51f), as did tests/api's v3 anonymous check.
+- MCP tool list lacked `project_archived`: projects-api, b7963c0d7.
+- config/check.ts's one-writer rule ran only when config changed, so packages/rest's d1 read reached main
+  (fb307262fc, hooks-goal; their move on fix/287-directory-read). check.ts now runs it for any change whose files import
+  a directory module: 2a01509e75.
+- issue dependencies' `side-err` (work-pages, de3f0dded1); the person's archive page never requested (projects-list,
+  96b054952a).
+
+## Which web checks a change to authentication runs (2026-12-19, decided)
+
+access-set's 5bc1b02d34 (apps/auth/src/goal/goal-ops.ts, session-ops.ts) refused POST /agents and /runners to
+token-opened sessions, which is how the web suite signs in, and broke three pages. land.ts ran no web check for it: web
+checks are chosen by the pages a change's files reach through imports, and nothing in apps/web imports apps/auth's
+server code. The web app reaches it over a service binding, which the import graph can't see.
+
+**Decided: a change to apps/auth/src runs the whole web suite.**
+- Why whole: auth decides who may do what on every signed-in page, and a rule anywhere in it (goal-ops held this one,
+  not session/ or signin/) can refuse what any page does. No narrower map exists without recording, per check, which
+  auth routes it calls through the web Worker. That would need the web app to pass the check's name on; not worth it
+  while the whole suite takes about 6.5 minutes on one machine.
+- Cost, measured: over the last day ~120 changes landed on main, and commits touching apps/auth/src outnumber them, so most
+  landings will add one whole-web machine. It runs beside the change's check, so it adds no waiting. GitHub minutes on
+  the public mirror are free. The limit is 20 machines at once, and this adds well under one on average.
+- What still isn't caught at the change: apps/api, apps/repo and packages/rest route code the pages reach over HTTP.
+  Those are covered by web-watch's whole run on main every three hours, with failures sent to the pages' owners. If
+  they break main often, they get the same rule.
+
+## 2026-12-19: web watch on 2af90fa047, and docs.test from either side
+
+**Web watch (run 50484145961, main 2af90fa047): one failure, already in hand.** subrequests' "never requested:
+[owner]/[repo]/upload/file.ts" belongs to repo-actions (#286's page). Their fix requests it at its worst case and lands once its
+whole web run passes, and it's on web-reds.json, so land.ts lets it through. Nothing new to send. The page map differed in 3
+pages and landed at b8d651ea0e. comment-author's "ada-helper's activity: not caught up after 15 s" didn't fail here, so
+it's theirs or a flake.
+
+**Other reds on main this round, all sent on:**
+- rows-declared on TenantDomain GET /reach/compare is access-set's 1173bcb41e.
+- auth org-agents "can't outlast it" is access-set's test, which still expected what agent-life's refusal now refuses.
+  access-set is landing both.
+- GET /fields/:id/use rows: project-tools' fix, landed by hand at e9362ae52d. While merging it I renamed a private
+  `used()` in project-fields.ts to `readUse()`, since main's version and the branch's collided.
+- docs.test "every /api route the docs name is one api serves": docs/api/codespaces.md named POST /users/{agent}/stop,
+  which plat-retire's 157f1d3365 removed. Fixed at 2af90fa047.
+
+**Decided: check.ts runs apps/web's docs.test for every change, and apps/mcp's for any change to docs/ (f0a7c5d897).**
+- Why: a doc and the routes or tools it names can break from either side. Before this, a docs change ran no tests, and an
+  api change didn't reach docs.test through imports. 157f1d3365 dropped a route the docs named, and main went red past every check.
+- Cost: the web suite is 93 tests under node --test, about 7 s with pnpm's start-up, so it isn't worth narrowing.
+- mcp's suite is vitest in workerd, slower to start. Bearing already finds it for apps/mcp's own changes, so docs/ is
+  the only side that was missing.
+
+## 2026-12-19, afternoon: what held landings up, and what main still fails
+
+- **The line for GitHub's machines.** 17 of 47 waiting asks carried the whole web suite, because land.ts added it to any change that
+  reached more than its own pages. It no longer does; main's own run has it. Accepted: a break in shared web code can sit on main until
+  that run ends.
+- **The engine was rebuilt everywhere, all day.** source-hash.ts looked for the job runner's crate under its binary's name, so the hash a
+  checkout computed never matched the one the cache checked. Fixed on main. A checkout without the fix neither hits the cache nor
+  publishes to it, so it has to merge main.
+- **Losing the race to push.** With main moving about every 45 seconds at a load near 180, a fetch, merge, repoint and push took longer
+  than a turn. Merging in the object store (`git merge-tree --write-tree`, then `git commit-tree`) and pushing took 11 s on the one try
+  measured, against 47-82 s with a checkout. Write the push as `"${C}:refs/heads/main"`: zsh reads `$C:r` as a modifier, and fourteen
+  pushes of mine failed on that while I took them for lost races, because their errors were hidden.
+- **`--tests none` ran tests.** check.ts kept its guards whatever the author chose. Now it runs none, and says which to run by hand when
+  the repo's migrations change. Assumes cold-start's continuous run of main really does run; if it stops, nothing catches these.
+- **A sandboxed process can't lower its own priority:** `nice` and `os.setPriority` are refused, so a check can't give way to the git
+  server by itself. Whoever runs outside the sandbox has to do it.
+- **Holding the line.** A file in `away-line` with `"at":0`, a name in `away-first` and a fresh heartbeat stands in front of everyone who
+  isn't in `away-first`. It held the machines for the deploy's images without changing away.ts.
+- **Failures that only show alone.** Create a file and Watch failed when run by name and passed in the whole suite, since an earlier check
+  made what they needed. Each now makes its own.
+- **Testing main is cold-start's,** one full run after another; web failures go to ui-green. The hourly web run is stopped, as that covers
+  it. Open when handed over: unit/8 (one package, not named by the log), and the rows limits of two projects actions, which projects-api
+  raises on purpose.
+- **Which commit a run tested.** GitHub lists a run under the commit its workflow file came from. A deploy was held because runs of two
+  other branches were read as runs of the deploy's commit. Each suites job now writes the commit it checked out on the run's page, and
+  away.ts prints it.

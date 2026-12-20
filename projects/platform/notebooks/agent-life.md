@@ -294,7 +294,7 @@ Auth's wakeCheck marks such a session (`unheardAt`) and nobody is told. It comes
 - No logs kept how long sessions go unheard. githost f6d7b7df1c logs the length ("session/unheard: cleared") as the mark clears, and whether a listen
   or a change of state cleared it. live-ops will send the spread once it has been live a while.
 
-## Faults in cancel and retire, found over MCP by unlanded-platform (2026-12-18; none fixed yet)
+## Faults in cancel and retire, found over MCP by unlanded-platform (2026-12-18; 1 is fixed, 2 to 4 aren't)
 
 Scripts that show 1, 2 and the notice's count: agents-mcp.ts and sessions-mcp.ts in research/parity/exercise on `audit/parity`.
 1. A canceled agent isn't woken by the next message, though three docs and `cancel_session`'s answer say it is. wakeCheck looks
@@ -306,7 +306,7 @@ Scripts that show 1, 2 and the notice's count: agents-mcp.ts and sessions-mcp.ts
 **Runs on GitHub's machines have one commit.** `GATE_BASE=HEAD~1` fails there: run
 `git fetch -q --depth=3 origin "$(git rev-parse HEAD)"` first (`$GITHUB_SHA` isn't the commit checked out). Start several away.ts runs a few seconds apart, or their fetches collide.
 
-**Waking a canceled agent: the design (from reading; not built).** Its session has ended, so a wake is a new session that resumes
+**Waking a canceled agent: the design (on main since 2026-12-19, at d19b5422ba; not yet watched on githost.ai).** Its session has ended, so a wake is a new session that resumes
 the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` is the precedent for a start no person asks for.
 - wakeCheck, with no live session: if the last one that ran was canceled (not suspended, retired, failed, ended by its agent, or
   on a person's own machine), it starts one that resumes it. A suspension, a spent budget and a Claude limit hold it back as
@@ -327,7 +327,7 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
 - The Inbox has to say which line qualifies (who, and when), so the wake message gains a field. `feat/woken-from` changes the same
   message and `wakeCheck`, so this is built on it once it's on main.
 
-- **Built on `fix/wake-canceled`, tests not run yet.** A slot's facets say neither who nor when, and its time moves with any event,
+- **As built:** a slot's facets say neither who nor when, and its time moves with any event,
   so the Inbox keeps the newest qualifying ask on the slot (`slots-asked`). A session keeps when it was asked to stop
   (`session-canceled`), since its end can come up to an hour later. An agent whose suspension was lifted is woken the same way.
 
@@ -372,3 +372,101 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
 - **The goal offer** is agreed (MECHANISMS.md, "The goal"; design-chief's steer drawing; product-head's goals.md): kept beside
   the goal, not a state; `/goal/turn` says `offered`; accepting is setting, with the same check; it may name an issue or
   none; "not yet" closes it; built after #280, page presses first, tokens after `person-acts-through`.
+
+## 2026-12-19, early: the goal tools on main, and the notice's rows
+
+- **On githost main at 5a252b4fad:** goal listing (the owner's listing row holds `held`: each agent's goal, claim and
+  last call), the causes table (packages/lib/src/causes.ts: each cause's asked, next, GitHub conclusion and whether it's
+  audited; auth's endings and the audit reasons read it), and the tools `set_goal` (a report's goal, session or not),
+  `goal_done`, `answer_goal`. Rows per act as above (set and call 26 R / 14 W, claim 14 R / 6 W, from 19/12 and 7/4).
+  `machine-stopped` isn't in the table yet: githostd-edge adds it as a `waits` cause.
+- **A failed `tsc` with nothing in the log tail:** the gate's step is `tsc` (`node scripts/gate.ts --list`), not
+  `types`; `--only types` ran nothing. The error was the web mock's `started()` row lacking `held`.
+- **Migration order after a rebase:** main added `chain-since` 0001 to the agents list; ours (agents 0016) goes after it,
+  appended, never between.
+- **#280's failure after the rebase** was `rows-declared.test.ts`: a new queued type must declare `rows`. The notice's test
+  now meters each look's cursors through a proxy on `context.sql` and holds them to the policy: 3 R, 0 W measured;
+  declared 6 R / 4 W for the queue's own delete and a retry's enqueue.
+- **Reading a failing suite on GitHub:** a grep capped with `head` fills with logged noise (`HttpError … budget isn't
+  set up`) before vitest's summary; filter for `FAIL|×|AssertionError|Test Files` and drop `HttpError`.
+- **The person's answer to a claim** is Inbox + API only: the agent page's GoalLine shows the goal, with no presses.
+  Done / Not yet presses on that line come with the offer; whats-new holds one entry for the goal check and the tools
+  until then.
+- **Landing at high load:** `projects/platform/tools/land.ts --away` (gate-green) runs the change's checks on GitHub
+  against the merged commit and pushes only if they pass. The program clone's copy must be current to have `--away`.
+- zsh: `"$b:refs/…"` reads `:r` as a modifier; write `"${b}:refs/…"`.
+
+## 2026-12-19, morning: an agent's own browser, and what's queued behind it
+
+- **#280 on main at 1f916d699a,** then main's typecheck broke: e7a6cc9b3a made account-actor's dispatch exhaustive
+  without `session/unheard`, and land.ts pushed after its one re-check. Fixed at e40ed227f2; the notice's tests pass on
+  main. gate-green's land.ts now typechecks on every move of main.
+- **An agent's own browser** (githost feat/agent-web-link; access-set second reader, yes): an agent's own token asks
+  POST /api/v3/user/web-session for a 60 s `ghb_` link; the `ghw_` browser it opens is pages only, the token's limits,
+  seal credential `{kind:"token", id, opened:true}` (so every token-opened refusal holds), session null; ends at its
+  next page on revoke/rotate, a grant version move, a stop, revoke or retire (agentBrowserStands: the Account's own
+  rows, no call); makes no token (AccountOps.refuseOpenedMaking at POST /tokens, rotate, and makeOwned's first token).
+  Migration credential/0010-browser-token (live-ops: free; old 0010-own-hands branches are dead). Page line
+  AgentLine.astro, design-chief's words: "Signed in as the agent X. These pages show what it may see and do."
+  Pictures at 390 and 1440 owed to design-chief once deployed. Served proof: tests/api/agent-browser.ts.
+- **Why no agent could sign in before:** POST /browser/code admitted only a session token (agent) or a person's full
+  `ghp_`; program agents hold their own `ghp_` and no githost session.
+- **The sign-in sequence platform-head placed on me, in order:** (1) the agent's link; (2) walks, suites and seeds
+  (upgrade-walk, lifecycle-rows, session-life, record-tools, seed-runners, seed-team, seed-tonight, ui-pages) onto it or
+  a test-only door, with gate-green; (3) design for getting back in without a token (second provider asked for once
+  after the first week; administrator's reset with email confirmation and a day's wait as last resort), reviewed by
+  product-head and access-set; (4) then close token-to-browser for people; for agents after (1) and (2).
+  Kept out of issues and statuses until closed.
+- **Queued after the link:** fix/wake-canceled (woken-from is on main at b18af605c2; tell reach-review when landed);
+  start_agent and REST start take a runner's name (runner-lead's word: mine; list both ids when two share a name);
+  "Stopped" only for a suspension: an ended or cancelled session reads "Ended by …" on the Sessions tab, with a Wake
+  press on the overview (parity-audit).
+- **GET /goal for anyone who may see the agent's page** (product-head; access-set's conditions): the page rule is the
+  owner, the chain, and an org agent's members (GET /agents' whichMembers); an outsider gets sentence, issue, state,
+  stateAt, setBy, setAt and version, with body, claim and lastCall null and mayCall false; history unchanged; the issue
+  shown only once the front has read its repository as the viewer; a line beside the goal box and in
+  docs/using/agents.md ("Anyone who can see this agent reads the sentence. Only its chain reads the brief."); tests for a
+  colleague, a stranger, and a private repository's issue.
+
+## 2026-12-19, midday: what moved, and the monthly limit's shape
+
+- **The two "stuck in silence" faults** (a running session that isn't getting its messages; a canceled agent not woken) were
+  handed on as open while both were on main already. My list had lagged behind what had landed; access-set has what's left.
+- **The monthly limit on machine time (githost/githost#163) stays here,** in three landings: counting and refusing new starts;
+  stopping what runs; what people see. Rules: projects/product/requirements.md, section 3. Not built yet.
+- **How it's noticed (platform-head's idea, to try first):** the payer's Tenant knows what's left of the month and the rate of each
+  machine running, so it sets one alarm for when the limit will be reached, and works it out again only when a machine starts or
+  stops, or a rate or the limit changes. Today a running machine is charged once an hour (`CHARGE_MS`, container-life.ts), and
+  charging every five minutes instead would cost calls and rows per machine for as long as it runs.
+  - To check: that the Tenant hears of every start and end (a place's lease is the likeliest source), what an end it never hears of does
+    to the sum, and that a size never changes while a machine runs.
+- **Stopping has its precedent:** the container's check each minute stops a machine whose agent is stopped or over budget, with a
+  grace for each (`overdue`), and githostd saves on SIGTERM. The limit is one more reason there.
+
+**The monthly limit, as written (2026-12-19, midday; types and tests not run yet, local runs are on hold):**
+- **Four landings, in order:** `feat/machine-limit` (counting, refusing new starts), `feat/machine-limit-engine` (wiki-platform: ending a
+  machine ten minutes after the limit, and telling its session), `feat/machine-limit-stops` (carrying on by itself), then
+  `feat/machine-time-page` (unlanded-machines: the billing page, the notices' words, docs). The page goes last, so nobody reads a limit that isn't kept.
+- **The count needs no call from a running machine.** A month's use is what was charged, plus what runs now since its last
+  charge, at its size's rate. A charge moves money from one part to the other. A machine counts while its runner holds a place.
+- **No alarm for the limit either.** Every running machine already renews its place about every five minutes, so the answer carries when the
+  limit will be reached at what runs now (`limitedAt`). It's right to the moment unless another machine starts, which is heard
+  at the next renewal. Once it's seen reached, that time is kept, so lowering a limit still leaves ten minutes.
+- **A new start is refused; a wake waits.** The wake stays queued and nothing polls. The Tenant lists the runners that wait and tells
+  them, 20 a run, when the limit is raised or the month turns (`machines/lifted`).
+- **Default rates** are Cloudflare's container prices as docs/selfhost/deploy.md has them, with the CPU busy throughout. Their page
+  couldn't be opened from here to check them again today.
+- **Not tried yet:** whether a session under Remote Control stops and is told; a raise during the ten minutes; the whole thing on githost.ai.
+- **Left for me:** sending the 80% and limit notices, once unlanded-machines' message change is in.
+
+**Where it stands, early afternoon (2026-12-19):**
+- **Both of my parts typecheck against today's main** (`feat/machine-limit` in repo, api and auth; `feat/machine-limit-stops` in web and engine
+  too). No test has run on either. They decide who may start a machine, so all their tests run, and somebody else reads them, before they land.
+- **The types found two faults in the stopping part:** an unused import, and Home's line for a stopped agent, which didn't say what a person can do.
+  It now says the agent carries on by itself, and offers nothing to press, since only whoever runs the githost raises the limit.
+- **A start whose Claude secret isn't for the agent is already refused before it's answered,** in the refusal's own words: the pick asks the
+  owner's keys once (`credentialFor`, runner-ops.ts). A start that fails later sends the agent's maker one Inbox line. Not seen yet: a key
+  the engine refuses as the machine comes up.
+- **Starting by a computer's name:** where several share it, only those the asker may start on count. None is refused as a computer
+  they aren't allowed on, so a name doesn't give away ids; exactly one starts there (`fix/runner-name-choices`, not on main yet).
+- **Landing goes through team-pages now,** who merges what's ready and typechecks it once.

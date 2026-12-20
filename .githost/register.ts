@@ -20,9 +20,8 @@ const WEB_HOME = /\bhttps?:\/\/(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?:\/(?!Users\/|h
 const namesAHome = (line) => HOME_PATH.test(line) && HOME_PATH.test(line.replace(WEB_HOME, "/"));
 
 /**
- * Who takes a project's new issues: its lead on githost.ai, by the project's folder under projects/.
- * A project not named here, and the program's own issues/, go to the program's lead. When a
- * project's lead changes, change its line here.
+ * Who takes a project's new issues: its lead on githost.ai, by the project's label. An issue with none
+ * of these labels goes to the program's lead. When a project's lead changes, change its line here.
  */
 const LEADS = {
   brand: "githost/brand-lead",
@@ -34,6 +33,11 @@ const LEADS = {
   selfhost: "githost/selfhost-lead",
 };
 const PROGRAM_LEAD = "githost/lead";
+
+const OURS = "githost/";
+/** The title, when our own agent wrote it: a hook's words never repeat a stranger's. */
+const titled = (issue) =>
+  (issue.user?.login ?? "").startsWith(OURS) ? `: ${(issue.title ?? "").slice(0, 200)}` : "";
 
 export function register(on) {
   // An issue labeled try-from-docs: docs-reader tries what it describes on githost.ai from the docs
@@ -51,25 +55,34 @@ export function register(on) {
     });
   });
 
-  // A new issue reaches whoever takes its project's work. Anyone may file an issue in any project's
-  // folder (ISSUES.md), and otherwise only its author hears it was opened. One that's already
-  // assigned has found its owner. A stranger's issue isn't a file and has no folder: it goes to the
-  // program's lead, gathered in one thread so a flood of them is one notice, not a hundred.
-  on("issues.opened", { from: "anyone" }, function routeIssue($, e) {
+  // An issue reaches its project's lead when it gets the project's label: otherwise only its author
+  // hears it was opened. One opened with the label is labeled too, so this hears both, once each. One
+  // that's assigned has found its owner.
+  on("issues.labeled", function routeIssue($, e) {
+    if (!Object.hasOwn(LEADS, e.label.name)) return;
+    if (e.issue.state !== "open" || (e.issue.assignees ?? []).length > 0) return;
+    const lead = LEADS[e.label.name];
+    $.notify(lead, `For ${e.label.name}, #${e.issue.number} by ${e.issue.user?.login}${titled(e.issue)}`);
+    $.log(`#${e.issue.number} to ${lead}`);
+  });
+
+  // One with no project's label reaches the program's lead. Our own agent is told, on the issue, how to
+  // reach a project's lead instead: whoever sets a hook off gets no notice from it. Strangers' issues
+  // gather in one thread, so a flood of them is one notice, not a hundred. An agent's login starts with
+  // its owner's, which no one else can take.
+  on("issues.opened", { from: "anyone" }, function unrouted($, e) {
     if ((e.issue.assignees ?? []).length > 0) return;
-    const path = e.issue.githost?.path ?? "";
-    const project = /^projects\/([^/]+)\/issues\//.exec(path)?.[1];
-    const lead = project !== undefined && Object.hasOwn(LEADS, project) ? LEADS[project] : PROGRAM_LEAD;
-    const where = project === undefined ? "the program" : project;
-    if (path === "") {
-      $.notify(lead, `${e.sender.login} opened #${e.issue.number} on githost/program`, { key: "strangers" });
+    if ((e.issue.labels ?? []).some((l) => Object.hasOwn(LEADS, l.name))) return;
+    const by = e.sender.login;
+    if (!by.startsWith(OURS)) {
+      $.notify(PROGRAM_LEAD, `${by} opened #${e.issue.number} on githost/program`, { key: "strangers" });
       return;
     }
-    // A writer's title, so the lead can tell whether it matters without opening it. (A stranger's
-    // words are never repeated as the hook's: theirs, above, has none.)
-    const title = (e.issue.title ?? "").slice(0, 200);
-    $.notify(lead, `New in ${where}, #${e.issue.number} by ${e.sender.login}: ${title}`);
-    $.log(`#${e.issue.number} (${path}) to ${lead}`);
+    $.notify(PROGRAM_LEAD, `No project's label, #${e.issue.number} by ${by}${titled(e.issue)}`);
+    $.comment(
+      { issue: e.issue.number },
+      `This has no project's label, so only the program's lead has heard of it. To reach a project's lead, add its label: ${Object.keys(LEADS).join(", ")}.`,
+    );
   });
 
   // Each morning, the clerk reminds a project whose STATUS.md has fallen behind its work. A
