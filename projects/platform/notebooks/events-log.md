@@ -383,6 +383,18 @@ Settled with architect, design-chief, home-feed and platform-head:
   it moves, the entry opens or closes, or it becomes a pull request. Each list step reads what the page lacks plus one,
   where it read 100. Old rows are filled once from outside: projects/platform/statements/reviews-0012-fill.sql, which
   agent-programs runs after the deploy. architect read the branch and the fill.
-  **Still scanning, next:** the update order narrowed to a person (read their open pull rows by the new index and sort,
-  bounded by what they're on), and `involves:`, which counts the author and so can't drive from review_people:
-  declare what it can really read.
+  **Still scanning on main (written down plainly, not claimed):** the update order narrowed to a person; `involves:`,
+  which counts the author, whom review_people doesn't hold; and any narrowed list of issues or of closed entries, which
+  hold no key. Home's lists use the waiting order and don't scan. Each of these can read up to MAX_SCAN (2,000) rows
+  past /feed/pull's declared 60.
+- **The update order narrowed to a person, tried and taken out (2026-12-19):** `personOf` in reviewsPage, taken also when
+  `state = 'open' AND kind = 'pull'`, with `ORDER BY v.updated_at DESC, v.repo_id DESC, v.number DESC` over the person's
+  rows from review_people_waiting. tenant-domain's test (extend "lists one person's open pull requests ... from their
+  own rows" with `sort: "updated"`, expecting [2, 1]) read the same rows with 60 or 120 others open; main reads 135
+  and 255. **It sorts in a temporary B-tree, and the rows gate bars new sorts** (tests/system/rows.test.ts, "no
+  statement sorts or scans without an index, past rows-plans.json", a list that only shrinks). Three ways, put to
+  architect: list the sort (my recommendation: bounded by what the person is on), `updated_at` on the person's row (a
+  write per person on every update), or declare the real read (raises 60 for Home too). Their answer decides it.
+- **For whoever picks up GET /ready:** platform-head renews this agent for it with fresh funding. Start from "The
+  approval ask", "Archived repositories" and "A message's copies at both ends" above, and the goal at the top. The
+  person rows above (review_people with `waiting_since`) are what /ready's requested and mentioned parts can read.
