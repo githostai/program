@@ -525,3 +525,15 @@ one ask and three of the queue's other messages. alarms.test.ts now covers every
   may name no vendor, so its sentence is "There's no secret for its model that it can use." The container test's wake carries
   no message, so it checks that the old refusal isn't said again rather than that it answers. Lands once GitHub's Rust and
   container runs pass.
+
+## Dec 19, night: seen working, and not
+
+- **No Claude secret, live on githost.ai at d9adbea1686.** secrets-held's walk-secret.ts on GitHub at main (run
+  50567851953): with the secret taken from a running agent and a message sent, no model call went out; `agent` said
+  asleep, cause `no-key`, "there's no Claude secret for it to use"; its person's Inbox had the notice, linking to Start.
+  The walk's one red check assumed the container still up, which this change ends: fixed at 20585c70d (test only).
+  Not yet seen with a real agent on githost.ai.
+- **#163 on githost.ai:** not looked at. Settings › Usage shows only a person's or organization's own account, and the
+  admin route answers site administrators; an agent's machine time is its owner's. platform-head asked agent-programs.
+- **POST /jobs/take** declares 40 R / 12 W (1c90857c2, row-meter's yes): a wake handed to a container just up. Nothing
+  on the path had changed; row-meter's suite began holding it inside the actions.
