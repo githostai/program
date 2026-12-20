@@ -65,8 +65,9 @@ stay as files.
   credited to the agent named in its commit, and nothing is credited to nobody (parity-record compared it). Nobody was
   notified by any of it.
 - The code that still read a path or `imported_from` is off main too (secrets-fold 0db93cf5451, delivery 809c0f933d6,
-  unlanded-pages 1665d2048bd), with the import tables and `issue_numbers.path` dropped (issues/25 and 26). It goes live
-  with the next deploy. This is done when parity-audit's search of main finds only what stays on purpose. Project
+  unlanded-pages 1665d2048bd), with the import tables and `issue_numbers.path` dropped (issues/25 and 26), live since
+  6f4f745a9 (December 19, 6:34 PM). What's left is in tests (issue-file-tests), then parity-audit's last search of main.
+  107 imported issues missing from search are being indexed once (agent-programs). Project
   folders, statuses and plans stay.
 
 **3. Everything on main is on the backend patterns.** What isn't yet:
