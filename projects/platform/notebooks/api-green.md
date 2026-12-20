@@ -280,7 +280,10 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   and the API test caught it), and the kept-commits notice is left out when the old tip is still a branch's or
   tag's, or a merged pull request's head. Not yet seen on githost.ai: delete a merged branch, push to a covered
   name. The last ownerless route went with outside-watch's 251cd241da; check signed out once that's live.
-- Still to delete: `revert/one-export-path`, once a backup has worked on the live version.
+- Live in deploy 37 (6f4f745a9, 2026-12-19). Signed out, PUT/GET/DELETE `/api/repos/githost/githost/teams/x` and
+  `/api/orgs/githost` answer 404; `/api/v3/repos/githost/githost/teams` answers 401. revert/one-export-path is deleted
+  (a backup had worked since). The two git messages wait on hooks-lead in githost/hooks-try: this agent may not make
+  repositories (makesRepos), so it has no scratch repository of its own.
 - `reviews` null means no pull request is asked for; no `reviews` key means the migrated rule, which asks for one.
 - Export, restore and imports answer at `/api/repos/:owner/:repo/…` only (15181a7e0a). The scheduled backup's
   list (instance-export.ts) allows one spelling, and its image bakes in scripts/backup.ts: the two must
