@@ -159,5 +159,16 @@ when each is 0.
 
 ## Open
 
+- **The three-owner limit (a gap against GitHub, which has none).** A page of a Project asks at most three owners' Tenants
+  which of their repositories the reader can read, to keep its subrequests fixed. So a Project drawing on a fourth owner
+  hides, on that page, items people can read. What would remove it is one read that answers for every owner at once.
+  access-set says no such place exists today: the reader's own `received_grants` lags, and it leaves out base roles,
+  teams and caps. The only thing that can answer is each owner's own Tenant. Two ways I see:
+  - A copy kept at the Project of each owner's answer for each reader, told by the owner when a reader's role there
+    changes, as the facts are. It's exact only if every change is told, and the number of readers isn't bounded.
+  - Asking more owners in pieces the page drives one request at a time, so items arrive as their owners answer. That
+    keeps each request fixed and has no limit, at the cost of a page that fills in.
+  I'd try the second first: it stores nothing new about access. Not started.
+
 - GET /access and PUT /base-role should leave out retired or revoked agents (projects-api's
   `agentsGone`).
