@@ -9,4 +9,4 @@ Projects, 19 pull requests in harbor/host and 100 in harbor/trials, twelve days 
   order's cards share is said once under its heading, and the line under the answer says who spoke last. At
   390 Ready for you starts about 1,465 pixels down, on the second screen. 17 calls, 671 rows, 27 ms.
 
-At 1440 and 390, light and dark; `first` is the first screen, `whole` the whole page.
+At 1440 and 390, light and dark; `first` is the first screen, `whole` the whole page. Two of mine (390 dark first, 1440 dark whole) made room for `../computer`.
