@@ -18,20 +18,27 @@ githost main in the current design. Each has been used for real, and its row say
 Every selfhost entry in research/parity/unlanded has a name and a state. Two are still open, both restore-proof's, after #300.
 
 **Next, in this order**
-1. pack-upkeep's clean-up of old packs is live (since 4:27 PM Pacific on 12-19). The first pack was replaced at 4:40 PM.
-   agent-programs checks every repository now, and then daily for a week (githost/program#487).
-2. The migrations fold (floor-schema) is on main at 4a90dc1459d, not yet deployed. Every object has been woken. It goes
-   out after check-all, with a backup by hand just before and one just after, since the folded code refuses every earlier
-   backup. Then access-1, which raises the accounts format to 3 so older backups are refused.
-3. A whole restore of that backup onto a second instance. That closes #33.
-4. One repository brought back from a backup into the running instance (restore-proof). It brings the content, private and
+1. Done: pack-upkeep's clean-up of old packs is live (since 4:27 PM Pacific on 12-19). The first pack was replaced at
+   4:40 PM, and check-all after it matched the 3:01 PM baseline: 77 whole, 12 empty, 0 lost. It runs daily for a week
+   (githost/program#487).
+2. Done: the migrations fold (floor-schema, 4a90dc1459d) is live since 5:28 PM, with a backup by hand just before and
+   one just after. Next is access-1, which raises the accounts format to 3 so older backups are refused, with a backup
+   just before and one by hand just after.
+3. A whole restore onto a second instance: running on proof.githost.ai since 4:56 PM, from the 4:46 PM backup made by
+   448444405f3, the version proof runs. restore-proof checks counts, clones and fsck. That closes #33.
+4. Statuses in the backup (#190, 968dfc65d2) are on main and not yet live. architect found a restore could put a status
+   under another owner's agent after a login change, and backup-proof fixes that before any real restore carries statuses.
+5. One repository brought back from a backup into the running instance (restore-proof). It brings the content, private and
    with its owner, and lists who had access instead of letting them back in.
 
 ## Backups
 - **Schedule:** about every 6 hours: at 17 minutes past the hour, once 5.5 hours have passed since the last one started. The first run to start by itself (15:17Z on 12-19, on 2a867dc970) took
   14 min 40 s: 196 accounts, 89 repositories, 4 Projects, 0 failed, 89 of 89 read back with no problems.
-- **The newest to restore from now:** `backups/20261220T000907Z-64f1f534d0e1`, made by hand at 4:02 PM Pacific on December 19,
-  just before pack clean-up's deploy: 89 repositories, 4 Projects, 198 accounts, 0 failed, read back with no problems.
+- **The newest to restore from now:** `backups/20261220T013720Z-4a90dc1459d7`, made by hand at 5:30 PM Pacific on
+  December 19, just after the fold went live: 89 repositories, 4 Projects, 198 accounts, 0 failed, read back with no
+  problems, and every file's sha256 present.
+- **The last from before the fold:** `backups/20261220T010432Z-448444405f3b` (4:57 PM, the same counts). It restores
+  only with 448444405f3 up to fcfe2c481ee.
 - **The API and the backup image** change in the same deploy whenever what one asks of the other changes.
 - **Which version restores a backup:** a whole instance, the version that made it; then upgrade from there. One repository
   (when that lands) restores onto the running version, which brings its tables forward. Either way, nothing from before the
