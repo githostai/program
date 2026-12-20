@@ -73,3 +73,34 @@ the landing. Still to come: the links and closing times, then dropping the old t
 
 **Open:** `POST /git/receive/commit` read 170 rows in a run of the branch, against 143 on an earlier main and a ceiling of 140. One row
 is the counter's. A reader found nothing in the removal that adds the others; nobody has measured main since.
+
+## After the landing (2026-12-19, evening)
+
+**Live** on githost.ai since the 64f1f534d0e deploy. The web's leftovers (the conversation model, board order, the name
+lookup) are on githost main at ffe57c9226d and go out with the next deploy. Nobody has looked at them live yet. Once that
+deploy is out, open an agent's message thread and an issues list on githost.ai.
+
+**A folder page showing a stale status wasn't the removal.** projects/platform's page showed a December 17 STATUS.md
+because the engine read a project's status from its `project/<name>` branch whenever that branch existed, even a branch
+merged and left behind. views-work's fix/folder-status-newer shows whichever copy was written last, counting a branch's
+copy only when one of its own commits wrote it. Edges, all falling back to the default branch's copy: a status last written in
+a merge commit on the branch, and a branch write past the walk's bounds.
+
+**Still to do: drop the index's tables.** This goes after the record aspect's last file (or in an aspect of its own,
+if objects' record histories still differ), only once the repairs on githost.ai have run. It needs a second reader,
+and floor-schema, hooks-lead and live-ops told before it lands. `armed` is unread since row-meter's change went live, and `gen`
+since the removal. The draft:
+
+```sql
+DROP TABLE IF EXISTS record_files;
+DROP TABLE IF EXISTS record_files_next;
+DROP TABLE IF EXISTS record_history;
+DROP TABLE IF EXISTS record_comment_ids;
+DROP TABLE IF EXISTS record_noted;
+DROP TABLE IF EXISTS record_renames;
+DROP TABLE IF EXISTS record_assigned;
+DELETE FROM record_meta WHERE k IN ('gen', 'armed', 'build_tips', 'issues_from', 'issues_sig', 'issues_sources',
+  'issues_cursor', 'issues_build', 'issues_build_sources', 'issues_build_truncated', 'seek_after', 'seek_found', 'seek_idle');
+```
+
+Check each name against `record/0015-tables.sql` on main before using it: the fold rewrote that file.
