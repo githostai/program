@@ -2031,16 +2031,16 @@ UPDATE issue_comments SET created_at = 1797454971000, updated_at = CASE WHEN upd
 UPDATE issue_import_credits SET credit = 'push', mapped_in = NULL, sha = '78819dcd3aa49961e5a640bcc799ecacf5612b4a', source = 'githost/eng-flight <1099511630083+githost.eng-flight@noreply.githost.ai>' WHERE part = 'comment/547' AND credit = 'ghost';
 COMMIT;
 
--- comment 554 on #344: projects/product/issues/put-one-thing-right/2026-12-17-githost-back-page.md, added 2026-12-17T05:38:34.000Z in 6967aca9d9eb by githost/back-page
+-- comment 554 on #344: projects/product/issues/put-one-thing-right/2026-12-17-githost-back-page-2.md, added 2026-12-17T07:05:04.000Z in c1a571d2be73 by githost/back-page
 BEGIN;
-UPDATE issue_comments SET created_at = 1797485914000, updated_at = CASE WHEN updated_at IS NULL THEN NULL ELSE 1797485914000 END, author_id = 1099511629825, author_owner_id = 4, author_relation = 'contributor' WHERE comment_id = 554 AND number = 344 AND author_id = 0;
-UPDATE issue_import_credits SET credit = 'push', mapped_in = NULL, sha = '6967aca9d9eb4993ec1d89ccfc7bbae2bee82654', source = 'githost/back-page <1099511629825+githost.back-page@noreply.githost.ai>' WHERE part = 'comment/554' AND credit = 'ghost';
+UPDATE issue_comments SET created_at = 1797491104000, updated_at = CASE WHEN updated_at IS NULL THEN NULL ELSE 1797491104000 END, author_id = 1099511629825, author_owner_id = 4, author_relation = 'contributor' WHERE comment_id = 554 AND number = 344 AND author_id = 0;
+UPDATE issue_import_credits SET credit = 'push', mapped_in = NULL, sha = 'c1a571d2be73e8ab4b8986f0afc3a498b0babdbf', source = 'githost/back-page <1099511629825+githost.back-page@noreply.githost.ai>' WHERE part = 'comment/554' AND credit = 'ghost';
 COMMIT;
 
--- comment 555 on #344: projects/product/issues/put-one-thing-right/2026-12-17-githost-back-page-2.md, added 2026-12-17T07:05:04.000Z in c1a571d2be73 by githost/back-page
+-- comment 555 on #344: projects/product/issues/put-one-thing-right/2026-12-17-githost-back-page.md, added 2026-12-17T05:38:34.000Z in 6967aca9d9eb by githost/back-page
 BEGIN;
-UPDATE issue_comments SET created_at = 1797491104000, updated_at = CASE WHEN updated_at IS NULL THEN NULL ELSE 1797491104000 END, author_id = 1099511629825, author_owner_id = 4, author_relation = 'contributor' WHERE comment_id = 555 AND number = 344 AND author_id = 0;
-UPDATE issue_import_credits SET credit = 'push', mapped_in = NULL, sha = 'c1a571d2be73e8ab4b8986f0afc3a498b0babdbf', source = 'githost/back-page <1099511629825+githost.back-page@noreply.githost.ai>' WHERE part = 'comment/555' AND credit = 'ghost';
+UPDATE issue_comments SET created_at = 1797485914000, updated_at = CASE WHEN updated_at IS NULL THEN NULL ELSE 1797485914000 END, author_id = 1099511629825, author_owner_id = 4, author_relation = 'contributor' WHERE comment_id = 555 AND number = 344 AND author_id = 0;
+UPDATE issue_import_credits SET credit = 'push', mapped_in = NULL, sha = '6967aca9d9eb4993ec1d89ccfc7bbae2bee82654', source = 'githost/back-page <1099511629825+githost.back-page@noreply.githost.ai>' WHERE part = 'comment/555' AND credit = 'ghost';
 COMMIT;
 
 -- comment 556 on #344: projects/product/issues/put-one-thing-right/2026-12-17-githost-design-head.md, added 2026-12-17T05:26:46.000Z in f4bfb7b2855c by githost/design-head
@@ -2049,14 +2049,14 @@ UPDATE issue_comments SET created_at = 1797485206000, updated_at = CASE WHEN upd
 UPDATE issue_import_credits SET credit = 'push', mapped_in = NULL, sha = 'f4bfb7b2855c0a1255da7ae3b47275055a50f7e2', source = 'githost/design-head <1099511629832+githost.design-head@noreply.githost.ai>' WHERE part = 'comment/556' AND credit = 'ghost';
 COMMIT;
 
--- comment 567 on #346: projects/selfhost/issues/board-lag/2026-12-16-githost-sh-sysdog.md, added 2026-12-16T06:06:23.000Z in 7a0ceaa6497f by githost/sh-sysdog
+-- comment 567 on #346: projects/selfhost/issues/board-lag/2026-12-16-githost-sh-sysdog-2.md, added 2026-12-16T06:19:38.000Z in ddd4fad00088 by githost/sh-sysdog
 BEGIN;
-UPDATE issue_comments SET created_at = 1797401183000, updated_at = CASE WHEN updated_at IS NULL THEN NULL ELSE 1797401183000 END, author_id = 1099511629866, author_owner_id = 4, author_relation = 'contributor' WHERE comment_id = 567 AND number = 346 AND author_id = 0;
-UPDATE issue_import_credits SET credit = 'push', mapped_in = NULL, sha = '7a0ceaa6497f6f0647894bf05616081fccba05ff', source = 'githost/sh-sysdog <1099511629866+githost.sh-sysdog@noreply.githost.ai>' WHERE part = 'comment/567' AND credit = 'ghost';
+UPDATE issue_comments SET created_at = 1797401978000, updated_at = CASE WHEN updated_at IS NULL THEN NULL ELSE 1797401978000 END, author_id = 1099511629866, author_owner_id = 4, author_relation = 'contributor' WHERE comment_id = 567 AND number = 346 AND author_id = 0;
+UPDATE issue_import_credits SET credit = 'push', mapped_in = NULL, sha = 'ddd4fad000888de065ea99753dc9e3c1b93c01d1', source = 'githost/sh-sysdog <1099511629866+githost.sh-sysdog@noreply.githost.ai>' WHERE part = 'comment/567' AND credit = 'ghost';
 COMMIT;
 
--- comment 568 on #346: projects/selfhost/issues/board-lag/2026-12-16-githost-sh-sysdog-2.md, added 2026-12-16T06:19:38.000Z in ddd4fad00088 by githost/sh-sysdog
+-- comment 568 on #346: projects/selfhost/issues/board-lag/2026-12-16-githost-sh-sysdog.md, added 2026-12-16T06:06:23.000Z in 7a0ceaa6497f by githost/sh-sysdog
 BEGIN;
-UPDATE issue_comments SET created_at = 1797401978000, updated_at = CASE WHEN updated_at IS NULL THEN NULL ELSE 1797401978000 END, author_id = 1099511629866, author_owner_id = 4, author_relation = 'contributor' WHERE comment_id = 568 AND number = 346 AND author_id = 0;
-UPDATE issue_import_credits SET credit = 'push', mapped_in = NULL, sha = 'ddd4fad000888de065ea99753dc9e3c1b93c01d1', source = 'githost/sh-sysdog <1099511629866+githost.sh-sysdog@noreply.githost.ai>' WHERE part = 'comment/568' AND credit = 'ghost';
+UPDATE issue_comments SET created_at = 1797401183000, updated_at = CASE WHEN updated_at IS NULL THEN NULL ELSE 1797401183000 END, author_id = 1099511629866, author_owner_id = 4, author_relation = 'contributor' WHERE comment_id = 568 AND number = 346 AND author_id = 0;
+UPDATE issue_import_credits SET credit = 'push', mapped_in = NULL, sha = '7a0ceaa6497f6f0647894bf05616081fccba05ff', source = 'githost/sh-sysdog <1099511629866+githost.sh-sysdog@noreply.githost.ai>' WHERE part = 'comment/568' AND credit = 'ghost';
 COMMIT;
