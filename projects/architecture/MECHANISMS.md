@@ -921,7 +921,7 @@ one row, read in one step.
 | Whether a pull request can merge, worked out again when its head moves, or when its base moves in a file it changes (§5, "When a base moves"): one pull a queued message | ≤ 80 + 1 a review and a check at its head (a target; measured 51 R / 4 W on a base's move with one open; after a push to its branch, its own statements 47 R / 7 W, or 101 / 22 where other work changes the same files, by decisions-out's count on githost 2dc1cb19c9; 98 / 23 before) | ≤ 7, + 15 where it overlaps other work, for the `overlaps` check run at the new head |
 | …a base moves and the pull request shares no file with it, per open pull request into that base | ≤ 3 | 0 |
 | Change a repository's settings, or a branch's protection | ≤ 20 + 1 a listed check or person | ≤ 8 + 2 a listed check or person that changed, + its event |
-| Set a status | ≤ 10 | ≤ 6 + its event |
+| Set a status | ≤ 10 | ≤ 7 + its event: one of the 7 is an index by who said it and when, so removing a status reaches its copy in a repository restored on its own, which numbers its copies afresh (backup-proof) |
 | Move a Project item | ≤ 10 | ≤ 4 |
 | Set a Project item's fields (one call; its answer is the item with all its values, as GitHub's is) | ≤ 20 + 1 for each of the item's values, so ≤ 70 at GitHub's 50 fields, with the values read once for the check and the answer (measured 31 with 12 values, and 64 with 50, the values read once; githost c668c9efe6) | ≤ 2 + 2 for each value set (a value's row and its index) |
 | Add a Project field | ≤ 40 (measured 22 whole at 100 items, githost 6bfb701f7b) | ≤ 6 (measured 4) |
