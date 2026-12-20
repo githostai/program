@@ -511,3 +511,16 @@ it goes before or after what's first now.
 `boot/ask` makes at most 5 calls (at the month's limit; an ordinary start 4), and said 1. Declaring 5 with an alarm
 budget of 5 failed eight tests: the ask took the whole alarm and what it led to waited for the next. The budget is 8,
 one ask and three of the queue's other messages. alarms.test.ts now covers every message that queue holds.
+
+## Dec 19, evening: what landed
+
+- **The monthly limit on cloud machine time (githost/githost#163)** is on main at 269b3e027e7, landed by unlanded-machines as
+  one commit. The last fault before it: a container's ask costs 5 calls at the limit. Declaring that against an alarm budget of 5
+  left no room for what the ask leads to, so starts needed two alarms. The runner queue's budget is 8. Not yet seen: the limit
+  stopping a real container on githost.ai.
+- **A session closed on a person's computer** is a plain end, no longer `runner-lost`: 833c2400e6f. It had told the agent's
+  maker "stopped without being asked". agent-page's page half is on main with it.
+- **No Claude secret** (`feat/no-claude-secret`): read and agreed by githostd-edge and transcript-guard. githostd's sentences
+  may name no vendor, so its sentence is "There's no secret for its model that it can use." The container test's wake carries
+  no message, so it checks that the old refusal isn't said again rather than that it answers. Lands once GitHub's Rust and
+  container runs pass.
