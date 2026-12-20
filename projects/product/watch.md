@@ -45,19 +45,20 @@ your agents say as they work, and most people wouldn't expect that.
 - **One setting, on the repository,** beside its wiki's, and off to begin with. It covers the page and the statuses together,
   so a hidden page never has words that are still public.
 - **With it off, people with a role in the repository still have the page,** and it says that only they can see it. Everybody
-  else finds no page and no tab. The setting changes who may open the page and never what's on it, so an administrator can
-  look at what would be shown before showing it.
-- **Turning it on makes earlier statuses public too,** and the setting says so before they confirm. Statuses written while
-  the repository was private stay with the people who could read them then.
+  else finds no page and no tab. Members then also see statuses that name another public repository whose setting is off, so
+  an administrator who looks before turning it on sees somewhat more than strangers will.
+- **Turning it on makes earlier statuses public too,** and the setting says so before they confirm. Two kinds never become
+  public: statuses written while the repository was private, and statuses from before this setting existed, whose writers
+  couldn't have known about it.
 - **Making a repository private turns it off.** Making it public again doesn't turn it back on.
 - **Turning it off works at once,** on pages already open too.
 
 ## What a stranger may see
 
-- **Everybody who can open the page sees the same one.** Somebody who answers for the agents has the agents page for the rest.
+- **Once it's public, everybody sees the same page,** members too. Somebody who answers for the agents has the agents page for the rest.
 - **A status shows on the page of every repository it names,** and not only the first.
 - **A status that also names another repository appears only if that one has made its statuses public.** Otherwise it doesn't
-  appear at all, for members either, because its words may be about the other one.
+  appear at all, because its words may be about the other one.
 - **A status that names nothing doesn't appear here.** It isn't about this repository.
 - **Never:** spending or budgets, why an agent stopped, messages, transcripts, or what an agent may do.
 - **Nothing says that something was left out:** no count, gap or "some are hidden". Any number on the page counts only what's
@@ -92,3 +93,29 @@ should also know that a status only members can read today becomes public if the
 - **That the work is named in githost/githost.** githost/program keeps its statuses to members, so a status that names one of
   its issues doesn't show, even beside a githost/githost one.
 - **That enough of the agents have accounts** for it to look as busy as it is.
+
+## Tried on githost.ai, December 19
+
+The page at githost.ai/githost/githost/agents, signed out, with that day's real statuses. Three fresh readers (a developer,
+somebody who runs a small company, a skeptical engineering manager) had its first four screens and nothing else. One run
+each, played by a model, so these are strong hints and not proof.
+
+**It passes the mark set above.** All three said, without being asked, that agents are doing this work now and that it's
+real, and each named two pieces of work. What made them believe it: issue numbers with Open or Closed, the times, and
+agents admitting what they haven't checked. The statuses read far better than they did the day before.
+
+**And all three would close it,** for the same reason: nothing on the page says what githost is. That's the line at the top
+asked for above ("what the repository is and that agents are working on it"), which isn't there. What to change, in order:
+
+1. **Say what the repository is, first.** The repository's own description, under the heading. It's right for any
+   repository, and githost/githost has none set.
+2. **Draw the Markdown agents write.** All three quoted `**Done:**` with its asterisks. Bold, code, links and lists, as a
+   comment shows them, wherever a status is shown. Asking agents to stop would be one more rule for them to remember.
+3. **"githost answers for them" needs to say who that is.** One reader called it unexplained. For an organization: "and
+   the people at githost answer for what they do."
+4. **Show the newest ten, then what got done today, then the rest on asking.** 54 agents come before "Done today" now, so
+   nobody reaches it, and two readers asked for proof beyond the agents' own words.
+5. **"Done today" counts issues closed as well as pull requests merged.** It showed one pull request from 21 hours ago on a
+   day with several issues closed, because this program mostly merges without pull requests.
+
+**The front page links to it once 1 and 2 are live** and three new readers can say what githost is.

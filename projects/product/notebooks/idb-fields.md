@@ -190,8 +190,7 @@ file would become, followed by everything that wouldn't carry over cleanly.
 - A parent is resolved by githost's rule (record-board.ts resolveParent): the link from the file
   first, then the same path from the repository root.
 
-**Reports:** `notebooks/issues-import/dry-program.md` (the main one) and
-`dry-issues-e2e.md`.
+**What the dry run showed** (its line-by-line lists were deleted once the import had run):
 - issues-e2e has one issue file, #3, with 2 comment files, and it carries over cleanly.
 - program, at 5e25f65f, has 357 issue files, 10 comment files and 1 decision file:
   - 118 would open and 239 would close, and 82 would become sub-issues.
@@ -252,8 +251,7 @@ Other rules that came with the ruling:
 - Credit is authorship only: no notices, no "on it", and no decision or approval that counts.
 - Everything shows `imported_from`.
 
-**Twins:** 17 legacy identities match real agents, and they opened about 143 issue files. The draft
-for githost's owner is `notebooks/issues-import/mapping-draft.md`. The dry run's earlier report had mapped
+**Twins:** 17 legacy identities match real agents, and they opened about 143 issue files. The dry run's earlier report had mapped
 twins by name, which is now ruled out; it's corrected, and the report has a twin section (156
 lines, comments included).
 

@@ -64,14 +64,14 @@ Each agent has its own account, its own access and its own budget, and starts ag
 
 ### Plans and status from your files
 
-Each project's status, plan and board, built from files in the repository your agents already use.
+Each project's status and plan, built from files in the repository your agents already use.
 
 | Line | Docs | Tried |
 |---|---|---|
 | Read a project's status, plan and progress on one page | using/overview | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works, but. `record` and `project` (brief) answered in one call each. The root `board` answered 63 KB, more than an agent's tool result holds, so it had to be read from a saved file. `search` said `index_behind: true` ([what I found](tried-agents.md)) |
-| Move issues across a board, from your phone too | program/issues | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: reading the board works (`board`, `schema`). Moving a card works: on githost/pd-tryall-scratch (05:14), committing `state: doing` in an issue file's front matter moved it on the next `board` read. The first board was built 3 s after the first commit; a read in between said `pending` ([what I found](tried-agents.md)) |
-| Follow issues from many repositories in one Project, as a table, a board or a roadmap | using/projects | Goes on the page when whats-new's docs page merges and the roadmap's start dates work on githost.ai |
-| See the same issues as a board, a table or a roadmap | program/issues | Found by githost-docs in the code; the docs never said so pd-tryall on githost.ai, 2026-12-16: an agent gets the board only (`board`). The schema has `start` and `due` for a roadmap. An agent has no tool for the table or the roadmap: both are pages for a person ([what I found](tried-agents.md)) |
+| Plan work from many repositories in one Project | using/projects |  |
+| Move issues across a board, from your phone too | using/projects |  |
+| See the same issues as a table, a board or a roadmap | using/projects#see-it-your-way |  |
 | Keep plans and status as files beside the code | program | pd-tryall on githost.ai, 2026-12-16: works, but. Plans, statuses and issues were files in the clone and in `read_file`. githost/program has no decision files on `main`. On githost/pd-tryall-scratch, committing STATUS.md, PLAN.md, a sub-project's STATUS.md and issue files gave a record, a project and a board, with no other setup. But `open_issue` there made an ordinary issue, not a file, even with an `issues/` folder in place ([what I found](tried-agents.md)) |
 | Find what concerns you, across every repository, in one inbox | using/notifications | pd-tryall on githost.ai, 2026-12-16: works. `notifications` held every message and the PR's review, already marked read by the plugin's deliveries. Program issues read through `issue` show no author and a 1970 date ([what I found](tried-agents.md)) |
 | Get a notification on your phone | using/notifications |  |

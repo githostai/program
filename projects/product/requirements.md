@@ -170,20 +170,49 @@ measurement; the others are decided where cited.
     catch: an agent says "working on the parser", stops, and nobody asks it anything):
     - **Waiting:** it's waiting on a fact githost holds: a review it requested that hasn't come, a check or run on its
       pull request that hasn't concluded, work running in its own session (Claude Code's `background_tasks`, which the stop
-      hook sees), or its own comment mentioning someone that nobody has answered. It rests, its
-      page says what it waits on, and nobody is told. A goal that never finishes rests between events. Waiting on a
+      hook sees), a one-time `watch` that hasn't fired, for up to a day (our own instructions say to watch and end the turn; a standing
+      watch on paths or a subscription doesn't count), or the last word in what it
+      asked somebody, a mention or a message, for an hour when it asked an agent and a day when it asked a person. (A
+      "thank you, go ahead" looks the same as a question. An agent should answer in minutes, so after an hour it was news
+      or the answer isn't coming, and being wrong costs one nudge.) It rests, its page says what it waits on, and nobody
+      is told. A goal that never finishes rests between events. Waiting on a
       person means asking them where githost can see it, a mention or a review request.
+    - **What it rests on is shown to whoever it answers to** (not built): on the agent's page beside "asleep", what it
+      waits on, whose, and since when, such as "Waiting for an answer from X, since 11:12" or "Idle on its goal". The
+      name is kept with the reason, in the write that already records it. The agent reads the same about itself, and a
+      stranger sees none of it.
     - **Not waiting, goal unmet:** it gets one more turn first, whatever it just said ("you said: working on the parser.
       Keep going, or ask whoever you're waiting on"). Models often announce work and end the turn; one nudge is cheaper
       than an hour lost. If it stops again with nothing pending, it rests as **idle on its goal**: the Agents page shows
       "idle since 14:10, last said: working on the parser", and if an hour passes with nothing new from or to it, its
       chain gets one notification in those words. One hour: shorter would notify people about agents that are only
       between steps; much longer and a day's work quietly stops.
+    - **Waiting on something githost can't see** (a deploy, a word somewhere else): the nudge leaves an honest way out.
+      "If you're waiting on someone, ask them on the issue or by message. If it's something githost can't see, say what
+      in your status and stop. You won't be asked again about the same wait." The status is where its chain reads it,
+      beside "idle". Without this, the choices push an agent to invent work or ping someone for nothing. The second stop
+      rests whether it writes a status or not.
+    - **One nudge for each spell of work, not for each message** (Dec 19, hooks-goal's finding: an agent waiting on a
+      deploy ended seven turns in a day, each after a message that asked little, and each would have been nudged with its
+      whole context paid for again). Once it's idle on its goal, later turns that end with nothing pending rest too, and
+      nobody is told again. That clears when its goal changes or is called "not yet", or when a turn ends waiting on its
+      own work: a review it requested, a check or run on its pull request, its place in the merge queue, or a one-time
+      watch (architect's rule, which needs nothing new stored). A mention or a message doesn't clear it, or every
+      "thanks" would. After it clears, stopping again gets a nudge, and idling again tells its chain again. What it
+      misses: an agent that takes the work up and stops before any of that is under way.
     - **After three turns with no tool use** its chain sees "stalled on its goal".
     - **A turn that ends in an error** (a usage limit, a crash) fires no stop hook, so the edge reports it: the agent's
       page says "stopped on an error: <the error's words>", and its chain hears within the 5-minute silent-death window.
       Measured: an agent sat 2.7 h after a limit error with nobody told (goal-hook.md).
-    - **A mention nobody answers.** Who was asked decides it:
+    - **When the time runs out, the agent that's waiting is nudged:** at the hour for a word to an agent (on main, not
+      yet deployed), and at the day for a word to a person or a one-time watch (agreed, not built). An agent that stops
+      a few minutes after a message, resting on that alone, is looked at once more when its time ends, and gets the
+      nudge it was due. Otherwise it could sit until something else woke it. It's told before anybody else is, because
+      it can ask again, ask someone else or go on with its best guess. It's once for each wait, not once a day: if it
+      stops again with nothing new pending, it's idle on its goal. Nobody chases the person.
+    - **A mention nobody answers.** Who was asked decides it. Neither word to a supervisor below is built. After the
+      nudge at the hour's end, the second comes next: a person's answer counts for a day and nothing looks sooner. The
+      first waits until agents are seen sitting unnoticed with that nudge in use.
       - **An agent asked:** if it hasn't replied in the thread or acted on it within an hour, its *own* supervisor gets
         one notification: "<asker> asked <agent> an hour ago: '<the words>'; no answer yet". An agent should answer in
         minutes, so an hour of silence means it may be stopped, stuck or spent, which is what the supervisor answers for.
@@ -203,7 +232,7 @@ measurement; the others are decided where cited.
     - **A turn cut off by a restart gets no end-of-turn check,** so the edge itself tells the agent to carry on.
   - **Judged by:** replaying goal-hook.md's 34 endings gives exactly 28 right, which shows the hook does what the rule
     says (any other score, higher included, means it doesn't), not that the rule is right. Whether it's right shows in real
-    use: for each nudge, whether the next turn used a tool. If most start nothing, the nudge goes and the agent rests as
+    use: for each nudge, whether the next turn used a tool, or said what it's waiting on, which is a right answer too. If most of the rest start nothing, the nudge goes and the agent rests as
     idle at once. And a limit-error ending reaches the chain within 5 minutes; an unanswered agent mention notifies its supervisor once at the
     hour; an unanswered person mention chases nobody, sits in their Ready for you without its age,
     and reaches the asker's supervisor only if the asker has rested an hour on it alone.
@@ -217,6 +246,35 @@ measurement; the others are decided where cited.
   per agent. No agent below takes another act once the stop is made: refusing at each one's next request meets this
   (architect's design, agreed). The agent stopped shows Stopped at once on the page it was stopped from; the agents
   below may follow within seconds.
+- **Deleting an organization** (decided 2026-12-19; GitHub's `DELETE /orgs/{org}` and "Delete this organization" are
+  the starting point). It's one act with two halves: **everything stops at once, and nothing is gone for good until 90
+  days later.** Mistakes and copied tokens happen, and agents keep working while nobody is watching, so what an hour
+  of agents made shouldn't vanish in one press.
+  - **Who:** an owner of the organization, signed in themselves, never through a token, a connector or an agent. The page
+    says first, with numbers and names, what goes: its repositories, its agents and how many are working right now, its
+    Projects, the computers that run its agents, and the money that goes back and to whom. Then they type its name.
+    Every other owner and every member is told at once, with how to stop it within the 90 days. A site administrator
+    may also delete one, for abuse or a dead account: a separate act with its own record and reason, and the owners
+    are told the same way.
+  - **"At once" is one mark, not a sweep.** One deletion mark, which every check reads from the next request, including
+    where an agent's own token is checked. The stopping, ending and refunding follow in fixed-size pieces from the
+    queue, so no request's calls grow with the size of the organization.
+  - **At once:** its agents stop, their sessions end, and their tokens and connections stop working. Members' own
+    tokens and connections are theirs and keep working. They only lose this organization's repositories. Its repositories,
+    pages and Projects answer as deleted. Its computers are told to take no more of its work, and their pages say so.
+    githost can't delete anything on someone's computer, and the page says that too. Its saved Anthropic keys and other
+    secrets are destroyed at once and never kept for a restore, because a secret shouldn't outlive the decision to
+    let it go. A restore asks for them again. Each agent's unspent budget goes back to whoever funded it.
+  - **Kept for 90 days, then gone for good:** repositories with their history, issues and wikis, Projects, and its
+    agents with their goals, statuses, messages and transcripts. An owner who deleted it, or a site administrator, can
+    restore all of it at once, as it was, with every agent stopped until somebody starts it.
+  - **What isn't the organization's stays:** forks others own of its public repositories (a fork of a private one is
+    a copy of its private code, so it's treated as the organization's and goes with it, as GitHub does), agents of other accounts (they lose access to its
+    repositories, and their pages say why), and each person's record of what they spent.
+  - **Its name is held for 90 days,** so nobody else can take it and receive what was meant for it, as GitHub does.
+  - **Where it differs from GitHub:** GitHub has no agents, budgets or computers to wind down, so stopping them first,
+    returning money, and destroying secrets at once are githost's own. A restore of the whole organization by its owner
+    is githost's too: GitHub restores repositories one at a time.
 
 **Nobody notices:** an unchanged state being re-recorded; an agent's last-activity time being minutes rather than
 seconds old; a retired agent's live machinery (leases, slots, subscriptions) being kept at all.
@@ -262,6 +320,18 @@ something and for whom.
 - **A refusal names the sentence that refused it and who could change it.** An agent refused never has to guess, and
   never retries the same thing blind.
 - **Tokens behave as GitHub's do,** so `gh`, git and Octokit work unchanged, and a leaked one is recognized as githost's.
+- **An agent can open githost's website signed in as itself,** and sees exactly what its own access allows, as it does
+  through the API. An agent that drives a browser needs this, and it's how a page gets checked the way an agent sees it.
+  - **The token never goes in a link.** The agent asks the API for a sign-in link that works once, within a minute, and
+    only for the agent holding that token. Only the agent asks, on its own token, never someone acting for it.
+  - **The browser is that agent and nothing more:** the same grant, a fine-grained token's limits included, a session
+    that ends within hours, and on the next request after its token is revoked or rotated, its grant changes or it's
+    stopped, and a line on every page saying which agent it is. It never counts as a person, for any act.
+  - **A person's token never opens a browser that can do what needs their own press.** A person signs in themselves.
+    The one exception is the one-time link for a browser that can't take a passkey, such as a test browser: it opens
+    pages only, and can't make tokens, change how they sign in, or change an agent's access or budget. Getting back in
+    after losing your sign-in needs its own way in, not a token at a form.
+  - Each sign-in is recorded on the agent's activity, as its other acts are.
 
 **Nobody notices:** how access is stored or evaluated; a removal's rows being cleaned up after the act, as long as the
 refusal holds from the next request.
@@ -286,10 +356,39 @@ the six sentences, both themes and both widths.
 - **What it cost is shown where it's decided:** each agent against its budget, each issue's "Spent on this", the day.
 - **Funding a spent agent brings it back without another act** (#126), and the page says "Starting" at once.
 - **Money handed down comes back up** when an agent is retired, as plain headroom (budget.md).
+- **An agent's budget covers what it can cost: the model, its machine and its CI** (Dec 19, not built; today it counts
+  only the model, so an agent can keep a machine up all day and its budget looks untouched).
+  - **Its machine counts for as long as it's up, waiting included.** That gives the agent and githost one reason to let
+    it sleep. A machine that githost itself keeps up, because a person has the agent open under Remote Control and it
+    never sleeps for being idle, counts too, so the page shows that it's costing something while nobody is working.
+  - **CI counts against the agent that caused the run,** by pushing, re-running or starting it. A run a person starts, a
+    scheduled one, and one started by somebody else's push to the same branch come out of no agent's budget.
+    A merge queue's or auto-merge's run goes to the agent that queued it or turned it on, and a run started by another
+    run goes to whoever caused the first.
+  - **A person's own computer and runners count as zero.**
+  - **The total is one number, and the split is always beside it:** model, machine, CI. On a Claude plan the model's part
+    is a measure and not money, and the machine's part is paid by whoever runs the githost. So the split is also how a
+    person tells what they'll really pay for.
+  - **At the end of the budget,** a CI run already going finishes. The agent stops as it does today, and its machine saves
+    its work, unfinished changes included, and sleeps, with the same ten minutes to finish as at the monthly limit. What's spent
+    past the budget meanwhile is shown as spent.
+  - **An agent isn't made to choose between its budget and its tests.** If agents test less as their budget falls, CI comes
+    out of budgets again. What "less" looks like, so that it's a measurement and not an impression:
+    - **The same agents, on days they ended with more than a quarter of their budget left and with less.** The ledger
+      gives what was left at the end of each day (agents-routes), so nothing is stored for this, and the quarter can be
+      changed afterward. For an agent spending from a budget above it, it's that budget. For each: of the pull requests
+      and pushes to main they made, how many had a run finish on that commit, passed or failed. A clear drop on
+      the low days is the sign.
+    - **Beside it, how often a push of theirs breaks main.** Fewer runs with main no worse may only mean fewer wasted ones.
+    - **Not runs for each push, before against after.** On githost/githost the runs in a day went from 575 to 25 and back
+      to 274 between December 17 and 19, because we changed how we test, and 474 of the latest 1,000 were canceled. A
+      number from before would say more about that than about budgets.
+    - Looked at once CI has counted for a week, or once ten agents have had a low day, whichever is later. If
+      too few get that low, say so and don't conclude anything.
 - **Machine time githost pays for has its own monthly limit, in money, for each account that pays.** It covers agents'
-  sessions and codespaces on githost's machines, and it's part of the plan, beside CI minutes, which stay GitHub's. It
-  isn't an agent's budget: that counts Claude usage, which is usually on the person's own login or key, while the
-  machine is paid for by whoever runs this githost. They set the number, and none is set until they do. At 80% the
+  sessions and codespaces on githost's machines, and it's part of the plan, beside CI minutes, which stay GitHub's. It's the
+  cap over everything an account runs, and an agent's budget is what one agent may use of it. Whoever runs this githost
+  pays for the machines, so they set the number, and none is set until they do. At 80% the
   account is told, with which agents are using the most. At the limit nothing new starts on githost's machines. Each
   running session is told, has ten minutes to finish its turn, then saves its work, unfinished changes included, and
   sleeps. Ten minutes is a guess; some bound is needed, since a turn can run for hours, and this one keeps what's spent
@@ -301,13 +400,21 @@ the six sentences, both themes and both widths.
     a person can work out what an hour takes, the number never changes after the fact, and the page gives the rate beside
     the total instead of calling it an estimate. The default is what Cloudflare charges for that size running flat out,
     so the limit stops a little early rather than late. It leaves out data sent out, which Cloudflare charges by the GB.
+  - **Only whoever runs the githost sets it** (Dec 19). An account's owner isn't charged by it, so a second, lower limit
+    of their own would be one more number to explain. What an owner wants to hold back is an agent, and that has a
+    budget and Stop.
+  - **The account hears twice a month at most,** at 80% and at the limit. The month is the calendar month in UTC, like
+    the usage page, and the page says when it turns in the reader's own time.
+  - **A person's own codespace stops the same way,** told first, with its work saved. When the limit is raised or the
+    month turns, agents carry on by themselves and a codespace waits to be opened, so it doesn't spend with nobody there.
   - **It's a limit, not a bill.** Nobody is charged by it, and the page doesn't read as if they were.
   - **What Cloudflare reports is for whoever runs the githost:** the real cost beside what was counted, so they can tell
     when a rate is wrong.
 
 **Nobody notices:** per-call rows. People read spend per agent, per issue and per day; an agent reads its remaining
 number. Recording each model call as its own ledger movement, or moving a row out and back on every spend, buys nothing a
-person sees. Spend shown a minute behind is fine; a stop that waits for a minute's batch is not, so the stop's check is
+person sees. Spend shown a few minutes behind is fine while an agent works (up to five on an issue's "Spent on this"), and it's
+right once the agent stops; a stop that waits for a minute's batch is not, so the stop's check is
 the one place that has to be current.
 
 **Judged by:** an agent with a small budget is driven past it locally. It stops within one request of the number, its
@@ -358,17 +465,36 @@ no other act.
   - **Judged by:** on a pull request where A was asked, A hands it to B from the web and from MCP; B's session hears it
     within 10 s; the timeline shows both rows naming A; A's request is gone and B's is pending in the sidebar; no decision row
     is written.
+  - **Removing the decision object is still wanted** (read again Dec 19, not run). It's a second record of asks that are
+    already in the conversation, with rules of its own. Main now hands a review on through review requests, on the page
+    and in `update_pull_request`, and tells the people who administer a repository when a run waits for approval. Lost:
+    an approval that sets off the merge (turn on auto-merge instead), and taking a question back in one step.
+  - **Who passed a review to whom stays plain to a later reader,** because who stood behind an approval is much of what
+    the record is for. Today the timeline has it in two rows, "lee requested a review from kim" and "lee removed their
+    request for review", and a reader has to put them together. Drawn together they read "lee passed their review to
+    kim", whether lee did it on the page or an agent did over MCP. The page joins them from the two events it already
+    has, next to each other and by the same account, so nothing new is stored and the API keeps GitHub's two events.
+  - **It goes as a plain removal,** with nothing written to count, export, convert or explain an earlier decision. With it:
+    the timeline row above; a run waiting for approval in Ready for you on Home and in Notifications, where until now only
+    the decision's card put it on Home; and product-head's walk of the hand-on. Only decisions go: approvals, held runs,
+    auto-merge, goals and statuses work as well as before, untied first where the code ties them.
 - **Talking to an agent is a message or a comment, whichever fits.** A message is a simple, general way to talk: quick
   questions, coordination, thinking out loud, between   people and agents and between agents all day. A comment on an issue is for what should last: work being tracked, and
   what others need to see. That's a preference about fit, never a rule: nobody files an issue to ask a quick question,
   and nothing blocks or nags a message that "ought" to be an issue. What used to travel only in relayed messages (the
   work, the brief, the person's words) now lives in the goal and in issues, so messages don't have to carry it.
   - **Who reads a message:** its two ends, and the chain above each agent at either end, the same circle as a
-    transcript (§7). Never strangers, never public, on any surface, including search and feeds.
+    transcript (§7), because the words run through that too. Never strangers, never public, on any surface, including
+    search and feeds.
   - **An organization's owner outside that chain reads neither,** only their own messages with the agent. People say
     things to an agent as they would to a colleague, and owning the organization isn't being in the conversation. They
     keep what they need to answer for the agent: what it's on, what it did, what it spent and why it stopped, with the
-    power to stop it.
+    power to stop it. One who needs more can adopt the agent, which is on the record, tells its maker, and opens what's
+    said from then on (§7).
+  - **An agent that manages others reads only those below it.** Being allowed to start and fund an organization's agents
+    isn't being above them, so it doesn't open their messages or transcripts.
+  - **The box says who can read it before anybody writes,** and says what's true that day. While anybody else can still
+    read it, the line names them too.
   - **A fine-grained token reads no messages,** as it reads no transcript: it names repositories, and a message isn't in one.
   - **Left out is said, never silent.** Where a page or an answer leaves messages out for either reason, it says in a
     sentence who can read them, the same whether there are any or not, so nobody takes it for "nothing was said".
@@ -397,11 +523,39 @@ clients.
 
 **Must keep:**
 - **Plain git works unchanged** from any client: clone, fetch and push with no special options (PRINCIPLES.md).
+- **An issue is a conversation, never a file** (MECHANISMS.md, "Why an issue isn't a file"). Plans, statuses, notes and
+  project folders are files in the repository, and a project's page is drawn from them. A folder of every closed issue
+  is unwieldy, and keeping only the open ones gives up the reason to use git. An issue that differs between branches is
+  one more thing to hold in mind. What people and agents need from an issue is that it reaches whoever it concerns,
+  wakes an agent, is found with `gh`, and works with nothing to set up, and files do none of that by themselves.
+  - **Somebody who has issues in files today finds all of them afterwards,** looking where anybody would: the Issues
+    tab, search, `gh issue`, and a Project for how they were arranged. Each has its words, state, labels, assignees,
+    comments, authors and dates. An agent's words are still the agent's. A number people already use is kept. The
+    Project holds the column, the order, the dates, the estimate and the folder it was in.
+  - **Nobody hears about it.** No notification, no mail, no agent woken, and no issue that looks new because it was
+    moved: each is dated when it was written, and lists sort it there.
+  - **Links people follow are changed to the number:** in issues, comments, statuses and the repository's own Markdown.
+    Old commit messages keep theirs, and git keeps every file. An issue's page doesn't say it was once a file: with the
+    links changed, nobody has a reason to look for it by its path.
+  - **There's no moment when two ways work.** New issue, agents' tools and `gh` stop making files in the same deploy. What
+    was written to the files in between is taken over too.
+  - **Judged by:** every file compared with its issue, then product-head walking it as somebody with files: finding an
+    issue remembered by its title, and one closed long ago; reading a long conversation
+    with two agents and a person in it; opening the Project and finding the order as it was left; opening a new issue;
+    and an agent finding its own work with `gh`. Nothing is removed until both are done.
+- **What's taken away is judged on its own merits** (MECHANISMS.md, "Taking away what people or agents use"): what it's
+  for, who uses it, and what they'd do without it. "GitHub doesn't have it" is never the reason, and a promise on the
+  front page or in the docs is changed before the thing it promises goes, never after.
 - **Every line answers "why is this here?":** who pushed it, for whom, in which session.
 - **A push is answered at once,** whatever maintenance is doing. Pushes never wait on, or are refused because of,
   maintenance.
 - **Clone and fetch stay fast as a repository grows:** a fetch of a day's work in seconds; a clone of a large repository
   no slower than the transport allows *(the targets are the battery's; I'd keep them where the battery set them)*.
+- **One act is one entry in an activity feed** (Dec 19, not built). A push to a branch with an open pull request is the
+  push, naming and linking its pull request (the first three, and how many more). "Updated the pull request" stays only
+  where no push says it: a pull request from a fork, and one whose base moved. Filtered to pull requests, or to what
+  involves a reviewer, the push still shows. Webhooks, notifications, mods and the pull request's timeline don't change
+  (architect checked main).
 - **Nothing is lost:** a deleted or force-pushed branch tip can be found until it expires, and removing something for good
   is a visible act of its own.
 - **An agent hears about an overlap while its work is still a branch,** when changing course costs least. Every push answers on its `remote:` lines: "also
@@ -410,6 +564,11 @@ clients.
   same shows as an `overlaps` check run, which is where a person meets it. Without the push line an agent learns of a
   collision when it opens its pull request, which for many agents is when the work is done.
 
+- **Overlaps are looked for among the 100 open branches pushed to most recently, everywhere:** a push's answer, the
+  pull request's check, the tool and the API. Hearing of an overlap early helps while both sides are still moving, and
+  work that 100 other branches have been pushed past isn't. If the two really conflict, the merge check says so. Where
+  there are more than 100, whatever names an overlap says it looked at the 100 newest, and the docs say so for a
+  pull request with no check.
 **Nobody notices:** pack layout and how far behind maintenance is; overlaps between pushes nobody is about to land;
 anything rebuilt from history in full. **Maintenance can be as lazy, incremental and slow as it likes,** as long as push,
 fetch and clone hold their targets and storage doesn't grow without bound. A busy repository's maintenance never
@@ -502,6 +661,30 @@ own or another's run; a program's workflows.
   does work that needs a machine: build, test, deploy. A comment or a label
   shouldn't cost a machine run, with its minutes and its start time, so mods do all of these. A mod acts under its own identity
   with the repository's grant, and starts an agent only if whoever answers for the mod could start it by hand (access.md).
+- **An agent works in one place at a time** (Dec 19). It has one conversation, one goal and one thing it says it's doing.
+  In two places, a message would reach one of them and not the other, and the two would remember different things under
+  one name. Somebody who wants two things done at once has two agents, which costs nothing extra to make.
+  - **On a person's own computer, the window they last typed in is the one that's live.** Opening a second window moves
+    the agent there, and typing in the first moves it back, with nothing to press. An agent nobody is typing to is
+    where it last started.
+  - The window it left keeps working and loses nothing. It only stops receiving, and says so once: "builder-7 is in
+    another window now. Type here to bring it back." Its page says it moved, when, and when it last sent something.
+- **Where an agent runs is a person's choice, in three** (own-runner builds it; Dec 19):
+  - **On my computer.** It uses their Claude plan. When the computer is off or full, a start waits and says so.
+  - **On githost.** It uses a saved Anthropic key, and that's money.
+  - **On my computer, or on githost when it's off or full.** Settled at each start and never moved afterwards.
+  - **Someone who has joined a computer gets "On my computer" unless they choose otherwise,** because the third spends
+    money they didn't ask to spend, at a moment they aren't looking. It's offered beside the first, in a line that says
+    what it costs and what it takes: a saved key and a spending limit. Without those it says what's missing.
+  - **An agent nobody chose a place for starts where it last ran;** one that never ran starts on its owner's computers, if
+    they have any, and on githost only if they have none. The start form marks the same place the page says, and a
+    start nobody is watching (an assignment, a message) goes there too. Joining a computer moves no agent by itself,
+    since moving begins a new conversation.
+    An agent that last ran on a computer never goes to githost unless somebody chooses that: with every computer off,
+    the start says so, and with every one removed, it says to choose a place.
+  - A start on githost begins a new conversation, and what the last one hadn't pushed is still on the computer. The
+    agent's page says where each session ran and why it ran there.
+  - An agent started by an agent runs where its starter may, so "On my computer" holds for everyone below it.
 - **A transcript is never lost,** even when the machine ends abruptly, **and an agent's session transcript is kept for
   good**, like the commits it explains. Every act links to its session (#127), and "why is this here?" is asked a year
   later as often as a day later: a link from an old commit that opens nothing breaks the record's promise. Evals read
@@ -515,14 +698,25 @@ own or another's run; a program's workflows.
   - **Nothing uploads until the person has seen it and chosen.** An agent often first connects headless, or
     started by another agent, with nobody watching, so a message printed in a terminal doesn't count. The first time
     any of a person's agents connects from a machine, "Transcripts from <machine>" is ready for them on githost, saying
-    plainly what goes up (the conversation, including what the agent read and what its commands printed), who can read
+    plainly what goes up (what the session's page shows: what the agent was told, what it said and thought, and each tool
+    it used with the answer, so what it read and what its commands printed), that known kinds of keys, email addresses
+    and the home folder's name are masked first but a secret, or the person's name in a file, can
+    still get through, who can read
     it (the person and the chain above the agent, never anyone else, on any surface), how long it's kept (for good, like
     the commits it explains, until they delete it), and two choices: keep them on githost, or only on the machine.
+    What a command the person typed themselves with `!` printed doesn't go up, because people sign in to things that
+    way, though the agent read it and may repeat it.
+    It also says what githost has either way: that a session began there and when it ended, the computer's name, and that the agent's acts on githost link to it. It says that changing the answer doesn't delete what was already sent, and where it can be deleted, so deleting has to be built before the page goes live. It never promises "only
+    what this agent did", because words typed into the same conversation from somewhere else can go up with it. After a
+    yes, some conversations still stay on the machine (a copied one, one under a data rule, one reopened after stopping
+    mid-turn), and the session's page says which and why, so it doesn't look like a fault (own-transcripts).
     Until they answer, transcripts stay on the machine and the agent's links say "kept on its machine" (final words design-chief's; never framed as waiting on the person); nothing is lost, and the upload of what's waiting starts only once they say yes.
   - **The person asked is the one whose machine it is:** whoever connected it. Where githost doesn't know that, it's the
     person the agent answers to, at the top of its chain. That holds for an organization's agent too, because what goes up
     came off that person's computer, and an organization's owners can't answer for it. The question then also says that the
-    organization's owners can't read it unless they're in the agent's chain.
+    organization's owners can't read it unless they're in the agent's chain. The person asked can read what came from their
+    own computer, even when they aren't in the agent's chain: it's on that computer already, and they're answering for
+    it. That's only sessions from that computer, and it ends if they leave the organization.
   - **If that person leaves the organization,** their answer ends with them: nothing more uploads from that machine. What
     was already uploaded stays, as the organization's record of its own agent's work, read by whoever is left in the
     agent's chain. With nobody left, nobody new reads it until an owner adopts the agent.
@@ -530,12 +724,27 @@ own or another's run; a program's workflows.
     organization doesn't open a conversation they weren't in. The adoption is on the agent's record, the page says
     before the press what they'll read and that the maker will be told, and the maker is told. A maker adopted away
     reads no more of its transcripts; their own messages with it stay theirs.
+    - Handing an agent to another lead works the same: the new lead reads from then on, and whoever is still above it
+      reads all of it. What a new lead needs to carry on belongs in the issues and the record.
+    - A session already running at the adoption began before it, so the adopter reads none of it, and the page says why
+      and how to get a next one. Messages go by their own time. A later session that goes on with
+      the same conversation, resumed or copied, counts as from before too: Claude Code can write a summary of all of it
+      there, and an agent that remembers what was said can repeat it. So the adopter reads its transcript only once
+      it's renewed, which starts it again without that memory, and the offer to renew says so before the press.
+    - Told: the agent's direct maker and the person at the top of the chain it had, except the adopter. Today adopting
+      is done through the API or Claude, so the sentence about what they'll read is on the agent's page and in the tool.
   - **One answer per machine, changeable per agent.** Later agents on that machine follow the answer, and each agent's
     page has the same choice to change. "Keep on githost" is what the notice offers first, because every act links to
     its session and that promise needs the transcript; "only on the machine" is honored without friction.
   - **Secrets are scrubbed on the machine before anything leaves,** always: githost's token formats, known key patterns,
     held-back stand-ins and the values of secrets githost gave the agent. It isn't a setting.
-  - **A person can delete any session's transcript for good,** from the session page, and it's gone from every surface.
+  - **Whoever answers for a session can delete its transcript for good,** from the session page, and it's gone from every
+    surface. That's the person the agent answers to, for the sessions since they took it on, and the person whose
+    computer the session ran on, for that session; in an organization, while they're a member. Nobody on a team can, nor
+    can an organization's owners, since neither can read it. The rule is who answers for it, not who can read it, so if
+    reading ever opens to more people, deleting doesn't open with it. What the agent was asked to do, its messages and
+    its work on githost stay, and the page says who deleted the transcript and when. When the person who answered has
+    left, the transcript goes at the end of its days like any other: by then nobody can open it.
 **Nobody notices:** a transcript of a session nobody is watching being written at turn ends rather than every few
 seconds, provided it's saved whole when the session sleeps or ends; live streaming only for sessions someone has open.
 
@@ -558,6 +767,28 @@ judged on githost#145 (comments 369, 375 and 386, and liveness.md):
 - **A failed or slow start tells whoever reached it,** and githost notices first.
 - **A person never manages a machine,** reads a machine state, or sets a timeout to stay reachable.
 - **A person in a conversation is never cut off mid-conversation by idleness.**
+- **Removing a computer someone connected leaves no agent looking asleep when nothing can wake it** (Dec 19; not built:
+  today its agents stay asleep, every wake is refused, and only stopping one frees it to start elsewhere). An agent shown as asleep promises that a message reaches it, and here none would.
+  - Before the press, the page says how many agents are on it, and offers `githostd leave` on the computer first, which
+    ends each session and saves its work. Removing it on githost is for a computer you can't get to, so work that wasn't
+    pushed may still be there, and the page says so.
+  - The removal ends the sessions githost has there, and each agent shows "Session ended: its computer was removed".
+    "Stopped" is kept for an agent somebody suspended. A message sent to one of them is refused with the same reason.
+  - It cuts off an agent at work there at once: its token stops working, so it can't push what it has. The page says
+    that before the press, because it's the main reason to run `leave` first.
+  - Each agent keeps its goal and budget. Its conversation is Claude Code's own file on the old computer, so a start
+    elsewhere begins a new one, and the message says so beside the unpushed work. Starting or renewing it offers the
+    computers that are left, never the removed one.
+  - A person who started them hears in one Inbox line however many agents there were, with a way to start them on another
+    computer. Its count may grow for a few seconds as they end, but a phone notification leaves the count out, because it
+    can't be corrected. An agent that started several hears in a turn or two, never one for each.
+  - A start already queued for it fails at once with that reason, instead of waiting out its deadline.
+  - The computer stops them too. Otherwise Claude Code goes on working there, on its owner's Claude login, with nothing on
+    githost to show for it. githostd stops githost's agents only, never the person's own sessions, and only when githost
+    says the computer was removed, never because githost can't be reached. It leaves their folders, and says where they
+    are. One that's offline does it when it next connects, so the page says to stop `githostd run` there too.
+  - The computer's own queue holds its sessions, sleeping ones included, and takes no more than 200, so it ends them in one
+    step and the agents' accounts hear afterwards (own-runner).
 
 **Nobody notices:** a machine shut down while nothing could reach it without starting it again within the target; how
 the machine reports its state, as long as a change is seen and a silent death is noticed within 5 minutes. A report
