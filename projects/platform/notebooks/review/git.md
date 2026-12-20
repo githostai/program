@@ -6,6 +6,18 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **From 2026-12-17, every review asks which mechanism the change is a case of**
+  (projects/architecture/MECHANISMS.md on project/architecture, via platform-lead).
+  - Four things send a change back with that question: a page reading a DO directly, a reason
+    outside the reasons table, a new store, or a vendor branch. So does any departure from GitHub's
+    name and shape where GitHub has the thing.
+  - When it's unclear, ask architect.
+  - Passes already given keep their pass.
+- **door/2 (web's handling of a deploy changeover)** (2026-12-17).
+  - It retries only on a 503 `claims-*` with Retry-After, once, waiting at most 5 s at verify and in
+    withGrant. The page answers 503 with Retry-After, Refresh and no-store.
+  - To change: a POST refused by the changeover wasn't saved, yet the page says "nothing you need to
+    do" and Refresh reloads with GET. For a non-GET, say the change wasn't saved and leave out Refresh.
 - **plat-fetch media-types-1 (raw, text, html and full bodies, and X-GitHub-Media-Type's param): passes**
   (2026-12-17).
   - `body_text` from the rendered HTML's text is close to GitHub's.
@@ -786,7 +798,7 @@ githost `main` replaced `project/platform`. What I built:
     answers the branch's tip in the same call, and followStep skips a push the branch has moved past.
   - G-392..394 same: REST file writes go through Repo POST /commits, using can() and the path gate.
     The commit is never forced and has no merges.
-  - G-113 declined: forks/network was main's own operator view, and GitHub has no such route.
+  - G-113: forks/network was main's own operator view; `GET /repos/:o/:r/forks` lists the same forks (verify).
 - **columns-1**, A-540 and A-541 same:
   - A column's color, description (≤200) and limit (1..10,000) go into x-githost.columns (withLook).
   - DELETE refuses the closed column, and any column with an issue on any branch.
@@ -919,7 +931,7 @@ What went wrong on the way:
 - Adding `job` to ci's shared `write` list opened secrets and variables to `actions: write`. The test for variables caught it. ci now has `jobWrite`, and each route that takes a job says so.
 - I reverted two uncommitted files with a `git checkout` at the front of a read-only command, and had to rewrite them. Commit work in progress before anything else.
 
-Left out, and said in ci.md: merging with the token (GitHub allows it), since merge-path assumes an account in about eleven places. Changing workflow files with it should be refused: `issues/job-token-writes-workflows.md`. Approving a pull request your own job opened: rev-authority took that to plat-mainfix.
+Left out, and said in ci.md: merging with the token (GitHub allows it), since merge-path assumes an account in about eleven places. Changing workflow files with it should be refused: githost/program#7. Approving a pull request your own job opened: rev-authority took that to plat-mainfix.
 
 Tests: before merging batch four, api 905/905, and 480 of 482 in the Repo files it touches. The two failures were main's own by my reading, and batch four changed both. Nothing has run since the merge but type checks.
 

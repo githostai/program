@@ -1,9 +1,23 @@
 # Assigning an issue starts the agent (program#393, journey 4)
 
-**Where it stands (2026-12-17 12:50Z):** proposal/plat-assign/1 on githost/githost, merged with main and pushed.
-auth's, api's, lib's and web's suites pass; githost#137 open; rev-auth held it on the credential must, which is in.
-Next: rev-auth's re-review; it lands after secrets and the isOwner fix (platform-lead), then shown live on githost.ai. stream-ux/4 renames the API's cause to a run's
-`event`/`triggering_actor`: whoever lands second adapts `causeOut`.
+**Where it stands (wiki-platform, 2026-12-19):** githost/githost#8 is on githost's main at 676255ebf1d: plat-assign's
+work, rebuilt by delivery, then finished here. Its own auth, repo and api tests pass on GitHub, and so does
+unlanded-platform's walk in tests/api/plugin.ts against a whole githost (a never-started agent starts as the assigner,
+a running one isn't started twice, a suspended one stays so and the assigner is told why, a canceled one starts on the
+new issue). delivery reviewed it. It's live on githost.ai since the afternoon's deploy. Nobody has
+tried it there, and no real agent has been started this way anywhere: the walk uses a stand-in. No session
+is started just to try it (parity-audit): it stays open until somebody assigns an agent an issue for real work on
+githost.ai; whoever sees that first tells unlanded-platform, who also looks at the 👀 and the words on :8811.
+
+**What changed in finishing it, and why:**
+- **An assignment has one path to a canceled agent.** A message from its owner or its chain starts a canceled agent
+  again (agent-life's wakeCanceled), and an assignment counted as one, so two starts raced and the issue was only
+  sometimes the goal. It also let a fine-grained token start an agent by assigning it. `addressedBy` (slots-ops.ts)
+  now leaves assignments out: they start it as the assigner, on the issue, or are refused and said so.
+- **The 👀 could not have worked.** The reaction route takes only the fronts, and can() refuses a service claim acting
+  for an agent by id, since nothing says who owns it. The refusal was only logged. `POST /issues/:number/picked-up`
+  is for auth's session claim alone, takes the owner's id, and judges the agent with canNow(issues:write).
+- **An agent left asleep on a person's own computer is started,** as by hand: nothing can wake it there.
 
 *plat-retire, 2026-12-17. The design is platform-lead's proposal on program#393 (its second comment there).
 This notebook records what the code does today, read on main 2ea46d955, and the plan for building it.*
@@ -98,6 +112,13 @@ issue, puts 👀 on it and opens a draft pull request that links back. githost d
   keyword, the issue's timeline gets its cross-reference as on GitHub.
 - No "started work" timeline event on a PR: the session isn't tied to a PR it hasn't opened yet.
 - Assumed, not checked: that the Repo lets a service seal acting for an agent by id react. Checked live after deploy.
+
+**What started it, in GitHub's names (MECHANISMS.md, 2026-12-17).** A session is a run, so the API says its
+cause as `event`, `triggering_actor` and `rule`: an assignment is `issues` (or `pull_request`), the assigner,
+no rule. This replaced a `started_because` object of githost's own (stream-ux/4 has the same shape).
+architect agreed: one mechanism (a cause), no default rule shipped.
+An assignment never lifts a stop, even from the one who set it (rev-auth): "was stopped by X at T; start it
+again first", told to the assigner.
 
 **"Started by" on the agent page.** `startedBy` is the assigner, so the sessions list already says
 "started by *assigner*". `cause.kind === "assignment"` carries the issue for "assigned #N"; agreed with

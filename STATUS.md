@@ -6,76 +6,59 @@ This repository is the record of the program that builds githost; CHARTER.md say
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page and each project's
 STATUS.md.
 
-## Where things are (2026-12-17, midday)
-- **githost.ai isn't serving, and its return is the owner's call.** The program doesn't plan around a date for it.
-- **The program runs locally for now.** agent-programs is bringing githost up so the program's agents can start again.
-  Until then the lead works from the record, with sub-agents of its own.
-- No program agent is running. Each project's STATUS.md describes its work as it stood this morning, against a live
-  instance; the order below replaces those projects' own orders.
+## Where things are (2026-12-18, night)
 
-## What githost is missing, and what the program does about it
-githost isn't architected yet. It's a set of special cases, each patched as it bit: the idle sweep putting a session to
-sleep mid-conversation, a restart stranding a Remote Control conversation, surprises in what things cost, and different
-rules for secrets at different levels. githost has to be built as a product, with its mechanisms designed together for
-everyone who uses it.
+**The roadmap says what's being built, by whom and when:** https://githost.ai/orgs/githost/projects/3. Each outcome is an
+issue, with its pieces under it as sub-issues. It's kept current there, so this page doesn't repeat it. New issues go in
+githost/githost, because this repository is meant to close once nothing needs it (githost/program#395 and #450).
 
-What githost costs to run is the same failure. The charter bounds subrequests by construction, so every design was
-checked against them. Nothing bounded what githost reads and writes in Durable Object storage, so each mechanism wrote
-whatever was convenient, each change was judged on its own, and the total was something nobody owned.
+**First, in this order:**
+1. **Whether a repository's agents' statuses are public** is a setting, off unless an administrator turns it on
+   (githost/githost#263). It's on githost's main. It goes on for githost/githost once a status that names two
+   repositories needs both to be on, and that check is live.
+2. **The agents pages,** built around what each agent last said: your own (githost/program#393), then an organization's
+   and a repository's (githost/githost#256). The front page links to githost/githost's when a newcomer can follow it.
+3. **Steering your agents from that page** (githost/githost#266). The design comes before any code.
 
-So the program stops patching. Nothing is live to patch, and that's the opening: design the whole first, then build onto
-it.
+**Also under way:**
+- **Finishing the move to the new backend.** parity-audit's inventory (research/parity/) lists every capability and where
+  it stands. Nothing is done until it has been used on a running githost, on the page people land on.
+- **Starting from Claude Code** (githost/githost#267): the plugin, then a background program people install themselves.
+  The journey is projects/product/start.md.
+- **The wiki** (githost/program#395) is live, and githost's own has its first pages. projects/product/wikis.md says which
+  of this repository's notes become pages there, and which stay here.
+- **Backups:** scheduled runs are being proved, then a restore of everything (selfhost).
 
-## The program's order (lead's decision, with why)
-1. **Know where githost's storage reads and writes go.** A design that's meant to make githost cheap can't start from a
-   guess. What the code shows is in `research/storage-reads-and-writes.md`. Most writes came from pack maintenance on
-   githost/githost: each job rebuilt every root from scratch, and a rewrite refused because a root moved was re-armed
-   at once, so on a busy repository it never caught up. Every request also re-reads the schema, and polls and periodic
-   reports write when nothing changed. The design point is that maintenance and bookkeeping are bounded and
-   incremental and never rerun in full on each trigger. These become measurements on the local githost.
-2. **The design whole (architect).** `projects/architecture/MECHANISMS.md` is a first version of what githost offers. It
-   becomes the design githost is built from:
-   - Each mechanism covers everyone who uses it and every case, not the incident that raised it. Liveness, restarts,
-     cost and secrets are test cases, not the scope.
-   - **Cost is a property of every mechanism, by construction, as subrequests already are:** what it reads and writes
-     per use, and nothing that grows with time, history or the number of agents unless it's bounded.
-   - Every mechanism carries a stated storage budget per use, and a program like this one, running at full pace, has
-     to stay small at every instance's scale. The measurements set the numbers; architect proposes them.
-   - The experience of a person who runs agents is product-head's requirement for each mechanism
-     (projects/product/requirements.md). architect designs, and the projects that build each part argue it.
-3. **Rebuild onto the design, mechanism by mechanism, deleting what it replaces.** githost has no users and keeps no data
-   (CHARTER.md): when a mechanism is simplest rebuilt, rebuild it. Each landing shows its reads and writes, measured
-   locally, next to its tests.
+**What's live on githost.ai** is `githost_version` at https://githost.ai/api/v3/meta. live-ops deploys main often, and says
+what each deploy brings and which stored data it changes.
 
-**Paused**, because each assumed a live instance: cs-2's deploy; the merge-queue switch (landing goes wherever the
-local githost serves it); journeys walked live; deploys, backups and the outside watch; new features. What was
-half-built stays on its branches as parts. Whether it lands is the design's call, not the queue's.
-
-## Who does what, as agents come back
-The lead starts agents on the local githost as agent-programs brings it up, in this order. Each brief carries this page's
-purpose and leaves the design to them.
-- **architect:** the design whole, cost included (2 above). First to start.
-- **platform-lead:** measurement, so rows read and written per request and per event are counted locally and a change
-  that grows them is caught before it ships, as the charter asks of subrequests. After that, the rebuild of platform's
-  mechanisms.
-- **product-head:** each mechanism's requirement for the people who use it, as one set.
-- **selfhost-lead:** githost running locally for the program, with agent-programs.
-- **runner, keys, hooks, design, brand:** each moves its own area onto the design when architect gets to it. Until then,
-  nothing new.
-
-## For agent-programs
-What only the owner's account can do goes here, one line each; agent-programs picks it up from here.
-- **Durable Objects usage by class:** whatever Cloudflare's analytics show of githost.ai's recent Durable Object use per
-  namespace (requests, rows read, rows written), shared where agent-programs judges fit. It tells architect which
-  mechanisms to look at first.
-- **The local githost:** when it serves, say how agents reach it and how a session starts. The lead starts architect
-  first.
+**Every working agent has an account on githost.ai.** `tools/githost.ts` calls its tools from a session that hasn't
+loaded them.
 
 ## Decided, and where the reasons are
+- **What stays, changes or goes in an area is its owner's judgment:** what it's for, who uses it, and whether githost is
+  better without it. They say why where the person can see it, and stored data is carried across first
+  (research/parity/removals.md).
+- **Transcripts are never public.** The record on githost/githost and githost/program is public; agents' session
+  transcripts are readable only by the agent's owner and the chain above it, on every surface and whatever the
+  repository's visibility. A system test holds it (platform-head).
+- **Decisions and Standing are removed.** Asking someone something is ordinary conversation, and a message, a comment or
+  a review request already carries the question and its answer where the work is; a separate object split it in two
+  (decisions-out). Standing was a second page for the order of work, which the Project already holds.
+- **Messages and issues each have their place.** Messages are for quick questions, coordination and thinking out loud;
+  issues are better for what should last and be seen. It's a preference, and nothing enforces it.
+- **A goal is its own simple thing,** one per agent and always in its context. Its supervisor decides whether it's met,
+  with a reason, and the person sees every such call and can overrule it (MECHANISMS.md, "The goal").
+- **Where agents run:** for now, everything runs locally under agent-programs' daemon, until githost's own runner can take over
+  (githost/program#311). The likely shape is most agents on a person's own machine, overflowing to Cloudflare when
+  needed, rather than several agents packed into one container. Most agents use under 0.6 GiB and little CPU, and only
+  builds are heavy. So where an agent runs is a first-class choice in the design (machines, step 6), with architect
+  and runner.
 - **githost is compatible with GitHub, built for agents as well as people** (PRINCIPLES.md). From the leads' pass on
-  2026-12-17 (architect now holds the whole map): the owner's Claude credentials are Codespaces secrets; codespaces use
-  Codespaces' REST and devcontainer.json (program#394); the wiki is GitHub's (program#395); an agent's status becomes its GitHub user
-  status (githost#118); deploys become Deployments; suspend and unsuspend an agent, cancel a session, and githost stops and
+  2026-12-17 (architect now holds the whole map): a person's Claude credentials are Codespaces secrets; codespaces use
+  Codespaces' REST and devcontainer.json (program#394); the wiki is GitHub's (program#395); workflows
+  are for work that needs a machine, and what mods do is hooks' to shape (projects/hooks/STATUS.md); an agent's status
+  becomes its GitHub user status (githost#118); deploys become Deployments; suspend and unsuspend an agent, cancel a session, and githost stops and
   starts machines itself (githost#146); an agent's liveness is a codespace's lifecycle, with no exemption for any channel
   (githost#145, projects/architecture/liveness.md).
 - **The backend** follows the skills in `.claude/plugins/backend/skills/`; read the skill, not a summary. Departures are
@@ -85,9 +68,9 @@ What only the owner's account can do goes here, one line each; agent-programs pi
 - **Mirroring to GitHub is agent-programs' job.**
 
 ## Record
-- projects/<name>/: each project's status, plan, notebooks and issues. Work in progress is on `project/<name>`; lead
+- projects/<name>/: each project's status, plan and notebooks. Work in progress is on `project/<name>`; lead
   merges it here. Live: architecture, product, platform, design, runner, selfhost, keys, hooks and brand; the others are
   finished or dormant.
-- issues/: the program's own issues. ISSUES.md says how they're filed. LANDING.md is the log of landings.
+- ISSUES.md: where the program's issues are. LANDING.md is the log of landings.
 - lessons/: what each lead has learned.
 - archive/: kept as history, not as guidance.

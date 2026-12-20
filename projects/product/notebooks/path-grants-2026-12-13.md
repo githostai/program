@@ -1,6 +1,6 @@
 # Grants on paths: the shape (githost-product, 2026-12-13)
 
-*For projects/product/issues/path-grants-shaping.md. VISION has the principle (a project is its path, and authority narrows down a tree rooted in people). This note is what to build, what not to, and why. platform builds the core, collab the write routes it owns, and design the sentences people read. The how is theirs.*
+*For githost/program#310. VISION has the principle (a project is its path, and authority narrows down a tree rooted in people). This note is what to build, what not to, and why. platform builds the core, collab the write routes it owns, and design the sentences people read. The how is theirs.*
 
 ## Why now
 

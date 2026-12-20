@@ -34,12 +34,12 @@
 - **Notifications when a date passes.** Past due shows in For you. Nothing presses (VISION).
 - **V5's evidence strip on pull requests.** Parked behind the record when the program moved to the workspace first (design's PLAN). Not deleted.
 - **Overlap's web page and repository-configurable watches.** By design for V3; watches per repository would be V4 (collab's overlap.md).
-- **Native push (APNs, FCM).** Web Push first. Delivery is built so native channels plug in when the apps exist (projects/product/issues/native-apps-shaping.md).
-- **Explainers at the top of product docs.** Waited for the explain project to find its patterns. It has now finished, so this is worth reopening after the docs have an owner again (projects/docs/issues/upkeep-owner.md).
+- **Native push (APNs, FCM).** Web Push first. Delivery is built so native channels plug in when the apps exist (githost/program#309).
+- **Explainers at the top of product docs.** Waited for the explain project to find its patterns. It has now finished, so this is worth reopening after the docs have an owner again (githost/program#149).
 - **A blog post on how githost was built.** It isn't positioning, and publishing is the owner's call.
 - **CI work for every created branch,** when a push creates hundreds. Deferred until a real push does (the program's PLAN).
 - **Code annotations that survive rebases.** Later, with its trigger (research/delta-2026-12.md).
-- **Delegation's CODEOWNERS slot and org-level standing rules.** platform decided not to build them (delegation.md). Today a delegated code owner's review never satisfies the owner set, which is the safe direction. Reopen when an organization needs it. The third item from that list, GraphQL `delegated_by`, is filed instead (projects/collab/issues/graphql-delegated-by.md), because `gh` reads attribution through GraphQL.
+- **Delegation's CODEOWNERS slot and org-level standing rules.** platform decided not to build them (delegation.md). Today a delegated code owner's review never satisfies the owner set, which is the safe direction. Reopen when an organization needs it. The third item from that list, GraphQL `delegated_by`, is filed instead (githost/program#30), because `gh` reads attribution through GraphQL.
 - **R2 archiving and sharding.** Not built, by decision. The trigger is 2 GB (platform's retention.md).
 - **The in-DO receive; MCP's default repository at consent and its extra views.** platform-lead's calls: skipped, or left until their mechanisms exist.
 - **Overage billing and the smaller `basic` instance type.** Later steps in managed's and the deploy docs.
@@ -69,7 +69,7 @@
 
 - Pushes over 100 MB on Cloudflare's Free and Pro plans (push-perf; with the owner).
 - Binding the Worker Loader in production, which turns hooks on (hooks' push-round1.md; billing).
-- Making the container images public, and the first deploy itself (projects/selfhost/issues/first-deploy-checks.md keeps its checklist).
+- Making the container images public, and the first deploy itself (githost/program#335 keeps its checklist).
 
 ## Benign "not yet" in code
 

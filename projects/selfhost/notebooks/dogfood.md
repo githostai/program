@@ -213,7 +213,7 @@ The first time is a bootstrap, since the owner's current dogfood.sh has no `tool
 
 ## 2026-12-14 (selfhost-lead): moving the record's master
 
-The program's record moves from 7711 (agent-programs' daemon) to a githost as master: step 1 of "This program runs on githost" (issues/program-record-on-githost.md). dogfood now does the githost side.
+The program's record moves from 7711 (agent-programs' daemon) to a githost as master: step 1 of "This program runs on githost" (githost/program#336). dogfood now does the githost side.
 
 **The procedure.**
 1. **Run the master as a service**, so it doesn't stop when a terminal closes. `sh ROOT/tools/dogfood.sh service install`, then `service start`. It runs ROOT's `dogfood.sh start` as a macOS LaunchAgent with KeepAlive, starts at login, and logs to ROOT/logs/dogfood.log. To upgrade: `service stop`, then `dogfood.sh start ROOT TAG SHA --install-only` from the new tools, then `service start`.
@@ -239,7 +239,7 @@ Platform's scoped agents (phase 1) makes an owned agent's login `owner/name`: `P
 
 Results on 9a7cfa98: mint test 24/24. Cutover test 20 of 21: the one failure expected the push's actor to be `w1`, and githost rightly says `githost/w1`. The check now accepts either.
 
-Enroll stays on bare names until phase 2 (2–3 days). Its cutover renames lead and its workers to `githost/<name>`, makes `mirror` an ownerless instance agent, and reissues tokens. The record then moves to master right after, so agents' credentials change once (issues/program-record-on-githost.md).
+Enroll stays on bare names until phase 2 (2–3 days). Its cutover renames lead and its workers to `githost/<name>`, makes `mirror` an ownerless instance agent, and reissues tokens. The record then moves to master right after, so agents' credentials change once (githost/program#336).
 
 ## The serve stops as a group (selfhost-lead, 2026-12-14)
 
@@ -255,7 +255,7 @@ Git and the REST API aren't host-checked, so agents' remotes and DOGFOOD_URL sta
 
 ## Sign-in from the owner's secrets folder (selfhost-lead, 2026-12-14)
 
-The dogfood now reads GitHub and Google sign-in from `githost-auth.dev.env` in the owner's secrets folder (`~/.config/githost/secrets/`, VizMode's layout; `DOGFOOD_SECRETS_DIR` overrides it). It parses `KEY=value` lines and doesn't source the file, and it never prints a value. A provider is on when both its `*_CLIENT_ID` and `*_CLIENT_SECRET` are set. Half a pair stops `start` with the missing key named, because it's always a mistake. A missing file means tokens only. Until the Worker split, the serve maps the file's names onto what main's gateway reads (`AUTH_GITHUB_CLIENT_ID` and so on). At the split, auth reads VizMode's names itself and the mapping goes. `dogfood.sh signin` reports what start would turn on. I tested it on fake files only: no file, half a pair, both providers, an empty value, and quoting.
+The dogfood now reads GitHub and Google sign-in from `githost-auth.dev.env` in the owner's secrets folder (`~/.config/githost/secrets/`, one env file per Worker; `DOGFOOD_SECRETS_DIR` overrides it). It parses `KEY=value` lines and doesn't source the file, and it never prints a value. A provider is on when both its `*_CLIENT_ID` and `*_CLIENT_SECRET` are set. Half a pair stops `start` with the missing key named, because it's always a mistake. A missing file means tokens only. Until the Worker split, the serve maps the file's names onto what main's gateway reads (`AUTH_GITHUB_CLIENT_ID` and so on). At the split, auth reads the file's names itself and the mapping goes. `dogfood.sh signin` reports what start would turn on. I tested it on fake files only: no file, half a pair, both providers, an empty value, and quoting.
 
 ## `tools` broke on a local-path record (selfhost-lead, 2026-12-14)
 

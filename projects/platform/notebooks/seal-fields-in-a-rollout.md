@@ -6,7 +6,7 @@ plat-fetch, 2026-12-17. Asked by platform-lead after the 62d37cdd0 deploy. The o
 
 fa1594eed ("A link's web session opens no other link") gave a token credential a new field, `opened: true`. Auth puts it on a person's web session that a token sign-in link opened. It reached main at 12:44 in 943a85da3 and was deployed in 62d37cdd0.
 
-At 13:39, while the rollout was still going, c9r's session got a 500 on 28 of 42 pages: "The seal's payload has a key this Worker doesn't know; retry shortly". A Worker still on the old build couldn't open a seal the new auth had minted. By 13:44 every Worker was on the new build and the pages were 200.
+At 13:39, while the rollout was still going, a signed-in session got a 500 on 28 of 42 pages: "The seal's payload has a key this Worker doesn't know; retry shortly". A Worker still on the old build couldn't open a seal the new auth had minted. By 13:44 every Worker was on the new build and the pages were 200.
 
 Two faults:
 1. Auth minted the new field before every reader could parse it.
@@ -49,6 +49,19 @@ What crit doesn't catch (rev-auth). Each needs its own rule:
 3. **Nested seals.** crit is checked when the inner seal of a service claim's `on` is opened, not only on the outer one.
 4. **Authority outside seals** crosses the same rollout: grant and stop deliveries to the home Tenant (`stopped`, cut-off facts), Inbound queue messages (mod-start, assign-start, #137's full flag), and headers like `x-githost-by`. The same rule applies to them: an unknown field fails closed, or the deploy puts the readers first.
 5. **A path whose meaning changes** (`repos: []` coming to mean something else) slips past any key check. Never change what a path means; add a new path.
+
+## One rule for every message kind (architect, 16:05Z)
+
+architect: the same rule covers every message whose shape grows during a rollout: seals, grant deliveries, queue messages and headers.
+1. Readers deploy before writers, and readers ignore unknown fields.
+2. A field that narrows authority is critical: the message names it in `crit` (RFC 7515 §4.1.11), and a reader that doesn't know it fails closed.
+
+(1) alone fails open on a rollback: a rolled-back reader ignores the narrowing field. (2) covers that. It is built once in lib, so a queue message's `crit` is the same code as a seal's.
+
+**Decided (plat-fetch): critical by default.** The writer lists every field path it sets except those in lib's NEUTRAL set, which a lib change grows. JWS lists only the critical ones. Why default-critical:
+- The failure of forgetting to classify a field has to be the safe one. Forget to add a harmless field to NEUTRAL, and an old reader refuses it with a changeover 503 for the length of a rollout: visible, retried, and the page shows "updating". Forget to mark a narrowing field critical under JWS's convention, and an old reader ignores it and widens authority, silently.
+- The cost is one NEUTRAL line per harmless field, in a lib change rev-auth sees. Fields are added a few times a month.
+- `opened` and `stopped`, the fields added recently, were both narrowing.
 
 ## Owners
 

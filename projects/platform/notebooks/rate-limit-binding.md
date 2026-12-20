@@ -10,7 +10,7 @@ From developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/:
 - **Cloudflare's own line:** "If you need one strict limit across all locations, implement a rate limiter with Durable Objects." That is what githost does today.
 - **Keys:** user IDs, tenant IDs and API keys are recommended; IP addresses are not.
 - **Cost:** no price line, and the binding isn't listed among the services that count as subrequests. I count it as one anyway, to be safe under the charter.
-- **Local emulation:** miniflare emulates it with fixed windows on the clock (`floor(now / period)`; ratelimit-object.worker.js). That's good enough to test against, with the window caveat in issues/h4-limits-window.md.
+- **Local emulation:** miniflare emulates it with fixed windows on the clock (`floor(now / period)`; ratelimit-object.worker.js). That's good enough to test against, with the window caveat in githost/program#245.
 
 ## What githost does today
 
@@ -52,5 +52,5 @@ So the count stays exact, in one place. Because GitHub's numbers bound legitimat
 ## What it costs and what tests can do
 
 - **Cost:** a fixed +1 call per authenticated request, and a namespace in wrangler.jsonc (`CredentialLimiter`, following the binding naming scheme).
-- **Local:** miniflare emulates the binding. A test of the shed needs a low ceiling, which comes from a test-only binding config, as `RATE_LIMITS` does for the exact limits. The test must start its loop in a fresh window (issues/h4-limits-window.md).
+- **Local:** miniflare emulates the binding. A test of the shed needs a low ceiling, which comes from a test-only binding config, as `RATE_LIMITS` does for the exact limits. The test must start its loop in a fresh window (githost/program#245).
 - **Building it:** about half a day. The authorize.ts call site, the 429 with Retry-After, the binding and a test of a shed burst that never reaches the DO (an Account stub that counts calls).

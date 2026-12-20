@@ -21,7 +21,7 @@
 - **githost's tests and seeds are off its first API** (ca9194318a): organizations are made through `POST /api/v3/admin/organizations`, and `seed-demo.ts` and `seed-ci.ts`, which nothing used, are gone. On that commit api, billing, sign-in, `access-removed` and `worst-calls` pass. The web suite's "Danger zone" check failed, asking `/api/v3` with the instance's token; it asks as Ada since 5c9b3510f3 and **hasn't run since**. What still calls `/api/orgs` is the backup script and its tests, which are settings-pages'.
 - **`scripts/seed-lists.ts` works on today's githost** (befb3af82a): it makes over a thousand writes as one person, so it lifts that person's limit while it runs, and fails if a call is refused. Run on GitHub before its last edit, which puts the limit back when it fails partway: members, a team, collaborators and labels all reach a second page.
 - **Next: the code that serves only an older githost** ([older-githost.md](older-githost.md)), after the last issue files are in. Nothing is deleted yet. What could still be stored on githost.ai is counted first ([older-githost-counts.md](older-githost-counts.md)); agent-programs runs those.
-- **Not done:** pages named `.markdown` (the rule is shared with apps/repo and MCP); bringing a wiki over from GitHub by git push, untested and so undocumented; `issues/wiki-anyone-can-edit.md`; `issues/wiki-gollum-webhook.md`.
+- **Not done:** pages named `.markdown` (the rule is shared with apps/repo and MCP); bringing a wiki over from GitHub by git push, untested and so undocumented; githost/program#478; githost/program#479.
 
 ## Checks
 

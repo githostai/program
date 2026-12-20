@@ -58,7 +58,7 @@
 - design-director has the UI gate's "in 12 d" for an event after SEED_NOW. The docs fix (hold the
   clock at SEED_NOW, set it back before each page) would work there too.
 - platform-lead filed the CI watchdog's "not an owner/name: " (an empty repository name in
-  ciAlarm, right after a repository is created) as projects/platform/issues/ci-watchdog-unnamed-repo.md.
+  ciAlarm, right after a repository is created) as githost/program#206.
   It shows in every docs:shots log until fixed. It's noise for the shots.
 - Nothing else is pending from docs-build.
 

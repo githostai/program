@@ -81,9 +81,9 @@ shell is one WebSocket held through the chain: a fixed count, whatever is typed.
 
 ## Codespaces secrets: the path (proposed by plat-codespaces, 2026-12-17; to agree with keys-lead and runner-cloud)
 
-The owner's first priority (lead, via platform-lead): GitHub's Codespaces secrets at the user, org and
+GitHub's Codespaces secrets at the user, org and
 repository levels, sealed like Actions secrets, with selected repositories, present as environment
-variables in every codespace they apply to. The owner's Claude login becomes their codespace secret
+variables in every codespace they apply to. A person's Claude login becomes their codespace secret
 (`CLAUDE_CODE_OAUTH_TOKEN`). Here a codespace is an agent's machine.
 
 1. **Where the sealed value is kept:** in the keys store, sealed to the engine like the keys agents use
@@ -136,7 +136,7 @@ login from `claude setup-token`, and that a container's start options can carry 
   - Whether the engine gets values from keys-store or opens sealed boxes itself.
   - Whether a secret with a "where" appears as a stand-in that the door swaps (keys-lead is arguing it
     separately).
-  - **The owner's Claude login.** The full login (Remote Control) rotates its refresh token about every
+  - **A person's Claude login.** The full login (Remote Control) rotates its refresh token about every
     8 h, so a static secret goes stale, and two containers rotate each other out. runner-cloud recommends
     two things. First, a setup-token (`CLAUDE_CODE_OAUTH_TOKEN`, a year, no rotation) as a plain secret
     for agents not under Remote Control. Second, the full login as a secret that seeds the login store,
@@ -221,7 +221,7 @@ login from `claude setup-token`, and that a container's start options can carry 
   agent owner's applicable `CLAUDE_CODE_OAUTH_TOKEN`, or else `ANTHROPIC_API_KEY`, from codespace secrets.
   It's chosen by GitHub's precedence for the agent's repository, and it replaces auth's claude-key store
   and CLAUDE_KEYS. Setting `CLAUDE_CODE_OAUTH_TOKEN` stays site-admin only, which is what keeps the
-  managed service on the owner's own subscription. **Engine side (plat-codespaces):** ContainerDomain
+  managed service within Anthropic's terms. **Engine side (plat-codespaces):** ContainerDomain
   stores the credential's sealed box for the start, never the opened value. ContainerEgress opens it with
   KEYS_PRIVATE_KEYS on each call to Claude's host, which is crypto, not a subrequest. Claude Code keeps
   its placeholder. Proposed answer shape:
@@ -254,35 +254,34 @@ login from `claude setup-token`, and that a container's start options can carry 
   plat-codespaces reviews. keys-lead found the keys ring isn't libsodium's sealed box, so each level gets
   its own libsodium pair, sealed to the ring as CI's secrets are.
 
-### The owner's Claude credentials as codespace secrets: names, and where each one goes (keys-lead, 2026-12-17)
+### Claude credentials as codespace secrets: names, and where each one goes (keys-lead, 2026-12-17)
 
-For agent-programs, which moves them in once codespace secrets are deployed and tested (c9r's standing order). The
+The
 design is keys-store's in projects/keys/notebooks/codespace-secrets.md on project/keys.
 
 | What | Secret name | Level, and where to PUT it | Who may set it |
 |---|---|---|---|
-| The setup-token (`claude setup-token`) | `CLAUDE_CODE_OAUTH_TOKEN` | **Org: githost.** Sealed to `GET /api/v3/orgs/githost/codespaces/secrets/public-key`, then `PUT /api/v3/orgs/githost/codespaces/secrets/CLAUDE_CODE_OAUTH_TOKEN {encrypted_value, key_id, visibility}` | an owner of the org who is a site admin (Anthropic's subscription terms) |
-| The Remote Control login (`.credentials.json`'s text; the name is githost's, since Claude Code has no variable for the login, and deliberately not under Anthropic's `CLAUDE_CODE_` prefix) | `REMOTE_CONTROL_CREDENTIALS_JSON` | **User: c9r**, the person the agents answer to. Sealed to `GET /api/v3/user/codespaces/secrets/public-key`, then `PUT /api/v3/user/codespaces/secrets/REMOTE_CONTROL_CREDENTIALS_JSON {encrypted_value, key_id}` | the person themself, as for the setup-token |
+| The setup-token (`claude setup-token`) | `CLAUDE_CODE_OAUTH_TOKEN` | **Organization.** Sealed to `GET /api/v3/orgs/{org}/codespaces/secrets/public-key`, then `PUT /api/v3/orgs/{org}/codespaces/secrets/CLAUDE_CODE_OAUTH_TOKEN {encrypted_value, key_id, visibility}` | an owner of the org who is a site admin (Anthropic's subscription terms) |
+| The Remote Control login (`.credentials.json`'s text; the name is githost's, since Claude Code has no variable for the login, and deliberately not under Anthropic's `CLAUDE_CODE_` prefix) | `REMOTE_CONTROL_CREDENTIALS_JSON` | **User:** the person the agents answer to. Sealed to `GET /api/v3/user/codespaces/secrets/public-key`, then `PUT /api/v3/user/codespaces/secrets/REMOTE_CONTROL_CREDENTIALS_JSON {encrypted_value, key_id}` | the person themself, as for the setup-token |
 
 Both are sealed with GitHub's sealed box (libsodium `crypto_box_seal`) to that level's public key, as `gh secret set
 --app codespaces` does.
 
 **How each reaches an agent:**
 - `CLAUDE_CODE_OAUTH_TOKEN` signs **Claude Code's own model calls** at the engine's gateway: spend reads the agent
-  owner's own account's secret (the githost org's, for the program's agents) on every call, so a new value is used
+  owner's own account's secret on every call, so a new value is used
   from every running agent's next call. Claude Code's own process never gets it: it keeps its placeholder. The
   agent's commands get the org secret in their environment only if its selected repositories include the agent's
   repository (GitHub's rule), through `CLAUDE_ENV_FILE`.
 - `REMOTE_CONTROL_CREDENTIALS_JSON` is never an environment variable. githostd takes it through the container's login door
   (`login.internal`, the lease route, runner-box's #116) and writes it to `.credentials.json` under
-  `CLAUDE_CONFIG_DIR`, only when the agent has Remote Control on and `remoteControlBy` is c9r. A refreshed pair is
+  `CLAUDE_CONFIG_DIR`, only when the agent has Remote Control on and `remoteControlBy` is that person. A refreshed pair is
   written back to the same secret by the holder. A new value reaches a running RC session at its next lease renewal
   (within a minute).
 - A codespace running Remote Control never gets `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` in its environment.
 
 **After both are set and an agent is seen running on them:** delete `CLAUDE_LOGIN` from gh-engine, and the Claude-only
-store's entries (the githost org's Claude key: `DELETE /api/v3/orgs/githost/claude-key`; the owner's on run.githost.ai
-goes when run.githost.ai deploys the same code). The Claude store's code, its ring and `CLAUDE_KEYS` are removed in
+store's entries (an organization's: `DELETE /api/v3/orgs/{org}/claude-key`). The Claude store's code, its ring and `CLAUDE_KEYS` are removed in
 keys-store's change.
 
 **In the container, githostd's side (runner-cloud, 2026-12-17).** This is what each name becomes inside an agent's machine.
@@ -575,3 +574,38 @@ worst case is 5 minutes. This is on proposal/plat-codespaces/1. It isn't yet tes
   - journey 1 walked as the owner would;
   - `GH_HOST=githost.ai gh codespace ssh` and `cp -e`;
   - a person dropped from the chain mid-session, to see the socket close (rev-auth's ask).
+
+## Two special cases architect flagged (2026-12-17)
+
+- **`x-githost-by` beside the seals.** It should become the claims' actor (`act`, RFC 8693 §4.1) on the service seal, in plat-fetch's reshaping of claims.ts (with `crit`). When that lands, the three call sites (auth's RunnerQueueClient.machine, repo's ports, the engine's `machine()`) read `act` instead, and the header goes. I've asked plat-fetch.
+- **`ght1.` tunnel tokens: settled, a token of its own is the convention (architect).** GitHub's own codespace connection hands gh a Dev Tunnels access token (`connectAccessToken` in the tunnel properties), Microsoft's format, not a GitHub token; so a tunnel token of its own follows GitHub, it isn't a special case. The reasoning below was the first pass. As I see it, these are the reasons, unless cs-rest knows better:
+  - (a) A fine-grained token is a stored principal. rev-auth's condition is that the tunnel credential is never a principal anything else is done as. It's accepted on one route, for one agent, for one person's gate.
+  - (b) gh re-reads the codespace on every connect, so a token is minted per connect. Stored tokens would mean a row per `ssh`, and revocation to manage. A 2-minute stateless token needs neither.
+  - (c) gh sends it as `Authorization: Tunnel <token>` to the Dev Tunnels API, not as a GitHub token, so GitHub's outside shape doesn't constrain what it is inside.
+
+  cs-rest (2026-12-17): (a), (b) and (c) hold. Two more, from building it:
+  - (d) A fine-grained token can't say what this one says. Its permissions are per repository and per
+    resource kind; "this agent's machine, for this person, to open its relay" is neither. And as a principal it
+    would pass `requireMachineOpener` as the person on every machine route, not just the tunnel's.
+  - (e) Cost: a fine-grained token at api means the caller step (limiter, auth verify: CALLER_CALLS) before
+    every management call. A `ght1.` token is verified in the Account that has to be asked anyway (the machine
+    rule), so the check costs no extra call.
+
+  One caveat for merging with claims: `ght1.` is signed over its own context string ("githost tunnel token
+  v1\n" + payload) precisely so that no seal verifier accepts one and no seal verifies as one. A merged
+  format needs to keep that domain separation, as a distinct `typ` or context, or a leaked tunnel token
+  becomes a seal candidate.
+
+  If those hold, the general mechanism is "a short-lived, stateless capability signed by auth for one route and one subject". That's what a narrowed service claim already is, except that claims are githost-internal, 60-second and not bearer-safe outside. Merging the two belongs with `act`.
+
+## One start path (architect, 2026-12-17)
+
+The `open` job is the real thing: a **codespace start** (§8), which boots and restores. An agent's start is a codespace start that **carries a run** (§7), and harness, model and effort are properties of that run. No run means a plain codespace start, not `harness: null`. This lands after cs-2 and the switch, through the queue, the next time the job shape changes. runner-cloud has been told, since githostd parses that shape.
+
+`act` on service claims (my change) covers service claims only. plat-mainfix's `credential.via` and `credential.viaApp` on principal seals stay where they are until seals move to `act`. I suggested one shape for both: `act: {sub, name?, app?}`.
+
+runner-cloud agreed. The engine and queue half of the job shape is mine and gets written first. githostd's parser is runner-tunnel's, as part of step 2 (projects/runner/plans/agent-life.md). The idle timeout (#145) and `size` belong to the codespace start, not the run.
+
+## Landed (2026-12-17)
+
+githost main 6cdc83225: journey 1 (`/2` with `/1` in it, the secrets gate), keys-store's cs-1-start and keys-login's cs-2-start. plat-d1 landed them by hand in one batch. Next: sh-cfdeploy deploys, then I walk it on githost.ai. Queued behind it: cs-rest/1 and /2, plat-codespaces/3 and /4, and machines/1 and /2.
