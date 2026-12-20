@@ -161,3 +161,12 @@ Not started. It waits for #300 on main. selfhost-lead, restore-proof and outside
   Use the repository's `node_modules/.bin/cf` with stdin from /dev/null.
 - **A typecheck and a clean cherry-pick say nothing about a migration's SQL.** Loading the migration files into
   SQLite in order, then the new one, finds a missing column in a second.
+
+## Recovering an object on githost.ai: not before these moments (from selfhost-lead, keep until January 18, 2027)
+
+`pnpm backup pitr` can take an object back up to 30 days. On githost.ai, never to a moment before:
+
+- **December 19, 2026, 5:28 PM Pacific,** when the migrations' fold went live. The recovery can look as if it worked
+  while the object is missing tables or columns.
+
+If someone has done it, recover that object again with `--bookmark <undo>`, the bookmark the recovery's answer gave.
