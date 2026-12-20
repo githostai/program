@@ -54,7 +54,7 @@ before the copy. Nobody has chosen its commit yet.
 - access-set has checked every Tenant on the copy, and access-1 is on main.
 - gate-green has read the full run on the exact commit, the system tests (`pnpm test:system`) included.
 - Every migration since what's live is read, and its number checked. Known so far: session-limit/1, events/5, packs/23,
-  ci/30 (when it lands), and record-dropped/1 (when it lands).
+  and record-dropped/1 (when it lands).
 - A new backup image from the exact commit: backup.ts and what api exports have changed (#197).
 - With record-dropped/1 (#417): tell selfhost-lead and agent-programs when preparing starts. agent-programs counts five
   record tables in every repository as the backup starts and again as it ends, and saves the rows of repositories no
@@ -65,8 +65,6 @@ before the copy. Nobody has chosen its commit yet.
   only change is a short id too many objects share (#442), which the old repo reads as a 404, as today.
 
 **Right after it settles**
-- agent-programs runs hooks-overlap's statement for ci/30 on each repository that has artifacts, then checks each total
-  equals its count of rows. Restoring a backup from before ci/30 needs it again.
 - Time the first load of githost/githost and githost/program.
 - Tell: engine-fixes (an outside image in a README, #429; and when no old engine Container is left), decisions-out (search
   paging, #448), restore-gaps and backup-proof (the first backup with stopped agents in it, #197), floor-schema (the D1
@@ -74,6 +72,8 @@ before the copy. Nobody has chosen its commit yet.
 - No repo version from before 3b96c602cb goes back after it: the older code would misread a failed clone cover's row.
 - Once anyone has taken a budget away (#445), no auth version from before 3beb00bb3 goes back: the older code reads that
   ledger entry as a retirement and would stop the agent.
+- gh-engine still holds the secrets CLAUDE_KEYS and CLAUDE_LOGIN, which no code has read since before deploy 38. Ask
+  platform-head before deleting them.
 - GITHOST_PROXY_KEY is read by nothing then. Tell platform-head before deleting it.
 
 ## The order a deploy goes in, and when engine Containers change (2026-12-19, about 9:15 PM Pacific)
