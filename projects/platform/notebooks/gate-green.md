@@ -484,3 +484,25 @@ it's theirs or a flake.
   keep it). After a change to the engine: 234 s, against 1,213 s with it, though the machine was busier for the second. The first real
   build that way took 518 s. The first build after the switch recompiles every dependency once (1,355 s on two cores).
   Anyone timing the engine from a local build should know it isn't the binary a deploy runs.
+
+## 2026-12-19, evening: main's full runs are mine, and a flaky engine test that was its fake server
+
+- **Main's full runs passed from cold-start to me** (cold-start was stopped to save budget; their method is in
+  projects/runner/notebooks/cold-start.md on project/runner). From a githost clone:
+  `node $CARGO_HOME/../away.ts --ref <sha> --keep --gate -- --all > $TMPDIR/<name>.out 2>&1`, as a background command.
+  away.ts used to say "changes nothing main doesn't have; nothing to run" for a commit that is main; `--all` now always runs.
+  Run it on the exact commit live-ops names for a deploy, not main's tip.
+- **Deploy 37 (6f4f745a9):** 15 of 17. One real fault: Undo of a move across a Project's columns didn't put the item back.
+  The web sent the option as its id, and the holds check compared another shape, so every column move's Undo conflicted
+  (project-tools found and fixed it). The web's "never requested: .../projects/[n]/archive.astro" failure was only a
+  consequence: the walk visits that page later in the same test. The rows failure was an old ledger read that row-meter's
+  tightened check newly caught, now listed as known growth. Shipped, by my call and platform-head's.
+- **a_cold_fill_of_many_small_packs_takes_about_one_round_trip** failed on GitHub with 4 of 16 gets in flight, and here 2 runs in
+  10 with a 5 s read stall (Timeout(PerRead)), with no engine change. Longer simulated round trips (1 s, 2 s) didn't help, and
+  neither did holding answers until all were in. The cause was tiny_http 0.12's pool: `spawn` queues a task when it sees one
+  thread waiting, so two connections arriving together can both queue for that one thread, and a pool thread serves a
+  connection until the client closes it. ureq keeps connections for reuse, so a queued get waited seconds. The fake
+  gateway (upload_bench.rs `serve`) now sends `connection: close`: 12 of 12 pass under load (71c1de87e on githost main).
+  Any test server on tiny_http with a keep-alive client can stall the same way.
+- `fill_tests::a_commit_on_a_cold_cache_reads_by_range` fails here under load on main as it is (its highlighting comes late);
+  it passes on GitHub. Not looked into.
