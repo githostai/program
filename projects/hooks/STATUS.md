@@ -122,10 +122,11 @@ No row is done until it has been used on a running githost and the row says so.
   - On main at aac6d68f47, not deployed yet: the overlaps backfill is gone (overlaps/4 drops its table and its queued
     work). Every live repository counted 0 before it landed.
   - On main at 06d59bba9c, not deployed yet: a run's jobs page is within its row ceiling (githost/githost#220).
-  - Under way, on githost/githost#220: an artifacts list with a fixed cost (it reads the newest 10,000 once; nothing stored
-    changes), and then
-    ci/dispatch registering a large dispatch's runs in steps of at most 256 jobs, a run never split. architect reads the
-    second one's diff. platform-head directs this work.
+  - On main at 6051c479fe, not deployed yet: the artifacts list reads a repository's newest 10,000 once, so its cost has a
+    ceiling, and nothing stored changed. Its figure in the api suite is still to be measured (it read 359 rows before).
+  - Under way, on githost/githost#220: ci/dispatch registering a large dispatch's runs in steps of at most 256 jobs, a run
+    never split. architect reads the diff. Next, an older push's late runs no longer cancel a newer push's, and then the
+    artifacts list takes a cursor. platform-head directs this work.
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
   and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
