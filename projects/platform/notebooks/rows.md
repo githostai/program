@@ -346,6 +346,32 @@ On githost main at ab502ada1a1. What landed, and what it rests on:
 - **The last full run before landing** was on 5f97138f94. What it found was each given a figure above the measurement, and only the
   hold tests and the types ran after that. The suites on ab502ada1a1 are running on GitHub.
 
+## Every use inside an action is held, and an action waits for its work (2026-12-19, night)
+
+On githost main at 573a25ea46e (fix/rows-action-own). The rows suite passed 6 of 6 on GitHub (run 50566927165).
+
+- **An action is held at the cheapest of its 3 runs, by `leastEach`.** A use that isn't in every run is printed as
+  "not in every run, so not counted": the plain push's record/compute (24 R / 3 W, due 1.5 s after a push), and a
+  retirement's views/agent-reach. Before this, the action was held at whatever landed in one window.
+- **Every use the runs reach is held to its own ceiling, each time it ran,** including those an action's total leaves
+  out. That's what the first run caught:
+  - merge/base at 53 W of 4 beside 48 pull requests. It's known growth, so it's now skipped by the finding's own key; a
+    message in an alarm has a key of its own.
+  - The commit at 252 R of 140 in a push to a branch with an open pull request. That's raised to 280 with the case.
+  - RunnerQueue `jobs/take` at 13 W of 9. agent-life raised it with its breakdown (1c90857c2).
+- **An action ends when no alarm has run in any object for 2 s (`actionsQuiet`).** That's past the record pass's
+  1.5 s, the shortest delay the code queues at. It fails after 2 minutes rather than measure short.
+  `rows-actions.ts` used to wait 500 ms, capped at 10 s, and returned silently. That's how backup-proof's 287 R and
+  decisions-out's 722 R for the push to a base missed its 48 merge computes, which the suite itself counted: about
+  3,250 R / 310 W.
+- **Not counted by design:** work queued for more than 2 s later. On a push that's `packs/receive-expire` (2 W to
+  queue, then a wake and 1 W). architect has it on the cuts list, to be swept at the next start. Next: the meter
+  records which messages each object queued, and an action's leftovers (new messages only, plus a join that moves a
+  row's due time later) are listed in rows.json beside it.
+
+**The record pass's queue row:** a push that finds a pass waiting writes nothing (the queue's join writes only when
+it moves the pass earlier). Pushes share a pass only within `COMPUTE_DELAY_MS`, 1.5 s, so in practice it's 3 W a push.
+
 ## What an audited act writes, and who reads it (2026-12-18)
 
 Measured statement by statement in an Account object (workerd, `cursor.rowsWritten`, the lib's own functions and

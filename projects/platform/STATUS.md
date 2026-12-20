@@ -65,16 +65,19 @@ stay as files.
 **3. Everything on main is on the backend patterns.** What isn't yet:
 - Spend: what a call to Claude costs is added to a running total, not written as a row of its own. Live; agents-routes is
   checking it there. Handing money between budgets already goes through one path, and its rows are being measured.
-- What a push writes and reads. Writes, measured on GitHub (githost 5f97138f94): 63 rows for a plain push and 119 to a
-  branch with an open pull request, down from 119 and 227 (notebooks/rows-push.md). MECHANISMS.md §5 gives a reason
-  for 42 and 56. The commit's own queue rows are the largest part left; 82099d68d9d groups them and isn't measured yet. Reads grow with
-  open branches and pull requests: about 1,300 for a plain push beside 144 branches and 48 pull requests, and 11,117
-  for a push to a base those 48 share. backup-proof has the sweep and the ref list, decisions-out the walk when a base
-  moves, hooks-overlap the page of open branches kept in memory. Each cut lowers the push's limit in
-  tests/system/rows-world.ts with it.
-- **A change that grows rows fails a check** (row-meter, #220, on githost main at ab502ada1a1). Every system suite holds
-  each storage use to its row limit. What's over its design figure today is held at that figure in
-  tests/system/rows-over.json, with its owner, and known growth is in rows.json.
+- What a push writes and reads. Measured on GitHub by the rows suite, each push whole at its cheapest of 3 runs, beside
+  144 branches and 48 open pull requests (githost 573a25ea46e): 355 R / 58 W for a plain push, 505 / 106 to a branch
+  with an open pull request, and 3,221 / 305 to a base those 48 share, down from 11,000 R before backup-proof's sweep.
+  The design's figures are 32 W, or 49 with an open pull request (MECHANISMS.md §5). What's left of the push to a base
+  is each pull request's merge computed again; decisions-out's walk takes it to about 870 / 95. Cuts in hand: the
+  receive's expiry swept at the next start rather than queued (backup-proof, about 3 W and a wake), refs_target, and a
+  drain step's queued messages joining a group (notebooks/rows-push.md has every queue write).
+- **A change that grows rows fails a check** (row-meter, #220, on githost main, last at 573a25ea46e). Every system suite
+  holds each storage use to its row limit. Each agent action is held whole to its limit at its cheapest of 3 runs, and
+  every use inside it to its own limit each time it ran; an action ends when no Durable Object has run an alarm for 2 s,
+  and fails if that takes over 2 minutes. What's over its design figure today is in tests/system/rows-over.json, with
+  its owner, and known growth is in rows.json. Next (row-meter): list what each action leaves queued for later, beside
+  its figures, so later work shows as chosen.
 - The old `/api/*` routes that `/api/v3` also serves: outside-watch and settings-pages. The web app's old client is gone
   from main.
 - SQL outside the `-sql.ts` files: projects-api (Projects), codespaces (the record), hooks-mods (mods). The rest is on
