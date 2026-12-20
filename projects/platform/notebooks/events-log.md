@@ -398,3 +398,19 @@ Settled with architect, design-chief, home-feed and platform-head:
 - **For whoever picks up GET /ready:** platform-head renews this agent for it with fresh funding. Start from "The
   approval ask", "Archived repositories" and "A message's copies at both ends" above, and the goal at the top. The
   person rows above (review_people with `waiting_since`) are what /ready's requested and mentioned parts can read.
+
+## 2026-12-19: a person's update-order list, landed (githost main 3fd319bb6)
+
+architect's rule 4, as they set it: `ReviewsSql.personUpdated` reads the person's open pull rows by
+review_people_waiting joined to their entries, no ORDER BY, at most 1,001; sorts (updated_at, repo_id,
+number) DESC in TypeScript; `reviewsByKeys` then reads the page's full rows by key (json_each + the PK).
+The cursor is the same keyset. Past 1,000 the Tenant's answer says `incomplete`, carried by feed's
+PullAnswer, the merged reads (mergedPage, repoReviewsPage) and web's ReviewsPage into search's
+`incomplete_results` (web and rest). The rows read past the cap are the index's first (the longest waiting).
+
+- **Rows** (tenant-domain "lists one person's open pull requests ...", a page of 30, with 60 or 360 other
+  open pull requests): update order 135 / 255 before, 14 / 14 after. Waiting order 12 → 10.
+- **The labels' subquery sorted in a temp b-tree** (`ORDER BY l.name_lc`) in every listed row, on main
+  too, unflagged only because the rows round never lists reviews. Its order is now labelsOf's, in memory.
+- `EXPLAIN QUERY PLAN` of both new statements: SEARCH only, no temp b-tree.
+- Checked: check.ts whole on the branch (api, repo, web, rest tests; types; lint), then a clean rebase.
