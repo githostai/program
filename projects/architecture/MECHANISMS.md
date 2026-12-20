@@ -301,8 +301,8 @@ tight on W and loose on R.
    a row per table, floor-schema measured.) and holds the result in memory with its entity row. A
    request then pays nothing before its own work: **≤ 2 R and 0 W of overhead per request.** An object nobody constructed
    builds no schema (backend-domain: construction is an explicit POST).
-   **Each aspect's migrations are one file that says its tables, then a numbered file for each change after it** (githost main
-   4a90dc1459d, floor-schema): a new object runs a few files, not hundreds, and a live one runs only the changes it lacks. A trigger
+   **Each aspect's migrations are one file that says its tables, then a numbered file for each change after it** (live on
+   githost.ai, githost 4a90dc1459d, floor-schema): a new object runs a few files, not hundreds, and a live one runs only the changes it lacks. A trigger
    stays with the aspect whose table it writes to, and a migration that rebuilds a table makes again every trigger on it, other
    aspects' included (docs/contributing/storage.md). A name that left the list is never used again: live objects have it recorded.
 3. **Nothing writes when nothing changed.** Polls, reports, re-offers and listens compare with what's held and write only
