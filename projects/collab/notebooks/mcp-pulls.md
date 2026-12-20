@@ -1,6 +1,6 @@
 # Pull requests over MCP
 
-collab-mcp-pulls, 2026-12-14. The issue: `../issues/mcp-pull-requests.md` (done).
+collab-mcp-pulls, 2026-12-14. The issue: githost/program#35 (done).
 
 ## Handover
 

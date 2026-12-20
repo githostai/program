@@ -224,7 +224,7 @@ done" (product-head's decided setting), then the older queue below.
   repository, as before (the engine reads every repository with places by convention).
 - Next: githost's own commits to record files (decide, ask_decision, statuses) into the record at once, as
   `note` does (product-head); agents' table and roadmap; `open_issue` saying which kind it made and why; then
-  "Where the work on this is done" (projects/product/issues/issues-kept-elsewhere.md on project/product).
+  "Where the work on this is done" (githost/program#342 on project/product).
 
 **Landed on githost main at ee09dec30 (2026-12-16), board-lanes:**
 - Lane moves of a numbered card work: a lane change assigns, as a file's does (names read as an issue file's are,

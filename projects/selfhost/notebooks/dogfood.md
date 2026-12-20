@@ -213,7 +213,7 @@ The first time is a bootstrap, since the owner's current dogfood.sh has no `tool
 
 ## 2026-12-14 (selfhost-lead): moving the record's master
 
-The program's record moves from 7711 (agent-programs' daemon) to a githost as master: step 1 of "This program runs on githost" (issues/program-record-on-githost.md). dogfood now does the githost side.
+The program's record moves from 7711 (agent-programs' daemon) to a githost as master: step 1 of "This program runs on githost" (githost/program#336). dogfood now does the githost side.
 
 **The procedure.**
 1. **Run the master as a service**, so it doesn't stop when a terminal closes. `sh ROOT/tools/dogfood.sh service install`, then `service start`. It runs ROOT's `dogfood.sh start` as a macOS LaunchAgent with KeepAlive, starts at login, and logs to ROOT/logs/dogfood.log. To upgrade: `service stop`, then `dogfood.sh start ROOT TAG SHA --install-only` from the new tools, then `service start`.
@@ -239,7 +239,7 @@ Platform's scoped agents (phase 1) makes an owned agent's login `owner/name`: `P
 
 Results on 9a7cfa98: mint test 24/24. Cutover test 20 of 21: the one failure expected the push's actor to be `w1`, and githost rightly says `githost/w1`. The check now accepts either.
 
-Enroll stays on bare names until phase 2 (2–3 days). Its cutover renames lead and its workers to `githost/<name>`, makes `mirror` an ownerless instance agent, and reissues tokens. The record then moves to master right after, so agents' credentials change once (issues/program-record-on-githost.md).
+Enroll stays on bare names until phase 2 (2–3 days). Its cutover renames lead and its workers to `githost/<name>`, makes `mirror` an ownerless instance agent, and reissues tokens. The record then moves to master right after, so agents' credentials change once (githost/program#336).
 
 ## The serve stops as a group (selfhost-lead, 2026-12-14)
 

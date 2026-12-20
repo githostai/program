@@ -10,7 +10,7 @@
 - **A wiki follows its repository** (wiki-platform): who can read and write it (df6078e374), and deleting, restoring and purging (d76c0cac9b).
 - **Search is on main** (a1a4d61380): a field over the wiki's pages and a Wiki tab on the repository's search. A wiki is a repository, so this is its code search, asked for `.md` files less the wiki's own three. The index follows a save after about ten seconds.
 - **Next for search** (githost/program#442): wiki-platform builds a full-text index of wiki pages and the read over it, for one wiki or all. Code search reads one repository's index at a time, so it can't serve a githost-wide search, and by its code it ranks long, repetitive pages high and doesn't match word forms. wiki-pages does MCP's `search`, the githost-wide Wikis tab, and moving the repository's tab onto that read. Then try it with a few hundred pages: does the short page about a thing come above the long log that mentions it? No REST endpoint: GitHub has none.
-- **Not done:** pages named `.markdown` (the rule is shared with apps/repo and MCP); bringing a wiki over from GitHub by git push, untested and so undocumented; `issues/wiki-anyone-can-edit.md`; `issues/wiki-gollum-webhook.md`.
+- **Not done:** pages named `.markdown` (the rule is shared with apps/repo and MCP); bringing a wiki over from GitHub by git push, untested and so undocumented; githost/program#478; githost/program#479.
 
 ## Checks
 

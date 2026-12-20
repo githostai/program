@@ -230,4 +230,4 @@ Colors are fixed across the series so a reader learns them once (session module 
   (VizMode #231: a component fix reaching every beat.)
 - More colors: bytes a delta inserts are `pink`; a frozen pack is outlined `teal`; an overlapping
   pack `red`. Story 4 draws deltas as triangles, story 5 as dashed-outline entries with an arc to
-  their base: worth unifying (projects/explain/issues/one-drawing-for-deltas.md).
+  their base: worth unifying (githost/program#151).

@@ -111,22 +111,42 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   - it has claimed done and the call hasn't come → it rests: that's a fact githost holds;
   - it's **waiting on a fact githost holds** about its work (a review it requested that hasn't come, a check or run on its
     pull request that hasn't concluded, its own @-mention of someone or direct message to them that's unanswered, its pull
-    request queued to merge, a background task of its own session still running or a wake-up it set itself, which the
+    request queued to merge, a one-time watch it set that hasn't fired, a background task of its own session still running or a wake-up it set itself, which the
     harness reports) → it rests quietly, sleeps per
     §8, and a delivery wakes it when that thing moves. Waiting on a person means asking them where githost sees it, by
     mention or review request;
     - **Unanswered** means the agent had the last word: the other account hasn't commented or reviewed there since the
-      mention, or written back since the message. It counts for a day. After that an answer isn't likely to come by
-      waiting, so the agent gets its nudge. githost can't tell a question from a "thanks", so a "thanks" rests an agent
-      too; the hour's word to its supervisor catches one that stopped with work left.
+      mention, or written back since the message. **To an agent it counts for an hour, to a person for a day.** After that an
+      answer isn't likely to come by waiting, so the agent gets its nudge. An hour is also when githost says an agent "hasn't heard
+      you" (below), so the two agree. githost can't tell a question from a "thanks", so a "thanks" rests an agent too: for a day,
+      in the rule's first real trial, where one had sent about nine agents news that needed no answer. One that
+      stops inside the hour, waiting on nothing else, is looked at again when the hour ends, as if it had set itself a wake-up for then
+      (below): if it's still resting on that, it gets its nudge, as a delivery where its session is still running. Nothing else would
+      catch it. The hour's word (below) goes to the *silent* agent's supervisor, and not at all when the message was heard and
+      needed no answer. A person's day and a one-time watch's day end in the same one look, and its nudge
+      says whose answer never came. A rest keeps whom or what the agent waits on, by id, and GET /goal answers it as `rest` to
+      whoever may read the agent's sessions. *(On githost main 9700c4da8b3, not live yet.)* It's
+      one nudge for each wait, not one a day: an agent that stops again with nothing new pending is idle on its goal, and rests.
+    - **A one-time watch counts for a day too,** so one on something that never ends doesn't rest an agent for good. A
+      standing path watch or a subscription isn't waiting: neither ends.
     - **A wake-up it set itself** is given to githost with the rest, as the time of the earliest one. The machine may be
       asleep by then, so githost starts the agent at that time if its session isn't running. It has a field of its own:
       the session's `waitsUntil` means a usage limit and would show as one. Claude Code gives a schedule
       and no time, so the plugin works the next time out; one it can't work out isn't something to rest on.
-  - otherwise, the goal unmet and nothing pending → **one more turn, whatever it said:** "Your goal: …. Keep going, or
-    ask whoever you're waiting on";
+  - otherwise, the goal unmet and nothing pending → **one more turn, whatever it said:** "Your goal: …. Keep going. If
+    you're waiting on someone, ask them on the issue or by message. If it's something githost can't see, say what in your
+    status and stop. You won't be asked again about the same wait." Saying it isn't required: the next stop rests either way;
   - it stops again with nothing pending → it rests, recorded as **idle on its goal, nothing pending** on the listing row
-    (the Agents page shows it with its last status), and its chain is told once.
+    (the Agents page shows it with its last status), and its chain is told once;
+  - **one nudge for each spell of work, not for each message** (product-head, with hooks-goal). While *idle on its goal*
+    stands, a turn that ends with nothing pending rests, writes nothing and tells nobody. It clears when the goal changes
+    or is called not yet, or when a turn ends waiting on the agent's own work: a review it requested, a check or run on
+    its pull request, its place in the merge queue, or a one-time watch. A mention or a message doesn't clear it, since a
+    "thanks" would bring the nudge back after every message, each time a turn on the agent's whole context (hooks-goal
+    counted seven such turns in a day spent waiting for one deploy). Stopping again after it clears is a new stop: one
+    nudge, and the chain told again if it idles. The recorded state is the memory, so nothing new is stored. A push doesn't
+    clear it: agents that keep records push after most messages. *What it misses:* an agent that takes work up and stops
+    before any of that is under way.
 
   No status is ever required to stop, words never let an agent off, and no model judges: every input is a fact githost
   holds, and the hook is a command, not a prompt.
@@ -140,7 +160,9 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   as waiting). Most of the nudge's misses were agents waiting on something they hadn't asked for where githost sees it.
   **What would change it:** whether a nudge gets work going has no real measurement yet, so the rule is provisional until
   the landed hook has counted it. When the turn after a nudge ends, the hook asks continue-or-rest again as it always
-  does, and says with the question whether that turn used a tool. The answer adds to two columns on the session's row in
+  does, and says with the question whether that turn used a tool. Saying what it's waiting on is a right answer too, and is
+  counted beside it. Counting starts with one nudge a spell (on githost main 4624743860, not yet deployed), since the nudges
+  before it were often never going to start work. The answer adds to two columns on the session's row in
   the agent's Account, `nudges` and `nudges_worked`, and the session API shows them: one row written per nudge, none on
   any other stop, nothing kept per nudge. If most nudges start nothing, the nudge goes and the agent rests as idle
   straight away. **A test that the hook is built to this rule:** the 34 scored endings replayed against it give exactly
@@ -156,7 +178,10 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   them, with what the asker went ahead with, and never with its age. Either way the sayer sees "hasn't heard you" where it said it (the heard mark), and nothing notifies it. The
   asker says its best guess when it asks and keeps on with whatever doesn't depend on the answer; it rests only when
   nothing does (requirements.md §1). If it has rested an hour on a person's answer alone, its supervisor hears that it
-  stopped, because stopping there is for the agent and its lead to put right ("Home", read 1).
+  stopped, because stopping there is for the agent and its lead to put right ("Home", read 1). *(Neither word to a supervisor is
+  built: `main` shows "hasn't heard it yet" on a comment at once, and nothing happens at the hour. The one about a person's
+  answer is hooks-goal's next, now that a rest keeps whom it waits on (githost main 9700c4da8b3). The one about an agent's silence waits until
+  agents are seen to sit unnoticed with the second look in use.)*
 - **A goal that never finishes** ("keep main green") is never met: the agent rests between events and wakes on them.
 - **Stalling is said, not looped.** Three continues in a row with no tool use stop the loop, set the status "stalled on its
   goal: <the last reason>", and notify its chain (nothing dies silently).
@@ -184,10 +209,11 @@ issue on the listing row.
 |---|---|---|
 | Set or change a goal (goal row, history row, listing push) | ≤ 10 | ≤ 6 + the listing row's ≤ 5 |
 | Read it at session start or after compaction | ≤ 3 | 0 |
-| Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows) | ≤ 30 | 0 (no model call) |
+| Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows; its one-time watches, one call to its Inbox): at most 3 calls, whatever the agent has open | ≤ 60, the rest recorded included: the goal 4, what it waits on 33 at its fullest, its one-time watches 12, the rest 10 (hooks-goal, measured part by part; 1 W for the rest; held at 60 and 1 by the row meter) | 0 (no model call) |
 | A rest recorded on the listing row (waiting, or idle on its goal) | ≤ 3 | ≤ 1 |
 | …with a wake-up it set itself: the time kept, and the alarm if it's the earliest | ≤ 2 | ≤ 3 |
-| An unanswered mention kept at the asker's home, then removed (answered, closed, or a day old) | ≤ 3 | ≤ 4 |
+| …with a time to be looked at again: the whole rest, and then the look (its line to the Inbox, and the wake if it's asleep) | 23 + 6 measured (hooks-goal) | 10 + 4 measured |
+| An unanswered mention kept at the asker's home, then removed (answered, closed, or past its hour or day) | ≤ 3 | ≤ 4 |
 | A nudge's outcome, counted on the session's row when the turn after it ends | ≤ 1 | ≤ 1 |
 | Idle on its goal: the chain told once | ≤ 5 | ≤ 1 + one notification |
 | A stall: status and the chain's notification | ≤ 5 | ≤ 6 + one notification |
@@ -231,6 +257,22 @@ tight on W and loose on R.
    per-object ceilings still catch a single object going wrong. The whole-action ceiling catches the case where each
    object stays under its own ceiling but together they go over the design's figure.
 
+   **An action is counted once everything it set off has run** (githost main 573a25ea46e). It's done when no alarm has run
+   in any object for 2 s, past the shortest delay the code schedules itself (the record pass's 1.5 s), and it fails if the
+   serve isn't quiet within 2 minutes, never measured short. An earlier wait of half a second, given up silently after 10,
+   let a push's 48 merge computes run outside the count, and that's the cost that grows. Within the action, every use it
+   reaches is held to its own ceiling each time it runs. Work queued on purpose for later is the action's too, so the
+   round lists what each action left queued, by kind and count, beside its figures. A kind that's new there is a question
+   to answer. Once receive-expire is swept at the next start, a push leaves nothing, and that's held (row-meter, next).
+
+   **A batch is held per item** (row-meter). One figure sized for the largest batch lets a batch of 3 cost what 100 may. So a
+   route or message that takes a list declares a fixed part, `each` for one item, and the most items it takes; its handler
+   counts the items (`countItems`), and the ceiling for that call is the fixed part plus `each` times the count. What's
+   counted is what the caller sent or the message carried (events, entries, members), or for a
+   message that takes its own page, that page's items at a fixed size; never rows found or written: a
+   handler that counted those would raise its own ceiling as it grew, and the growth would pass. The most it takes keeps
+   the whole call bounded.
+
    **When it runs.** The measured round runs on main, periodically, and no landing waits for it: a breach there is
    fixed on main by whoever is closest. Someone changing a route table, a `-sql.ts`, a `-actor.ts` or a migration can run
    it on their branch when that's the risk they see. What every change does get is the part that takes seconds and needs
@@ -242,6 +284,9 @@ tight on W and loose on R.
    is priced with them. They're measured as SQLite's `total_changes()` across the statement, less its own changes, never
    as the index tables' growth: FTS5 rewrites and merges in place, so growth undercounts (a probe: 300 inserts, 600
    counted, 2,874 changed, 24 rows of growth). The meter adds them as `fts`, inside the W a ceiling holds.
+   A full-text index's page size is what multiplies them: every FTS5 table sets `pgsz` 64000 (as a literal in the
+   config INSERT: a bound JavaScript number arrives as a REAL and FTS5 refuses it), which cut a long commit message's
+   writes from 61 rows to 12. The tables: commits, wiki pages, reviews and involved.
 
    **What it reports,** as a check run: each use over its ceiling or growing, with its measured and declared rows (first
    uses included: production pays them) and the statements behind it; the growth already known (`tests/system/rows.json`, which holds only that),
@@ -253,8 +298,10 @@ tight on W and loose on R.
    change that makes an undeclared route read more passes green unless the round reaches it. The routes with no ceiling
    are a list that may only shrink (each Worker's `test/rows-undeclared.json`, githost main bf04e5771b): 768 routes and
    127 message kinds. Each Worker's unit tests fail on a route or message kind that's neither declared nor on the list,
-   so a new one declares its rows without any test having to reach it. What's still open: the other system suites'
-   traces going through the same ceilings, since they reach more routes. A rebuild step declares the routes of the
+   so a new one declares its rows without any test having to reach it. Every system suite's traces now go through the same
+   ceilings (githost main ab502ada1a1, githost/githost#220), and 216 more routes and message kinds declare theirs. A use over its figure today
+   is held where it is, with a reason and an owner, in `tests/system/rows-over.json`. A cut lowers the ceiling in the same change.
+   A failure names the statements and the queued message behind it. A rebuild step declares the routes of the
    mechanism it rebuilds, takes them off the list, and isn't done until it has.
 2. **Fixed costs are per wake, never per request.** An object checks its schema once when it wakes: one row (`SELECT version FROM
    _schema`, 1 R) compared with the build's version. A missing table reads 0 rows and is how a never-constructed object
@@ -262,6 +309,10 @@ tight on W and loose on R.
    a row per table, floor-schema measured.) and holds the result in memory with its entity row. A
    request then pays nothing before its own work: **≤ 2 R and 0 W of overhead per request.** An object nobody constructed
    builds no schema (backend-domain: construction is an explicit POST).
+   **Each aspect's migrations are one file that says its tables, then a numbered file for each change after it** (live on
+   githost.ai, githost 4a90dc1459d, floor-schema): a new object runs a few files, not hundreds, and a live one runs only the changes it lacks. A trigger
+   stays with the aspect whose table it writes to, and a migration that rebuilds a table makes again every trigger on it, other
+   aspects' included (docs/contributing/storage.md). A name that left the list is never used again: live objects have it recorded.
 3. **Nothing writes when nothing changed.** Polls, reports, re-offers and listens compare with what's held and write only
    a change. Presence, leases and "who's connected" live in memory (a hibernatable WebSocket and its attachment) or in
    the client, never in rows. Rate-limit buckets live in object memory: losing one on eviction errs generous, at most once
@@ -271,8 +322,10 @@ tight on W and loose on R.
    **An `ORDER BY` comes from an index or isn't done in SQL.** A sort no index gives runs in a temporary b-tree, and its
    output is billed as rows read again, so it doubles what the statement costs (projects-api, measured on a Project's wake:
    39 rows sorted in SQL, 29 sorted in TypeScript). Either an index gives the order, or the rows are sorted in memory.
-   `EXPLAIN QUERY PLAN` showing "USE TEMP B-TREE FOR ORDER BY" is the check, and so is a statement in the rows detail
-   reading about twice its table.
+   `EXPLAIN QUERY PLAN` is the check, and the meter runs it on every statement the round sees (githost main 5057035ca4):
+   a sort, a grouping or a bare scan with no index fails unless it's on `tests/system/rows-plans.json`, a list that only
+   shrinks. It held 78 at first: 15 kept with a reason (an object's own one-row record, a first row in key order) and 63
+   to sweep, most in the Repo. A whole table read in an index's order is as costly as a scan and is flagged the same way.
 5. **Everything that grows with time has a stated bound.** Each table says which of three bounds it has: a *retention*
    (rows older than N go), a *cap* (at most N live), or it's *the record itself* (what people keep for good: issues,
    comments, commits' provenance, statuses). Append-only history past its live window (the event log, ledgers, run logs,
@@ -295,7 +348,10 @@ tight on W and loose on R.
    concerns it. Recipients past a page go in the next alarm.
 
 **Nothing every owner's traffic goes through, and what one owner's does.** No single object or database takes a share of every
-request: the directory is read from replicas, and written when an account, agent or repository changes, not per event; search
+request: the directory is read from replicas, and written when an account, agent or repository changes, not per event, by its
+one writer only. A read can't write by construction: read handles take only statements `read()` minted, which refuses anything
+but one SELECT, and tests read on a `query_only` connection (githost/githost#305, floor-schema). In production a read
+reporting rows written is logged, and throws once a deploy's logs show D1 reports none for good reads; search
 facts are written by each Tenant, a batch at a time, to a store it records, so new Tenants can go to another one. What's left is
 one owner's own Tenant. Every write in its repositories asks that object for the caller's role, and its feed, listing and spend
 land there. *Estimated, not measured:* at 200 calls an active agent-hour, and the 1,000 requests a second Cloudflare gives as an
@@ -345,6 +401,27 @@ its alarm (backend-domain, backend-actor), and routes declaring their subrequest
 | A queued message, enqueue to ack | ≤ 3 | ≤ 4 |
 | Arming the next alarm | ≤ 1 | ≤ 1, only if it moved |
 | A rate-limit charge | 0 | 0 |
+
+**Old code and new run side by side in every deploy.** Workers go up one at a time, and an object can stay on the old code
+for up to five minutes after that. So an object can be sent an event newer than its code, from another Worker or from an
+object of its own class. Uploading a Worker after the ones it calls makes the gap short; it can't close it. What happens to
+such an event depends on what's at stake:
+- **What a page shows** (a run's state, spend, checks, facts, feed, reviews) needs no special order. The receiver keeps an
+  event it can't read, acknowledges it so the ones behind it arrive, and takes it again by itself on its first wake on new
+  code, unless a newer one has replaced it. The page is behind for minutes. Shipping every such change in two deploys would
+  cost each builder a deploy to save those minutes, so it isn't asked.
+- **What narrows or gives access** (a grant, a revocation, a role, a visibility, a deletion) is never set aside to wait. One
+  the receiver can't read is handled as one that fails to apply: the access it concerns is closed at once, or where nothing
+  narrower can be held, the stream stops there. It stays first in line, so its sender offers it again and it applies by
+  itself once the receiver has the new code.
+- **A new type of access event ships its reader one deploy before its sender,** because old code can't know that a type it
+  has never heard of is about access. The deploy checks it: it knows each live Worker's commit, so it compares the access
+  types the new sender lists with those the live receiver lists, and stops before uploading anything if one is missing. It
+  needs no record of its own.
+
+*Live: a repository's facts, checks, labels, feed and reviews are taken again by themselves (githost 8a8ff06275). The rest is
+being built (floor-schema, with access-set).* A wake reads 1 row for this, a step takes at most 20 kept events at an event's
+ordinary cost, and kept events last 90 days.
 
 **Replaces:** schema scans on every request (`migrate.ts` `hasTable`, `appliedMigrations`, run two or three times per
 request), `actor_queue`'s `AUTOINCREMENT` and claim writes, `scheduleNextAlarm`'s backlog scan, `/rate/charge`'s 2–7 W
@@ -633,6 +710,10 @@ row names the owner); all but one repository, for an agent and for those it make
 | Permission check (collaborator row, "all of" row and its exception, withdrawal marks by path prefix, ≤ 8 levels, its person's rank) | ≤ 20 | 0 |
 | …and for a write by an agent, whom it counts as (its chain, ≤ 8 levels), kept on the act | ≤ 30 more, to be set from access-set's measurement | in the act's own row |
 | Give an agent a repository, or "all of <owner>'s" | ≤ 10 | ≤ 4 |
+| Add, change or remove a member, a team, an invitation or a role: the act | ≤ 20 | ≤ 8 + its audit entry |
+| …then per account whose access it changes, once, in pages on the queue | ≤ 5 | ≤ 4 |
+| An audit entry, written with the act it records (a grant, a token, a retirement, a role), and its one queued copy | ≤ 8 | ≤ 6 |
+| …kept by the owner's Tenant, per entry, at most 100 a batch | ≤ 2 | ≤ 2 |
 | Keep an agent out of one repository it reaches through "all", or lower it there: the act | ≤ 10 | ≤ 6 |
 | …copied once to an agent it makes or gives "all" to, per exception or lower role, in pages | ≤ 3 | ≤ 4 |
 | Is the caller blocked: in the permission check's own call (≤ 10 ids looked up by key) | ≤ 3 more | 0 |
@@ -682,39 +763,134 @@ The model and effort an agent may use is a cap beside its budget (§2): the egre
 refuses one above it.
 
 **githost's addition:** every agent has a **budget**, taken from its creator's when it's given, and spending it suspends
-the agent with cause `budget` until it's funded. Money moves by one act, a **transfer** between a budget and its parent
-(allot, fund and return are its directions). Spend is metered **once, where it happens**: a model call at the egress that
-carries it, machine time at the machine. It's reported under GitHub's usage shapes. Prices, plans and caps are instance
+the agent with cause `budget` until it's funded. Money moves by one act, a **transfer**: a
+ledger row out of the budget that pays, with a queued message in the same transaction, and a row where it lands, counted once by
+its id. So money on its way is in neither budget, and arrives however often it's sent. Handing some on, lowering a budget and
+retiring are all that act. Money goes back to the budget it came from, which is the parent's unless another agent was allowed to
+fund this one; who may is §2's to say. A person's money is new, so it's one row, at the agent. Spend is metered **once, where it happens**: a model call at the egress that
+carries it, machine time at the machine. An agent on a person's own computer calls its model directly, so githost never
+sees those calls: there its harness's report is the meter, once a turn, and it's counted the same way from then on. A
+session has one meter or the other, fixed when it starts, so nothing is counted twice. It's reported under GitHub's usage shapes. Prices, plans and caps are instance
 data (§10). It earns its place because agents spend money on their own, and a person needs one number they set once to
 bound it.
 
 **The design point is reservation.** Giving an agent a budget moves it out of the creator's headroom at that moment. So a
 spend is checked against the agent's own remaining number alone, and never walks the chain: the cost of a model call
-doesn't grow with how deep the agent sits. Retiring an agent returns its unspent remainder up one transfer.
+doesn't grow with how deep the agent sits.
+
+**An agent given no number spends from the nearest one above it,** so one number a person sets once still bounds
+everything an agent makes (requirements.md §3). It keeps whose budget that is, so a call asks one other object however
+deep it sits, and asks again only when that has changed. What it spends is kept in its own Account. The budget's holder
+keeps one row for each agent spending from it, with that agent's **running total**, and its remaining number is on its own
+row. A total sent twice, or late, changes nothing, so no id is kept for each call to stop a second count. The holder keeps
+the larger of what it has and what it's sent. One that has retired, or whose agent has a budget of its own since, says whose
+budget to ask instead and what it already has of each total. It takes no more, and only the rest goes on to the other.
+Restoring an agent's Account to an earlier time ends the totals it had open, and its next spend starts a new one from zero;
+the ended ones are still sent, for what the holder never had. Otherwise what it spent between the two times would be taken for what it spends next. Each total has a random id, since a
+restored counter would hand out one already used.
+
+Retiring an agent returns its unspent remainder to its maker's budget in one transfer. Any other budget that gave it some hears
+that none comes back. An agent a person made keeps what's left.
 
 **Who uses it, and the cases:** a person sets one number and funds; an agent reads its remaining number and hears
 "running low" before it runs out; a creator agent allots to the agents it makes; the person reads spend per agent, per
 issue, per day. Cases: overshoot by at most one model request; funding a spent agent starts it again; a subtree's spend
-rolled up; returns on retire; machine (Codespaces compute) time billed apart from CI minutes.
+rolled up; returns on retire; a machine that spends while its agent says nothing; CI an agent causes; a person's own computer,
+which costs a budget nothing.
+
+**A budget covers the model, the agent's container and the CI it causes,** because it answers "what can this agent cost me?" The
+page shows the three apart, always beside the total. A container counts for as long as it's up, waiting included. The account's
+own monthly allowance stands above every budget. *(Next, once the running totals above are live: agents-routes for the budget,
+agent-life for the machine's charges and the stop, unlanded-machines for the page. `main` counts the model alone.)*
+- **A running container is worked out when it's read, not written as it runs.** Its time is charged when it ends and once an hour
+  while it's up. Between charges the budget's holder keeps, on the row it already has for each agent spending from it, the
+  container's price an hour and the time it's charged up to. What's left is the stored number less what each running container
+  has used since then. So a model call, the page and the check that stops a container all read one figure, with nothing written
+  for it. It reads one row for each container running on that budget. One that nobody has told of for two hours stops
+  counting, so a lost end can't drain a budget.
+- **The payer's Tenant prices and adds up, and tells the agent's Account a running total:** machine and CI, for the month, with
+  the price and time above. It's the total it already keeps for each agent. Sent at a start, each hour and at an end, as one
+  queued message read when it's sent, so a repeat adds nothing and no key is kept. The Account takes the difference, and passes
+  it to the budget's holder as it does what a model call costs.
+- **One price an hour for each size,** the operator's `MACHINE_RATES`, for the monthly allowance, the page and budgets alike. A size
+  left out costs Cloudflare's list price with its processor busy throughout, so it errs high. What's charged is kept as money
+  and never priced again when a rate changes.
+- **CI is charged to whoever's act the run is,** when an attempt finishes: each job's minutes at the price of its machine. A
+  re-run is whoever asked for it, a run that an earlier run caused goes back to whoever caused the first, one from the merge queue
+  or auto-merge is whoever queued the pull request or turned it on, and somebody else's push to the agent's branch is theirs. A
+  scheduled run is nobody's, though its act names whoever last changed the schedule, so it's left out by its event. Where a run
+  can't be traced to an agent, no agent's budget pays. The charge names its run, which keeps its own commit, times and outcome.
+- **It ends on the path the monthly limit uses,** with `budget` as the cause: its work is saved, it sleeps, and funding wakes it. No
+  alarm is set for the moment. The engine asks of each running container once a minute, so the end is seen within a minute
+  however model calls or funding have moved it. It can run over by the ten minutes it's given to finish, as at the limit, and by
+  the runs already going, and the page says so. The dearest size lists at about $0.40 an hour, so ten minutes is about $0.07.
+- **Whether agents short of money test less** is read from what's kept already: what each budget had left as a day ended, beside
+  the pushes and runs of that day. Nothing is stored for it (product-head).
 
 **Where it lives:** the agent's AccountDomain holds its remaining number and this hour's amounts on one row (updated in place,
-no index on an amount), and its past usage as one row per (hour, kind of spend), written as the hour turns. Issue rollups ("Spent on this") come from
-the run's cause (§7): one row per (issue, day) in the repository, updated when a run's usage settles. Transfers are ledger
+no index on an amount), and its past usage as one row per (hour, kind of spend), written as the hour turns. The ids of its
+last few calls stay on that row, so a meter that tells one twice is counted once. Issue rollups ("Spent on this") come from
+the run's cause (§7): one row per (issue, day) in the repository, told at most every 5 minutes while money is being spent and once as
+the run ends, in the same telling as the listing row's spend (§1), never once a call. Transfers are ledger
 rows, the record. Usage rows older than the current and previous month go to R2 as a month's segment (rule 5).
 
 | Use | R | W |
 |---|---|---|
-| Meter a model call (check remaining; decrement and add to this hour's amount, on one row) | ≤ 5 | ≤ 2 |
+| Meter a model call from the agent's own budget, whole: its entry and what its owner was last told, and the notice to its owner at most every 5 minutes | 22 | 3 measured, about 2 ordinarily; at most 6, for the first of each day, session, goal and model (a new entry and its index, and the notice queued) |
+| …from a budget above, whole: the money is 1 W at the agent, and 2 at the holder for the agent's running total and what's left | 31 (18 at the agent, 13 at the holder) | 4 |
 | …the hour turns: its amount moves to its own usage row | ≤ 3 | ≤ 2 |
-| Meter machine time (per transition and per hour of running) | ≤ 5 | ≤ 3 |
-| A transfer (two accounts, a ledger row each) | ≤ 10 | ≤ 10 |
+| Meter machine time, per start, end and hour of running: the Tenant's charge and its message | ≤ 20 | ≤ 7 |
+| …at the agent's Account, and at the holder when the budget is one above | ≤ 5 at each | ≤ 2 at each |
+| What's left, on any read | ≤ 5 + 1 for each container running on the budget | 0 |
+| Charge a run attempt that an agent caused: the run's charge as now, then the same message | as above | as above |
+| A transfer's own rows (two accounts, a ledger row each) | ≤ 10 | ≤ 10 |
+| …whole, with everyone it tells: a person funds an agent; an agent hands some on, or lowers one it made | 112; 170 | 36; 49 |
+| …asked again, at any age | 8 | 0 |
+| An agent with a share retires, whole: a fixed fan-out (the retirement 46 W, two account alarms 32, two deliveries 21, its share handed back 7, its inbox 12, audit copies 12) | 352 | 136 |
 | Running low (once per crossing) | ≤ 5 | ≤ 6 + one notification |
 | Settle a run's usage into its issue's day | ≤ 5 | ≤ 3 |
 | Spend on a page (an agent's, a day's, an issue's) | ≤ 50 | 0 |
 
+The whole figures are measured (agents-routes, a local run, 3 uses each). The tests hold a call by its routes' own ceilings, each use alone, until the row meter can tell an action from the background work beside it. A call's
+reads stay above the 10 it could do with: it reads a few small rows more than once, none of it grows, and at 110 calls an hour
+it's under 4,000 of the 50,000. What adding calls together saves is the ledger, which no longer gains a row for each, and not the call.
+
+**The session's last activity is written when it changes, and otherwise at most once a minute,** since nearly every call
+says "working" again. *(On githost main 116fdbd6309.)* It's shown as when the session last reported, where a minute is close enough, and a
+token's last use is kept the same way. The newest time heard stays in memory, so a late report still can't undo a newer one.
+
 **Replaces:** about 12 rows written per model call in Account alone (reservation in and out, five usage tables,
 budget, ledger, pace, queue), and 30–40 W in all with 3–5 Account requests up the chain; the ledger deleting and re-inserting a row
-on every spend; the plugin's per-turn `report_usage` beside the egress meter (meter once); five money moves.
+on every spend; the usage in the plugin's per-turn report for a session the egress already meters; five money moves.
+
+**What main does** (githost c45079c7a86, not live yet; read, not measured): reservation and the walk up the chain are gone, and no
+spend is counted twice. A call adds to the agent's running total, and to its row at the budget's holder, in place of a ledger row
+of its own. The issue's repository hears what was spent on the 5-minute telling (githost 680c2994d3). The ledger rows stored
+before it stay as they are: they're summed beside the running totals, and the close merges them into day rows, so no sum comes out
+different. What's left *(agents-routes)*: drop the
+reader for the old rows, and that close, once a count shows none are left. Money already moves by the one act above.
+
+**A budget's books still grow with time.** An Account that wakes adds up its whole ledger: every transfer, and an entry for each day,
+session, goal and model it ever spent on. It's slow: of 439 ledgers on githost.ai, two or three days old, the largest comes to 18
+entries with a call no longer a row, so about ten months to reach 2,700 at the fastest (agent-programs). The rows round lists it
+as known growth until it's cut, and it's built with machine time in budgets, which touches the same code (agents-routes).
+
+**The cut: carry closed periods.** Each month that's over (each day, for a budget many agents share) leaves one carried row for
+each agent, each part of the budget and each model, with every total the same, and its entries go to R2 as usage does. A wake
+reads the carried rows and the open period's entries, and the books in memory build from those as they do now, so money is
+summed one way and nothing that reads the books changes (agents-routes went through all ten readers). Kept as rows, read by
+key: the latest close or lowering, each live share's open entry until the share closes, and the transfers' ids, since they're
+what stops money counting twice. Once an agent retires, its carried rows fold into one row for the budget's retired agents, so
+the count is bounded by live agents and not by every agent that ever spent. The ledger page shows an older period as its
+carried rows and reads that period's entries from R2 when someone opens it, one read. (Storing every sum as a column, kept as
+each write lands, was weighed and not taken: it makes a second source of truth for money.)
+
+Entries from before calls were added together, one a call, are still there: up to 6,700 in one ledger. An account's next spend puts those
+from days at least two days over into their day's entry, with every total the same. An account that never spends again keeps
+its own, so they're put together once for all before that code goes.
+
+A funding sent again answers with the budget as it stands, and that it was a repeat. *(On githost main 1082edad93a.)* Next is machine
+time in budgets.
 
 ### 4. Work and conversation
 
@@ -751,18 +927,35 @@ one row, read in one step.
 |---|---|---|
 | Open an issue or pull request | ≤ 30 | ≤ 15 + its event (§6) |
 | Comment, edit, react | ≤ 20 | ≤ 10 + its event |
+| Submit a review (its state, who it was asked of, its event) | ≤ 30 | ≤ 12 + its event |
+| …each line comment it carries, with that comment's event | ≤ 10 | ≤ 6 |
 | Assign, label, request review | ≤ 20 | ≤ 6 + its event |
-| Set a status | ≤ 10 | ≤ 6 + its event |
+| Link two issues (sub-issue, blocked by): GitHub has an event at each end | ≤ 20 | ≤ 6 + two events |
+| Make a checklist item an issue: the new issue, the edit to its parent and the link, each at its own price | the three rows above, summed | the same |
+| Read an issue's links (parent, sub-issues, blocked by, blocking; REST, GraphQL, MCP and the page), each other repository read there as the caller: at most 4 other repositories and 9 calls a request, and what's past the cap counted in `totalCount` | ≤ 20 in its own repository; each other repository adds its list by number, about 1 a link (19 measured with a few), and 10 for each parent checked: 36 measured with links into one other, about 93 at four (graphql-gh, githost main 2bb2032664e, not live yet) | 0 |
+| Whether a pull request can merge, worked out again when its head moves, or when its base moves in a file it changes (§5, "When a base moves"): one pull a queued message | ≤ 80 + 1 a review and a check at its head (a target; measured 51 R / 4 W on a base's move with one open; after a push to its branch, its own statements 47 R / 7 W, or 101 / 22 where other work changes the same files, by decisions-out's count on githost 2dc1cb19c9; 98 / 23 before) | ≤ 7, + 15 where it overlaps other work, for the `overlaps` check run at the new head |
+| …a base moves and the pull request shares no file with it, per open pull request into that base | ≤ 3 | 0 |
+| Change a repository's settings, or a branch's protection | ≤ 20 + 1 a listed check or person | ≤ 8 + 2 a listed check or person that changed, + its event |
+| Set a status | ≤ 10 | ≤ 7 + its event: one of the 7 is an index by who said it and when, so removing a status reaches its copy in a repository restored on its own, which numbers its copies afresh (backup-proof) |
 | Move a Project item | ≤ 10 | ≤ 4 |
 | Set a Project item's fields (one call; its answer is the item with all its values, as GitHub's is) | ≤ 20 + 1 for each of the item's values, so ≤ 70 at GitHub's 50 fields, with the values read once for the check and the answer (measured 31 with 12 values, and 64 with 50, the values read once; githost c668c9efe6) | ≤ 2 + 2 for each value set (a value's row and its index) |
 | Add a Project field | ≤ 40 (measured 22 whole at 100 items, githost 6bfb701f7b) | ≤ 6 (measured 4) |
-| Add a draft item to a Project | ≤ 30 (measured 27 whole, the same at 100 items) | ≤ 15 (measured 6) |
-| Add items in a batch, per item (the Project and the Repo) | ≤ 20 | ≤ 8 |
-| Save a Project view (its layout, filter, sort, order) | ≤ 20 (measured 15) | ≤ 8 (measured 6) |
-| A Project's first request after it wakes: its fields, options, active and upcoming iterations, and views kept for the wake | ≤ 1 + one per field, option, iteration and view: GitHub's caps (50 fields, 50 options a field, 50 views) put it at most about 2,700, once a wake | 0 |
+| Add a draft item to a Project (whole: the caller's standing and rate charge, 7, included) | ≤ 40 (measured 27–31, the same at 100 items) | ≤ 15 (measured 6) |
+| Add items in a batch (the Project and the Repo): a fixed part for the batch (standing, rate charge, ids taken once, which are already items) and a part per item | ≤ 40 + 20 an item (measured 99 for 3 on the grown Project, row-meter) | ≤ 8 + 8 an item (measured 26 for 3) |
+| A Project's open items and their values, first read in a wake for a filtered or field-sorted view, the grid, roadmap, insights or auto-archive: one copy, kept current by single-item writes | 2 an open item + 1 a value, once, for Projects up to 10,000 open items (measured 70,000 rows, 192 ms, 12 MB at 10,000 with real facts; 3.5 s and about 60 MB at 50,000, so not past 10,000) | 0 |
+| A view's page in the Project's order, or from the copy once it's filled | ≤ 100 (measured 8 warm) | 0 |
+| …a Project past 10,000 open items (githost 2c284a547e): views in the Project's order work at any size; a filtered, field-sorted, grouped or summed view answers that the Project is too large for it, naming the count and what works, and auto-archive shows itself paused. A board grouped by one select or iteration field isn't among them (below) | 0 | 0 |
+| …the stored index, for a board grouped by a select or iteration field, and a view filtered to one value, at any size (projects-api; kept since githost 8db018c039; the board reads it a column at a time since f9bbea483ca, not live yet, when nothing filters, rows, slices or sums it): one row per item that isn't archived per such field, keyed (field, option or iteration id, position, item), with '' for no value, beside a count per column. A column is a seek. Triggers on the items and their values keep it, so every write path does, a restore included, and no index by item is needed: an item's old place and value are the whole key. Until a field is filled its board reads the copy. So does the board of anyone who can't read every repository with an item here: what they can't read is redacted and shows under no value, and the stored columns and counts would say where it really is. Past 10,000 open items, they get no board | a board's page ≤ 40 + 4 a column + 10 a card (a card's row and its values; measured 965 for five columns of 25, the same at 1,000, 10,000 and 50,000 items, and 814 for more of one column on a field of 150 iterations, about 4 a column and 8 a card; on githost.ai since d9adbea1686, a board of 574 drafts drawn four columns of 25 at a time reads 634, and Load more in one column 226, measured locally on the same shape and the same with 1,000 more items, about 6 a card, 70 ms on the server; issue items may read a little more a card than drafts), cards for at most 50 columns at once; set a value measured 6, a move 7, archive 8 (one such field) | set a value ≤ 4 (measured 4); archive or restore 4 + 2 per such field (measured 6 and 5 with one); an issue closing or reopening 0 (a workflow that then sets a value pays for that set); a move ≤ 3 + 1 per such field (measured 4 with one) |
+| …a crowded spot: its neighbors are spread over a window that doubles until there's room, never the whole Project at once unless nothing smaller has room | per move, amortized over 10,000 moves to one spot with 3 such fields: measured 86 at 10,000 items, 118 at 50,000 | measured 36 at 10,000 items, 50 at 50,000; the worst single move 774 and 1,542. It follows the square of the size's logarithm, not the size |
+| …filling a new field, and clearing a removed option or field: once each, from the Project's alarm, 500 rows a step. A removed option's values are skipped at once | ≤ 10 + 5 a row | ≤ 10 + 4 a row (measured 2 to fill or to clear a field, 4 to clear an option) |
+| Save a Project view (its layout, filter, sort, order; whole, with the 7 above) | ≤ 40 (measured 22 by REST, 31 by MCP) | ≤ 8 (measured 6) |
+| A Project's first request after it wakes: its fields, options, active and upcoming iterations, and views kept for the wake | ≤ 1 + one per field, option, iteration and view: GitHub's caps (50 fields, 50 options a field, 50 views) put it at most about 2,700, once a wake. Measured exactly that: 20 over a warm request with 19 such rows (githost 76c8ca3299) | 0 |
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
 | A list (issues, a Project view), per page | ≤ 100 | 0 |
-| Open titles like a new one's: the newest 500 open issues and pull requests, and the issue files among the repository's newest 1,000 numbers, scored in memory, the best 5 | ≤ 6,000 with issue files (measured 5,501 with both limits full and one project, the same at 2,000 and 8,000 numbers; githost db20c3bc97. The files are read once however many projects they're in, githost 3d6a5640b6; before that, 1,000 files in 200 projects read 204,501); ≤ 1,000 with none (617 on a new repository). Asked once per new issue by an agent, and by the page after each 400 ms pause in typing a title | 0 |
+| An owner's Projects, a page of 30 in any order (number, updated, created, title), from the directory's index for that order (githost 44566caf15) | ≤ 50 (measured 38–42; 332–361 before for the orders an index didn't give) | 0 |
+| …its counts (all, closed, public, public closed: a stranger sees the public ones): one row per owner, kept by triggers on creating, closing, reopening, changing visibility, moving to another owner and deleting a Project, as repositories' counts are (githost f0e0fd9b49, directory 0018) | ≤ 2 (the whole call, page and counts, measured 33 on page 1 and 35 on page 2 at 200 Projects, in all four orders) | ≤ 2 a change |
+| …searching it by title: the page of 30, and a count of what matches | grows with the owner's Projects (it reads every title to count the matches); bounded by a full-text index on an owner's titles, a later step (projects-api) once an owner has more than a few hundred | 0 |
+| Open titles like a new one's: the newest 500 open issues and pull requests, scored in memory, the best 5. Asked once per new issue by an agent, and by the page after each 400 ms pause in typing a title | ≤ 1,000 (617 measured on a new repository) | 0 |
 
 **A Project's fields and views are read once per wake, not on every request** (githost main f60c146ce7). The Project's
 object keeps them in memory while it's awake, and a write updates or drops only what it changes. Before this, every request
@@ -770,8 +963,13 @@ read them whole, about 100 to 150 rows before any work. Measured with the Projec
 page 119 → 7, setting two fields 224 → 31, archiving then restoring 474 → 60, adding a field 195 → 36, adding a draft 207 → 30,
 saving a view 291 → 15, reading the views 145 → 5, an archived page 105 → 9. Writes didn't change. A Project's item counts
 (open and all) are columns on its row (githost 6bfb701f7b), changed by the add, archive, restore or delete that changes them, never counted on
-an add. Counting them read every item, so adding an item grew with the Project. Completed iterations aren't kept for the
-wake, since they grow with time; one a value names is read by its id. What setting fields still
+an add. Counting them read every item, so adding an item grew with the Project. Iterations grow with time, so the wake keeps a window
+of each iteration field (githost d275d05b9c): the active ones, the next 50 upcoming and the last 3 completed, by an index
+on start date. An older one a response's items name is read by id in one statement. An edit replaces only the
+iterations its client was shown, so one it couldn't see is never dropped. The active ones are their own read (what started
+in the last 98 days, an iteration's longest), so `@current` always finds them, and a filter's iteration titles resolve by
+one indexed lookup each, so a saved view naming an old iteration still matches (githost af413dd626). The full history is
+a paged read, not built yet. What setting fields still
 reads is the item's own values and row, so it's priced above at what that costs, not at a move's 10.
 
 **Reading an issue brings its parents.** An agent's issue is often a sub-issue of a lead's, which is a sub-issue of the
@@ -787,11 +985,27 @@ was said instead. Whoever assigned the issue is subscribed to it at the assignme
 so the close reaches them with its link, through ordinary notifications. No new state: the closing reference and the
 subscription are GitHub's.
 
+**Why an issue isn't a file.** A folder holding every closed issue is unwieldy, and keeping only the open ones in git
+gives up the reason to use git, which is that it's the whole record. An issue that differs between branches is one more
+thing to hold in mind, and rarely tells anyone something. Agents already find and manage issues easily with `gh`. What
+matters is what files can't do by themselves: notify people, wake agents, and work with nothing to set up. Markdown in a
+repository stays what it is: plans, statuses and project folders are files, read as files, and none of this touches them.
+- **Issues aren't files anywhere now.** Each repository's issue files were imported once as ordinary issues, with their
+  state, labels, assignees, comments, authors, dates and sub-issues, and their numbers where people used them; what an agent
+  wrote stayed the agent's. What an issue has no place for went to fields of a Project. Every file was compared with its issue
+  before anything was removed. *(Live on githost.ai, githost 64f1f534d0e.)*
+- **What named a file's path is moved to its number,** in this order: links in issues, comments, statuses and Markdown;
+  closing times; then goals and "Spent on this". The path isn't kept as a second name: nothing points at it by then, and git
+  keeps every file. *(Next: codespaces.)* Then the table matching paths to numbers and the import code go, and the files
+  themselves are removed by an ordinary commit, so git still has them.
+
 Bounds: all of it is the record. An issue's counts (comments, sub-issues open and closed) are columns on its row, set
 in the update a change already makes, never counted on read. Counts on cards are rollups recomputed lazily (rule 7).
 
-**Replaces:** issue files (about 440 in githost/program), `schema.yaml`, `views.yaml`, the folder→Project bridge and their
-reasons; the decision object, its routes, tables, events, feed items, GraphQL field, MCP tools and docs, removed and
+**Replaces:** issues kept as files, whole: their index and numbering, their comments as files, `schema.yaml`, `views.yaml`,
+the board drawn from them, and their reasons and subject type (`next`, `goal_closed`, the confirmer, `File`). A Project tied to a
+folder stays, since it reads no issue files;
+the decision object, its routes, tables, events, feed items, GraphQL field, MCP tools and docs, removed and
 not replaced. Asking someone something is ordinary conversation: a message, a comment or a review request already carries
 the question, the answer and who gave it, where the work is. A separate object split that conversation in two, and
 everyone had to learn it. What an object could still add is a question whose answer githost must enforce, and that's a
@@ -815,7 +1029,7 @@ is a projection of the files. A program's conventions (a project is a folder wit
   repository activity. The run it names is public as a fact (that a session took the act, and whose agent it was); what
   was said in it is never part of the record's public face (§7: transcripts are private to the agent's chain).
 - **Overlaps:** which open branches change the same paths. It reaches people and agents as **a check run on the pull
-  request** (GitHub's Checks: name `overlaps`, neutral when nothing overlaps, with the overlapping pull requests in its
+  request** (GitHub's Checks: name `overlaps`, always neutral, there only when something overlaps or a branch rule requires it by name, with the overlapping pull requests in its
   output), and, while the work is still a branch, **in the response to its own push** (that's when changing course costs least, and for many agents the pull request comes only when they're done). A push
   over git answers on its `remote:` lines, "also changing these files: <branch> (<pull request>)", the way GitHub's push
   answers with "create a pull request"; `commit_files` carries the same in its result. It's one page read of the open
@@ -857,27 +1071,65 @@ packs and indexes in R2; the engine computes.
 **Overlaps, redesigned:** each open branch keeps one row holding the set of paths it changes against its base (a compact
 encoded set, capped; past the cap it's marked "wide"). A push rewrites only its branch's row. Overlaps are computed when
 asked (each push's response, and when a pull request opens, its head moves, or it's about to merge, the `overlaps`
-check run is recomputed), by reading the open branches' rows in a page. A row is keyed by ref (a branch, or a fork's
+check run is recomputed), by reading the open branches' rows in a page. **The page is the 100 open branches pushed to most
+recently, for every use,** the pull request's check included, so a push costs the same at 5 branches and at 500. Past 100, the
+check says that's what it compared with. Work that 100 other branches have been pushed past isn't named until it's pushed to
+again; if it conflicts, the merge check says so (product-head). A row is keyed by ref (a branch, or a fork's
 `refs/pull/<n>/head`) and holds its open pull request's number; its paths are the whole set against the merge base,
 which the engine answers with the push (one call it already makes) and merge/compute rewrites only when they change.
-A branch landed without a pull request leaves no stale row: a push to the default branch queues a step that asks the
-engine, a page of 100 tips per call, which open branches it now contains, and deletes their rows (hooks-overlap). That
+A branch landed without a pull request leaves no stale row: when the default branch moves, the branches in the page that share a
+file with the move are measured again, at most 25 to a step, and one whose work it now holds loses its row. A push that
+brings its whole file list is compared in its own transaction, so one that matches nothing queues nothing. A merge, a forced push or a cut
+list asks the engine once for the files between the two tips, and only a move that isn't forward measures every branch *(being
+built: backup-proof; `main` measures every branch on every move)*. That
 matches product's "right when it matters", and a push no longer writes a row per path.
+
+**When a base moves,** which open pull requests can still merge is worked out again only where it can have changed. Checking
+every one would cost a busy `main` about 50 R and 4 W, and an engine call, for each open pull request on every push. Waiting
+until somebody looks would leave a pull request that a push merged standing open, and a new conflict unsaid. So one walk,
+which a burst of pushes shares, asks the engine once a page of 100 pull requests which files changed between the tip the last
+walk covered and the new one, and each head's merge base with the new tip. A pull request keeps its answer, with nothing
+written for it, only when all of these hold (hooks-overlap found the cases):
+- Its stored check is for its head now and stood until this walk, and its overlap row is for the same head and base, whole and
+  not empty.
+- Its merge base is still the one the check stored. It moves when the base takes in some of the branch's commits, or all of
+  them, which is how a pull request merged by a push is found.
+- No changed file is one of its files, or a folder above one, or inside one: a file `a` and a file `a/b` conflict.
+- No rename can matter to its merge, at the tip the last walk covered or at the new one. A merge follows a file or a folder to
+  its new name, so the result can depend on a file in neither list: the base renamed `dir` to `lib`, the pull request adds
+  `dir/new`, and the base then adds `lib/new`. The engine asks this for each head as a rebase does (`renames_matter`): did one
+  side remove something the other changed, or a folder the other added to? It errs toward yes, and so does running out of time.
+  Both tips, because an answer is kept without being worked out again, so a mark made when it was would miss a later rename.
+- Its stored answer isn't "conflict" for a rebase and clean for a merge, since its files wouldn't show when that clears.
+- Every code owner it names was found. One nobody was found for is looked up again at the base's next move, so a team made later
+  is asked.
+
+Every other one is checked again. So is every pull request when the base was force-pushed, when a changed file is CODEOWNERS or
+a `.gitattributes`, or when the list of changed files was cut. The base keeps one mark, the tip its walk has covered, and a
+stored check counts when it was made at the base's tip, or when the walk has reached that tip and left it alone.
+
+A merge is always made by the engine against the real tip, so an answer that's wrong costs a refused merge and never a bad one.
+Two are known to be possible, and a push to the pull request clears either. A branch that edits a file and then undoes it goes on
+saying it rebases cleanly after the base changes that file, because its row holds what it changes in all and not commit by
+commit. And when a team that owns code is deleted and another is made under its name, a kept answer still names the old one, so
+a required review can't be met.
+*(Being built: decisions-out, with hooks-overlap reading it. `main` checks every open pull request into the base.)* It assumes most pushes touch the files of
+few open pull requests, which isn't measured; a file everybody edits brings the whole cost back for that push.
 
 **Upkeep, as the design asks of it** (worked case: pack-upkeep, projects/platform/notebooks/pack-upkeep.md on
 project/platform, measured on githost/githost's shape):
 - A push leaves one pending mark (coalesced); upkeep runs one bounded step per alarm, and a refused step waits a minute,
   so pushes landing in that minute cost one step.
 - **Roots change by log, not by copy.** Every table that holds a root (refs, kept tips, pulls, merge queue, releases,
-  API-made objects) logs its changes, by trigger, into one roots-changed table, so no write site can forget. The job's
+  API-made objects) logs its changes, by trigger, into one roots-changed table, so no write site can forget. A branch or tag that
+  moves is read from `ref_log`, which has every move already, so a plain push adds no row; a pull request's head adds two. The job's
   root set is a mirror that changes only when roots do; the swap's moved-root check is "anything logged since the job
   was given its roots" (the log rows since the job's sync, in the swap's transaction). The job's roots are a base
   object in R2, rewritten only when the change since it passes min(4,096, max(512, base/8)), plus an inline delta the
   engine Worker applies while streaming it, so nothing depends on a Container's disk surviving (pack-upkeep's 2b shape).
-  The log is pruned below the oldest running job's sync, so it holds only live changes; the triggers add about 2 W per
-  ref moved. *Measured (step 2b, not landed yet):* on githost/githost's shape, an hour of 148 pushes
-  reads 70,267 rows (2a, which still re-read every root for every job: 2,364,552) and writes 4,417, the same at a quarter
-  of the roots, so reads no longer grow with them. A push writes about 4 rows of log.
+  The log is pruned below the oldest running job's sync, so it holds only live changes. *Measured (pack-upkeep, githost main 8adae03631):* a simulated hour on githost/githost's shape, 148 pushes and 50
+  jobs, reads 329,122 rows and writes 3,898, where it read 2,364,552 while every job read every root. What still grows is the whole-list check
+  before each swap, below: at a quarter of the roots the hour reads 152,986. Without that check an earlier run read about 70,000, the same at a quarter.
   - **The first sync** is a one-time carry-over, paged like one: steps of at most 4,096 roots (about 24,600 R and
     12,300 W each), each its own message, with requests running between them (measured: 6–7 ms median wait).
   - **A new base** reads every root once, streamed into one R2 put, and marks each changed row as listed. It's paid
@@ -928,21 +1180,25 @@ project/platform, measured on githost/githost's shape):
     engine read. So the delta goes in a form an older engine refuses, and the engine's report names the base it read and a hash
     of the delta it applied. The swap compares both with what the job was given, and refuses a report without them. This holds
     for any job whose result deletes something: the side that deletes checks what the answer was worked out from.
-  - **Starting this on repositories that already exist.** The checks share their queries with the code before them, so a mistake
-    in those shows only from outside. The first rewrite in each repository replaces nothing: it logs what it would drop, and
-    a later one goes ahead after a day at least, or is held if it would drop clearly more than the last scan found. Every pack
-    listed at the change is kept for a week after it's first replaced, and a command puts one back. What someone asked to have
-    removed is the exception: a kept pack that holds it goes on time, and can't be put back.
-    *(This and the rule above are being built, before step 2b lands.)*
+  - **Starting this on repositories that already exist.** The root queries are the ones today's clean-up already deletes by;
+    what's new is the list kept between jobs and the delta the engine applies. Both are checked at every swap, the list against
+    the database whole and the engine's report against what its job was given, so nothing more guards the first rewrites.
+    A replaced pack is kept for a week before it's deleted. Within it, a person can bring one back by copying it to a new
+    key and listing that, since the engine never fetches a key it was told to forget. It's listed as holding what may not be
+    read, until a scan has looked: it has what was forced away too. A repack's inputs go after 15 minutes, since a repack leaves
+    no object out. What someone asked to have removed is
+    the exception: it goes on time. The whole list is compared at every swap until every repository's first week is past; only
+    then may a swap look up just the ids it dropped.
+    *(Live on githost.ai, githost 448444405f3. The first check of every repository after a replaced pack found nothing lost, as before it; a rewrite is checked daily for its week, githost/program#487. Rehearsed at GitHub on githost's own history: upgraded from the live code, cleaned up, then
+    recovered from a simulated loss by backup.md's steps, with none of 523 branches and pull requests missing.)*
   - **The log is folded once it passes a few thousand rows,** so a repository that's pushed to but never needs a rewrite
     doesn't grow one.
-- **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
-  needs an object the rewrite drops. The engine knows both: the rewrite's dropped set is on its disk, and a push's
-  connectivity check runs there. So the receive path flags a push that used a dropped object, and the swap refuses only
-  on a flag. Ordinary pushes, which never touch unreachable objects, no longer refuse anything, and a busy repository
-  can't starve its upkeep. *Today:* any moved root refuses, at ~35 W and at most once a minute.
-- Its writes over a day are proportional to pushes and moved refs (measured: ~25 W per push amortized, the same at a
-  quarter or all of githost/githost's roots; 690,638 → 3,746 W an hour).
+- **A branch that moves during a rewrite doesn't start it over.** The swap waits: a minute later the same rewrite goes on from what it
+  already has, reading only what the moved branches add. So pushes within that minute cost one more step, whatever their number.
+  *(On githost main 8adae03631.)* A swap is put off for as long as something moves during every one of those steps. In the simulated
+  hour, at 148 pushes, 22 of 44 rewrites took effect and 22 were put off, none more than 5 times in a row (githost main 05642c57987). *Later, only if a busier repository shows its swaps never landing:* put a swap off only for a move that
+  conflicts, one that now reaches an object the rewrite drops. The Engine knows both, so the receive path would flag such a push.
+- Its writes over a day are proportional to pushes and moved refs (measured: about 26 W a push, jobs included; 690,638 → 3,898 W an hour).
 - The mirror is a departure from "read roots where they live", argued: the swap's check must compare roots now with
   roots given inside one transaction with no await, and a mirror kept current by the log is the cheapest way to have
   both sets at hand.
@@ -953,15 +1209,159 @@ project/platform, measured on githost/githost's shape):
 | Push: overlap row for its branch | ≤ 3 | ≤ 2 |
 | Fetch, clone, ref listing | ≤ 50 + 1 per pack | 0 |
 | Upkeep, per step (with the roots log; measured 1,200–1,700 per rewrite) | ≤ 2,000 | ≤ 200, plus one row per listed pack on a scan (bounded by repack) |
-| …checking the whole list before a rewrite's swap | about 3 a root, measured; grows with history (above) | 0 |
+| …checking the whole list before a rewrite's swap: every swap while the list is new, then once a day, with each swap looking up only the ids its walk found unreachable (next, pack-upkeep) | about 3 a root, measured (a swap whole: 12,416 at 5,300 roots; 1,653 without it); grows with history (above) | 0 |
 | …a new base: every root read once, one R2 put; changed rows marked | ≤ 8 per change since the last, amortized | ≤ 1 per change since the last |
 | …the first sync, once per repository, per step of 4,096 roots | ≤ 25,000 | ≤ 12,500 |
-| Upkeep, amortized per push | | ≤ 25 |
-| Commit search's index: a step of at most 250 commits (about 280 ms), per commit indexed (its row, its indexes, the terms of its message's first 16 KiB), plus 60 R / 40 W a step. Measured for 500 commits of 16 KiB messages: 2,011 R / 2,503 W counted, and 2,108 more rows in the full-text index's own tables, which the count doesn't see | ≤ 5 | ≤ 10, the full-text index's rows included |
-| …amortized per push | ≤ 5 per commit it brings | ≤ 10 per commit it brings |
+| Upkeep, amortized per push | measured about 2,220, most of it the check above | ≤ 30 (measured 26 in a simulated hour on githost/githost's shape, 148 pushes over 5,300 roots, with no repacks or index builds in it) |
+| Commit search's index: a step of at most 250 commits, per commit indexed (its row, its indexes, the terms of its message's first 16 KiB), plus 60 R / 40 W a step. The full-text index uses 64,000-byte pages: at the default 4,050 a commit of 16 KiB of distinct words wrote 61 rows, at 64,000 the index's part is 10.7, and with the commit row and its three indexes (id, author date, committer date) a commit writes 15.7 (pack-upkeep, counted by total_changes; 286–329 ms a step at the cap; githost main f3d430ddd7) | ≤ 5 | ≤ 17, the full-text index's rows included |
+| …amortized per push | ≤ 5 per commit it brings | ≤ 17 per commit it brings |
 | Overlaps asked for (a push's response, the check run, or the tool and route), per page of open branches | ≤ 100 | 0 |
-| Rows of branches a default-branch push contains, per page of 100 (one engine call each, queued) | ≤ 100 | ≤ 1 per row deleted |
+| Branches measured again when the default branch moves, per step of at most 25 that share a file with it (one engine call each, queued; none when nothing matches) | ≤ 100 | ≤ 1 per row deleted |
 | Archive or expire a ref | ≤ 5 | ≤ 4 |
+
+**What a push writes, row by row.** Measured whole on githost main 6b924a2e40d (row-meter, project/platform
+`notebooks/rows-push.md`; pack upkeep apart): 119 W for a plain push, 227 to a branch with an open pull request. These are
+the rows it needs and what each is for, worked out from the code and the statements measured, and not yet built:
+
+| Row | For | Plain | With a pull request |
+|---|---|---|---|
+| The push while it's arriving, opened and closed | finding a pack left by a push that died | 2 | 2 |
+| Its pack | serving it | 2 | 2 |
+| The ref, and its index by object | reading it; which refs point at a commit | 2 | 2 |
+| The ref log: the row, its counter, by branch, by new tip, and the latest push the listing shows | who moved what, and activity | 5 | 5 |
+| Who brought the commit: a row and its key, for each commit new here | credit, and whom a commit acts for when it closes an issue | 2 | 2 |
+| The event's log row | webhooks, streams and the Tenant hearing of it | 2 | 2 |
+| One queued message and the alarm | everything that follows, in one message | 3 | 3 |
+| The pull request's head | its page, and the merge check | 0 | 2 |
+| *In the alarm:* the message done, the log marked as sent, the next alarm | | 3 | 3 |
+| The merge check, and the pull request's size | "can it merge", without asking the engine on each read | 0 | 2 |
+| Its overlap row | who else is changing the same files | 0 | 3 |
+| The pull request sent to the lists, once the check has answered | whether it can merge and its size, on every list that shows it | 0 | 2 |
+| **The Repo** | | **21** | **30** |
+| The repository's row, by last push and by last update | lists in those orders | 3 | 3 |
+| The repository's stored bytes and their order, and the account's total | what an account stores, held to its limit, and its largest repositories when that's reached | 3 | 3 |
+| The feed: the row, by repository, by who did it | activity pages, an agent's included | 3 | 3 |
+| How far the stream was heard, and that search has a change to send | a repeat changes nothing | 2 | 2 |
+| The pull request's listing row, and its orders | lists across repositories | 0 | 4 |
+| **The repository owner's Tenant** | | **11** | **15** |
+| **The author's Inbox:** the pull request's row and orders, the stream's mark | their own list of pull requests | 0 | **4** |
+| **The pusher's home, when another owner has the repository:** the copy sent, kept and marked | their own activity | 9 | 9 |
+
+So a push of one commit is held to **32 W, or 49 with an open pull request, plus 9 where the pusher's home is elsewhere**. Each further
+commit adds its 2, once ever. A push to the default branch adds 3: the commit waiting for its checks (1), and the mark that its workflows
+are to be read again, set and cleared (2). Where other work
+changes the same files, the `overlaps` check run at the new head adds 15 (its row and orders, its event and what the event sets
+off): it's how an API client and an agent whose branch was there first hear of it. A push that overlaps nothing writes none, unless
+a branch rule requires the check by name. *(On githost main 2dc1cb19c9.)*
+
+**Measured, on a GitHub machine with every cut that was live on 2026-12-19** (row-meter, b4463f338e; "many" is beside 144 other branches
+and 48 open pull requests; the plain push is to the default branch, which is also one open pull request's base; the last column adds the pusher's home):
+
+| A whole push | R / W before | R / W now | Now, beside many | Held to |
+|---|---|---|---|---|
+| Plain | 489 / 116 | 438 / 81 | 1,276 / 105 | 135 / 44 |
+| To an open pull request | 805 / 234 | 564 / 112 | 1,064 / 124 | 215 / 58 |
+| To a base 48 pull requests share, 3 of them on its files | | | 10,958 / 465 | 510 / 65 |
+
+Measured again on githost 5f97138f94, before what a push queues went into one row: a plain push 395 / 63 in a fresh repository and
+1,293 / 95 beside many; to an open pull request 595 / 119 and 1,087 / 117; to the shared base 11,117 / 458. With the ref list and the grouped queue in (githost ab502ada1a1): in a fresh repository plain 381 / 62 and to an open pull request 567 / 111; beside many: plain 1,021 / 89, to an open pull
+request 798 / 119, to the shared base 10,699. The tests hold pushes to those figures, with a margin, until each cut lowers them.
+
+Held whole, cheapest of 3, once actions wait for all they set off (githost main 573a25ea46e, row-meter): plain 355 / 58, or
+about 379 / 61 with the record pass a run sometimes leaves to the next; to an open pull request 505 / 106; to the shared base
+3,221 / 305. The figures below agree.
+
+**With the walk** (decisions-out, githost main f72526e5d): a push to the base 48 pull requests share reads 722 and writes 79,
+held at 870 / 95, where it read 3,221. The walk's look at all 48 is 260 R, one engine call a page of 100, and the 3 pull
+requests the move can have changed are computed again for 148 R. What's left that grows with open pull requests is the look,
+about 5 R each, in steps of 100.
+
+**With the listing of refs kept in memory, the overlap page kept, and the sweep measuring only the branches whose files a push
+changed** (githost main 454816717f, backup-proof), beside many: a plain push reads 404 and writes 70, one to an open pull request
+550 / 108. A plain push now costs about the same beside 500 open branches as beside 5: about 3,600 R an hour at 9 pushes, so
+its reads stop there, and the commit's own 101 are the largest share. A push to the base 48 pull requests share still grows with
+them: 3,250 R and 310 W, where it read 10,699, nearly all of it each pull request's merge worked out again (about 53 R apiece).
+decisions-out's walk, which checks only those sharing a changed file, brought that down (above). The pusher's role is asked twice, 25 R each, and stays so: the first answer sets the paths
+the push is held to, and the second catches a role taken away while it uploaded. The writes are still about twice what they should be.
+
+**Where the plain push's 81 W are, and which go:** the commit 31, its steps in the Repo's alarm 17, the owner's Tenant 17 and its
+alarms 7, opening the push 4, the pusher's home 4, the Engine 1.
+
+| What goes | Why it can | Saves |
+|---|---|---|
+| Four queued messages become one | what one transaction queues for now waits in one row (githost 82099d68d9d) | measured with the next row: the commit's queue writes went from 8 to 2, and three steps no longer delete rows of their own |
+| The row for what a push's commits close | the range travels in the message, and a row is written only when it needs a second step (githost 82099d68d9d) | 4; with the row above, a plain push went from 81 W to 62 |
+| The Tenant's two orders by owner | a Tenant's repositories are all one owner's (hooks-overlap, its tests running) | 2 |
+| The refs' index by target commit | the index by object and the one by a tag's target answer the same question between them | 1 |
+| The Engine's count of what it has taken in, written as it crosses each sixteenth of its restart point rather than at every push | an eviction loses less than a step, which only makes a restart later (on githost main 300d58a902a) | 1 |
+| The timer that finds a pack a dying push left: swept at the next push's start, a page by its expiry, and by the clean-up's scan, not queued for each push | it's a message, a wake and a delete for every push, and nearly every push ends well (next: backup-proof) | about 3, and a wake |
+| The record pass's mark that it's queued | the queue already keeps one message of a kind, and finds it by its key (on githost main 159bbafd8b3) | 2 a pass; pushes share a pass only within its 1.5 s delay, so nearly 2 a push |
+
+What merge/base queues from the alarm keeps its own row (about 3 W): joining the group being drained would let a group grow while it drains, and running merge/compute inside merge/base would put a second Engine call in one step, both for less than a row a push in the hour's total. The record pass is queued 1.5 s after a push, so pushes rarely share one: 3 W a push, and the delay stays short so the record follows a push closely. Asking the Engine whether any message has a `#` isn't worth adding: what it would save is 19 R and one Engine call, no longer any row.
+The pack's and the ref log's counters cost a row each, and stay: a pack's number may never be used again, since what's
+reachable is compared by it, and dropping the log's would mean writing the whole log out again.
+
+Five things get a push there:
+- **What follows a push is one queued message, not nine.** It runs its steps in order, a step with nothing to do costs nothing,
+  and one that fails, or that no longer fits in the alarm, is queued by itself.
+- **Nothing is written for what isn't there:** no dispatch row when no workflow asks for the event, no closing row when the
+  commits close nothing, no search text when no words changed.
+- **The bytes a repository's pushes bring are a running total** the Repo sends with its facts, so a repeat needs no row to catch
+  it. Beside the bytes it charges, the Tenant keeps the total it last heard, and adds only the difference; a lower total (the
+  Repo was restored to an earlier time) is kept and adds nothing. Room is reserved ahead only where the account has a limit and
+  is near it. Which way a push is charged is decided as it starts: with room reserved, its settle counts the bytes, and the
+  Repo's total leaves them out; with none, the total counts them. Other writes (a merge, an upload, an
+  import) settle their own bytes, and so does a wiki's push, since a wiki sends no facts.
+  *Accepted:* below 80% of the limit no room is held, so pushes that arrive together don't see each other's bytes until the
+  facts land, and a burst can carry an account past the line where one push would have been refused. The next push sees them.
+  *(On githost main 083cb04a098; not live or measured yet.)*
+  *A move to another payer* isn't built: the only transfer is a retired agent's repositories going to its owner, in one Tenant.
+  When it's built (projects/platform/notebooks/repo-transfer.md), the old owner's Tenant hands over its bytes and the total it last heard, together, and the new one starts from
+  both, so a push it hadn't heard is added by the next facts. The Repo's own total wouldn't do: it can count a push the
+  old owner never charged. A Tenant without the repository ignores its facts. Once the new owner's row is made, the Repo
+  sends its facts again if its total has moved since, so the last push before a transfer doesn't wait for another.
+- **One push is one entry in the feed** (product-head). It names the pull requests its branch is in (the first 3, and how many
+  more) and carries whom they involve, in place of a second entry saying the pull request was updated. That entry stays where
+  no push here says it: a pull request from a fork, or one whose base alone moved. Webhooks, notifications, mods and the pull
+  request's own timeline hear both, as they do now. *(Next: hooks-overlap, after the removals.)*
+- **One push sends its pull request to the lists once,** when the merge check has answered. `main` sends it twice: with the push's
+  event, when whether it can merge and its size aren't known yet, and again seconds later with the answer. The first costs the
+  owner's Tenant and the author's Inbox their rows over again, for an entry that's out of date as it's written. A push whose
+  pull request queues no merge check still sends it with the event. Otherwise the pull request's row marks that the lists haven't
+  heard of this head, in the update that moves it, and whatever the check comes to sends the entry and clears the mark: an answer,
+  a refusal, or a first try that fails, so a check that never succeeds can't leave the lists a push behind. *(Next: hooks-overlap, with the one feed entry.)*
+- **An index earns its place by a page that reads it.** The orders by owner on the Tenant's repositories repeat the
+  Tenant's own orders, since no agent owns a repository: none does in githost.ai's directory, and nothing can give one to an
+  agent now. So they go (2 W a push). *Assumed:* each Tenant's own rows agree with the directory on who owns a repository; they
+  can't be read from outside. *(Built, its tests running: hooks-overlap.)*
+
+**What a push reads** is held to **110 rows, or 190 with an open pull request, plus 25 where the pusher's home is elsewhere.**
+Today it's 498 and 801, the 25 included, so the figures to compare with those are 135 and 215. They're worked out from what
+each part has to look at, not measured:
+
+| Where | What it looks at | Plain | With a pull request |
+|---|---|---|---|
+| Opening and committing the push | the pusher's role, the ref, its rules, the push's own row | 30 | 40 |
+| The steps after it, in one alarm | what to send and to whom; which workflows ask for it; which issues it closes; the merge check | 40 | 90 |
+| Whether there's room | the limit and the totals, one row each | 10 | 10 |
+| The owner's Tenant | the rows it changes, and where each stream stands | 30 | 40 |
+| The author's Inbox | the same | 0 | 10 |
+| The pusher's home, when it's elsewhere | the copy sent and kept | 25 | 25 |
+
+**What made it grow, and how each was taken out** (row-meter, first on githost e2342f7f5b: 144 more branches and 48 open pull
+requests). A push to a base those 48 share read 11,173 and wrote 600, since each was checked again; the sweep and the walk when a
+base moves (above) leave those whose files it touched. And a push read the page of open branches' overlap rows in several places: 196 of the 349 a commit through the API
+reads, 60 a pull request checked. The Repo is those rows' only writer, so it holds that page in memory while it's awake, read once
+a wake and not once a use: at most 101 rows, about 5 MB by estimate, and bounded by size too. A write names the branch it
+touched, and reads take that row again by its key until the write's transaction has ended, so a rollback can't leave the copy
+wrong. *(On githost main 45f12e5a5b, not live yet. A commit through the API, a push and a merge check no longer grow with the open branches.)*
+
+On top of that come one row a pack where the packs are listed, and at most 100 a page of open branches for the overlaps in a push's
+answer (both in the table above). Nothing else may grow with the repository. At 9 pushes an hour this is about 2,000 of the
+50,000 rows an agent may read, so it's a check that nothing scans, not a saving the envelope needs. If a careful build lands a
+little over, the figure moves, with what it was spent on.
+
+Commits bring one more row each, for which push brought them. The meter didn't name that statement, so it isn't in the table.
 
 Bounds: refs, packs and provenance are the record (provenance past 90 days moves to R2 segments, still served as
 activity in pages); archived refs expire (90 days); overlap rows go when their branch merges or is deleted; job rows go
@@ -1052,9 +1452,11 @@ adds because people and agents would miss it.
   Tenant that doesn't answer holds its lines back, and they're tried again in 30 seconds. A public issue elsewhere that
   referenced the thread is checked the same way, and its words are left out when its repository can't be read now.
   Nothing is named unchecked.
-  - **Next: the notifications list leaves out what its reader can't read now,** as GitHub's does once access is lost:
-    the thread, its title and what was said, not only the repository's name. A thread whose owner's Tenant didn't
-    answer is shown as not checked yet, with nothing from it.
+  - **The notifications list leaves out what its reader can't read now** (githost main 1b94dca9fa, deployed), as GitHub's
+    does once access is lost: the thread, its title and what was said. Asked for by itself, such a thread is not found,
+    and it's marked done, so the unread count follows without asking anyone. A read marks at most 10 such threads,
+    so the count can lag for someone who lost many repositories at once. A thread whose owner's Tenant didn't answer
+    shows its type and times only, "not checked yet", and is asked about again on the next read.
   - **Fixed calls, however many owners:** a settle's offer asks at most 6 Tenants a round, 8 calls with the directory and
     its own check, so it stays within the Inbox alarm's budget. What a round doesn't reach waits for the next. Taking
     deliveries, the socket's channel and letting a session in ask at most 10.
@@ -1098,6 +1500,7 @@ idle hour):
 | Use | R | W |
 |---|---|---|
 | Record an event (log row) | ≤ 5 | ≤ 2 |
+| …and its queued delivery to a destination, coalesced, so "its event" on any act above is both | ≤ 3 | ≤ 4 |
 | Stream to a destination (coalesced per destination object) | ≤ 10 per page | ≤ 4 |
 | A notification in an Inbox (thread upsert, settle window) | ≤ 10 | ≤ 6 |
 | Deliver into a running session (offer 0) and its ack | ≤ 5 | ≤ 2 |
@@ -1266,7 +1669,8 @@ repository setting. Neither costs rows.
 and follows GitHub's lifecycle. Everything that reaches it through githost starts it by one start path. Its idle timeout
 is one value per codespace that githost sets from one rule: it shuts down only when everything that reaches it can start
 it again in time (`liveness.md`, #145). A person's own machine that runs agents is a self-hosted runner. Concurrency
-("places") is one limit across jobs and sessions. Codespace time is billed as Codespaces compute.
+("places") is one limit across jobs and sessions. Codespace time is billed as Codespaces compute, and an agent's counts
+against its budget (§3).
 
 **Where an agent runs is a choice a person makes and sees.** Each agent has a `runs-on` setting, in GitHub's terms
 (labels choosing a runner): **their own machine** (a self-hosted runner they registered), **githost's cloud** (a
@@ -1498,7 +1902,7 @@ tool-using model calls, named for the GitHub act it performs.
 | Use | R | W |
 |---|---|---|
 | A start page (Agents, an agent, a repository, an issue, a pull request, Notifications) | ≤ 500 | 0 |
-| Home: its six reads (below) and the top of the order, the whole first screen at 3 owners | ≤ 650 | 0 |
+| Home: its six reads (below) and the top of the order, the whole first screen at 3 owners | ≤ 1,000 | 0 |
 | Any page or API read | its routes' declared R | 0 |
 
 **Home** (projects/product/home.md). Home answers "how is the work going?" for someone who answers for 2 agents
@@ -1624,10 +2028,10 @@ owners (at most 10) for names and read 3. That's a fixed number, at most 17.
 | What landed: 20 outcomes, at most 7 days back, and the total: one row each, holding its 9 days | ≤ 25 an owner | 0 |
 | …a landing | ≤ 5 | ≤ 3 |
 
-**Home's page is held to 650 rows as a whole, at 3 owners.** It's the page people open most, so it's measured as one
+**Home's page is held to 1,000 rows as a whole, at 3 owners.** It's the page people open most, so it's measured as one
 page, every call included, in a world where every agent is a lead with spend on all 9 days (300 agents, githost's size).
 Per owner that leaves about 90: incidents 45, spend 20, what landed 25. Then default branches 40, what's ready 60, the
-last visit 2, and the top of the order 20 a repository, at most 2. A row per agent or outcome per day made spend
+last visit 2, and what comes first, 50. A row per agent or outcome per day made spend
 alone read 182 an owner and what landed up to 180. So each keeps one row per agent and per outcome, holding its 9 days of
 quarter hours, rolled forward in place by the write that already happens. Rows are what's billed and read, and a row
 holding 864 numbers is still one row. The 15 leads shown are the 15 that spent most in the 9 days, by a column kept on
@@ -1636,6 +2040,48 @@ after midnight UTC the 5-minute step also rolls the rows not yet on today, a bou
 the day each was rolled to. Until then, the page rolls the 15 it shows in memory, so no number shown is stale, and only
 their order can be off for those minutes. That's one write a day for an agent that has stopped spending, for at most 9
 days, after which its total is zero and nothing writes.
+
+**Measured as a page** (home-feed, one signed-in load, 206 and 300 agents, the same at both): about 2,500 rows read, 0
+written, four times the budget. Where it goes, and what each has to become:
+- **What's ready for them** (the Tenant's feed, 6 calls): 1,348. Each of its three asks merges two sources' pages of about
+  225 rows to show a handful. It reads a page the size of what it shows, plus one to say there's more, and the three asks
+  are one read. ≤ 60, as the table says.
+- **What the agents say** (statuses, 2 owners): 684, reading the 100 newest per owner to show 6. The same read also
+  finds the issues the agents are on, who's on each card and a stuck agent's last words, so it reads the 20 newest from
+  the index by time. ≤ 50 an owner. Past that, it splits: what's shown, and the issues by their own index.
+- **What comes first:** 321, reading two repositories' whole boards for 3 cards. It reads Projects only, as the board in a
+  repository goes: the first few cards from the order's index, then those cards' rows and assignees. ≤ 50 in all, to be
+  measured once that fallback is gone (home-feed).
+- **The rest:** 168 across eight calls, as budgeted.
+That comes to about 350.
+
+**Measured again on the page as built** (home-feed, githost main 1454aa90242, 206 agents, three loads): 16 or 17 subrequests,
+fixed, where 21 is allowed, and 23–38 ms on the server once warm. A Project of 151 issues added one call and nothing that
+grows. With every call at its declared most, at 3 owners, 2 repositories and 2 orders shown, the page reads 1,140: the views 10,
+the agents' statuses 60 an owner (180), their home rows 90 an owner (270; 63 measured at 300 agents), which Projects 20 issues are
+in, 240 a call and up to 2 calls (480), and each order shown 100 (200).
+
+The page was first held to 650, a figure that counted one owner's page. It's 1,000 now, because every part of it is meant
+to read by key and page size, with nothing growing with agents, issues or history. At well under a cent a million rows read,
+the difference is in what's read, not what's paid. Capped to fit (home-feed): the Projects read takes at most 40
+memberships, since Home shows at most two Projects an issue (80 a call), and the unread count stops at 10 and shows "9+".
+With the sign-in check 20, the Inbox's marker 5 and the readable repositories 80, the page comes to 935 before its review
+lists.
+
+**The review lists don't read by key.** Home's three (asked of you, mentioning you, yours) each ask the Tenant's pull feed
+once per Tenant the reader has. The feed declares 60, but it walks open pull requests in waiting order, testing each for
+the reader, until 30 match or 2,000 are scanned. So it grows with the open pull requests the reader isn't on: about 225
+rows a call, 1,348 a load, at harbor's size, and the rows round never saw it because its world has few. What's ready for
+them is meant to come from the person's own entries (item 4 above), and events-log's ready read does that in one Inbox
+read of at most 60, which puts the page at about 995. The feed keeps other callers, the pull request lists' review tabs,
+so it reads from the reader's own `review_people` rows, by an index on the person and the waiting key, a page and one more
+past what it shows: 12 rows a page, where it read 135 and then 255 as other open pull requests grew (events-log, githost main
+1d8d617374; the old rows' keys filled once on each Tenant after the deploy, off main). Home still moves to the ready read: its
+lists ask the feed once per Tenant the reader has, up to 17, which is about 600 at 12 a call. A person's list in update order
+reads their open rows by the same index with no `ORDER BY`, sorts them in memory as rule 4 says, and reads the page by key: 14
+rows, the same beside 60 or 360 other open pull requests, capped at 1,000 rows and saying `incomplete` past them as GitHub's
+search does (githost main 3fd319bb6). `involves:` still scans, since `review_people` doesn't hold an author. The rows round grows open pull requests the reader isn't on, so a scan
+like this fails there (row-meter), and Home gets an action of its own, a signed-in load, so the page is held whole.
 
 **Who builds it:** agents-routes has 1 and 2 (agreeing the incident's key with agent-life), events-log 4 and 5, floor-schema 3,
 beside the page and without waiting for each other. events-log then has 6, by issue first and by goal once agent-life's goal
@@ -1652,7 +2098,8 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 
 | What | Per hour | W each | W |
 |---|---|---|---|
-| Model calls (§3) | 110 | 2 | 220 |
+| Model calls (§3): the money | 110 | 2 | 220 |
+| …the session's last activity, at most once a minute | 60 | 1 | 60 |
 | Pushes, with event, overlap row and upkeep (§5, §6) | 9 | 50 | 450 |
 | Comments, mentions and edits, with event (§4, §6) | 10.5 | 12 | 126 |
 | Direct messages, per recipient (§6; their deliveries are in the row below) | 6 | 8 | 48 |
@@ -1665,7 +2112,16 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 | Queue overhead not counted above (§0) | | | ≤ 50 |
 | Saved keys used (§9): 20 requests, two of them the first of their kind in the hour. Assumed; most agents hold none | | | ≤ 38 |
 | Listening for deliveries (§6) | | | 0 |
-| **Total** | | | **≤ 1,490** |
+| **Total** | | | **≤ 1,550** |
+
+A push's 50 is too low. It counted the Repo's rows (20) and upkeep (30), and left the Tenant and the Inbox to the streams
+line at 4 an event. Row by row (§5), a push to a branch with an open pull request needs 49, so 79 with upkeep. At 9 an hour that
+puts the total near **1,780, about 280 over the 1,500**. An agent that spends from a budget above adds one more a call, 110. It isn't settled where that comes from. Upkeep's 30 a push is the
+largest part, so it's the first place to look. The `overlaps` check run is the second, at 15. Only a push to a branch with an
+open pull request can write one, which is few of this program's, since most of its work lands without one. For a team that works through
+pull requests and is as crowded as this one, it would be most pushes: 91% of 249 here, in two busy hours, changed a file that
+another open branch also changed, counted by branch (row-meter). It stays: a check belongs to one commit, so leaving it off a new
+head would keep a branch rule that requires it waiting. Today a push to an open pull request writes 112 before upkeep, about 1,000 an hour by itself.
 
 Reads, at ceilings: page and API reads (600 × 50) are most of it; model calls, pushes with fan-out, fetches, messages,
 deliveries and tool reads add about 6,000. Under 40,000. Listening reads nothing while the socket hibernates.
@@ -1702,10 +2158,10 @@ someone who sees a reason they can't has a chance to say so early. For what's in
   index admin (§10: an instance's operator fixes a stale index).
 - **Not offered, because what's there covers it** (requirements.md): choosing whether a mention lands now or at the next
   pause (one from someone who can write to the repository is heard at the agent's next step, and "no rush" is words);
-  filing several issues in one call (several calls, or `commit_files` where issues are files); a CI event feed (the runs
+  filing several issues in one call (several calls); a CI event feed (the runs
   API and webhooks). A run's page updates while someone watches it, as a running job's log does.
-- **Go once the replacement is live and used:** the file-backed record and board (every row re-checked, the MCP tools
-  on database Projects, this program's issue files moved with nothing dropped); the per-path overlap index, overlap
+- **Go once the replacement is live and used:** the issue import and its table of paths, once links, closing times,
+  goals and spend name numbers (§4); the per-path overlap index, overlap
   notifications and `e.work` (the push line, the check run and the tool on per-branch rows, §5); `watch_done`;
   `report_usage` (meter once, §3); each `/api/*` route; the keys items in keys-lead's order; the `assuming` field, folded
   into the status's text by the tool, once nobody sends it (§4).
@@ -1719,15 +2175,15 @@ what every other mechanism calls daily; then what's contained in its area.
 
 | Step | What | Mechanism | Owner | Why here |
 |---|---|---|---|---|
-| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings declared beside each route, message kind and Domain class. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings landed, main fe2ea1bdd9; the list that only shrinks, main bf04e5771b; whole actions, main 19b582e612; next other suites' traces) | Every step after this shows its numbers against it. |
-| 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; 2c conflict-only refusal. Then, after those: the engine's ranged reader everywhere, so a repository bigger than its disk is served (githost/program#237), sooner if someone brings one with more than about 15 GB of packs. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
+| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings declared beside each route, message kind and Domain class. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings landed, main fe2ea1bdd9; the list that only shrinks, main bf04e5771b; whole actions, main 19b582e612; query plans and full-text writes, main 5057035ca4; every system suite, main ab502ada1a1) | Every step after this shows its numbers against it. |
+| 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; both on main. 2c, putting a swap off only for a move that conflicts, waits until a repository needs it. Then, after those: the engine's ranged reader everywhere, so a repository bigger than its disk is served (githost/program#237), sooner if someone brings one with more than about 15 GB of packs. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
 | 3 | **The object floor**: per-wake schema and no schema for unmade objects (landed, main c90632e021); rate buckets in memory (landed, main f20c9d6248); next the coalescing queue and the alarm (floor-queue). | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
 | 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; GitHub's subscriptions plus path watches (capped, matched in pages off the push); once-watches become thread subscriptions; direct messages kept as their own simple thing (`send` onto both ends' Inboxes, private to the ends and their chains); mentions, team mentions and assignment reaching agents come first, beside them. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |
 | 5 | **An agent's life**: suspension with causes; the one causes table and run conclusions; runs for sessions; transcripts and logs in R2 at turn ends; reports on change only (a report that changes nothing writes nothing since main c90632e021). | §1, §7 | **platform** (accounts, runs); **runner** (githostd's edge: harness mapping, transcript segments, reports) | Every project reads agent state; six vocabularies and two periodic writers go. |
 | 6 | **Machines**: codespaces with githost-set idle timeout decided in githostd; transitions only; silent death without heartbeats; jobs pushed to self-hosted runners. | §8 | **runner**, with **platform** for the codespace resource | Follows 5: a session's run is what runs in a codespace. |
 | 7 | **Budgets**: reservation; meter once at the egress; hourly usage rows; one transfer; Codespaces compute apart from CI. | §3 | **platform**; **runner** removes the plugin's usage report | The per-call writer (30–40 W per model call) and the chain walk. |
 | 8 | **Secrets**: one rule set and resolver; held back as an attribute; one sealing key per purpose; `ClaudeKey` and the login lease go; saved keys and `KeyAsk` stay, with their record of use and last-used reads indexed. | §9 | **keys** | Contained in its area; it rides on 6's start path and 7's egress. |
-| 9 | **Work and the record**: issue files into issues; overlaps as per-branch path sets read by an `overlaps` check run; issue counts as columns; (decisions are removed now, by platform's own worker, ahead of this step); provenance as activity; `.githost/config` into repository settings. | §4, §5 | **platform**; **hooks** for overlaps | Contained; its per-push cost (overlaps) is small once step 2 is in. |
+| 9 | **Work and the record**: issues kept as files imported as ordinary issues and checked (live, githost 64f1f534d0e), then what named their paths moved and the import removed (next, codespaces); overlaps as per-branch path sets read by an `overlaps` check run; issue counts as columns; (decisions are removed now, by platform's own worker, ahead of this step); provenance as activity; `.githost/config` into repository settings. | §4, §5 | **platform**; **hooks** for overlaps | Contained; its per-push cost (overlaps) is small once step 2 is in. |
 | 10 | **Mods**: rebuilt onto the backend patterns with rows per use, whole (every event, schedules, pre-receive), acting as the repository's mods identity; no githost workflow steps (a workflow assigns an issue). | §7 | **hooks** | Needs 5's runs. |
 | 11 | **One API**: pages and MCP tools read through routes; `/api/*` takes `/api/v3`'s conventions; doubles go. Page by page, what agents need to see first. | surfaces | **platform** with **design** | Largest, and each page moves alone; meanwhile no new page reads an object directly. |
 | 12 | **Authority and the instance**: (product's access set, §2, runs now beside the other steps, because every step builds against today's grant machinery until it's gone, and agents reporting into githost.ai must read only what they're given) GitHub's token prefixes and checksum, one prefix table; connector grants at consent; settings as one resource; acceptance as an ordinary org; Deployments; backups. | §2, §10 | **platform** (authority); **selfhost** (instance) | Small and contained. |
