@@ -26,11 +26,13 @@ export default async function walk(w: any): Promise<void> {
   const reader = as(ines);
   const R = "mara/review-rule", at = `${base}/${R}`;
   check("made the repository", (await mara("POST", "/api/v3/user/repos", { name: "review-rule", private: false, auto_init: true })).status === 201);
-  const rule = await mara("PUT", `/api/v3/repos/${R}/branches/main/protection`, { required_status_checks: null, enforce_admins: false, restrictions: null, required_pull_request_reviews: { required_approving_review_count: 1 } });
+  const rule = await mara("PUT", `/api/v3/repos/${R}/branches/main/protection`, { required_status_checks: null, enforce_admins: true, restrictions: null, required_pull_request_reviews: { required_approving_review_count: 1 } });
   check("main asks for one approving review", rule.status === 200, [rule.status, short(rule.json, 200)]);
-  const made = await mara("POST", "/api/v3/user/agents", { name: "approver" });
-  const approver = as(made.json.token?.token ?? made.json.token);
-  check("mara/approver can write here", made.status === 201 && (await mara("PUT", `/api/v3/repos/${R}/collaborators/mara/approver`, { permission: "push" })).status < 300);
+  // A writer who isn't mara: an agent of hers acts for the author, so its approval doesn't count. rhea, a person.
+  await mara("POST", "/api/principals", { name: "rhea", kind: "user", token: false });
+  const link2 = await fetch(`${base}/api/admin/signin/links`, { method: "POST", headers: { authorization: `Bearer ${seed.session}`, "content-type": "application/json" }, body: JSON.stringify({ login: "rhea" }) }).then((r) => r.json() as Promise<any>);
+  const approver = as((await signInByLink(base, String(link2.url), "rhea", "rhea")).session);
+  check("rhea can write here", (await mara("PUT", `/api/v3/repos/${R}/collaborators/rhea`, { permission: "push" })).status < 300);
   const tip = (await mara("GET", `/api/v3/repos/${R}/git/ref/heads/main`)).json.object.sha;
   const pulls: number[] = [];
   for (const b of ["one", "two"]) {
@@ -85,7 +87,7 @@ export default async function walk(w: any): Promise<void> {
 
   // 2. A writer approves.
   const ok = await approver("POST", `/api/v3/repos/${R}/pulls/${m}/reviews`, { event: "APPROVE", body: "Approved." });
-  check("mara/approver approves", ok.status === 200, ok.status);
+  check("rhea, a writer, approves", ok.status === 200, ok.status);
   await wait(2500);
   await words(page, `${at}/pull/${m}`);
   const bm = await box(page);
@@ -93,11 +95,13 @@ export default async function walk(w: any): Promise<void> {
   await w.shot("writer-approved", true);
 
   // 4. ines dismisses a review: refused.
-  const theirs = (await mara("GET", `/api/v3/repos/${R}/pulls/${m}/reviews`)).json.find((r: any) => r.user.login === "mara/approver");
+  const theirs = (await mara("GET", `/api/v3/repos/${R}/pulls/${m}/reviews`)).json.find((r: any) => r.user.login === "rhea");
   const dis = await reader("PUT", `/api/v3/repos/${R}/pulls/${m}/reviews/${theirs?.id}/dismissals`, { message: "Not so fast." });
-  check("ines can't dismiss mara/approver's review", dis.status === 403 || dis.status === 404, [dis.status, short(dis.json?.message, 200)]);
+  check("ines can't dismiss rhea's review", dis.status === 403 || dis.status === 404, [dis.status, short(dis.json?.message, 200)]);
   const still = (await mara("GET", `/api/v3/repos/${R}/pulls/${m}/reviews`)).json.find((r: any) => r.id === theirs?.id);
   check("and it still stands", still?.state === "APPROVED", still?.state);
+  const merged = await mara("PUT", `/api/v3/repos/${R}/pulls/${m}/merge`, {});
+  check("with the writer's approval, it merges", merged.status === 200, [merged.status, short(merged.json?.message, 200)]);
 
   // 3. A locked pull request.
   check("mara locks #" + String(n), (await mara("PUT", `/api/v3/repos/${R}/issues/${n}/lock`, { lock_reason: "too heated" })).status === 204);
