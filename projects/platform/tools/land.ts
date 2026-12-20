@@ -4,21 +4,17 @@
 //   node <program clone>/projects/platform/tools/land.ts [--tests "<command>"]... [--away] [--dry-run]     (inside your githost clone)
 //
 // It isn't the only way in. When GitHub's run of what your change bears on is green on a recent main, a plain
-// fast-forward push does the same; run scripts/parity-repoint.ts first, which this does for you.
+// fast-forward push does the same; run `node scripts/gate.ts --preflight` first, which this does for you.
 //
 // - The tree must be clean, and what you want to land committed.
-// - Main is merged in first. A conflict in tests/parity's `system:` and `anchor:` lines only is settled
-//   here, since scripts/parity-repoint.ts writes those again, and so is one where the two sides differ
-//   only in a pointer's line number (`apps/x/y.ts:2132` against `...:2067`, line for line): main's side
-//   is taken and the repoint rewrites it, failing on any row it can't read again. Any other conflict is
-//   left for you.
-// - Checked: the source scans (`gate.ts --preflight`), the parity record, and githost's own check of a change
+// - Main is merged in first. A conflict is left for you.
+// - Checked: the source scans (`gate.ts --preflight`) and githost's own check of a change
 //   (scripts/check.ts, which a pull request runs too): format and lint of the files it touches, types of the
 //   packages it touches and of those that import them, and the tests that bear on it. A couple of minutes.
 //   `node scripts/check.ts --list` says what it would run.
 // - To choose the tests yourself, --tests: repeat it, or `--tests none`. The scans, format, lint and types still run, and no other test does.
 // - --away: the check (and your --tests) run on GitHub with away.ts, on the exact commit this would push, instead of
-//   here; the scans and the parity record still run here, as they're light. For when this machine is loaded.
+//   here; the scans still run here, as they're light. For when this machine is loaded.
 //   A run on any other commit doesn't count. The look at the types after main moves stays here: it takes seconds.
 // - It runs no suite that serves githost, and no test it can't see a link to. Every suite runs on main's tip on
 //   GitHub, nobody waiting on it, and a red there is fixed on main (gate-green watches it).
@@ -181,7 +177,7 @@ setInterval(orphaned, 5000).unref();
 /** How often a running check looks at main for a commit this change can't merge with. */
 const WATCH_MS = 2 * 60_000;
 /**
- * The files where main, as it is now, conflicts with this change (the parity record's aside, which a merge settles):
+ * The files where main, as it is now, conflicts with this change:
  * empty where it merges, or hasn't moved. Read with merge-tree, so nothing here changes.
  */
 function clashes(): { at: string; files: string[] } {
@@ -191,7 +187,7 @@ function clashes(): { at: string; files: string[] } {
   if (at === main) return { at, files: [] };
   const r = git("merge-tree", "--write-tree", "--name-only", "HEAD", ahead);
   if (r.ok) return { at, files: [] };
-  const files = (r.out.split("\n\n")[0] ?? "").split("\n").slice(1).filter((f) => f !== "" && !f.startsWith("tests/parity/"));
+  const files = (r.out.split("\n\n")[0] ?? "").split("\n").slice(1).filter((f) => f !== "");
   return { at, files: [...new Set(files)] };
 }
 process.on("exit", () => git("update-ref", "-d", `${MAIN}-ahead`));
@@ -266,66 +262,16 @@ function failures(text: string): string {
   return shown.map((l) => `     ${l.trim()}`).join("\n") + more;
 }
 
-const CONFLICT = /<<<<<<< [^\n]*\n([\s\S]*?)=======\n([\s\S]*?)>>>>>>> [^\n]*\n/g;
-
-/** A line with each `file.ext:line` pointer's number blanked, so two lines that differ only there match. */
-const unpointed = (line: string): string => line.replace(/(\.[A-Za-z]+):\d+\b/g, "$1:#");
-
-/** One side of a conflict against the other: the same lines, where any that differ do so only in a pointer's line. */
-const pointersOnly = (ours: string, theirs: string): boolean => {
-  const a = ours.split("\n");
-  const b = theirs.split("\n");
-  return a.length === b.length && a.every((l, i) => l === b[i] || unpointed(l) === unpointed(b[i] ?? ""));
-};
-
-/** Merge main in, settling the parity record's moved lines and pointers; stops on any other conflict. */
+/** Merge main in; stops on a conflict. */
 function mergeMain(): void {
   unmoved();
   if (git("merge-base", "--is-ancestor", main, "HEAD").ok) return;
-  if (!git("merge", "-q", "--no-edit", "-m", `Merge main\n\n${TRAILER}`, main).ok && !settled()) {
+  if (!git("merge", "-q", "--no-edit", "-m", `Merge main\n\n${TRAILER}`, main).ok) {
     const list = must("diff", "--name-only", "--diff-filter=U");
     must("merge", "--abort");
     stop(`Main conflicts with your change; merge origin/main yourself, then run this again:\n  ${list.split("\n").join("\n  ")}`);
   }
   mine = must("rev-parse", "HEAD");
-}
-
-/**
- * A merge stopped on conflicts, settled where they're only the parity record's moved lines or pointers (main's
- * side taken; the repoint writes them again) and committed. False, the merge left as it is, on any other.
- */
-function settled(): boolean {
-  const files = must("diff", "--name-only", "--diff-filter=U").split("\n").filter((f) => f !== "");
-  const moved = files.length > 0 && files.every((f) => {
-    if (!f.startsWith("tests/parity/")) return false;
-    for (const [, ours = "", theirs = ""] of readFileSync(f, "utf8").matchAll(CONFLICT))
-      if (
-        (ours + theirs).split("\n").some((l) => !/^\s*((system|anchor):|$)/.test(l)) &&
-        !pointersOnly(ours, theirs)
-      )
-        return false;
-    return true;
-  });
-  if (!moved) return false;
-  for (const f of files)
-    writeFileSync(f, readFileSync(f, "utf8").replace(CONFLICT, (_all: string, _ours: string, theirs: string) => theirs));
-  must("add", "tests/parity");
-  must("commit", "-q", "--no-edit");
-  return true;
-}
-
-/** Point the parity record at where the code is now, and commit it when that changed anything. */
-async function repoint(): Promise<boolean> {
-  unmoved();
-  if (!(await check("parity-repoint", "node", ["scripts/parity-repoint.ts"]))) return false;
-  const rows = must("ls-files", "tests/parity/*.ts").split("\n");
-  if (!(await check("parity-format", "pnpm", ["-s", "exec", "oxfmt", ...rows]))) return false;
-  if (!git("diff", "--quiet", "--", "tests/parity").ok) {
-    must("add", "tests/parity");
-    must("commit", "-q", "-m", `parity: repoint\n\n${TRAILER}`);
-    mine = must("rev-parse", "HEAD");
-  }
-  return await check("parity-record", "node", ["--test", "apps/web/test/gaps.test.ts"]);
 }
 
 process.chdir(must("rev-parse", "--show-toplevel"));
@@ -335,8 +281,8 @@ if (!must("remote", "get-url", "origin").endsWith("/githost.git"))
       "To point it there: git remote set-url origin http://127.0.0.1:7711/git/githost.git",
   );
 if (must("status", "--porcelain") !== "") stop("The tree isn't clean: commit or drop what's there.");
-// What this run lands: the commit checked out now, and nothing else. `mine` follows only this run's own merges and
-// repoints, every step that reads or moves HEAD checks it first, the push names the commit, and a landing is
+// What this run lands: the commit checked out now, and nothing else. `mine` follows only this run's own merges,
+// every step that reads or moves HEAD checks it first, the push names the commit, and a landing is
 // reported only once main holds the pinned commit.
 const PIN = must("rev-parse", "HEAD");
 /** The branch this run lands, by its full ref, or "" detached. */
@@ -424,12 +370,10 @@ async function lookAgain(): Promise<void> {
 }
 /** Merge in what main gained since `before`, and look again at the types if it changed any code. */
 async function catchUp(before: string): Promise<void> {
-  // The parity record's pointers move with every change; the repoint settles those and checks the record itself.
-  const ours = new Set(changed(`${before}...${mine}`).filter((f) => !f.startsWith("tests/parity/")));
+  const ours = new Set(changed(`${before}...${mine}`));
   const moved = changed(`${before}..${main}`);
   const met = moved.filter((f) => ours.has(f));
   mergeMain();
-  if (!(await repoint())) stop("With main's newest commits merged in, the parity record doesn't hold; see above.");
   const owed = moved.length > 0;
   remember({ main, tests: tested, owed });
   console.log(
@@ -490,7 +434,6 @@ if (before === undefined) {
   const quick = [
     await check("install", "pnpm", ["install", "--frozen-lockfile"]),
     await check("preflight", "node", ["scripts/gate.ts", "--preflight"]),
-    await repoint(),
     await checked(chosen.length > 0 ? ["--no-tests"] : [], webChecks()),
   ];
   const mainsOnly = quick.slice(0, -1).every(Boolean) && quick.at(-1) === false && onlyMainsReds();
