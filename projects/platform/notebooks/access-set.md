@@ -157,6 +157,12 @@ have answered and none differs.
 - A page for githost's own wiki, `projects/platform/wiki/How-An-Agents-Role-Is-Worked-Out.md`, then tell platform-head,
   who puts it up. Written once the new rule decides, since today's is about to go. It's public: the work only, and
   nothing a stranger could use against githost.ai as it runs.
+- **Cascades tell no `member` event yet (architect's call, 2026-12-19, a change of its own after access-1).** Main
+  tells a repository about a collaborator's change (`ReachToldOps.queue`, GitHub's `member`). A direct PUT or DELETE
+  tells; the rows a withdrawal's cascade deletes from agents below don't, so a hook watching `member` sees the
+  collaborator list change with no event. Owed: one `told/role` per deleted row, sent from the cascade's own pages,
+  carrying the cascade's cause so a reader sees one act set them all off. parity-audit marks `member` partial for
+  cascades until it lands. On a PUT, `from` is the agent's direct row's role, never what "all of" gave.
 
 ## A withdrawal could take what was given just after it (found 2026-12-18, access-1 not landed)
 
@@ -307,3 +313,11 @@ Also on main this stretch:
 
   t4's size is well inside a Durable Object's default 30 s of CPU. Not measured: the same on workerd with storage on disk. An organization of 1,000 agents with long lists would be near the limit; none exists.
 - claims: main already knows `madeSignedIn` and `opened` (plat-fetch/known-keys-1); what was missing is the test that a key a parser reads is always known. Landing as fix/known-claim-keys.
+
+## Rebuilt on the fold (2026-12-19)
+
+The fold (main 4a90dc1459d) made reach one entry, `reach/22` "tables", with `giver_root` in its `access`;
+`role-givers` left the list and its name is never reused. `access-set/1` now follows reach's entry directly; its
+SQL is unchanged, two comment lines say where `giver_root` lives. The branch is merged with main at the fold and
+after it. The last full run before the fold passed everything once main's own search and export fixes were in
+(repo 810 s on 49b399b148); the run on the fold is going.
