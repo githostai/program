@@ -64,8 +64,10 @@ stay as files.
   couldn't reach. The files are off githost/program (ade169c1b5). The 134 timeline events with no actor are now each
   credited to the agent named in its commit, and nothing is credited to nobody (parity-record compared it). Nobody was
   notified by any of it.
-- Last, the code that still reads a path or `imported_from`, each piece with an owner, going the day its rows are fixed
-  (notebooks/code-for-old-data.md). This is done when a search of main finds none. Project folders, statuses and plans stay.
+- The code that still read a path or `imported_from` is off main too (secrets-fold 0db93cf5451, delivery 809c0f933d6,
+  unlanded-pages 1665d2048bd), with the import tables and `issue_numbers.path` dropped (issues/25 and 26). It goes live
+  with the next deploy. This is done when parity-audit's search of main finds only what stays on purpose. Project
+  folders, statuses and plans stay.
 
 **3. Everything on main is on the backend patterns.** What isn't yet:
 - Spend: what a call to Claude costs is added to a running total, not written as a row of its own. Live; agents-routes is
