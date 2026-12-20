@@ -4,7 +4,7 @@
 //
 //   GITHOST_TOKEN=<the checking account's token> node check.ts <instance URL> <expected.json> <work dir>
 //
-// expected.json: {repos: {"owner/name": {refs: {"refs/heads/main": "<sha>", …}, acceptance?: boolean}}}.
+// expected.json: {repos: {"owner/name": {refs: {"refs/heads/main": "<sha>", …}, acceptance_own?: boolean}}}.
 // It prints counts only, never a name: the instance holds another instance's private data. What differs
 // goes to <work dir>/check.problems.json, by repository, for the checker to read and then delete with the
 // clones, which go in <work dir>/clones and are removed as each is checked.
@@ -20,7 +20,7 @@ if (token === undefined || token === "") throw new Error("GITHOST_TOKEN is not s
 
 interface Expected {
   readonly repos: Readonly<
-    Record<string, { readonly refs: Readonly<Record<string, string>>; readonly acceptance?: boolean }>
+    Record<string, { readonly refs: Readonly<Record<string, string>>; readonly acceptance_own?: boolean }>
   >;
 }
 const expected = JSON.parse(readFileSync(expectedFile, "utf8")) as Expected;
@@ -45,7 +45,7 @@ const problem = (repo: string, what: string): void => {
 
 let n = 0;
 for (const [full, want] of Object.entries(expected.repos)) {
-  if (want.acceptance === true) {
+  if (want.acceptance_own === true) {
     counts.acceptance++;
     continue;
   }
