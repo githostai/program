@@ -78,7 +78,7 @@ export default async function walk({ page, base, seed, shot, check }: Walk): Pro
     await page.fill("#body", `Two steps:\n\n- [ ] Check the first thing ${tag}\n- [x] Done already`);
     const box = page.locator(`input[name="label"][value="walk-${tag}"]`); (await box.count()) ? await box.check({ force: true }) : await page.fill("#labels", `walk-${tag}`);
     const mi = page.locator(`input[name="milestone"][value="${ms.number}"]`); (await mi.count()) ? await mi.check({ force: true }) : await page.fill("#milestone", String(ms.number));
-    const as = page.locator("#assignees_text"); if (await as.count()) await as.fill("mara"); else { const a = page.locator('input[name="assignees"][value="mara"]'); if (await a.count()) await a.check({ force: true }); }
+    const pick = page.locator('input[name="assignee"][value="mara"]'); if (await pick.count()) await pick.check({ force: true }); else if (await page.locator("#assignees_text").count()) await page.fill("#assignees_text", "mara");
     await shot("new-issue");
     await Promise.all([page.waitForNavigation(), page.locator('main form button[type="submit"]', { hasText: /Submit|Create|Open/ }).last().click()]);
     const n = Number(/\/issues\/(\d+)/.exec(page.url())?.[1]);
