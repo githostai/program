@@ -2077,8 +2077,10 @@ read of at most 60, which puts the page at about 995. The feed keeps other calle
 so it reads from the reader's own `review_people` rows, by an index on the person and the waiting key, a page and one more
 past what it shows: 12 rows a page, where it read 135 and then 255 as other open pull requests grew (events-log, githost main
 1d8d617374; the old rows' keys filled once on each Tenant after the deploy, off main). Home still moves to the ready read: its
-lists ask the feed once per Tenant the reader has, up to 17, which is about 600 at 12 a call. The person's lists in update order,
-and `involves:`, still scan, and they're next (events-log). The rows round grows open pull requests the reader isn't on, so a scan
+lists ask the feed once per Tenant the reader has, up to 17, which is about 600 at 12 a call. A person's list in update order
+reads their open rows by the same index with no `ORDER BY`, sorts them in memory as rule 4 says, and reads the page by key: 14
+rows, the same beside 60 or 360 other open pull requests, capped at 1,000 rows and saying `incomplete` past them as GitHub's
+search does (githost main 3fd319bb6). `involves:` still scans, since `review_people` doesn't hold an author. The rows round grows open pull requests the reader isn't on, so a scan
 like this fails there (row-meter), and Home gets an action of its own, a signed-in load, so the page is held whole.
 
 **Who builds it:** agents-routes has 1 and 2 (agreeing the incident's key with agent-life), events-log 4 and 5, floor-schema 3,
