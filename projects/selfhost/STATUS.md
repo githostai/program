@@ -6,7 +6,7 @@
 selfhost capability in parity-audit's inventory (research/parity/branches.md on audit/parity, rows #31–34) is on
 githost main in the current design. Each has been used for real, and its row says so.
 
-## Where it stands (December 19, 3:30 PM Pacific)
+## Where it stands (December 19, 4:20 PM Pacific)
 
 | Row | What | State |
 |---|---|---|
@@ -29,9 +29,8 @@ Every selfhost entry in research/parity/unlanded has a name and a state. Two are
 ## Backups
 - **Schedule:** about every 6 hours: at 17 minutes past the hour, once 5.5 hours have passed since the last one started. The first run to start by itself (15:17Z on 12-19, on 2a867dc970) took
   14 min 40 s: 196 accounts, 89 repositories, 4 Projects, 0 failed, 89 of 89 read back with no problems.
-- **The newest to restore from now:** `backups/20261219T220551Z-43d2ad68997a`, made by hand at 1:59 PM Pacific on December 19:
-  89 repositories, 4 Projects, 198 accounts, 0 failed, read back with no problems. It's the first on the export's new address,
-  `/api/repos/<owner>/<name>/export`.
+- **The newest to restore from now:** `backups/20261220T000907Z-64f1f534d0e1`, made by hand at 4:02 PM Pacific on December 19,
+  just before pack clean-up's deploy: 89 repositories, 4 Projects, 198 accounts, 0 failed, read back with no problems.
 - **The API and the backup image** change in the same deploy whenever what one asks of the other changes.
 - **Which version restores a backup:** a whole instance, the version that made it; then upgrade from there. One repository
   (when that lands) restores onto the running version, which brings its tables forward. Either way, nothing from before the
