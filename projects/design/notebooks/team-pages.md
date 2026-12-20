@@ -17,7 +17,7 @@
 
 ## Steering an agent from /agents (githost/githost#266), 2026-12-19
 
-**Where it stands:** built on githost branch feat/266-steer-from-agents. access-set and agents-routes are reading it. It isn't merged yet. The walk (tests/ui/walk-steer.ts) passed on the seeded team at 1440 and 390, light and dark, and the pictures are on shots/team-pages, steer/. The goal offer (picture 2's end) waits for person-acts-through, as agreed.
+**Where it stands:** on githost main at f2a8e4236d6. access-set and agents-routes said yes. The walk (tests/ui/walk-steer.ts) passed on the seeded team at 1440 and 390, light and dark. design-chief looked at the pictures, then shots/team-pages was deleted; the platform keeps its tip under refs/archive/. **Next: the goal offer** (picture 2's end), once access-set's person-acts-through is on main. design-chief resumes me for it.
 
 **What's built, and where:**
 - **The row:** a comment button beside the words, always there, on /agents and an organization's Agents tab. A repository's public page has none, since AgentStatus only draws it with a `steer` prop. It's a link to `?write=<login>#a-<name>`, so without JavaScript every step is a load. With JavaScript, lib/steer-in-place.ts fetches that page and puts its box in place. That means the names are read when the box opens.
@@ -31,6 +31,12 @@
 - **The readers line sits under the words, inside the box,** as on the agent's page, not between the words and a separator. One box for both pages beats a second one, and it's still between the words and Send.
 - **Message and Comment are tabs, not radio buttons:** that's WriteBox's own form. Each tab says who reads it, which the tryouts showed people needed before choosing.
 - **The block shows nothing for null heard_at once the agent has written back:** something other than a session may have taken it in (agents-routes).
+
+**Decided (design-chief):** when an agent writes, its own chain stays "and those above you", not named. An agent knows its chain, and no person reads that sentence.
+
+**Not seen:** 8 names at 390 on a page. The seeded team's deepest chain is 4, and a unit test names all 8.
+
+**Who started whom, after spend was withheld** (fix/tree-spend-withheld): a withheld agent reads "You can't read its statuses or what it spends". "Its budget is spent" comes from `budgetSpentAt` for every reader. The total says "by the N whose spend you can see" when some are withheld (access-set's wording).
 
 **Open:** whether five blocks in one morning is too much, which needs real use. Fine-grained tokens see no conversation; that's right by access-set's rule, but there's no page copy for it.
 
