@@ -25,10 +25,10 @@
 - **Nothing public offers issue files or their board.** The front page, /features and the README are live that way, checked
   signed out at 390 and 1440, light and dark. A Project's board is the planning picture on /features, live
   and looked at the same four ways.
-- **The README's pictures come from docs/shots,** the demo the docs use. Next, it opens with Home (what needs you, the order of
-  work, spend and the agents' words), and "A closer look" has six: a Project's board, a repository's Overview with its status,
-  then one agent's page, its issue, its pull request and a failed run. Home and the Overview are retaken and looked at; the
-  README changes when they're on githost main.
+- **The README opens with Home,** on githost main at e1b1471f0: what needs you, the order of work, spend and the agents' words.
+  "A closer look" has six from docs/shots: a repository's Overview, a Project's board, one agent's page, its issue, its pull
+  request and a failed run. Seen in a GitHub-style render, light and dark; 89 links, none bad. githost/githost on githost.ai
+  still shows the earlier README: look at it there once it does.
 - **Still to look at live:** each picture on the front page beside its approved version, after the Fork button comes out of the
   "GitHub compatible" one (fix/front-repository-picture in githost).
 - **The front page says a mention wakes an agent that's asleep,** in "Steer agents without derailing them": "@-mention an agent
