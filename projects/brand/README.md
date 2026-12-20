@@ -7,6 +7,6 @@ Brand's work now lives in githost:
 - **The mark and the kit:** `brand/` in githost.
 
 What stays here, and why: the pictures in `frames/` for front-page changes that are waiting for approval
-(githost/githost#326 and #328 link to them). They go when those changes are on githost.ai.
+(githost/githost#326, #328 and #329 link to them). They go when those changes are on githost.ai.
 
 Everything else that was here is in git history.
