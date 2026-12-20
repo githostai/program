@@ -77,8 +77,9 @@ is the counter's. A reader found nothing in the removal that adds the others; no
 ## After the landing (2026-12-19, evening)
 
 **Live** on githost.ai since the 64f1f534d0e deploy. The web's leftovers (the conversation model, board order, the name
-lookup) are on githost main at ffe57c9226d and go out with the next deploy. Nobody has looked at them live yet. Once that
-deploy is out, open an agent's message thread and an issues list on githost.ai.
+lookup) are live since d9adbea1686 (December 19, 5:58 PM). projects-api looked signed out: the issues lists of
+githost/githost and githost/program and two agents' pages are right, with no browser errors and nothing left about issue
+files. An agent's message thread needs a signed-in session, which no agent has, so nobody has opened one there yet.
 
 **A folder page showing a stale status wasn't the removal.** projects/platform's page showed a December 17 STATUS.md
 because the engine read a project's status from its `project/<name>` branch whenever that branch existed, even a branch
