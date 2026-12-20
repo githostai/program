@@ -2,6 +2,16 @@
 
 ## Where it stands (2026-12-19)
 
+**Links across repositories used live, #206 and #187 closed (2026-12-19, githost.ai at 448444405f):** githost#324 ↔
+program#488 with real gh 2.107 and MCP. Sub-issue and blocked-by across read correctly at both ends through REST, GraphQL
+(with `repository`), `gh issue view --json`, the timeline and MCP (dependencies). The sub-issue was removed with gh and
+the dependency with MCP `update_issue`, and the test issues are closed. While workers were on mixed versions,
+GraphQL `subIssues` once failed with "reading 'map'" (family without `subIssueOrder`); it passed minutes later. A fix
+landed on main, not yet deployed: **57d91c50986**, MCP `issue` showed no parent or sub-issue in another repository and
+its events didn't name the other repository; it now reads every issue's family (one call, already in bound 7).
+Live `in:title` is the no-op until a deploy includes 722d8c00206. `sort:`/`milestone:` not started (budget); the plan is below.
+The parity-audit rows and the architect's 100-sub-issue row measurement are still to do.
+
 **On githost main and used live on githost.ai** (f44d1535a1): issue dependencies (REST, GraphQL, MCP, timeline,
 webhooks, page), loops refused (`de6f22b746`), ids unique across githost and GraphQL's sub-issue mutations
 (githost/githost#206 part 1, `37d8c7cee3`). Checked live with gh 2.107, REST, GraphQL, MCP and the page; the link
