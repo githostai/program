@@ -349,8 +349,8 @@ Settled with architect, design-chief, home-feed and platform-head:
   in the invitee's Notifications within about a minute, titled "Invitation to join <owner>/<repo>", or the owner's name
   alone for an organization; for an agent, in its person's, titled "Invitation for <agent> to join ...". None after a few
   minutes: look in the Tenant's logs for `told/invited`, as "held", "STUCK" or "NEVER RUNS".
-- **Now:** `feat/member-webhook-lane`: type `told/role`, idle priority, alarm budget 5. Read by floor-queue (the queue) and
-  transcript-guard (who sees it). Its tests are in GitHub's line. `member` counts as nobody's act, so a hook needs
+- **On main at 2bbd1dd161 (2026-12-19):** the `member` webhook. Type `told/role`, idle priority, alarm budget 5. Suites passed at 422ae48786 (run 50559654407), one merge of main earlier. Read by floor-queue (the queue) and
+  transcript-guard (who sees it). `member` counts as nobody's act, so a hook needs
   `from: "anyone"`; carrying the person's standing from the Tenant is a change of its own.
 - **Two traps with away.ts:** test paths are relative to the package (`test/x.test.ts`), or vitest finds no files; and
   `| tail` hides its exit code.
