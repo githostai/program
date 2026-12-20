@@ -386,7 +386,7 @@ This program is a fleet that has had to stay coherent for weeks. The test for gi
 
 From V7 on, each step retires a piece of **agent-programs** itself, and is done when agent-programs stops providing that piece to this program. **Where agents run (corrected 2026-12-15, product-head; the reasons are in notes/convergence.md).** An agent's session runs in a Cloudflare Container by default, on the same kind of runner as a CI job. Claude Code cloud, Managed Agents and a person's machine are other places the same protocol reaches. Nobody should need a computer of their own for githost to run an agent.
 
-On 2026-12-12 this page put the local runner first and containers last. That came from moving one program, ours, which runs on its owner's own login, and it was written down here as the product's order by mistake. What containers wait for is how a session signs in to Claude. runner-cloud has both now. The table below is in the old order.
+On 2026-12-12 this page put the local runner first and containers last. That order suited moving one program, and it was written down here as the product's order by mistake. What containers wait for is how a session signs in to Claude. runner-cloud has both now. The table below is in the old order.
 
 | Step | Retires from agent-programs | Done when |
 |---|---|---|
@@ -402,7 +402,7 @@ On 2026-12-12 this page put the local runner first and containers last. That cam
 
 **Why this order:**
 - V1–V6 make githost the place where the program's *work* lives. V7–V11 make it the place where the program's *agents* live.
-- **"This program runs on githost" is a parent issue** (projects/product/issues/program-runs-on-githost.md), with a child for each step, owned by the team that knows it best. The note that set it going is notes/self-hosting.md on program main.
+- **"This program runs on githost" is a parent issue** (githost/program#311), with a child for each step, owned by the team that knows it best. The note that set it going is notes/self-hosting.md on program main.
 - **Containers are the default, and first.** This line said "Local before containers" until 2026-12-15. That was right for moving this one program and wrong for the product ("Where agents run", above).
 - **The plugin right after the runner:** a sleeping session is useless until a message can wake it, and steering needs delivery mid-turn.
 - **V7 splits.** The outside-the-tree condition goes with waking, the first time content can start a run. Environments go before containers, the first time a run reaches credentials githost holds.

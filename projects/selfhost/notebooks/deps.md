@@ -16,7 +16,7 @@ sh-deps, 2026-12-14. Goal from selfhost-lead: the owner asked for Astro 7.5, @as
   - playwright-core ^1.66.0
   - pixelmatch ^8.0.0
   - `cargo update` within semver: autocfg, cookie, httpdate, indexmap, tar.
-- @astrojs/cloudflare stays on 14.4.10 in this piece only, so the plain bumps don't wait. Its peer range, astro ^7.4.0, includes 7.5. The owner decided the whole move to adapter 15 and `cf`, gateway included, at full pace. See [issues/cf-move.md](../issues/cf-move.md).
+- @astrojs/cloudflare stays on 14.4.10 in this piece only, so the plain bumps don't wait. Its peer range, astro ^7.4.0, includes 7.5. The owner decided the whole move to adapter 15 and `cf`, gateway included, at full pace. See [#330](https://githost.ai/githost/program/issues/330).
 - @types/node stays on 24.x, the oldest Node in `engines`. @astrojs/check's TypeScript stays on 6 in a named catalog, because @astrojs/check 0.9.12's peer is ^5 || ^6.
 
 ## Newer Rust majors (not bumped)
@@ -249,7 +249,7 @@ Branch `proposal/sh-cfdeploy/1` in githost, on `proposal/sh-deps/cf`. `pnpm self
 
 ## Secrets layout, the audit's items, and the nine-Worker selfhost (sh-cfdeploy, 2026-12-14)
 
-**Landed on githost main, c557441ef:** sign-in credentials are secrets, from the secrets folder `~/.config/githost/secrets/` (VizMode's layout, the owner's rule).
+**Landed on githost main, c557441ef:** sign-in credentials are secrets, from the secrets folder `~/.config/githost/secrets/` (one env file per Worker, outside every checkout).
 - Pairs from `githost-auth.prod.env` (GITHUB_/GOOGLE_/OIDC_CLIENT_ID and _SECRET) become the gateway's `AUTH_*` secrets every run. A provider is on when both keys are there; half a pair fails, naming the key and the file.
 - The gateway's generated keys are kept in `githost-gateway.prod.env`.
 - A dry run with `--secrets-dir` reads that folder and writes nothing to it. The owner's check is `pnpm selfhost --dry-run --host githost.ai --secrets-dir ~/.config/githost/secrets`.
@@ -270,7 +270,7 @@ Branch `proposal/sh-cfdeploy/1` in githost, on `proposal/sh-deps/cf`. `pnpm self
 - tests/selfhost has two expected failures: web still binds the gateway (plat-web's transport switch), and auth's sign-in names.
 - What the split still needs:
   - the secrets folder as env files per Worker (`githost-<role>.prod.env`; the split's folder code is still JSON per role);
-  - VizMode's names (GITHUB_CLIENT_ID…), with `secretProblems` from config/resources.ts as the one pairs check, and an OIDC pair needing its issuer;
+  - plain names (GITHUB_CLIENT_ID…), with `secretProblems` from config/resources.ts as the one pairs check, and an OIDC pair needing its issuer;
   - per-instance rate limiter ids (plat-md auth-routes-1: "" in production);
   - auth's apex routes and router `www`;
   - set-production-secrets.ts.

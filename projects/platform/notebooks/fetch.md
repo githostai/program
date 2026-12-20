@@ -1,6 +1,6 @@
 # Fetch: filters, deepen-not, incremental fetches in the Worker (plat-fetch, 2026-12-13)
 
-Issues: `issues/fetch-filters-and-deepen-not.md`, `issues/incremental-fetch-in-worker.md`.
+Issues: githost/program#241, githost/program#247.
 Code: githost `crates/engine/src/filter.rs`, `crates/engine/src/cut.rs`, `apps/gateway/src/fetch/`,
 `tests/api/fetch.ts`. Tool: `tools/fetch-measure.ts`.
 

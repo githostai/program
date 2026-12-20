@@ -356,7 +356,7 @@ commit, cut with an ellipsis), then the age at the right. At 390 the headline dr
 and age stay, as GitHub sets it. The size moves to the file's own page: ages say more in a list
 than sizes do.
 
-## Column heads (pr-type, 2026-12-14), projects/design/issues/projects-columns.md
+## Column heads (pr-type, 2026-12-14), githost/program#104
 
 Waiting on projects-ux's board to land, then built on their column component.
 - Head row: color dot, name, count ("6", or "6 / 5" against a limit: attention when over, never

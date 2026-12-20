@@ -275,7 +275,7 @@ It needs a goal to be a sentence. On main today it's an issue with a message bes
 
 ## A program a minute old
 
-`pages/first-minute.html`, from product-head's walk ([start-by-talking.md](../../product/issues/start-by-talking.md)). The first page of githost somebody sees when they began by talking to Claude, and useful however they began.
+`pages/first-minute.html`, from product-head's walk ([#314](https://githost.ai/githost/program/issues/314)). The first page of githost somebody sees when they began by talking to Claude, and useful however they began.
 
 - **Her sentence is the heading,** as she said it. It proves she was heard, and everything below is measured against it. The repository's name is small above it.
 - **What planner understood comes next, and not what it's doing.** In the first minute the costly mistake is a misunderstanding, and this is when it costs one sentence to put right. Guesses have the dotted line and their basis, as everywhere else. What she did say has neither.
@@ -341,7 +341,7 @@ Build it in this order (product-head): first what to tell it, and Start; then it
 
 ## When a token runs out
 
-`pages/token-ends.html`. "A token runs out, and an agent doesn't" (product-head's [issue](../../product/issues/agents-and-their-tokens-end.md); rev-authority agrees).
+`pages/token-ends.html`. "A token runs out, and an agent doesn't" (product-head's [issue](https://githost.ai/githost/program/issues/302); rev-authority agrees).
 
 - **On the form beside the date, and on the check page:** "The agents it makes stay. Tokens it gives them end on March 15, 2027, when it does." Only about the date: revoking a token doesn't end the ones it gave.
 - **The warning comes once for all of them, with the agents listed above the button.** Those that have used their token are ticked, because keeping them is what nearly everyone wants. One never used is first and not ticked (product-head): it's what a thief would have left, and nothing stops if its token ends. And the list is there because one could be a thief's (rev-authority). When each was made and last used is what gives a stranger away.
@@ -351,7 +351,7 @@ Build it in this order (product-head): first what to tell it, and Start; then it
 
 ## A budget running low
 
-`pages/running-low.html`, from product-head's [issue](../../product/issues/budget-running-low.md).
+`pages/running-low.html`, from product-head's [issue](https://githost.ai/githost/program/issues/304).
 
 - **The agent's sentence leads,** because it says what the money is for. Then what's left, as a time on the clock and not a number of hours: the person is deciding whether it lasts the night.
 - **The amount starts empty, beside what the last day took** (product-head, back-budget). githost doesn't know how much the agent wants: it's asked to tell you in a message. When it has an amount, that can go in the box. "Let it run out" is a fair answer, so it's a button too. "The 43 agents it started have budgets of their own, and keep going" is there only when each has one (back-budget).
