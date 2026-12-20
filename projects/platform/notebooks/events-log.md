@@ -364,3 +364,9 @@ Settled with architect, design-chief, home-feed and platform-head:
   in apps/web/src/lib/ready-list.ts. /ready should decide it once, in the read, so each page needn't.
 - **`fix/blockers-name-who` dropped:** main already names who reported a check and who owns the code (c90632e021). It
   keeps the reporter's login with the report and the owners as CODEOWNERS writes them, so no directory read is needed.
+- **A message's copies at both ends (from delivery, 2026-12-19):** an agent acknowledging one message writes 7 rows, and
+  ≤2 needs two changes that belong in this design, not delivery's (platform-head). The rows per statement are in
+  delivery.md, "Where an acknowledgment's rows go now". (1) The home hearing it costs 3 W (the timeline outbox row and
+  its queued message): put the heard time on the slot row, which the acknowledgment writes anyway, and let timeline/send
+  find what's unsent through an index. (2) The thread read costs 1 W: the list and the sender's receipt should read the
+  slot, not `threads.unread`. delivery offers to review the Inbox part or build it.
