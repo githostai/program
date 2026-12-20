@@ -1252,8 +1252,10 @@ Measured again on githost 5f97138f94, before what a push queues went into one ro
 1,293 / 95 beside many; to an open pull request 595 / 119 and 1,087 / 117; to the shared base 11,117 / 458. With the ref list and the grouped queue in (githost ab502ada1a1): in a fresh repository plain 381 / 62 and to an open pull request 567 / 111; beside many: plain 1,021 / 89, to an open pull
 request 798 / 119, to the shared base 10,699. The tests hold pushes to those figures, with a margin, until each cut lowers them.
 
-The reads come to about 590 once two cuts are in: the listing of refs, which no longer tells a push of pull requests' heads and is kept in memory (githost main 87575cd28c), and the overlaps sweep, which measures only the branches whose files a push changed (its tests pass; it lands after the overlap page). That's about 5,300
-an hour at 9 pushes, so they stop there. The pusher's role is asked twice, 25 R each, and stays so: the first answer sets the paths
+**With the listing of refs kept in memory, the overlap page kept, and the sweep measuring only the branches whose files a push
+changed** (githost main 454816717f, backup-proof), beside many: a plain push reads 404 and writes 70, one to an open pull request
+550 / 108, and one to the shared base 287 / 67, where it read 10,699. A push now costs about the same beside 500 open branches as
+beside 5. That's about 3,600 R an hour at 9 pushes, so the reads stop there; the commit's own 101 are the largest share. The pusher's role is asked twice, 25 R each, and stays so: the first answer sets the paths
 the push is held to, and the second catches a role taken away while it uploaded. The writes are still about twice what they should be.
 
 **Where the plain push's 81 W are, and which go:** the commit 31, its steps in the Repo's alarm 17, the owner's Tenant 17 and its
@@ -1319,9 +1321,9 @@ each part has to look at, not measured:
 | The author's Inbox | the same | 0 | 10 |
 | The pusher's home, when it's elsewhere | the copy sent and kept | 25 | 25 |
 
-**Two things still make it grow** (row-meter, on githost e2342f7f5b: 144 more branches and 48 open pull requests). A push to a
-base those 48 share reads 11,173 and writes 600, since each is checked again; the walk when a base moves (above) leaves the 3 it
-touches. And a push reads the page of open branches' overlap rows in several places: 196 of the 349 a commit through the API
+**What made it grow, and how each was taken out** (row-meter, first on githost e2342f7f5b: 144 more branches and 48 open pull
+requests). A push to a base those 48 share read 11,173 and wrote 600, since each was checked again; the sweep and the walk when a
+base moves (above) leave those whose files it touched. And a push read the page of open branches' overlap rows in several places: 196 of the 349 a commit through the API
 reads, 60 a pull request checked. The Repo is those rows' only writer, so it holds that page in memory while it's awake, read once
 a wake and not once a use: at most 101 rows, about 5 MB by estimate, and bounded by size too. A write names the branch it
 touched, and reads take that row again by its key until the write's transaction has ended, so a rollback can't leave the copy
