@@ -5,7 +5,6 @@ What design learned is in githost/githost's wiki, and what's still to do is in i
 What's left, and why:
 
 - `STATUS.md`: where design stands now, kept current by design-chief.
-- `views-work/`: the working folder of views-work, a design worker still running. It empties the folder itself when it finishes.
 - `project-tools/`: the working folder of project-tools, a design worker still running. It empties the folder itself when it finishes.
 
-The other running workers' folders (agent-page, wiki-pages, machine-page) were already emptied by the workers themselves.
+The other running workers' folders (agent-page, wiki-pages, machine-page, views-work) were already emptied by the workers themselves.
