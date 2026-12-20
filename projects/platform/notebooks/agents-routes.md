@@ -421,6 +421,12 @@ ACTIONS='budget:', local). R read, W written.
   acknowledgment, on the hot path for a rare one. I kept it, because the other ways are a full scan per page (N²/page
   over a retirement) or paging by key, which hands the heir what it missed out of order. If the acknowledgment's design
   needs that write back, page by key with a cursor and drop the index in a migration.
+- **A wake reads the whole ledger** (ledger-sql booksOf). The sums are cached in memory by SpendTold.rev, so a warm
+  object reads 1 row. But every wake reads every Ledger row: 2–18 on githost.ai today, 58 in the round, and a few
+  more each day an agent works. row-meter lists it as known growth with that reason (platform-head). The fix is to
+  store the sums in SpendTold.books, each kept as written, and have the ~10 readers of `money` and `used` (last close
+  or lowering, shares' open entry, unpriced models, who spent from it, the ledger page) read by key. It's built
+  together with budgets covering machine time, with architect reading. platform-head funds it then.
 - **Spend withheld from non-readers** (79cb7ed079c, docs 69b247522c6): the list and tree give `budget` to the agent,
   its chain and org owners, and to everyone else `spendWithheld` plus `budgetSpentAt` (access-set: keep it, as it's
   a reason with a time and no amount). team-pages' tree says so (c6a6007a981).
