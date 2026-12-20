@@ -119,7 +119,8 @@ No row is done until it has been used on a running githost and the row says so.
     they always came back by name. Users' and organizations' lists at 94242c4363 (an organization's defaults to created,
     newest first, as GitHub's), and `/user/repos` at 79a5f73be9, created and both directions included. To use on githost.ai
     after the deploy.
-  - Next: taking out the overlaps backfill, once its conditions hold.
+  - On main at aac6d68f47, not deployed yet: the overlaps backfill is gone (overlaps/4 drops its table and its queued
+    work). Every live repository counted 0 before it landed.
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
   and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
