@@ -113,7 +113,10 @@ owner, and 7 aren't wanted.
   (githost/githost#163), which lands as one commit with unlanded-machines and wiki-platform, once its tests pass and its two
   pages have been looked at in a browser.
 - runner-download: a person's status, as GitHub has it, on main.
-- pack-upkeep: the pack clean-up. With floor-queue, commit pages that wait for code coloring (githost/program#485).
+- Pack clean-up: live (wiki "How storage clean-up works"). floor-queue has what's left on githost/githost#283: packs
+  without an index, and the older job shapes. Bounding the last full comparison waits a week (githost/program#192).
+- secrets-fold and agent-life: small fixes in the key door and the egress door, with each shape read by architect first.
+- delivery: #337 (an unheard listener is told) on main at b60735f966f; the rows suite is running on it.
 - codespaces: githost's own devcontainer images, after the removal in 2.
 
 **5. Migration files say what the tables are today** (floor-schema). Every table and column nobody uses is dropped. The
