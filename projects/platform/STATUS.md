@@ -102,9 +102,9 @@ owner, and 7 aren't wanted.
 - A delivery's id names its lines, so the session holds what it was handed and nothing is leased (delivery): live. A
   message to delivery's own account reached its session once, through the plugin, and was acknowledged about 2 s after
   it was sent, with nothing left unread. An acknowledgment that arrives after the Inbox has slept hasn't been seen live
-  yet; the tests cover it. Measured by the rows suite: an acknowledgment reads 21 rows and writes 9 on average (most 26 and
-  12), and taking a delivery writes none. The aim, at most 5 and 2, isn't met. Each call's
-  setup reads (about 9) are being cut now. The writes reach 2 only once the home's copy of a message and an agent's read
+  yet; the tests cover it. Measured by the rows suite: an acknowledgment reads 15–17 rows and writes at most 12 since each
+  call reads its entity and chain once (on main at 1d5c8486e4b, not yet live), and taking a delivery writes none. The aim,
+  at most 5 and 2, isn't met. The writes reach 2 only once the home's copy of a message and an agent's read
   state are designed with events-log's copies at both ends (githost/githost#200; the wiki's "How a message reaches an
   agent's session").
 - Each delivered line says when it happened (api-green): live. Sessions show it once they start with today's plugin.
