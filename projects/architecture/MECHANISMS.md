@@ -838,14 +838,13 @@ rows, the record. Usage rows older than the current and previous month go to R2 
 | Settle a run's usage into its issue's day | ≤ 5 | ≤ 3 |
 | Spend on a page (an agent's, a day's, an issue's) | ≤ 50 | 0 |
 
-The whole figures are measured (agents-routes, a local run, 3 uses each), and the first two are the limits the tests hold. A call's
+The whole figures are measured (agents-routes, a local run, 3 uses each). The tests hold a call by its routes' own ceilings, each use alone, until the row meter can tell an action from the background work beside it. A call's
 reads stay above the 10 it could do with: it reads a few small rows more than once, none of it grows, and at 110 calls an hour
 it's under 4,000 of the 50,000. What adding calls together saves is the ledger, which no longer gains a row for each, and not the call.
 
 **The session's last activity is written when it changes, and otherwise at most once a minute,** since nearly every call
 says "working" again. *(On githost main 116fdbd6309.)* It's shown as when the session last reported, where a minute is close enough, and a
 token's last use is kept the same way. The newest time heard stays in memory, so a late report still can't undo a newer one.
-
 
 **Replaces:** about 12 rows written per model call in Account alone (reservation in and out, five usage tables,
 budget, ledger, pace, queue), and 30–40 W in all with 3–5 Account requests up the chain; the ledger deleting and re-inserting a row
