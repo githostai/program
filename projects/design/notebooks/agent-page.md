@@ -141,7 +141,23 @@ tests/web/run.ts sets a full, a narrow and a folder-limited grant through the AP
 - **What it may do's pictures** are on `shots/may-do` in this repository, one per grant (seeded, narrow, none, folders with an end date) and as another agent, at 1440 and 390. The walks (tests/system/may-do-*-walk.ts) are on look/may-do, not on main. A token can't remove an end date (403 end-kept), so the owner walk sets no grant before the dated one.
 - **Why it's resting**: the words (lib/account/rest-words.ts, its test), Resting.astro and the header's `resting` prop are on feat/why-resting. They wait for hooks-goal's `rest` (with `what`) on GET /goal, which auth's GET /page carries at no extra cost.
 
+## 2026-12-19, late
+
+- **Everything you and one agent wrote to each other** is on main (5cd2925027, under Overview at 106ec674451): the agent's timeline narrowed to messages between the two, both sides in one column, oldest first, with the box to write the next. design-chief approved it from pictures with the agent's replies. A walk's agent has to take its deliveries before it answers, or each message reads "Not heard yet" above its answer.
+- **Why it's resting** (feat/why-resting): wired from GoalOps.read's `rest` in the page read, at no extra call. Whom it names join the page's one names read, and repositories aren't named yet. It shows only when the header's state is asleep. Checks pass. Pictures need a played computer (as unlanded-platform's endings walk does): an issue assigned starts the session, the agent takes its deliveries and calls turn_rest on its own token, and the computer reports asleep. Something that reaches it about two minutes later wakes it, which reads "Waking", so the walk's computer answers each wake with a turn and a rest again before the pictures.
+- **A revoked person's agent** says a site administrator restores it through the API (7910654736d); Restore… on the page is to build.
+- Main's web test types broke twice when shapes changed under the mocks (`budgetSpentAt`, a status issue's path). Both were fixed in my merges.
+
 ## Next, in order
+Agreed with design-chief, in this order. Pictures go with each landing.
+1. **Why it's resting:** pictures, then land.
+2. **Restore… for a site administrator** on a revoked person's agent: it shows the new token once, as Settings › Agents does.
+3. **Where its goal stands, in words:** "Says it's done", and who called it done or not yet and why (`state`, `claim`, `lastCall`).
+4. **Its newest status, for a colleague** (githost/githost#103): access-set reads it before it merges.
+5. **Fund… for an agent that funds from its own budget** (`may.give`, PUT /budget/children/:id).
+6. **Why it's resting, naming the repository and pull request** it waits on, for readers who can read them.
+
+Older notes on what comes later:
 - **Why it's resting**, beside its state, for whoever it answers to (product-head, design-chief): "Waiting for a review", "Waiting for checks to finish", "Waiting for an answer to a message", "Idle on its goal", for how long ("for 40 minutes"). Nothing beside "Asleep" when the reason isn't known. The rest is on the live session (auth GoalRest: as, on[], personOnly, at); auth's GET /page doesn't carry it yet. hooks-goal has been asked for the list of `on` kinds, and whether who or what each is for will be stored.
 - **Everything a person and one agent have said to each other** (feat/agent-messages, not pushed): the page is written; it still needs a request in tests/web/run.ts, pictures, and a merge.
 - **What it may do, step 2**: changing each sentence in place. It waits for access-set's fields. No "remove this limit" before then.
