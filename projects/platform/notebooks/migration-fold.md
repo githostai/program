@@ -40,6 +40,16 @@ schemas. Each has recorded all of the schema it has and none of the other's tabl
 would for a new object. Proof 2 passes. Proof 1 still passes after main was merged in again (c3979f4a2e3), apart from the
 RunnerQueue `ran, cut` column order we accepted.
 
+2026-12-19 ~4:50 PM PT: **the fold landed on githost main at 4a90dc1459d**, after repo, auth and lib passed on GitHub on 9f7f829b667.
+What came in after that run is main's own changes, with no migrations, and proof 1 held on the final merge. Its deploy is live-ops'
+call: after pack-upkeep's clean-up (448444405f3, live at 4:27 PM), and after check-all at 6 PM rather than waiting for the first real
+pack swap. platform-head, selfhost-lead and pack-upkeep agreed to that, because a later replacement's loss is repaired from the
+replaced pack, which is kept 7 days, with no backup from before the fold. There's a backup by hand before the fold's deploy and one
+after. Migrations that landed during these merges stay their own files after the folded ones: slots/8, merge-queue/3, releases/5,
+packs/22, project-items/6, projects/20, machine-time/1 and /2, boot/3, and merge-walk/1 when it lands. The export test that restores
+an older export keeps the fold's form, a made-up next pulls migration. main's form left pulls/14 out, which the fold can't accept.
+Next: the D1 fold, as its own step.
+
 ## Method
 
 Each kind's real list is loaded from its domain and run in node's SQLite. The folded file is generated from what that leaves,
