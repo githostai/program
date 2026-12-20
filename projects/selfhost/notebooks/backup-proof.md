@@ -371,5 +371,10 @@ at its cap. The rule is one SQL term, not two copies.
 ## The fold (12-19)
 - The fold of each Durable Object aspect's migrations into one file is on main at 4a90dc1459d. A backup or export made before
   it restores only with a version from before it: fcfe2c481ee is the newest such, the fold merge's main parent.
+- The fold went live at 5:28 PM. The backups either side of it, both verified and read back whole (89 repositories, 198
+  accounts, 4 Projects), are `20261220T010432Z-448444405f3b` before, for fcfe2c481ee or earlier, and
+  `20261220T013720Z-4a90dc1459d7` after, for folded code. Each export after it names 58 migrations, where it named 249.
+- The proof's backup at 4:46 had 351 files the 5:04 one didn't: CI logs still in parts while their runs went on, whole
+  single files by 5:04. Nothing was missing.
 - So the first verified backup after the fold's deploy is the first one the running version restores. Both by-hand backups,
   the one before the deploy and the one after, are to be checked whole, verified and read back.
