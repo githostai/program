@@ -18,10 +18,11 @@ githost main in the current design. Each has been used for real, and its row say
 Every selfhost entry in research/parity/unlanded has a name and a state. Two are still open, both restore-proof's, after #300.
 
 **Next, in this order**
-1. pack-upkeep's clean-up of old packs goes out alone, after a backup by hand that selfhost-lead reads. Then agent-programs
-   checks every repository after the first replaced pack, and daily for a week.
-2. The migrations fold (floor-schema): every object woken first, a backup by hand before and one after, since the folded
-   code refuses every earlier backup. Then access-1, which raises the accounts format to 3 so older backups are refused.
+1. pack-upkeep's clean-up of old packs is live (since 4:27 PM Pacific on 12-19). The first pack was replaced at 4:40 PM.
+   agent-programs checks every repository now, and then daily for a week (githost/program#487).
+2. The migrations fold (floor-schema) is on main at 4a90dc1459d, not yet deployed. Every object has been woken. It goes
+   out after check-all, with a backup by hand just before and one just after, since the folded code refuses every earlier
+   backup. Then access-1, which raises the accounts format to 3 so older backups are refused.
 3. A whole restore of that backup onto a second instance. That closes #33.
 4. One repository brought back from a backup into the running instance (restore-proof). It brings the content, private and
    with its owner, and lists who had access instead of letting them back in.
@@ -34,7 +35,8 @@ Every selfhost entry in research/parity/unlanded has a name and a state. Two are
 - **The API and the backup image** change in the same deploy whenever what one asks of the other changes.
 - **Which version restores a backup:** a whole instance, the version that made it; then upgrade from there. One repository
   (when that lands) restores onto the running version, which brings its tables forward. Either way, nothing from before the
-  fold restores onto code after it. The last commit before the fold goes here when it lands.
+  fold restores onto code after it. The newest commit that restores a backup from before the fold is fcfe2c481ee, the main
+  side of the fold's merge.
 - **Point-in-time recovery after the fold:** don't take an object back to before it. That can look as if it worked while
   tables or columns are missing. The answer's `undo` puts the object back.
 - **In it:** accounts, members, teams and grants; repositories with their issues, pull requests, history, wikis and
