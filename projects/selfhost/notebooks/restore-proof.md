@@ -335,7 +335,7 @@ restore routes, while grants and teams still take `owner%2Fname`.
    - Its statuses' `said` copies come back numbered from Said.RESTORED, but the speaker's home isn't restored, so
      the status they copy is the home's own, said live. Removing it, which is how a secret or a person's details
      come out everywhere, has to find those copies. That depends on backup-proof's index of every status said
-     (fix/190-statuses-restore-names); a partial index on restored rows wouldn't reach them. Land after it.
+     (on githost main as 9eb929e87f); a partial index on restored rows wouldn't reach them.
 6. **Progress within a repository, and its files several at a time.** On proof, githost/githost's 4,443 files went one
    call at a time at about 200 a minute. The count and bytes moved only when the repository finished, so for over 20
    minutes progress looked like a stall until api's logs showed the calls. Report files and bytes as they're written.
