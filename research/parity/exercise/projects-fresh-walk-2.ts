@@ -33,26 +33,33 @@ export default async function walk({ page, base, seed, shot, check }: Walk): Pro
     const ac = names.find((n: any) => /Auto-close issue/.test(n[1] ?? ""));
     if (ac && !ac[2]) { await page.locator(`input[role="switch"][aria-labelledby="${ac[0]}"]`).check(); await page.waitForTimeout(2000); saw("after turning Auto-close on", await flash()); }
     check("Auto-close issue is on", ac !== undefined && (ac[2] || (await page.locator(`input[role="switch"][aria-labelledby="${ac[0]}"]`).isChecked())), ac);
-    const issue = (await api("POST", `/api/v3/repos/${REPO}/issues`, { title: `Undo me ${tag}` })).json;
-    await gql(`mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}`, { p: p.id, c: issue.node_id });
     // A board, columns by Status.
     await page.goto(url); await page.locator("text=New view").first().click(); await page.locator('button:has-text("Board"), [role="menuitem"]:has-text("Board"), a:has-text("Board")').first().click(); await page.waitForLoadState("load");
-    const card = page.locator(`[data-pj-item], .pj-card, article`, { hasText: `Undo me ${tag}` }).first();
-    await card.locator('summary[aria-label^="Move, archive or delete"], button[aria-label^="Move, archive or delete"]').first().click();
-    await Promise.all([page.waitForLoadState("load"), page.locator('.pj-move-menu button[name="to"]', { hasText: "Done" }).first().click()]);
-    await page.waitForTimeout(3000);
-    const moved = await flash(); saw("after moving to Done", moved);
-    check("moving to Done closed the issue", /closed the issue/.test(moved) && (await api("GET", `/api/v3/repos/${REPO}/issues/${issue.number}`)).json.state === "closed");
-    await api("PATCH", `/api/v3/repos/${REPO}/issues/${issue.number}`, { title: `Undo me ${tag}, renamed meanwhile` });
-    await shot("undo-before");
-    await page.locator('form button:has-text("Undo")').first().click(); await page.waitForTimeout(3000);
-    const undone = await flash(); saw("after Undo", undone);
-    const now = (await api("GET", `/api/v3/repos/${REPO}/issues/${issue.number}`)).json;
-    check("Undo says the issue is still closed, and why", /still closed: it has changed since/.test(undone), undone);
-    check("the issue stays closed", now.state === "closed", now.state);
-    const status = (await gql(`query($p:ID!){node(id:$p){... on ProjectV2{items(first:10){nodes{fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}}}}`, { p: p.id })).node.items.nodes[0]?.fieldValueByName?.name ?? null;
-    check("the card went back out of Done", status !== "Done", status);
-    await shot("undo-after", true);
+    const board = page.url();
+    const cases: Array<[string, (n: number) => Promise<void>, RegExp, string]> = [
+      ["renamed", async (n) => { await api("PATCH", `/api/v3/repos/${REPO}/issues/${n}`, { title: `Undo me ${tag} renamed, renamed meanwhile` }); }, /back in .*That reopened the issue/, "open"],
+      ["reopened and closed again", async (n) => { await api("PATCH", `/api/v3/repos/${REPO}/issues/${n}`, { state: "open" }); await api("PATCH", `/api/v3/repos/${REPO}/issues/${n}`, { state: "closed" }); }, /still closed: someone has reopened or reclosed it since/, "closed"],
+    ];
+    for (const [what, between, said, state] of cases) {
+      const issue = (await api("POST", `/api/v3/repos/${REPO}/issues`, { title: `Undo me ${tag} ${what}` })).json;
+      const item = (await gql(`mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}`, { p: p.id, c: issue.node_id })).addProjectV2ItemById.item.id;
+      await page.goto(board);
+      const card = page.locator(`[data-pj-item], .pj-card, article`, { hasText: `Undo me ${tag} ${what}` }).first();
+      await card.locator('summary[aria-label^="Move, archive or delete"], button[aria-label^="Move, archive or delete"]').first().click();
+      await Promise.all([page.waitForLoadState("load"), page.locator('.pj-move-menu button[name="to"]', { hasText: "Done" }).first().click()]);
+      await page.waitForTimeout(3000);
+      const moved = await flash(); saw(`${what}: after moving to Done`, moved);
+      check(`${what}: moving to Done closed the issue`, /closed the issue/.test(moved) && (await api("GET", `/api/v3/repos/${REPO}/issues/${issue.number}`)).json.state === "closed");
+      await between(issue.number);
+      await page.locator('form button:has-text("Undo")').first().click(); await page.waitForTimeout(3000);
+      const undone = await flash(); saw(`${what}: after Undo`, undone);
+      check(`${what}: Undo says what became of the issue`, said.test(undone), undone);
+      const now = (await api("GET", `/api/v3/repos/${REPO}/issues/${issue.number}`)).json;
+      check(`${what}: the issue is ${state}`, now.state === state, now.state);
+      const status = (await gql(`query($i:ID!){node(id:$i){... on ProjectV2Item{fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}}`, { i: item })).node?.fieldValueByName?.name ?? null;
+      check(`${what}: the card went back out of Done`, status !== "Done", status);
+      await shot(`undo-${what.split(" ")[0]}`, true);
+    }
   });
 
   await part("P19: an item from another owner's private repository", async () => {
