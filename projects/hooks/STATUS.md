@@ -115,12 +115,16 @@ No row is done until it has been used on a running githost and the row says so.
   - A push on main at c49b6f14e7 (mean of 3, one GitHub run): a plain push writes 58 rows where it wrote 108, and one with
     an open pull request 107 where it wrote 172. The drop is in the Repo (receive/commit and its alarm), and it's several
     projects' cuts together (backup-proof's sweep and ref list, the overlap page, the base walk); one run can't split them.
-  - On main, not deployed yet: repository lists take GitHub's `sort` and `direction` (githost/githost#325, closed), where
+  - Live at a017f53186: repository lists take GitHub's `sort` and `direction` (githost/githost#325, closed), where
     they always came back by name. Users' and organizations' lists at 94242c4363 (an organization's defaults to created,
-    newest first, as GitHub's), and `/user/repos` at 79a5f73be9, created and both directions included. To use on githost.ai
-    after the deploy.
+    newest first, as GitHub's), and `/user/repos` at 79a5f73be9, created and both directions included. Used on
+    githost.ai: each list came back in order, across pages too (#325's last comment).
   - On main at aac6d68f47, not deployed yet: the overlaps backfill is gone (overlaps/4 drops its table and its queued
     work). Every live repository counted 0 before it landed.
+  - On main at 06d59bba9c, not deployed yet: a run's jobs page is within its row ceiling (githost/githost#220).
+  - Under way, on githost/githost#220: an artifacts list that reads only its page, with a kept total (ci/0030), and then
+    ci/dispatch registering a large dispatch's runs in steps of at most 256 jobs, a run never split. architect reads the
+    second one's diff. platform-head directs this work.
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
   and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
@@ -135,9 +139,9 @@ No row is done until it has been used on a running githost and the row says so.
   one-time watch counts as waiting. Real nudges came on githost.ai once an unanswered word to an agent counted for an
   hour (616c9de085), and the trial there has ended (githost/githost#170, comment 620). Live at 448444405f3: the second look,
   which at the hour wakes an asleep session or tells a running one, and #287's three fixes. agent-programs runs the
-  second look with two real sessions. On main at 9700c4da8b, not deployed yet: a rest keeps whom or what it waits on
-  (GET /goal's `rest`, for agent-page to show), and a person's day or a one-time watch's day ends in one look. After it
-  is deployed, agent-programs runs the statement that fills old rests, and then the tolerant reader in goal-json.ts goes
+  second look with two real sessions. Live at a017f53186 (9700c4da8b): a rest keeps whom or what it waits on
+  (GET /goal's `rest`, for agent-page to show), and a person's day or a one-time watch's day ends in one look. Next,
+  agent-programs runs the statement that fills old rests, and then the tolerant reader in goal-json.ts goes
   (code-for-old-data.md). hooks-goal is stopped, so that last step is hooks-lead's to hand on. githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
 
 ## Reviewed for others
