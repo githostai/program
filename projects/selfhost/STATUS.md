@@ -24,8 +24,12 @@ Every selfhost entry in research/parity/unlanded has a name and a state. Two are
 2. Done: the migrations fold (floor-schema, 4a90dc1459d) is live since 5:28 PM, with a backup by hand just before and
    one just after. Next is access-1, which raises the accounts format to 3 so older backups are refused, with a backup
    just before and one by hand just after.
-3. A whole restore onto a second instance: running on proof.githost.ai since 4:56 PM, from the 4:46 PM backup made by
-   448444405f3, the version proof runs. restore-proof checks counts, clones and fsck. That closes #33.
+3. A whole restore onto a second instance. The first run, on proof.githost.ai from the 4:46 PM backup (448444405f3),
+   4:56–6:03 PM, ended not ok. 171 accounts, 66 of 68 repositories and 4 of 4 Projects came back. It found two bugs in
+   #300. The agents' grant route refuses the restore's claim, so the restore stopped before sign-in, invitations and
+   join. And githost/githost's commit took more than the 60 s a call gets. restore-proof checks what came back, then fixes
+   both on main. The proof then runs again from the start, on a fresh instance with a backup made by the fixed version.
+   That closes #33.
 4. Statuses in the backup (#190, 968dfc65d2) are on main and not yet live. architect found a restore could put a status
    under another owner's agent after a login change, and backup-proof fixes that before any real restore carries statuses.
 5. One repository brought back from a backup into the running instance (restore-proof). It brings the content, private and
