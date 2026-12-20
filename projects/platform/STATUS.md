@@ -202,9 +202,9 @@ change to stored data, access or money also needs a reader's yes. live-ops deplo
 having live, says what each deploy holds, and reads every migration that drops or rewrites stored data before it goes out.
 Nobody picks older commits, and a deploy never goes back: the next one fixes what's wrong.
 
-A pull request runs what its change reaches, and the merge queue runs typecheck, lint and format. Nothing tests main by
-itself when it moves, so cold-start runs the full suites on its tip, one run after another (notebooks/gate-green.md). Walks and tests run on GitHub's
-machines with away.ts wherever the commit may be public.
+A pull request runs what its change reaches, and the merge queue runs typecheck, lint and format. gate-green runs the full
+suites on GitHub for each commit live-ops is about to deploy ([How a change is checked](https://githost.ai/githost/githost/wiki/How-a-change-is-checked)).
+Walks and tests run on GitHub's machines with away.ts wherever the commit may be public.
 
 When the machine is loaded (uptime past about 60) or the disk is under 6 GB, land with `tools/land.ts --away`: the
 change's own check, any web checks for the pages it reaches (tests/web/pages.json), and the types run on GitHub
