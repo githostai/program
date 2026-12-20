@@ -1271,12 +1271,17 @@ Held whole, cheapest of 3, once actions wait for all they set off (githost main 
 about 379 / 61 with the record pass a run sometimes leaves to the next; to an open pull request 505 / 106; to the shared base
 3,221 / 305. The figures below agree.
 
+**With the walk** (decisions-out, githost main f72526e5d): a push to the base 48 pull requests share reads 722 and writes 79,
+held at 870 / 95, where it read 3,221. The walk's look at all 48 is 260 R, one engine call a page of 100, and the 3 pull
+requests the move can have changed are computed again for 148 R. What's left that grows with open pull requests is the look,
+about 5 R each, in steps of 100.
+
 **With the listing of refs kept in memory, the overlap page kept, and the sweep measuring only the branches whose files a push
 changed** (githost main 454816717f, backup-proof), beside many: a plain push reads 404 and writes 70, one to an open pull request
 550 / 108. A plain push now costs about the same beside 500 open branches as beside 5: about 3,600 R an hour at 9 pushes, so
 its reads stop there, and the commit's own 101 are the largest share. A push to the base 48 pull requests share still grows with
 them: 3,250 R and 310 W, where it read 10,699, nearly all of it each pull request's merge worked out again (about 53 R apiece).
-decisions-out's walk, which checks only those sharing a changed file, is what brings that down. The pusher's role is asked twice, 25 R each, and stays so: the first answer sets the paths
+decisions-out's walk, which checks only those sharing a changed file, brought that down (above). The pusher's role is asked twice, 25 R each, and stays so: the first answer sets the paths
 the push is held to, and the second catches a role taken away while it uploaded. The writes are still about twice what they should be.
 
 **Where the plain push's 81 W are, and which go:** the commit 31, its steps in the Repo's alarm 17, the owner's Tenant 17 and its
