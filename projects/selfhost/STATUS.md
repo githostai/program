@@ -6,13 +6,13 @@
 selfhost capability in parity-audit's inventory (research/parity/branches.md on audit/parity, rows #31–34) is on
 githost main in the current design. Each has been used for real, and its row says so.
 
-## Where it stands (December 19, 4:20 PM Pacific)
+## Where it stands (December 19, 6:45 PM Pacific)
 
 | Row | What | State |
 |---|---|---|
-| #31 | Outside watch | Working. The drill passed, and its issue opened and closed by itself (githost#195) |
+| #31 | Outside watch | Working. The site watch's drill passed, and its issue opened and closed by itself (githost#195). The backup watch's drill passed on 6f4f745a98, live since 6:34 PM: its issue opened at 6:22 PM, reached agent-programs, and closed by itself at 6:37 |
 | #32 | Backups that prove themselves | Done. A run started by itself and was read back whole |
-| #33 | Restore | **Not proven.** A site administrator's restore by a Container beside the instance is on main (githost#300, e9453e88f3); a whole restore onto a second instance hasn't run yet |
+| #33 | Restore | **Not proven.** A site administrator's restore by a Container beside the instance is on main (githost#300, e9453e88f3). The first whole restore onto a second instance brought back 66 of 68 repositories whole (clone, fsck, every ref), all accounts and Projects. It found two bugs: the agent-grant fix is on main (e203cb691), and the bounded commit for a large repository is in progress. Then it runs again |
 | #34 | A merge is one event | Done |
 
 Every selfhost entry in research/parity/unlanded has a name and a state. Two are still open, both restore-proof's, after #300.
