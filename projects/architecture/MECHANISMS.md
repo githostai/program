@@ -1268,6 +1268,8 @@ alarms 7, opening the push 4, the pusher's home 4, the Engine 1.
 | The Tenant's two orders by owner | a Tenant's repositories are all one owner's (hooks-overlap, its tests running) | 2 |
 | The refs' index by target commit | the index by object and the one by a tag's target answer the same question between them | 1 |
 | The Engine's count of what it has taken in, written as it crosses each sixteenth of its restart point rather than at every push | an eviction loses less than a step, which only makes a restart later (on githost main 300d58a902a) | 1 |
+| The timer that finds a pack a dying push left: swept at the next push's start, a page by its expiry, and by the clean-up's scan, not queued for each push | it's a message, a wake and a delete for every push, and nearly every push ends well (next: backup-proof) | about 3, and a wake |
+| A record pass already waiting is left as it is | it's queued for later and reads the tips when it runs (next: row-meter) | 1 |
 | The record pass's mark that it's queued | the queue already keeps one message of a kind, and finds it by its key (on githost main 159bbafd8b3) | 2 a pass, which a burst of pushes shares: about 0.7 a push as measured |
 
 What merge/base queues from the alarm keeps its own row (about 3 W): joining the group being drained would let a group grow while it drains, and running merge/compute inside merge/base would put a second Engine call in one step, both for less than a row a push in the hour's total. Asking the Engine whether any message has a `#` isn't worth adding: what it would save is 19 R and one Engine call, no longer any row.
