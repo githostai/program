@@ -858,6 +858,13 @@ githost/program's registration, its daily schedule and its newest 100 runs read 
 went live, with no failed run. On the new version a label in a private scratch repository set a mod's comment off at once,
 and pre-receive refused. Summary on githost/githost#168. pushhooks/0012 and record-retired/1 go in the next deploy.
 
+### After the queue clean-up went live (2026-12-20, 448444405f3; hooks-lead)
+
+pushhooks/0012, record/0016 and record-retired/1 are live. live-ops read no NEVER RUNS in the logs after the deploy. In a private
+scratch repository, a labeled issue opened two minutes after the deploy: `issues.opened`, then `issues.labeled`, then the mod's
+comment from `githost-mods[bot]`, all within the same second, with every run passing. githost/program had no run yet in that time
+(its newest was before the deploy). Its next push or its 07:00Z `staleStatus` is the first run on that repository's migrated object.
+
 ### To do before this is done
 
 Done, as above. Still unseen on githost.ai: a schedule or event starting a real agent (the status clerk stays stopped). Only Cloudflare can show how long the migration holds the object with 10,000 runs: not checked.
