@@ -283,14 +283,13 @@ and nothing has listened since) is delivery's, on main as its own change. The re
    Under Remote Control nothing would wake it, so githost is to wake it once (agent-life). To find out first: whether a
    person ending the session from the app looks the same, since a wake would undo that.
 
-8. **A mistyped model** (`fix/unknown-model`, not on main yet). An agent started on a model that doesn't exist went to
+8. **A mistyped model**: on main at 020c5f19e00, live on githost.ai since d9adbea1686. Not yet used live: nobody starts an agent there just to look, so it rests on the container test with the real Claude Code until someone mistypes one. An agent started on a model that doesn't exist went to
    sleep saying only that the model refused its last turn. Now a cause of its own, `no-model`, names it: "There's no model
    named X that it can use."
    - X is what the agent was started on, never Claude Code's error text, which is transcript. packages/lib's failed-turn
      lets that sentence through only where X reads as a model's name.
    - It goes by a 404 on the turn. The API answers the same for a model the account can't use, so the words cover both.
-   - Assumed until the container test (cold-start's, tests/runner/container/run.ts) has passed: that Claude Code records
-     the 404 as `apiErrorStatus`.
+   - The container test with the real Claude Code showed that it records the API's 404 as `apiErrorStatus`.
 9. **Code only an older githostd needed** (`fix/older-githostd-cut`, on top of 8): reading a limit or a cause out of Claude
    Code's raw words, in RunnerQueue and failed-turn. It must not land until today's githostd is live on githost.ai and no
    machine from before that deploy is running. Kept on purpose: the list of sentences that may pass, because a runner is a
