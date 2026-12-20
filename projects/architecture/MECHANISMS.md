@@ -123,8 +123,9 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
       stops inside the hour, waiting on nothing else, is looked at again when the hour ends, as if it had set itself a wake-up for then
       (below): if it's still resting on that, it gets its nudge, as a delivery where its session is still running. Nothing else would
       catch it. The hour's word (below) goes to the *silent* agent's supervisor, and not at all when the message was heard and
-      needed no answer. *(On githost main at 1a47b42f1b, not live yet. Next, asked of hooks-goal: the same look
-      when a person's day ends, and when a one-time watch's does. `main` sets none for those, so an agent rests on past them.)* It's
+      needed no answer. A person's day and a one-time watch's day end in the same one look, and its nudge
+      says whose answer never came. A rest keeps whom or what the agent waits on, by id, and GET /goal answers it as `rest` to
+      whoever may read the agent's sessions. *(On githost main 9700c4da8b3, not live yet.)* It's
       one nudge for each wait, not one a day: an agent that stops again with nothing new pending is idle on its goal, and rests.
     - **A one-time watch counts for a day too,** so one on something that never ends doesn't rest an agent for good. A
       standing path watch or a subscription isn't waiting: neither ends.
@@ -179,7 +180,7 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   nothing does (requirements.md §1). If it has rested an hour on a person's answer alone, its supervisor hears that it
   stopped, because stopping there is for the agent and its lead to put right ("Home", read 1). *(Neither word to a supervisor is
   built: `main` shows "hasn't heard it yet" on a comment at once, and nothing happens at the hour. The one about a person's
-  answer is hooks-goal's, after the second look and keeping who an agent waits on. The one about an agent's silence waits until
+  answer is hooks-goal's next, now that a rest keeps whom it waits on (githost main 9700c4da8b3). The one about an agent's silence waits until
   agents are seen to sit unnoticed with the second look in use.)*
 - **A goal that never finishes** ("keep main green") is never met: the agent rests between events and wakes on them.
 - **Stalling is said, not looped.** Three continues in a row with no tool use stop the loop, set the status "stalled on its
