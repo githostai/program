@@ -438,7 +438,7 @@ The wake still fires on news only. `turn_end` answers `ready` from the same `lis
 - An agent with no goal gets `ready: []` (platform-head and architect).
 - The ready read catches its own failure, so it can't cost the agent its goal nudge (hooks-lead's catch).
 - Never said to an agent that's stalled, in the background or in `look`.
-- **Waiting on:** the rows suite. Its first run started at 20:34 PST and was still compiling an hour later on a loaded machine. "a turn's end, the agent resting with its goal unmet" is held at 60 read and 1 written, and may need raising. hooks-lead has said to land it once that holds.
+- **Waiting on:** the rows suite. Its first run started at 20:34 PST and had no result about 40 minutes later, on a loaded machine. "a turn's end, the agent resting with its goal unmet" is held at 60 read and 1 written, and may need raising. hooks-lead has said to land it once that holds.
 - Then: the case goes on the wiki page "An agent's account and goal", with the rows read and the final words.
 
 ## 2026-12-19: where the rest stands
