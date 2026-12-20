@@ -57,7 +57,8 @@ stay as files.
 - Done on githost.ai, compared by parity-record against git: closing times (192 moved to git's time), closers and a
   "closed" event for each issue closed when opened, the seven comments with no author, the 58 paths the links call
   couldn't reach. The files are off githost/program (ade169c1b5). The 134 timeline events with no actor are now each
-  credited to the agent named in its commit; parity-record is comparing that run.
+  credited to the agent named in its commit, and nothing is credited to nobody (parity-record compared it). Nobody was
+  notified by any of it.
 - Last, the code that still reads a path or `imported_from`, each piece with an owner, going the day its rows are fixed
   (notebooks/code-for-old-data.md). This is done when a search of main finds none. Project folders, statuses and plans stay.
 
