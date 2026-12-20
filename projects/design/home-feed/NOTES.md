@@ -6,57 +6,72 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 
 ## Where it stands
 
-*Updated 2026-12-19, evening.*
+*Updated 2026-12-19, night. design-chief: the goal holds (web green on main, pictures seen).*
 
-- **On main and live on githost.ai:** the new Home (opening line, what's gone wrong, What comes first, Ready for you,
-  Spend, what the agents say), failing default branches first among what's gone wrong, and the reviewers' fixes.
-  design-chief and product-head looked at 390 and 1440, light and dark, on the seed: the look is done.
-- **On main, not checked live:** Home reads the 20 agents an owner who spoke last, not 100. Nothing Home shows first
-  can drop out: stuck agents come from the incidents read, and pull requests from their authors' owner.
-- **On main (b591a19322), not looked at or live yet:** What comes first reads Projects only, since a repository's own
-  board is going. With nothing to show, it says which case it is (lib/home/order-cards.ts noOrder). Types and the
-  order's unit tests passed; the web suite hasn't run on it here, so look at main's own run.
-- **Withdrawn:** a cheaper read of the top of a repository's board (GET /record/top). Why, and what it taught, is below.
-- **Not proven on githost.ai:** the failing-branch card. Neither program repository's main was failing when
-  floor-schema and I looked, and an agent whose agents name no repository is asked about none. The case that settles
-  it is a person with write on a repository whose main is failing.
-- **A person's own Home on githost.ai isn't checked,** only an agent's: 200 in 12 subrequests, nothing unread.
+- **On main:** the new Home; What comes first from Projects only, saying why when empty or failed (b591a19322);
+  "$0.00 today so far" left out when nothing is recorded (359a2a207b); and Home's fixes from the pictures
+  (b1f75d68df6): an out-of-budget card names its one agent ("scout is out of budget") with Fund where the reader
+  pays and Open where someone else does; Ready rows at 390 break only after a separator; a login stays whole, cut
+  with an ellipsis; the spend sits at the top of its card. design-chief saw them at 390 light and 1440 dark on
+  harbor's team, and brand-lead put Home first in the README.
+- **Stops name their agent:** the Tenant's incidents read looks up one agent (listing.agent_listing_incident) only
+  for an incident of one; at most 20 rows more. Declared: /agents/incidents 70, /agents/home 90.
+- **The cleanup of the web for older githost is on main:** old token names, ReviewTable, Badge, ChecksSummary's
+  owners, /r, /reviews, /<repo>/reviews, /<repo>/log, /record, /board, `?ref=` on the Overview, docs' MOVED,
+  `refs/reviews` and `review` (359a2a207b); old rows' words (1454aa90242); notifications about a file
+  (da4feedf2b2); the API's record page address now the Overview's or /projects/<path> (d9adbea1686). Kept, with
+  reasons: search's ?type=code/commits, `agent_owner`, /docs/<page>.md, audit.ts's chain-roles-removed (in entries
+  reach's 0019/0020 wrote).
+- **Waiting:** the last commit taking issue paths out of the pages (AgentTreeList, status-refs.ts, Home's issueHref,
+  record.ts issueFilePath), after unlanded-pages' refactor/no-issue-files-said lands and its links call has run.
 
 ### Next
 
-1. Read main's web run for the What comes first change, and fix what it finds.
-2. When local runs are allowed again: pictures of Home with cards and with the "on no Project" line, at 390 and 1440,
-   light and dark, for design-chief. The cards need team-seed to put geo/orbit's issues on the seeded Project and name
-   them by number in the agents' words; until then the seeded Home shows a line. Then measure the whole page with the
-   walk (below), on the 206-agent team so it compares with design-chief's 21 calls and 53 ms, and with many more issues a
-   repository. Send architect, platform-head and design-chief the total against 650 (target about 300).
-3. Switch Ready for you to events-log's GET /ready when it lands (one Inbox read, ≤ 60 rows), after
-   design-chief's six for the release. It also brings a fork's run waiting for approval, which only the Inbox knows. inbox-page builds
-   `readyAsks` on it for Home and Notifications. Two things to look at then: a pull request by the reader's agent
-   with no review requested has no ask of its own (events-log settles how), and /ready's failed and incident kinds
-   must not repeat what What's gone wrong already says.
-4. inbox-page's isReady fix is on main (the reader's own approval no longer takes a pull request off when it waits on
-   a merger): check on the seed that one approved shows with Merge.
-5. Later: What merged (events-log), the leads' words, titles for linked issues (readStatusLinks), an "Open an issue"
-   action on a failing branch nothing names, and whose money it is on a budget card when its incident says so.
+1. **Open: the whole page's rows.** Measured 2026-12-19 night on main 1454aa90242 with harbor's 206 agents, mara
+   signed in: 16 subrequests by the header (13 calls), 17 (14) with a 151-issue Project the agents' issue is on;
+   ceiling 21; 72 ms cold, then 23-38 ms server side. Rows are only ceilings so far (about 650 for the calls that
+   declare them, below). Still to do, platform-head's ask: declare rows for /reads/reviews, the Inbox's unread and
+   /marks/caught-up, and identify; then rerun tools/home-rows-walk.ts (real rows, needs row-meter's readRows fix)
+   and compare with MECHANISMS.md's figure for a page load, in Home's row.
+2. Switch Ready for you to events-log's GET /ready when it lands (one Inbox read, ≤ 60 rows), after
+   design-chief's six for the release. It also brings a fork's run waiting for approval. inbox-page builds
+   `readyAsks` on it. Look then at a pull request by the reader's agent with no review requested, and that /ready's
+   failed and incident kinds don't repeat What's gone wrong.
+3. Check on the seed that an approved pull request shows with Merge (inbox-page's isReady fix).
+4. Later: What merged (events-log), the leads' words, titles for linked issues (readStatusLinks), "Open an issue" on
+   a failing branch nothing names.
 
 ### The page's rows
 
-Budget ≤ 650 for the first screen (architect). Measured on the seeded team on main before either cut, 5 loads a size,
-the same at 206 and 300 agents: about 2,500 read, 0 written.
+Budget ≤ 650 for the first screen (architect), target about 300.
 
-| Call | Calls | Rows read | What's being done |
+Declared ceilings of the calls Home makes (2026-12-19 night):
+
+| Call | Calls | Rows read, at most |
+|---|---|---|
+| Tenant /views/sources | 1 | 10 |
+| Tenant /statuses/latest | 1 an owner (≤ 3) | 60 |
+| Tenant /agents/home | 1 an owner (≤ 3) | 90 (measured 63 at 300 agents) |
+| Repo /project-items/projects | ≤ ORDER_REPOS (2) | 240 |
+| Project /items | ≤ ORDERS_SHOWN (2) | 100 |
+| Repo service /reads/reviews ×3, /reads/readable, Inbox unread and caught-up, identify | | not declared yet |
+
+Measured before the cuts (main, 206 and 300 agents alike), about 2,500 read:
+
+| Call | Calls | Rows read | What became of it |
 |---|---|---|---|
-| Tenant GET /feed/pull | 6 | 1,348 | events-log's GET /ready replaces it, ≤ 60 |
-| Tenant GET /statuses/latest | 2 | 684 | 20 an owner, on main; ≤ 50 an owner by the design |
-| Repo GET /record/board | 2 | 321 | gone: Home no longer reads a board |
+| Tenant GET /feed/pull | 6 | 1,348 | gone from Home; events-log's GET /ready next, ≤ 60 |
+| Tenant GET /statuses/latest | 2 | 684 | 20 an owner |
+| Repo GET /record/board | 2 | 321 | gone with the board |
 | Tenant GET /agents/home | 2 | 36 | |
 | Repo GET /project-items/projects | 2 | 36 | |
 | Tenant GET /views/sources | 4 | 24 | |
 | the rest (names, roles, counts, the marker) | 6 | 52 | |
 
-The walk is tools/home-rows-walk.ts. It counted 0 at first because tests/system/rows.ts readRows reads the oldest
+The rows walk is tools/home-rows-walk.ts. It counted 0 at first because tests/system/rows.ts readRows reads the oldest
 10,000 spans and filters by time afterwards; with the time in the query it counts. That fix is row-meter's to land.
+The subrequest walk of 2026-12-19 night made a Project of 150 issues through the API, paced at one write each 800 ms:
+the secondary limit is 80 content writes a minute, and an issue is two (made, then added).
 
 ### The withdrawn read of a board's top
 
