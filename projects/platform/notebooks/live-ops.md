@@ -55,8 +55,9 @@ before the copy. Nobody has chosen its commit yet.
 - gate-green has read the full run on the exact commit, the system tests (`pnpm test:system`) included.
 - Every migration since what's live is read, and its number checked. Known so far: session-limit/1, events/5, packs/23,
   repo/4 (#434), and record-dropped/1 (when it lands).
-- architect has read restore-proof's 86946d9968 and the commit before it (a Project's restore in bounded steps). It
-  landed unread and writes stored data.
+- No Project restore may be open on githost.ai: one begun by the older code keeps its `_r_project` table for up to a day,
+  and 86946d9968 would fail on it ("no such column: phase"). restore-proof gives the statement that counts them; it
+  should find none. architect has read that change and the commit before it, and said yes.
 - If #205's `subscribers_count` is in the commit, agent-programs counts the watches once more just before the upload.
 - A new backup image from the exact commit: backup.ts and what api exports have changed (#197).
 - With record-dropped/1 (#417): tell selfhost-lead and agent-programs when preparing starts. agent-programs counts five
