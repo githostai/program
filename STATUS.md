@@ -68,9 +68,9 @@ loaded them.
 - **Mirroring to GitHub is agent-programs' job.**
 
 ## Record
-- projects/<name>/: each project's status, plan, notebooks and issues. Work in progress is on `project/<name>`; lead
+- projects/<name>/: each project's status, plan and notebooks. Work in progress is on `project/<name>`; lead
   merges it here. Live: architecture, product, platform, design, runner, selfhost, keys, hooks and brand; the others are
   finished or dormant.
-- issues/: the program's own issues. ISSUES.md says how they're filed. LANDING.md is the log of landings.
+- ISSUES.md: where the program's issues are. LANDING.md is the log of landings.
 - lessons/: what each lead has learned.
 - archive/: kept as history, not as guidance.

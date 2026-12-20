@@ -1,5 +1,34 @@
 # graphql-gh: gh's commands against githost
 
+## Where it stands (2026-12-19)
+
+**On githost main and used live on githost.ai** (f44d1535a1): issue dependencies (REST, GraphQL, MCP, timeline,
+webhooks, page), loops refused (`de6f22b746`), ids unique across githost and GraphQL's sub-issue mutations
+(githost/githost#206 part 1, `37d8c7cee3`). Checked live with gh 2.107, REST, GraphQL, MCP and the page; the link
+githost/githost#187 blocked by #206 was made there and stays (it's true).
+**Used on a running build:** `gh pr view --json commits` (`c59c82d38e`): unlanded-gateway walked it on :8811 (row 153),
+both commits with their authors, matching REST.
+**On main and live (52d6eebdb3):** sub-issues across repositories of one owner (#206). Walked locally on 2026-12-19
+with `node tests/gh/run.ts --serve --only issue`: `gh issue edit --add-sub-issue` with the other repository's URL, REST
+by id, one order across both, a reader who can't open the other repository sees only the one here. The live walk
+between githost/program and githost/githost waits on comment-author's file issues.
+**REST ruleset ids unique across githost** (02f74926f4, live at be482737b0). unlanded-gateway re-walked it on :8811
+at ab0576e1d8: rules made before the move came across renumbered with bypass lists, patterns and links, old ids 404,
+two repositories' first rules got different ids, a PUT changing the pattern kept the id.
+**On main and live (`2a867dc970`):** blockers across repositories (#187), read by access-set. Walked locally with gh;
+the live walk between two repositories waits on comment-author's file issues, with #206's.
+**On main at `8b4d32fce8`:** GraphQL `activeLockReason`, `lockLockable`, `unlockLockable` (`gh issue lock`/`unlock`).
+Not yet run with gh; unlanded-platform reruns exercise/lock-reason.ts.
+**On main:** links across on the timeline and in webhooks (`72a9a94f88`), and through MCP (`5a62880512`).
+**Landing, not on main yet:** branch `fix/collab-fixture-away` (the MCP change gave an issue's dependencies `away` and
+left the issue-page fixture without it, so collab-http.test.ts is red on main); branch `fix/projects-reviewer-values`
+(a Project item's Reviewers and Linked pull requests in GraphQL, parity-audit's P15).
+**Written, not landing yet:** branch `fix/gh-enterprise-paths`. See "gh from a branch, and on an Enterprise host".
+**Next:** GraphQL reads across (`blockedBy`/`blocking`/`subIssues`/`parent`), to architect's note below.
+**Still open, smaller:** row ceilings for the dependency routes (the loop walk reads up to ~200×50 rows; they're in
+test/rows-undeclared.json); GraphQL `commits` on a list of pulls answers the head only; the gh walk doesn't run
+`--json commits`.
+
 Goal: `gh repo list`, `gh release list/view`, `gh label list`, `gh pr view`, `gh pr status`, `gh search --owner`
 and `gh repo create/edit` for an org or an agent's owner succeed against a running githost, walked with real gh,
 within MECHANISMS.md's budgets, and parity-audit's rows say so.
@@ -312,3 +341,252 @@ What links across repositories has to change. Line numbers are as of that commit
 ports.ts crossRefsPort with a service seal, 404 taken as gone) for telling the other repository; and for "which of
 these can this reader open", `ReadsClient.readable` (≤100, the reader's role per repository) in the API worker, or the
 Inbox's `readableAmong` → `tenant.roles` (one call per Tenant; one owner is one Tenant).
+
+## Build plan for links across repositories (githost/githost#206, then #187), 2026-12-19
+
+Not started. Follows the design and access-set's decisions above, and the map of "one repository" assumptions.
+
+1. **Storage, each side keeps its end.** Sub-issue's repository: `issues.parent_repo INTEGER` (null = this
+   repository) beside `parent`. Parent's repository: a table of its sub-issues elsewhere, `(parent, repo_id, number,
+   position, closed)`. Ordering: one position space per parent across `issues.sub_position` and this table, so move
+   and list keep a single order (renumber both on a move; bounded by MAX_SUB_ISSUES). Counts `sub_total`,
+   `sub_closed` keep this repository's own only (access-set); the rest is added per reader when read.
+   Dependencies the same way for #187: `issue_dependencies` gains the other side's `repo_id`, null for here.
+2. **Write, two calls in order** from the API worker (REST, GraphQL, MCP alike, one ops function): the sub-issue's
+   Repo takes the parent (refuses: has one, pull request, no triage), then the parent's Repo adds the row; if the
+   second fails, the first is undone, retried from the sub-issue's queue. Same owner checked through
+   `ReadsClient.readable` (one call, gives the owner and the caller's role). REST's cost grows from 3 to ~5; GraphQL's
+   `changeSubIssues` from 2 to ~4: re-check GRAPHQL_SUBREQUESTS and MCP's 7.
+3. **Reads per reader.** The family read returns other repositories' links as ids and open/closed only; the API
+   worker asks `readable` once for the distinct repository ids (≤100) and drops what the reader can't open, silently;
+   titles of the rest come from one more read each repository, so cap distinct other repositories per read (say 5)
+   and say past that "n more in repositories you can't list here" — decide with access-set.
+4. **Close/reopen** tells the other side through its queue, one message a link, ids and state only
+   (issues-xref.ts / crossRefsPort is the pattern; a 404 means gone).
+5. **Timeline:** events keep the other issue's repo id and number; judged per reader on read (shown named to
+   those who can open the other repository, not shown otherwise). **Webhooks:** only when the other repository is
+   public at send time.
+6. **Loops and depth** across repositories: each repository answers its own stretch; at most two crossings above
+   an issue, refused by rule name without naming what the caller can't open.
+7. **Tests** (access-set's list): each rule as a reader who can and can't open the other side; access lost between
+   two reads; a repository made private between link and webhook; queue messages and error logs carry no titles.
+8. access-set reads the branch before it lands.
+
+## Sub-issues across repositories: as built (2026-12-19)
+
+Two changes from the build plan above, and why.
+
+**A link is there only while both ends agree,** in place of "write the sub-issue's end, then the parent's, undo from
+the queue if the second fails". Each repository keeps its own end (migrations/issue-links: `issue_parents_elsewhere`
+at the sub-issue, `sub_issues_elsewhere` at the parent, in one order with `issues.sub_position`). Every read checks the
+other end as the reader: a list reads the sub-issues there and keeps those naming this parent; a parent read asks the
+parent's repository whether it lists this issue (`GET /issues/:n/sub-issue-of`). So a crash between the two writes
+leaves one end that names nothing, and removal at either end is complete at once; the other end is told
+(`issues/sub-link-drop`, Repo to Repo on S(repo, sub-issue-link), ids only) and drops its half. No undo has to
+succeed for the answer to be right. The API still undoes the sub-issue's end when the parent's refuses, so its
+"one parent" rule isn't held by a dead half; replace_parent gets past one that is.
+
+**A chain of parents crosses repositories once at most** (ONE_CROSSING), in place of "two crossings, each repository
+answering its stretch". A loop through other repositories needs two crossings, so none can form without a walk, and
+each end judges depth from what it holds: the sub-issue's end sends how deep it goes below (`below`), the parent's adds
+how deep it sits. A later link inside one repository can't see the depth on the far side of a crossing, so 8 levels
+can be passed that way; nothing else breaks if it is.
+
+**What a reader sees:** issues in a repository they can't open are left out of a list, silently; a parent they can't
+open is no parent (404). At most 4 other repositories are opened per page of sub-issues (MAX_OTHER_REPOS in rest
+issues.ts); issues past that are left out. The stored `sub_issues_summary` counts this repository's own only
+(access-set). An issue's own JSON gives `parent_issue_url` null for a parent elsewhere, since naming it would need a
+check per reader in every list.
+
+**Costs:** REST add 5 (directory batch for both repositories, the sub-issue's end, the parent's end, names; +1 undo on
+refusal), list 3 + one per other repository (≤7), parent 4, remove and move 3.
+
+**Not yet:** GraphQL (`subIssues`, `parent`, add/remove/reprioritize mutations still refuse another repository's id),
+MCP, the web page, timeline events and webhooks for a link across (none are written: access-set's per-reader timeline
+and public-only webhook rules are to build), blockers across (#187).
+
+### Landing #206 across, 2026-12-19
+
+Landed by fast-forward push after land.ts --away: everything the change bears on passed on GitHub (repo, api, mcp and
+rest tests, types, lint, format), and the three reds were main's (the web gate's `side-err` and `archive.astro`, and
+config's "one writer" for packages/rest/src/notifications.ts), all sent to gate-green. Two things the away check caught
+that local runs hadn't: MCP's test fixture of an issue lacked the new field, and export.test.ts wants every new table
+classified (apps/repo/src/export/export-tables.ts).
+
+## REST ruleset ids unique across githost (on main at 02f74926f4, 2026-12-19)
+
+platform-head placed it here (unlanded-gateway found two repositories' first rulesets both answering 1974450045). An
+id was FNV-1a of the pattern, the same in every repository, and nothing stored it (the web rules page and REST
+computed it). Now each protected pattern keeps a number in its repository (protection migration 3: `protection.number`,
+backfilled in rowid order, and `protection_numbers.next`, which only grows, so a number is never used again), and the
+id is `pairId(repoId, number)` as issue ids are (rest branches.ts `rulesetId`, `ruleById`). A change of a ruleset's
+pattern (PUT with new conditions) is one Repo write, `from` in the protection PUT body, keeping the number and so the
+id: before, it was a delete and a put, two calls, and the id followed the pattern. An old hash id or another
+repository's is 404. Not yet re-walked on :8811 (unlanded-gateway has it).
+
+## #206 on githost.ai, first try (2026-12-19)
+
+Live at 52d6eebdb3. githost/program keeps its issues as files, which can't be sub-issues yet, and githost/githost is
+the only numbered-issues repository my grant reaches, so a link across couldn't be made live. platform-head: walk it on
+a local serve now, and do the live walk program ↔ githost once comment-author's file issues (ordinary rows, a file's
+parent able to name another repository's issue) land. Found: listing an issue file's sub-issues answered 500 (the
+file branch left out `order`), fixed on fix/206-file-sub-issues. Also found: closing an issue file with
+state_reason=not_planned closes it as completed (comment-author's). gh with GH_HOST=githost.ai takes the token as
+GH_ENTERPRISE_TOKEN; GH_TOKEN is for github.com only.
+
+## Blockers across repositories (githost/githost#187): design, 2026-12-19
+
+Built on #206's model, with what differs for dependencies.
+
+**Ends.** The blocked issue's repository keeps `issue_blocked_elsewhere(number, repo_id, by, open, added_at)`: what
+blocks it there, and whether that is open. The blocker's keeps `issue_blocking_elsewhere(number, repo_id, blocked,
+added_at)`. Ids and open/closed only, nothing else. No same-owner limit: GitHub's dependency pages name none (its
+sub-issue pages do). Triage on both repositories, either may remove it alone, and the other end is told.
+
+**Counts are kept, and differ from sub-issues.** "Blocked" is one fact for every reader (platform-head, kept by
+access-set), so `blocked_by_open`/`blocked_by_total` on the blocked issue count blockers elsewhere too, and the board,
+list and Project copy read it without asking anyone. That needs the blocker's state at the blocked end: when an issue
+with blocking ends elsewhere closes or reopens, its repository sends each one (≤ MAX_DEPENDENCIES, one queued call
+each) `open`/`closed`, and the blocked end moves its count. `blocking_open/total` on the blocker count its blocked
+issues elsewhere the same way, kept at write time. So, unlike sub-issues, a half left by a crash between the two writes
+counts until either end removes it: the API writes the blocker's end first and the blocked end second (the one whose
+count "Blocked" reads), and undoes the first if the second refuses, as for sub-issues.
+
+**Reads per reader**, as for sub-issues: lists read the other repository as the reader, keep what both ends agree on,
+and leave out what the reader can't open, silently; the count still says Blocked. At most 4 other repositories a page.
+
+**Loops.** A loop through other repositories can't be walked in a bounded number of calls. Refused: the direct one
+(the blocker's end knows whether its issue is blocked by the blocked one). Not refused: a longer loop through other
+repositories; each issue in it stays blocked until someone takes one link off, and nothing else breaks. Said in the docs.
+
+**Not in this piece:** timeline and webhook entries for a link across (access-set's per-reader timeline, public-only
+webhooks), GraphQL reads, MCP.
+
+### Decided with access-set, 2026-12-19
+
+- Counts as designed. Where a page shows the number, its words say "blocked by something you can't see" rather than a
+  bare number the list can't reconcile with.
+- **Across owners only where the blocker's repository is public:** the link outlives the moment it's made, and a
+  public issue's Blocked would broadcast a private repository's state for as long as it lasts. Same owner: anything.
+  A private blocker of another owner gets the same 422 as an unreadable one.
+- **A blocker's repository turning private:** its end of each link to another owner's issue (marked `other_owner` at
+  write time; the API knows both owners) stops sending state at once (the close/reopen sender skips them while the
+  repository is private) and is dropped a page at a time from the queue, each blocked end told. Tested.
+
+## Blockers across repositories: as built (on main at 2a867dc970, 2026-12-19)
+
+- Table `issue_dependencies_elsewhere(number, side, repo_id, other, open, other_owner, added_at)`
+  (migration issue-links/2). Each end is counted in the issue's blocked_by_*/blocking_* columns, so
+  `issue_dependencies_summary` and "Blocked" include it for every reader.
+- apps/repo/src/issues/issues-deps-away.ts: `addAway` (PUT …/dependencies-elsewhere), `dropAway` (DELETE, or told),
+  `toldState`, and three queue messages: `issues/dep-tell` (one call to the other end, ids and state only),
+  `issues/dep-state` (the fan-out at a close or reopen, enqueued from IssuesSql.update so every path is covered;
+  it reads the state at step time) and `issues/deps-private` (20 ends with other owners dropped a step, each told,
+  and nothing is sent to those ends while the repository isn't public).
+- Write order (IssuesClient.addBlockedByElsewhere): the blocker's end first (it refuses another owner's issue unless
+  its own repository is public, answering 404, and the direct loop), then the blocked end, told the blocker's state
+  and with `told: true`; if the blocked issue closed between the two, it tells the blocker's end again. The first end
+  is undone if the second refuses. A race left open: the blocker closing between the two writes sends its
+  dep-tell before the blocked end exists, and that tell is lost, so the blocked end keeps it open until the next
+  close or reopen. Rare. Documented here, not fixed.
+- Longer loops through other repositories aren't refused (walking them costs a call per repository).
+- REST: listDependencies (3 + up to 4 other repositories read as the reader), addBlockedBy (5), removeBlockedBy (3,
+  dropped at the blocked end). GraphQL changeBlockedBy, cost 4.
+- Seals: the elsewhere routes take the caller's seal as REST forwards it (rest-ops depsFor), so they can't be
+  front-only. `otherOwner` is trusted because every body is built from the directory in packages/rest or
+  graphql-data, never forwarded from a caller (access-set agreed; a comment on the route says so).
+
+## Timeline and webhooks for links across repositories: decided with access-set (2026-12-19)
+
+1. Each end records its own events (blocked_by_/blocking_ added/removed; for #206 sub_issue_/parent_issue_
+   added/removed) with the other issue's number and repo_id only. The acting end has the caller as actor. A told
+   removal (dropped at the other end, or a private turn) has actor null.
+2. REST timeline/events (and GraphQL's events): an entry naming an issue elsewhere is shaped with it only when the
+   reader can open that repository, at most 4 other repositories read per page as the reader. Past 4, and where
+   they can't read, the entry stays with the other end null (the route's doc line says so).
+3. Webhooks: the other issue is named only when its repository is public. A same-owner rule was refused: a
+   hook's admins may not be able to read a private sibling. The link still shows, with the other end null.
+4. A told drop from the private turn names nothing, as in 3.
+
+GraphQL reads across (blockedBy/blocking/subIssues/parent) wait: the plan opens repositories up front, and a
+family read across would be ~10 calls per issue node, multiplied over lists. It needs its own design (perhaps
+across only where one issue is asked, or the plan bounding nodes).
+
+### Landed: timeline and webhooks across (githost main 72a9a94f88, 2026-12-19)
+
+As decided above, with one stricter choice: webhooks give the other end null always (naming it when public needs
+the other repository's visibility at delivery; the hooks body makes no such call yet). The issue page says "an issue
+in another repository" without its number (EventRow.astro, lib/repo/collab.ts); before, it would have linked
+this repository's issue of the same number. Rows measured in apps/repo/test/issue-deps-away.test.ts: an end's
+write 47 read/16 written, a told drop 41/16, a close's fan-out to 50 ends 152/100, a private-turn page of 20
+764/363; ceilings set with margin. REST events/timeline bound: caller + 8.
+Not yet tested: the webhook body for a link across (typed, not exercised).
+
+## gh from a branch, and on an Enterprise host (2026-12-19, branch `fix/gh-enterprise-paths`)
+
+Two faults others found with real gh 2.107, neither visible to tests/gh, which runs gh as `github.localhost`.
+
+- **`gh pr view <branch>`, `gh pr merge <branch>`** (unlanded-gateway). gh asks `pullRequests(headRefName:, first: 30)`
+  and selects reviews, comments and isInMergeQueue on each node; the plan refuses a pull's own reads on a list. Now
+  the first such field makes that list answer one pull, charged once (the plan's `headOne`): an open one first, then
+  in the order asked, which is the preference gh sorts by. A list asked only what a list can answer stays whole
+  (`gh pr list --head`, `gh pr status`). It departs from GitHub, which answers all 30. Not handled: gh also matches
+  the head's owner and the base, so when two pulls share a branch name it can be given the wrong one and say there's none.
+- **`gh issue edit --add-assignee`** (parity-land). gh's feature detection sets actor assignment off for every
+  Enterprise host, whatever `/meta` says, so an `installed_version` wouldn't help. `Repository.assignableUsers` is
+  served: people and agents with triage or more, from rest's listCollaborators (3 calls). Someone who reads the
+  repository only because it's public is refused, where GitHub answers.
+
+Checked: api's 1,525 tests, with gh's assignableUsers text as in its source and a by-branch query written from its
+source. tests/gh has the by-branch checks.
+
+**Landed** as githost main 7ae535607a. A local walk with real gh then passed `gh issue edit --add-assignee` and
+`gh pr merge <branch>`, and failed `gh pr view <branch>`: gh's query nests 13 deep and the limit was 12, so the limit is
+now 14. gh's own text is in graphql.test.ts and passes; `gh pr view <branch>` hasn't been rerun with gh itself since.
+**I landed it without re-recording tests/gh/catalog.json**, and main's next full run failed on the three missing queries.
+They are on `fix/gh-catalog-branch-queries`. A query can be captured without a githost: run the pinned gh with
+`HTTP_PROXY` at a small server that answers `__type` queries from graphql-schema.ts, and hash the query from its
+`GH_DEBUG=api` trace as run.ts does. An id written into a query's text gives it a new hash every run; pass it as a variable.
+**An Enterprise host in tests/gh:** gh always uses https there, and Go on macOS ignores SSL_CERT_FILE. gh's
+`http_unix_socket` setting sends https calls as plain HTTP over a socket, but the sandbox refuses to bind one, so that
+case can only run on GitHub's runners. Not written, and the setting not tried.
+
+## GraphQL reads across: architect's and access-set's answer (2026-12-19)
+
+One source, `linksElsewhere`, costing 9, counted once a request if any field needing it is selected, never per
+object. A request-scoped loader gathers a level's pairs (check with 100 issues). The cap is for the whole request, across
+depths: 4 other repositories and 9 calls; later batches reuse what's open. Opened as the reader; by numbers, 100 at
+most, a list each; a parent elsewhere only when both ends agree; heads only, deeper fields through the plan's usual node source.
+Counts keep links the reader can't open. The route's R is 4 × the list's declared R plus the family read. The
+test holds the measured count to 9 at three levels. architect adds the row to §4 when it lands.
+
+## githost/program#458: Projects' copy, template and convert
+
+They pass with real gh locally (tests/gh/cmd-project.ts). Not used on githost.ai by me: my grant lacks
+organization_projects:write, and an agent can't own a Project. lead has the commands and the choice.
+
+Settled: lead closed it on the local evidence with real gh (2026-12-19).
+
+## Timeline: an event whose other end the reader can't open (decided with access-set, 2026-12-19; not built)
+
+REST and GraphQL timelines **leave the event out** when the reader can't open the other issue's repository (all four
+kinds of link). A null other end then means only "not looked up", past the 4 repositories read per page. A page can be
+shorter than asked, so the next link has to stay right: test a page where every event is left out. Webhooks stay as they
+are. The code is in packages/rest/src/issues.ts (`linkedElsewhere`, `eventShape`, `listEvents`, `listTimeline`). It goes
+with the GraphQL reads across.
+
+## Clearing the old branches (2026-12-19)
+
+What made a branch safe to delete, and what misled:
+- `git cherry` and titles say little after rebases. Comparing each added line (12 characters or more, without parity
+  rows, lockfiles and pictures) with every line main ever added found most of them quickly.
+- **A line main once had may have been taken out again.** The member webhook and a project's attribution had both landed
+  and been reverted, so their branches showed nothing missing. Compare with main's current tree too, and read main's reverts.
+- A branch that mostly deletes also shows nothing missing. Count its removed lines.
+- `git log -- <paths>` hides history a later merge discarded, so landed work looks missing: add `--full-history`
+  (unlanded-gateway).
+- Authors answered for their own in minutes, and better than any comparison.
+
+Each deletion names the tip it expects (`git push --force-with-lease=refs/heads/X:<tip> origin :refs/heads/X`), so a
+branch that moved is refused. githost.ai refuses an agent deleting `ended/*`, which is left to a person; the lead
+decided those with the owner's authority.

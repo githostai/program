@@ -1,6 +1,6 @@
 # Org views: pull what membership reaches, push only direct grants
 
-plat-git, 2026-12-14. A design for platform-lead's review, before building. It answers the cap plat-pack judged in `issues/scale-caps.md` ("Hot keys judged") and architect found independently (`projects/architecture/JUDGMENT.md` on project/architecture, item 1). Facts about today's code are from githost main at 1dc5b3ef, read with file:line (kept in plat-git's transcript); `T:` is `apps/gateway/src/tenant.ts`.
+plat-git, 2026-12-14. A design for platform-lead's review, before building. It answers the cap plat-pack judged in githost/program#287 ("Hot keys judged") and architect found independently (`projects/architecture/JUDGMENT.md` on project/architecture, item 1). Facts about today's code are from githost main at 1dc5b3ef, read with file:line (kept in plat-git's transcript); `T:` is `apps/gateway/src/tenant.ts`.
 
 ## What binds today
 
@@ -110,7 +110,7 @@ Only derived rows change, so nothing migrates. The org's tenant:
 
 On `source(T)`, the home deletes its pushed views and copies from T in pages. Until then, a member sees both, deduplicated by (tenant, repository). Before the opening there are few real orgs, so the cost is small.
 
-plat-actors' resync fix (`issues/do-tenant-resync-restart.md`) still matters: direct grants keep the pushed path and its resync. I've asked plat-actors to land it first, and to tell me before changing how members get `readers` rows, since that part goes away.
+plat-actors' resync fix (githost/program#228) still matters: direct grants keep the pushed path and its resync. I've asked plat-actors to land it first, and to tell me before changing how members get `readers` rows, since that part goes away.
 
 ## What it costs to build
 

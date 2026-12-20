@@ -1,10 +1,20 @@
 # Assigning an issue starts the agent (program#393, journey 4)
 
-**Where it stands (2026-12-17 ~18:00Z):** githost#137, proposal/plat-assign/1 at 0b7c7636b, merged with main.
-rev-auth has passed it, including the full-credential must and the stop follow-up. It waits for the merge
-queue, behind cs-2 and the switch (lead's order). Two land.ts runs hung on this one-CPU container's unit
-suite (60-minute ceiling); platform-lead offered a standard-4 restart. After it lands and deploys: show it
-live on githost.ai (assign an issue to an idle agent; check the 👀 is accepted).
+**Where it stands (wiki-platform, 2026-12-19):** githost/githost#8 is on githost's main at 676255ebf1d: plat-assign's
+work, rebuilt by delivery, then finished here. Its own auth, repo and api tests pass on GitHub, and so does
+unlanded-platform's walk in tests/api/plugin.ts against a whole githost (a never-started agent starts as the assigner,
+a running one isn't started twice, a suspended one stays so and the assigner is told why, a canceled one starts on the
+new issue). delivery reviewed it. Left: the deploy, then unlanded-platform tries it on githost.ai.
+
+**What changed in finishing it, and why:**
+- **An assignment has one path to a canceled agent.** A message from its owner or its chain starts a canceled agent
+  again (agent-life's wakeCanceled), and an assignment counted as one, so two starts raced and the issue was only
+  sometimes the goal. It also let a fine-grained token start an agent by assigning it. `addressedBy` (slots-ops.ts)
+  now leaves assignments out: they start it as the assigner, on the issue, or are refused and said so.
+- **The 👀 could not have worked.** The reaction route takes only the fronts, and can() refuses a service claim acting
+  for an agent by id, since nothing says who owns it. The refusal was only logged. `POST /issues/:number/picked-up`
+  is for auth's session claim alone, takes the owner's id, and judges the agent with canNow(issues:write).
+- **An agent left asleep on a person's own computer is started,** as by hand: nothing can wake it there.
 
 *plat-retire, 2026-12-17. The design is platform-lead's proposal on program#393 (its second comment there).
 This notebook records what the code does today, read on main 2ea46d955, and the plan for building it.*

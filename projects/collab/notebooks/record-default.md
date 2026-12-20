@@ -1,6 +1,6 @@
 # Every repository's files, by convention (collab-record, 2026-12-14)
 
-Issue: [record-for-every-repository](../issues/record-for-every-repository.md). This note keeps the
+Issue: [record-for-every-repository](https://githost.ai/githost/program/issues/42). This note keeps the
 decisions and their reasons; githost's docs/api/record.md is the reference once it lands.
 
 ## Decided

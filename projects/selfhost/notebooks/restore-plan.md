@@ -3,7 +3,7 @@
 *(sd-restore, 2026-12-16. githost references are to main b471b2cd5, cloned signed out from
 https://githost.ai/githost/githost.git. Nothing here was run against a live githost.)*
 
-Goal: projects/selfhost/issues/restore-plan.md. Step 2 of "breaking githost on purpose" (PLAN.md), on
+Goal: githost/program#348. Step 2 of "breaking githost on purpose" (PLAN.md), on
 try.githost.ai, run by sh-sysdog.
 
 ## Working notes
