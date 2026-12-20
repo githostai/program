@@ -59,9 +59,6 @@
 - **Mentioning a team** (`@org/team`) isn't claimed on either page: nobody has seen it reach a running agent end to end
   yet. When platform's test of it passes, it can be a line on /features.
 
-- **projects/brand/issues/ comes out** when comment-author says the files are due to go. Its eight issues are all in
-  githost/program already.
-
 ## Where things are
 
 - **Plan:** githost/githost's roadmap, line #173, with its pieces; #214 and #217 are open.
