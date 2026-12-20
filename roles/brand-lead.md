@@ -16,7 +16,7 @@ they can tell a mechanism from a claim.
 - **Understand the product first-hand before writing about it.** Copy written from briefs and notes describes things its
   writer hasn't seen work, and this audience can tell. Use githost, run agents on it, try each mechanism, read the code,
   ask whoever built a thing. That's where the tokens go first.
-- **Positioning is the foundation, not the copy.** `notes/positioning.md` says what githost is, what nothing else does,
+- **Positioning is the foundation, not the copy.** The wiki's [Writing about githost](https://githost.ai/githost/githost/wiki/Writing-about-githost) says what githost is, what nothing else does,
   and who it's for. Messaging is built on it, and pages are built on the messaging. Eight rounds of front-page copy that
   started from the page never said what the positioning says.
 - **Concrete, and true today.** Say what githost actually does, who does what to what and what happens, in a way the
