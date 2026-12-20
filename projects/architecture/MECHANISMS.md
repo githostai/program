@@ -1213,7 +1213,7 @@ the rows it needs and what each is for, worked out from the code and the stateme
 | The push while it's arriving, opened and closed | finding a pack left by a push that died | 2 | 2 |
 | Its pack | serving it | 2 | 2 |
 | The ref, and its index by object | reading it; which refs point at a commit | 2 | 2 |
-| The ref log: the row, by branch, by new tip | who moved what, and activity | 3 | 3 |
+| The ref log: the row, its counter, by branch, by new tip, and the latest push the listing shows | who moved what, and activity | 5 | 5 |
 | Who brought the commit: a row and its key, for each commit new here | credit, and whom a commit acts for when it closes an issue | 2 | 2 |
 | The event's log row | webhooks, streams and the Tenant hearing of it | 2 | 2 |
 | One queued message and the alarm | everything that follows, in one message | 3 | 3 |
@@ -1222,7 +1222,7 @@ the rows it needs and what each is for, worked out from the code and the stateme
 | The merge check, and the pull request's size | "can it merge", without asking the engine on each read | 0 | 2 |
 | Its overlap row | who else is changing the same files | 0 | 3 |
 | The pull request sent to the lists, once the check has answered | whether it can merge and its size, on every list that shows it | 0 | 2 |
-| **The Repo** | | **19** | **28** |
+| **The Repo** | | **21** | **30** |
 | The repository's row, by last push and by last update | lists in those orders | 3 | 3 |
 | The repository's stored bytes and their order, and the account's total | what an account stores, held to its limit, and its largest repositories when that's reached | 3 | 3 |
 | The feed: the row, by repository, by who did it | activity pages, an agent's included | 3 | 3 |
@@ -1232,7 +1232,7 @@ the rows it needs and what each is for, worked out from the code and the stateme
 | **The author's Inbox:** the pull request's row and orders, the stream's mark | their own list of pull requests | 0 | **4** |
 | **The pusher's home, when another owner has the repository:** the copy sent, kept and marked | their own activity | 9 | 9 |
 
-So a push of one commit is held to **30 W, or 47 with an open pull request, plus 9 where the pusher's home is elsewhere**. Each further
+So a push of one commit is held to **32 W, or 49 with an open pull request, plus 9 where the pusher's home is elsewhere**. Each further
 commit adds its 2, once ever. A push to the default branch adds 3: the commit waiting for its checks (1), and the mark that its workflows
 are to be read again, set and cleared (2). Where other work
 changes the same files, the `overlaps` check run at the new head adds 15 (its row and orders, its event and what the event sets
@@ -1244,9 +1244,9 @@ and 48 open pull requests; the plain push is to the default branch, which is als
 
 | A whole push | R / W before | R / W now | Now, beside many | Held to |
 |---|---|---|---|---|
-| Plain | 489 / 116 | 438 / 81 | 1,276 / 105 | 135 / 42 |
-| To an open pull request | 805 / 234 | 564 / 112 | 1,064 / 124 | 215 / 56 |
-| To a base 48 pull requests share, 3 of them on its files | | | 10,958 / 465 | 510 / 63 |
+| Plain | 489 / 116 | 438 / 81 | 1,276 / 105 | 135 / 44 |
+| To an open pull request | 805 / 234 | 564 / 112 | 1,064 / 124 | 215 / 58 |
+| To a base 48 pull requests share, 3 of them on its files | | | 10,958 / 465 | 510 / 65 |
 
 Measured again on githost 5f97138f94, before what a push queues went into one row: a plain push 395 / 63 in a fresh repository and
 1,293 / 95 beside many; to an open pull request 595 / 119 and 1,087 / 117; to the shared base 11,117 / 458. With the ref list and the grouped queue in (githost ab502ada1a1): in a fresh repository plain 381 / 62 and to an open pull request 567 / 111; beside many: plain 1,021 / 89, to an open pull
@@ -1265,6 +1265,7 @@ alarms 7, opening the push 4, the pusher's home 4, the Engine 1.
 | The row for what a push's commits close | the range travels in the message, and a row is written only when it needs a second step (githost 82099d68d9d) | 4; with the row above, a plain push went from 81 W to 62 |
 | The Tenant's two orders by owner | a Tenant's repositories are all one owner's (hooks-overlap, its tests running) | 2 |
 | The refs' index by target commit | the index by object and the one by a tag's target answer the same question between them | 1 |
+| The Engine's count of what it has taken in, written as it crosses each sixteenth of its restart point rather than at every push | an eviction loses less than a step, which only makes a restart later (next: platform) | 1 |
 | The record pass's mark that it's queued | the queue already keeps one message of a kind, and finds it by its key (on githost main 159bbafd8b3) | 2 a pass, which a burst of pushes shares: about 0.7 a push as measured |
 
 What merge/base queues from the alarm keeps its own row (about 3 W): joining the group being drained would let a group grow while it drains, and running merge/compute inside merge/base would put a second Engine call in one step, both for less than a row a push in the hour's total. Asking the Engine whether any message has a `#` isn't worth adding: what it would save is 19 R and one Engine call, no longer any row.
@@ -2057,8 +2058,8 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 | **Total** | | | **≤ 1,550** |
 
 A push's 50 is too low. It counted the Repo's rows (20) and upkeep (30), and left the Tenant and the Inbox to the streams
-line at 4 an event. Row by row (§5), a push to a branch with an open pull request needs 47, so 77 with upkeep. At 9 an hour that
-puts the total near **1,760, about 260 over the 1,500**. An agent that spends from a budget above adds one more a call, 110. It isn't settled where that comes from. Upkeep's 30 a push is the
+line at 4 an event. Row by row (§5), a push to a branch with an open pull request needs 49, so 79 with upkeep. At 9 an hour that
+puts the total near **1,780, about 280 over the 1,500**. An agent that spends from a budget above adds one more a call, 110. It isn't settled where that comes from. Upkeep's 30 a push is the
 largest part, so it's the first place to look. The `overlaps` check run is the second, at 15. Only a push to a branch with an
 open pull request can write one, which is few of this program's, since most of its work lands without one. For a team that works through
 pull requests and is as crowded as this one, it would be most pushes: 91% of 249 here, in two busy hours, changed a file that
