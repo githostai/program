@@ -120,6 +120,23 @@ it read 438 and wrote 81. Both were measured in the tests' own runtime, not on g
 
 Of the 1,276, `overlaps/sweep` is 439 and `git/refs` 248, which are the two changes above. Neither is in these figures.
 
+## Where reads stand (12-19, main at 454816717f)
+The sweep, the ref list and the kept overlap page are on main. Measured on GitHub, beside 144 branches and 48 open pull
+requests, each the mean of 3 runs:
+
+| push | before, R / W | now, R / W |
+|---|--:|--:|
+| one commit | 1,021 / 89 | 404 / 70 |
+| one commit to an open pull request | 798 / 119 | 550 / 108 |
+| one commit to the base of the 48 | 10,699 / 458 | 287 / 67 |
+
+`git/refs` reads 58 on average beside the many, down from 95. rows-world.ts holds each push to its figure and a fifth. Work on
+reads stops here; what's left in a push is mostly its writes.
+
+**The queue's groups, checked.** A plain push's group costs 3 W (its row and the due index, then one delete). The 2 W a step
+that `finishStep` writes comes only from pushhooks' receivers, which call `QueueSql.finish`. What `merge/base` queues from
+the drain keeps a row of its own, about 3 W: joining the group would let a group grow while it drains, a new case for little.
+
 ## One index fewer on refs
 `refs_target`, on `COALESCE(peeled, oid)`, costs a row a push. Its three readers (`branchesAt`, `wasTip`, `isTip`) can use
 `refs_oid` and `refs_peeled` when the test is written `peeled = ? OR (peeled IS NULL AND oid = ?)`. SQLite's plans, on the
