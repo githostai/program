@@ -2031,6 +2031,12 @@ written, four times the budget. Where it goes, and what each has to become:
 - **The rest:** 168 across eight calls, as budgeted.
 That comes to about 350.
 
+**Measured again on the page as built** (home-feed, githost main 1454aa90242, 206 agents, three loads): 16 or 17 subrequests,
+fixed, where 21 is allowed, and 23–38 ms on the server once warm. The calls' declared ceilings add up to at most about 650 rows:
+the agents' statuses 60 for each owner, their home rows 90 for each owner (63 measured at 300 agents), the Projects 240, and each
+order shown 100. A Project of 151 issues added one call and nothing that grows. *Still to count:* the review lists, the Inbox's
+two calls and the sign-in check, which declare no rows yet; only then is the page known to be within 650.
+
 **Who builds it:** agents-routes has 1 and 2 (agreeing the incident's key with agent-life), events-log 4 and 5, floor-schema 3,
 beside the page and without waiting for each other. events-log then has 6, by issue first and by goal once agent-life's goal
 record is on main.
