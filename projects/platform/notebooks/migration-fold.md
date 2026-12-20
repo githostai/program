@@ -50,6 +50,13 @@ packs/22, project-items/6, projects/20, machine-time/1 and /2, boot/3, and merge
 an older export keeps the fold's form, a made-up next pulls migration. main's form left pulls/14 out, which the fold can't accept.
 Next: the D1 fold, as its own step.
 
+2026-12-19 5:28 PM PT: **the fold is live on githost.ai (4a90dc1459d)**, deployed by live-ops after the pre-fold backup
+(`backups/20261220T010432Z-448444405f3b`, read by selfhost-lead). Pages, sign-in and the directory's D1 0020 were fine,
+with no migration errors, no NEVER RUNS and nothing stuck. The full suite on that commit (run 50561019465) had 7 failures,
+none of them the fold's. The fold's one fix, repointing 4 stale parity anchors, is at 3c522d37efe. Asked of
+agent-programs: a read-only count after the backup after the fold and d9adbea1686, to show no live object recorded a
+`tables` entry, and that anything recorded since 5:13 PM is only the new files.
+
 ## Method
 
 Each kind's real list is loaded from its domain and run in node's SQLite. The folded file is generated from what that leaves,
