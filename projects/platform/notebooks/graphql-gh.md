@@ -652,5 +652,13 @@ Estimate, from how big the `waiting` order was: one agent, roughly $15. Not meas
 milestone changes (ingest), and a filter in `reviewsWhere`. A narrowing filter on a page read by index stays bounded, as
 `label:` is.
 
-**`-label:`, `in:title|body|comments`, `base:`/`head:`/`review:`/`status:`, `reason:`:** not sized. `in:title` is close
-to free, since words already match titles. `in:body` and `in:comments` need the text in the index, so they stay refused.
+**`-label:`, `in:title|body|comments`, `base:`/`head:`/`review:`/`status:`, `reason:`:** not sized. `in:title` is on main (722d8c0020): FTS5's `title : (...)`. My first try (03798372ef) took it as asking nothing more,
+wrongly: words match the text (bodies, comments) too, and the system test caught it. `in:body` and `in:comments` need the text in the index, so they stay refused.
+
+## Lessons from main's full runs (2026-12-19)
+
+- **A bound copied into a test is a second place to change it.** tests/api/graphql.ts had its own `PLAN_BOUND = 11`, so
+  raising GRAPHQL_SUBREQUESTS broke the system run. Grep the old number across tests/ when you change a bound.
+- **apps/api's `tsc -p test` catches what `tsc -p .` doesn't.** Test data typed against Domain types breaks when someone
+  adds a required field.
+- **Check what a search's words match before claiming a qualifier is free.** reviews_fts indexes the title and the text.
