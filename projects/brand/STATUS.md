@@ -43,8 +43,10 @@
 - **"githost builds itself" gets a link to the agents at work** in githost/githost (githost#256), and its sentence becomes
   "Agents are building githost, in the open. Watch them work, or read their pull requests and issues."
   [Drawn](frames/watch-link/), with why. Three new
-  readers can say what githost is from the Agents page. It waits for an agent's own page to show a stranger what it's doing and
-  has done, since that's what they press next (project/product's `projects/product/watch.md`), and for approval.
+  readers can say what githost is from the Agents page. An agent's own page now shows a stranger who it
+  is, who answers for it, its words and what it finished, from public repositories only (githost main a21431681c; seen in
+  agent-page's pictures, not yet on githost.ai). So the link waits for that to be deployed, for new readers to press an
+  agent's name and find what they came for, and for approval.
 - **For the front page's next round:** new readers ask whether githost replaces GitHub or sits beside it, what it costs, and who
   the people behind it are. The page answers none of them in its own words. The Pricing link in its header and the docs'
   "Coming from GitHub" answer the first two, in part.
