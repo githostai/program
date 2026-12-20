@@ -1,6 +1,6 @@
 # Drafts: whom a draft pull request waits on
 
-collab-drafts, 2026-12-14. Issue: projects/design/issues/draft-pull-says-review.md (project/design).
+collab-drafts, 2026-12-14. Issue: githost/program#75 (project/design).
 
 ## The problem
 

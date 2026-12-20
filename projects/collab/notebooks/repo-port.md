@@ -359,9 +359,9 @@ No table or column goes into any old class meanwhile (the owner's ask via lead, 
 The port keeps: an issue file's notification subject URL is its issue page, `/<repo>/issues/<n>` from its number, and the blob URL only for unnumbered files such as decisions (notify-push, 2026-12-14).
 
 The port also keeps (2026-12-14, collab-lead):
-- An issue file's body and comment files notify each login and `@org/team` newly named there (`mention`, `team_mention`), with a database issue's parsing and team cap. An edit tells only whom it adds (issues/issue-file-mentions.md; tests/api/scoped-agents.ts holds it).
+- An issue file's body and comment files notify each login and `@org/team` newly named there (`mention`, `team_mention`), with a database issue's parsing and team cap. An edit tells only whom it adds (githost/program#32; tests/api/scoped-agents.ts holds it).
 - A removed collaborator or org member loses access when the removing request returns, not when a queued event arrives (notebooks/honest-tests.md #1; plat-git keeps it in TenantDomain).
-- A notification's wait is the record debounce plus alarm turns and one queue (issues/assign-notify-latency.md).
+- A notification's wait is the record debounce plus alarm turns and one queue (githost/program#22).
 
 ## For the port worker: open gaps in our types (plat-actors, 2026-12-14)
 

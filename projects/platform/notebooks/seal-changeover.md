@@ -46,7 +46,7 @@ holds for those rings. The engine's ring is different: its pack Container derive
 from the ring's first key at start and keeps it, and its egress tokens (6 h) are HMACs over the private
 keys. Since a0b6a7276, EngineDomain keeps the kid each Container started on and sends it that key's
 secret, restarts it on the new key at its first moment with nothing open, and retire for `engine` waits
-6 h 15 min (issues/engine-ring-rotation.md).
+6 h 15 min (githost/program#350).
 
 The 15 min is three times the measured Durable Object lag. It's a guess with margin, not a measurement
 of the worst case. If a later measurement finds longer, raise PUBLISH_WAIT_MS.

@@ -1,6 +1,6 @@
 # The list becomes a table
 
-*projects-ux, 2026-12-14. The issue is [../issues/projects-table.md](../issues/projects-table.md), under design-head's
+*projects-ux, 2026-12-14. The issue is [#109](https://githost.ai/githost/program/issues/109), under design-head's
 projects-views plan. The reference is GitHub Projects' table. It builds on the board that's landing now, and its URL
 keys follow views-ux's DIRECTION (`layout=table`, one `group=`, `fields=`, `q=`).*
 
