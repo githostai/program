@@ -2049,12 +2049,22 @@ grows. With every call at its declared most, at 3 owners, 2 repositories and 2 o
 the agents' statuses 60 an owner (180), their home rows 90 an owner (270; 63 measured at 300 agents), which Projects 20 issues are
 in, 240 a call and up to 2 calls (480), and each order shown 100 (200).
 
-The page was first held to 650, a figure that counted one owner's page. It's 1,000 now, because every part of it reads by key
-and page size and none grows with agents, issues or history, and that's what the budget is for; at well under a cent in a
-million rows read, the difference is in what's read, not what's paid. To fit: the Projects read caps memberships at 40 instead
-of 200, since Home shows at most two Projects an issue, which brings the page to about 800. That leaves about 200 for the six
-calls that declare no rows yet, the three review lists, the Inbox's unread and caught-up counts and the sign-in check, which
-each get a measured ceiling within it. Both are open with home-feed.
+The page was first held to 650, a figure that counted one owner's page. It's 1,000 now, because every part of it is meant
+to read by key and page size, with nothing growing with agents, issues or history. At well under a cent a million rows read,
+the difference is in what's read, not what's paid. Capped to fit (home-feed): the Projects read takes at most 40
+memberships, since Home shows at most two Projects an issue (80 a call), and the unread count stops at 10 and shows "9+".
+With the sign-in check 20, the Inbox's marker 5 and the readable repositories 80, the page comes to 935 before its review
+lists.
+
+**The review lists don't read by key.** Home's three (asked of you, mentioning you, yours) each ask the Tenant's pull feed
+once per Tenant the reader has. The feed declares 60, but it walks open pull requests in waiting order, testing each for
+the reader, until 30 match or 2,000 are scanned. So it grows with the open pull requests the reader isn't on: about 225
+rows a call, 1,348 a load, at harbor's size, and the rows round never saw it because its world has few. What's ready for
+them is meant to come from the person's own entries (item 4 above), and events-log's ready read does that in one Inbox
+read of at most 60, which puts the page at about 995. The feed keeps other callers, the pull request lists' review tabs,
+so it reads from the reader's own `review_people` rows, which already have an index by account, and pages by key, at most
+a page and one more past what it shows (events-log). The rows round grows open pull requests the reader isn't on, so a scan
+like this fails there (row-meter), and Home gets an action of its own, a signed-in load, so the page is held whole.
 
 **Who builds it:** agents-routes has 1 and 2 (agreeing the incident's key with agent-life), events-log 4 and 5, floor-schema 3,
 beside the page and without waiting for each other. events-log then has 6, by issue first and by goal once agent-life's goal
