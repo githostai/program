@@ -441,6 +441,15 @@ The wake still fires on news only. `turn_end` answers `ready` from the same `lis
 - **Waiting on:** the rows suite. Its first run started at 20:34 PST and had no result about 40 minutes later, on a loaded machine. "a turn's end, the agent resting with its goal unmet" is held at 60 read and 1 written, and may need raising. hooks-lead has said to land it once that holds.
 - Then: what the agent is told, and when, stays in githost's docs (docs/api/mcp.md and docs/using/claude-code-plugin.md, on the branch). The wiki page "An agent's account and goal" gets only why, with the rows read (lead's rule, 2026-12-19: how githost works goes in docs/, why and what we learned in the wiki, and both say what it does, not what it stopped doing). The same test applies when this notebook is folded.
 
+## 2026-12-19: what searching one repository costs (handed to decisions-out, githost/githost#448)
+
+Branch perf/220-one-repo-count (50dc4f42bf): its own test, types and lint pass; the repo suite hasn't run on it, and it has no reader yet.
+
+- **The growth was the count,** five rows a match, because the reader's role was worked out for each. Worked out once, it's one a match. With 20 and 120 matches: 101 and 601 rows before, 25 and 125 after. It still grows, up to 1,000.
+- **The page sorts only ties.** It walks `reviews_kind_updated`, and a page of 2 read 18 rows with 20 matches and with 120. Not measured: a small repository under a busy owner, where the walk passes other repositories' entries, and later pages.
+- **One statement for page and count is dearer:** `COUNT(*) OVER ()` read 86 and 486.
+- **No new index** (architect, from reading): it would write at least a row on every comment, label and edit.
+
 ## 2026-12-19: where the rest stands
 
 - **Whose move a review is** (home-feed's feat/386-whose-move, githost/githost#386): read and agreed. Asked of it before landing: the writes measured, what Done does when the author answers, and a needless move in an export list.
