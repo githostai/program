@@ -17,7 +17,22 @@ and what design-chief decided:
 3. On branches, the pull's "#1" was a 12×18 target. The state label and number are one link now.
 4. A long branch name ended in "…" on a phone card. It wraps.
 Review end to end (comment, kept, Finish your review), pulls, overview and commits read fine.
-On branch fix/repository-pages-phone with the Unified/Split spacing fix. It lands after the second walk.
+**On githost main at 7f1c1e306** with the Unified/Split spacing fix; measured after, the first line of
+code is 397px down at 390. A path cut at the left read as a word ("ings / availability"), so its left
+edge fades while its start is out of view (main 2d042d83a). How it's done:
+- The fold reaches the author line and short id only through `:global()`, because they're other
+  components' elements, which a scoped rule doesn't reach. The first walk showed it unfolded.
+- The path is a scroll box set to its end by a script. Without the script it shows its start, and the
+  file's name is a swipe away.
+- design-chief has seen all of it at 390 and 1440, light and dark.
+
+**REST `open_issues_count`** (unlanded-platform found it): it was 0 for every repository. Now it's open
+issues plus open pull requests, as GitHub counts them (main 65afa373088). Lists still say 0, as for
+`forks_count`, because they don't read each Repo.
+
+**Left, outside the goal** (agreed earlier, not started): branch search through GraphQL
+`Repository.refs(query:)` once GraphQL has refs; checking that `pulls.merged_oid` holds the merge
+queue's merge commit; R1's "Assigned to you" with due dates.
 
 **The code for older fork data** (platform-head's list, projects/platform/notebooks/code-for-old-data.md):
 written on branch chore/forks-older-data. It removes the recount, adopt messages with no `at`, head-gone
