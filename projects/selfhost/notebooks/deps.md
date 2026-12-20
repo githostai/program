@@ -16,7 +16,7 @@ sh-deps, 2026-12-14. Goal from selfhost-lead: the owner asked for Astro 7.5, @as
   - playwright-core ^1.66.0
   - pixelmatch ^8.0.0
   - `cargo update` within semver: autocfg, cookie, httpdate, indexmap, tar.
-- @astrojs/cloudflare stays on 14.4.10 in this piece only, so the plain bumps don't wait. Its peer range, astro ^7.4.0, includes 7.5. The owner decided the whole move to adapter 15 and `cf`, gateway included, at full pace. See [issues/cf-move.md](../issues/cf-move.md).
+- @astrojs/cloudflare stays on 14.4.10 in this piece only, so the plain bumps don't wait. Its peer range, astro ^7.4.0, includes 7.5. The owner decided the whole move to adapter 15 and `cf`, gateway included, at full pace. See [#330](https://githost.ai/githost/program/issues/330).
 - @types/node stays on 24.x, the oldest Node in `engines`. @astrojs/check's TypeScript stays on 6 in a named catalog, because @astrojs/check 0.9.12's peer is ^5 || ^6.
 
 ## Newer Rust majors (not bumped)

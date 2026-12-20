@@ -1,6 +1,6 @@
 # githost in the owner's conversation, after the decision (githost-product, 2026-12-13)
 
-*For projects/product/issues/mcp-project-views.md. V10a put the decision in a Claude chat: `show_decision` draws it, and one tap commits the owner's choice. This note shapes what comes next in the conversation, and what stays on the page. The how is platform's (the tools and bindings) and design's (the views).*
+*For githost/program#308. V10a put the decision in a Claude chat: `show_decision` draws it, and one tap commits the owner's choice. This note shapes what comes next in the conversation, and what stays on the page. The how is platform's (the tools and bindings) and design's (the views).*
 
 ## What the owner asks a chat
 

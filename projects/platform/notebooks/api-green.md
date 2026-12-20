@@ -205,8 +205,12 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
 
 - Renaming was there in the organization's object and not in REST. Members, grants and branch rules hold the
   team's id, so they stay; a CODEOWNERS file names the slug, so it has to be edited, as on GitHub.
-- There's no team maintainer. Asking for one used to make a plain member; it's refused now and says who
-  manages teams. Whether to have the role is open.
+- A team has maintainers now, as on GitHub (main 2026-12-19): they add and remove members, set roles and
+  rename it; deleting it and its repository grants stay the owners'. A maintainer can't rename to a slug
+  another team has had, since a CODEOWNERS file may still name it. The team's page shows them its controls.
+- An agent never holds a maintainer row: it manages a team only through the people it answers to
+  (TenantAuth.maintainsTeam). REST used to turn every Tenant 422 into "is not a member"; only the
+  not-a-member type does now, so the agent refusal reads as itself.
 
 ## Working here
 
@@ -214,3 +218,75 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   moves every few minutes. Parity rows conflict on line numbers only: take main's side and re-point.
 - Two `away.ts` started in the same second collide on a git lock and one never runs. Start them apart.
 - A restart of the platform drops runs still waiting in GitHub's line.
+
+## Signed-out reads (2026-12-19)
+
+- A signed-out caller now gets exactly what a missing repository gives from a private one, on every
+  repository route: REST mapped the code service's `auth` refusal to 401, and the Repo's route guard
+  answered 401 before it knew the visibility. A public repository's routes that want a credential still say
+  401, in GitHub's words ("Requires authentication").
+- The accounts shard reads every anonymous GET under `/repos/:owner/:repo` from routes.ts, against a private
+  repository with a pull request and a wiki page and against a missing one, and compares whole bodies. Each
+  route uses its own address, or the 60-a-minute limit for strangers runs out first.
+- A CI job's call with no seal is a stranger like any other: 404 on a private repository.
+
+## A deleted fork's pull requests (2026-12-19)
+
+- The base keeps a fork pull request's head when it can. Where it has no copy, the merge gate has a
+  `head_gone` blocker, files and commits answer 409 with the reason, and the pages say "Gone with the fork".
+  The 409 comes from `readAction`'s catch, since the engine fails before anything cached answers.
+- A migration that adds a column, where some objects may have it already, reads `pragma_table_info` first:
+  ALTER TABLE has no IF NOT EXISTS. The migration runner refuses a gap in versions, so a number that can't be
+  used is kept as a no-op.
+
+## main's api/2 red, and hooks (2026-12-19)
+
+- api/2 on main failed five checks. Mine: the anonymous 404 test (landed 89e783772f) and two in collab, both
+  the test's timing, not the product.
+  - The v3 events list is the reads store's, which the Repo feeds after the write answers. One read right
+    after a review request's removal sometimes missed it, so the test now waits for the events.
+  - After a fork is deleted, the base adopts its pulls' heads one pull a step (forks/adopt). A head it
+    hadn't stored while the fork was there isn't advertised as refs/pull/<n>/head until its step runs:
+    measured at about half a second on GitHub's machine. GitHub has no such gap. It's left as it is for
+    now; the test retries the fetch, as it already did at the open.
+  - The other two went to hooks-lead (the pushed-hooks notice link) and delivery (messages).
+- REST hooks read the body before the Repo decided who may, so signed out, POST /hooks {} answered 422.
+  Now a body that doesn't read asks the Repo for the hooks first (the same hooks:admin): 401 or 404 before
+  any 422, still 2 subrequests (landed 4c035da932).
+- The codespaces routes want a credential before they look at any repository, so signed out they say 401
+  to a private repository and to a missing one alike. The signed-out check now asks only that the two
+  answers be the same.
+- A landing can fail on a check that main broke and fixed minutes later: look at main's newest commit
+  before chasing it, then land again.
+
+## Rules saved before block_creations, one export path, dated deliveries (2026-12-19)
+
+- **A migration that changes an audited table fails, on every object with a row in it.** The audit triggers
+  (protection/0002, reach/0016, repo/0002) write to `audit_log.entry`, NOT NULL, from the act in force, and
+  a migration has none. protection/4 drops the update trigger, writes the field, and puts the same trigger
+  back; nobody changed a rule, so no entry is right. The first version, read and approved, would have kept
+  every repository with a saved rule from opening.
+- The test world (collab-world) has an act in force, so a test of such a migration must empty `audit_act`
+  first. protection.test.ts does, and shows an ordinary change refused before running it.
+- sqlite3 on the command line tried the SQL on a bare table: right answers, and no triggers. Trying a
+  migration means the real schema.
+- `reviews` null means no pull request is asked for; no `reviews` key means the migrated rule, which asks for one.
+- Export, restore and imports answer at `/api/repos/:owner/:repo/…` only (15181a7e0a). The scheduled backup's
+  list (instance-export.ts) allows one spelling, and its image bakes in scripts/backup.ts: the two must
+  deploy together, and roll back together. The suites run main's script on main's API and can't see this.
+- Most ownerless routes were gone already. PUT /api/repos/:repo/teams/:slug waits for outside-watch's
+  /api/admin/orgs routes and backup.ts's move to them.
+- A delivered line is "missed" past 10 minutes (AWAY_MS): a listening session hears within about a minute.
+
+## Working here, later
+
+- `land.ts --away` (program clone's projects/platform/tools) checks on GitHub and pushes the merged commit.
+  Switching branches in the clone while it runs makes it refuse to push: run nothing else there meanwhile.
+- `away.ts --ref <name>` resolves the name locally: a stale local branch of the same name (a subagent's
+  worktree) gets tested instead. And its file list once came from the checked-out branch: check out what
+  you test.
+- A red that isn't yours on a landing: find the commit with `git log -S`, tell its author and gate-green.
+- Settling a parity conflict with `checkout --theirs` takes the whole file and loses your own rows' words:
+  use `git merge-file --theirs`, then scripts/parity-repoint.ts.
+- Say which test failed only from the failure's own lines. A cut log showed source-mapped code from another
+  test, and I reported the wrong one.

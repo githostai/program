@@ -115,7 +115,7 @@ BATTERY_URL=$HOST BATTERY_STRICT=1 BATTERY_LOCK=0 node tests/battery/run.ts
 
 And your own battery against the same URL and token. In a second terminal during the battery, keep `cd apps/gateway && pnpm exec cf observability tail --worker githost-staging-gateway` open. A line saying "budget exceeded" (the gateway's or a Durable Object's), "Too many subrequests", "exceeded CPU" or a memory limit is a bug. Send it to me, and don't raise a limit to make it go away.
 
-Then the checks only a real deploy can make, gathered from every project's notes (projects/selfhost/issues/first-deploy-checks.md). Each says where it came from. Note what each shows:
+Then the checks only a real deploy can make, gathered from every project's notes (githost/program#335). Each says where it came from. Note what each shows:
 
 | # | Check | How | Passing | From |
 |---|---|---|---|---|

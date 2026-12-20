@@ -256,3 +256,48 @@ githostd-edge's review of the report side:
 - **Known edge, left as it is:** a take sent just before a kill but handled after onStop leaves a gone machine
   showing Starting until its next start. A take doesn't name its container, so catching this would cost a
   ContainerDomain call per take. If it ever matters, githostd should send its boot's id with each take.
+
+### #471 walked with the real gh (2026-12-19)
+
+`tests/system/walk-codespaces.ts` (branch `codespaces-walk`, on top of the container stand-in, so it lands with that) runs
+pinned gh 2.107.0 against a serve with agents' containers on, on GitHub's Linux machines through away.ts. A person
+starts an agent on `rhea/shop`; then, as gh printed it:
+
+- `gh codespace list` before any start: `[]`.
+- After the start: one codespace, Available, `repository: rhea/shop`, `machineName: standard-1`. Listing by the
+  repository's id finds it too.
+- `gh codespace view`: reads it (`idleTimeoutMinutes: 0` while its agent works).
+- `gh codespace stop` while the agent works: 409 "Its agent is working in it: stop the agent to stop its machine".
+- `suspend_agent`: gh lists it Shutdown within one 5 s poll after the next (about 20 s), and its container is gone.
+- A start afterwards: 409 `no-machine`.
+
+Found by the walk: **gh sends a non-github.com host `GH_ENTERPRISE_TOKEN`, never `GH_TOKEN`.** The first walk
+got 401 on every `gh codespace` call. docs/api/codespaces.md said `GH_TOKEN`, so anyone following it would have
+had the same 401; it now says `GH_HOST` and `GH_ENTERPRISE_TOKEN`. `gh api` asks `GH_HOST` over https, so the
+walk's start (an http serve) is the same POST sent directly.
+
+### #472 walked: `gh codespace ssh` and `cp` (2026-12-19)
+
+#472 (githostd's tunnel and vendored russh) was rebuilt on main as one commit, with its message saying what it is
+(the old one was titled "Merge…" over a single parent). Cargo.lock: main's, plus only #472's crates added. It
+passed clippy with no warnings.
+
+The walk (`tests/system/walk-codespaces.ts`, on branch `codespaces-ssh-walk` = main + the container stand-in +
+#472) adds ssh and cp after `view`, against a serve with a real container on GitHub's Linux machines:
+- `gh codespace ssh -c <name> -- 'echo walked-in; pwd; whoami'`: `walked-in`, `/home/agent`, `agent`.
+- `gh codespace cp -e` of a file to `remote:/tmp/walk-cp.txt`, then `ssh -- cat` it: `carried across`.
+- `cp -e` back: the same bytes.
+Passed first time. The walk script lands with the container stand-in, which it needs.
+
+Also on main since #471: start and stop answer 404 when there's no codespace, as a read does (parity-audit's
+finding: stop said 409 agent-working for an agent at work elsewhere). Each call checks the machine rule once, so
+start and stop make 3 subrequests, from 5. A read checks no codespace up front: its own answer finds the
+machine, and checking twice read 13 rows against the 12 declared.
+
+### The container stand-in is on main (2026-12-19)
+
+In team-pages' round at ca9194318a, with the fix that a machine whose agent ended cleanly reads Shutdown, not Failed. Before
+it landed, two other walks passed on top of it on GitHub (the cold-start walk and the one for held secrets). team-pages
+retyped one line in `container-domain.ts`: `duplex: "half"` is spread in only when there's a body, instead of a compiler
+directive. Read over: the same behavior.
+

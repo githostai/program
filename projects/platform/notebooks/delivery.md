@@ -1,11 +1,11 @@
 # Delivery into a session: listening that costs nothing
 
-*delivery, 2026-12-17. Step 4 of MECHANISMS.md's rebuild, the delivery half (events-log has the event log, the reasons
+_delivery, 2026-12-17. Step 4 of MECHANISMS.md's rebuild, the delivery half (events-log has the event log, the reasons
 table and the streams). Goal: an idle listen writes 0 rows an hour; a delivery and its ack ≤ 5 R and ≤ 2 W; the wake
 judge is one coalesced queue message per Inbox; unacknowledged items are found through a partial index. The
 requirement is requirements.md §6 on project/product; the design is MECHANISMS.md §6 on project/architecture, with
 architect's fda723610b (points 1–5). Direct messages are their own mechanism (MECHANISMS §6, 2749491fe): a copy in
-both ends' Inboxes, delivered and woken like a mention, the ack written back as the heard mark.*
+both ends' Inboxes, delivered and woken like a mention, the ack written back as the heard mark._
 
 **Who owns what.** delivery: InboxDomain's wake/, slots/ (offer, take, ack), the `/channel` socket and its hello, MCP
 `take_delivery`/`ack_delivery`, and, while nobody works on the hooks project, the plugin's receiving side
@@ -65,14 +65,14 @@ and wakes as a mention does (`message` is ready_for_you), because agents use the
 `ONLY='long-poll' DETAIL=1 REPEAT=2 node tests/system/rows-actions.ts` (rows-actions now takes ONLY= and DETAIL=1),
 githost main 065e6edd98, a running agent made by a person, nothing addressed to it.
 
-| Per poll | Before R | Before W | After R | After W |
-|---|--:|--:|--:|--:|
-| AccountDomain /rate/lease, /rate/charge or /verify/front | ~1,050 | 0 | ~1,050 | 0 |
-| TenantDomain /reach/grants | ~655 | 0 | ~655 | 0 |
-| InboxDomain GET /channel | 93 | 5 | 79 | 0 |
-| InboxDomain webSocketClose | 50 | 6 | 39 | 0 |
-| InboxDomain alarm (wake/judge, armed by the open and the close) | ~60 per alarm, 1–2 alarms | 4–7 each | none | none |
-| **Whole poll** | **~1,960** | **~21** | **~1,830** | **0** |
+| Per poll                                                        |                  Before R | Before W |    After R | After W |
+| --------------------------------------------------------------- | ------------------------: | -------: | ---------: | ------: |
+| AccountDomain /rate/lease, /rate/charge or /verify/front        |                    ~1,050 |        0 |     ~1,050 |       0 |
+| TenantDomain /reach/grants                                      |                      ~655 |        0 |       ~655 |       0 |
+| InboxDomain GET /channel                                        |                        93 |        5 |         79 |       0 |
+| InboxDomain webSocketClose                                      |                        50 |        6 |         39 |       0 |
+| InboxDomain alarm (wake/judge, armed by the open and the close) | ~60 per alarm, 1–2 alarms | 4–7 each |       none |    none |
+| **Whole poll**                                                  |                **~1,960** |  **~21** | **~1,830** |   **0** |
 
 At 144 polls an hour (WAIT_S = 25) that's 3,000 W an idle hour before and 0 after. row-meter's estimate was 15 W a
 poll, 2,160 an hour. Measured again here it's nearer 21.
@@ -114,6 +114,7 @@ nothing was addressed to the agent.
   Worker's own ports. That was a real flake, not a timing one: the test object came back with real ports.
 
 ### Assumed, not checked
+
 - A hibernated channel whose client is gone is closed by the runtime (webSocketClose or webSocketError), so "a
   channel is open" means a session can hear. Before, the judge re-checked every minute while a channel was open and
   something waited, so a zombie socket was caught. Now nothing re-checks until the close. If Cloudflare can leave a
@@ -132,12 +133,13 @@ floor-rate), not delivery. The Inbox's own part is ~120 (open ~80, close ~40), m
 (schema check, entity, chain). At 144 polls an hour it's ~260,000 R an idle hour. The budget is ≤ 10 R. Reads are
 cheap ($0.001 a million), but the only way to reach ≤ 10 is a socket that stays open across polls, held by something
 with a credential:
+
 - githostd (githost machines) could hold the Inbox channel for its sessions, through an API route that upgrades to
   `/channel`, and hand frames to the plugin;
 - or the plugin gets the agent's token in its environment (a runner already sets `GITHOST_SESSION`) and holds a
   WebSocket itself.
-Either is a change to how the plugin is wired, and it's for the hooks project and architect. Until then, a longer
-wait halves the reads (WAIT_MAX_S is 50).
+  Either is a change to how the plugin is wired, and it's for the hooks project and architect. Until then, a longer
+  wait halves the reads (WAIT_MAX_S is 50).
 
 ## An edit takes back its old words (2026-12-18)
 
@@ -156,7 +158,52 @@ tests and the walk before and after.
 - **What it costs.** Issue with 1,000 subscribers: an edited body is 192 R / 102 W in the request's own turn, an
   edited comment 341 R / 212 W, and a delete, for comparison, 310 R / 174 W. The rest is about 40 queued turns. An
   Inbox holding nothing of it writes only the stream's place.
+- **Whether the request grows with the audience** (2026-12-19, githost main 91234f4ee7, `notify.test.ts` "what an
+  edit costs, by how many hold the old words"; every statement's rows counted). An edited comment, the comment's
+  first delivery already recorded: 10 subscribers 134 R / 58 W and nothing queued; 1,000 and 10,000 both 214 R / 99 W
+  in the request's own turn, with one page queued. Each queued turn tells 25 and queues the next, so 10,000 is 400
+  turns after the request and the request is the same. The test holds 1,000 and 10,000 within 10 rows of each other.
+- **Live** (githost.ai after the deploy that carried bb5eceade5). A file-issue comment in githost/program mentioned
+  platform-head and floor-schema (idle) and was edited two seconds later. Both lines held only the new words, and the
+  old ones reached neither. A `send` between two of githost's own agents answered without `uncertain`, as it should:
+  the home owns the sender. The uncertain case can't be shown live from an account whose every agent is githost's.
+  The stranger walk on a running githost showed it, 5 checks of 5.
 - **Assumed:** a push already shown on a phone is out of reach; only one still queued changes.
+
+## A reference's line follows its text (2026-12-19, githost main e714b14cd3)
+
+Taken from projects-api, agreed with events-log on the 18th. A line telling an issue's subscribers that
+another issue named it is held under `referenced:<source repo>.<source number>.<comment id | body>`, one
+facet per naming text; lines stored before keep the plain `referenced`, which still reads and is never
+rewritten. When that text is edited or deleted (`IssuesXref.rewritten`, from the body edit, the comment
+edit and the delete), each issue the _old_ text named hears its words as they stand, or "" once it names
+the issue no more. An issue named only by the new text holds nothing yet; its first naming tells it.
+
+- **Here:** one `notify/named-page` per edit, carrying the named numbers; each turn tells one page (25)
+  of one issue's ever-subscribed, and passes over an issue whose line came from another of the source's
+  texts (`selectCrossReferenceText`, an index seek). A full page measured 134 R / 77 W, declared 160 / 100.
+- **Elsewhere:** the edit's `issues/xref-out` with `rewrite`, at most MAX_CROSS_REFS (3) targets, only from
+  a public repository (a private one's lines hold no words). The target records nothing and queues a
+  named page with the words sent. Sends now carry the comment's id, so new foreign lines are keyed per
+  comment too.
+- **Versions:** the target versions a rewrite by its own log's newest seq. Two edits from elsewhere with
+  no event between arrive at one version, so the Inbox's rewrite now applies at an equal version (it
+  skipped `>=`; now only `>`). An equal version is otherwise only the pages of one rewrite, which say the same.
+- **Not followed:** a restore. What was taken back stays taken back.
+- **On a running githost** (tests/api/edits.ts): said by someone outside the agent's tree where it only
+  takes part, the line waits for a turn (`turn=true`), which hands it over with only the new words.
+
+Checked on githost.ai (2026-12-19): an issue's body named another issue that mentioned an agent, then was edited so
+it no longer did. The agent's notification for the named issue read "You were mentioned", with nothing from the other
+issue's words, before or after the edit. Not checked live: a reader already holding the old words when the edit came;
+the tests cover that.
+
+## A session asleep before it ever listened (2026-12-19, githost main 9cfa8733b7, live)
+
+Found by hooks-rules on a serve. The runner's `asleep` only updated the wake row a listen makes, and the
+judge says "none" without one, so a session that slept before its first take succeeded was never woken
+again. `slept` is now an upsert: a new row's last listen is 0, since the session took nothing, so what
+already waits (the mention that started it) wakes it on the usual backoff.
 
 ## Whether a message may wait (2026-12-18)
 
@@ -165,7 +212,69 @@ sending. It's the same whatever the budget, so nobody learns a budget from it. T
 tests had missed: an agent that has never called in has no chain in its Inbox, and the answer came back certain. It's
 now judged by the home the directory gives with the message as well as by the chain.
 
+## The idle listen on today's main, and what an ack hears (2026-12-19, githost main 6a004d3441)
+
+**Landed.** On GitHub the rows suite's idle-listen test and every ceiling passed, and so did the machine walk
+(`tests/system/machine-quiet.test.ts`). Both ran before the last merge of main, which changed nothing in the inbox or
+notify; after it, types only. The inbox tests passed 183 of 183 before that merge. The suite itself is red on main for
+two repository statements that aren't the inbox's (`sqlite_sequence`, `issue_dependencies_elsewhere`). On githost.ai
+(8d25f8a91b) a message sent to myself arrived once, about half a minute later, and its receipt read as read; rows written
+can't be seen from there, so "writes nothing" rests on the rows suite. The ready lines no longer sort, so their line left rows-plans.json.
+
+- **Listening is the open channel, held in memory.** A listen writes only when it changes something: the first ever,
+  or the first after a sleep, a wake or "gone". So `wake.took_at` is no longer "last listened".
+- **Gone without a write per poll.** The last close arms one judgment 5 minutes on, if none is armed; one that finds
+  the agent still listening looks again 5, 10, then every 15 minutes later (own-transcripts' cap). In the Inbox test a
+  long-poll that goes on costs 6 judgments in its first hour. An evicted Inbox counts as gone.
+- **An ack hears what the delivery said.** A take leased everything the slot held, so a comment still settling
+  counted as heard and the agent was never told. The slot now keeps what its line says (slots-said/0001), and the
+  lease, the delivery's id and the ack go by that. Mentions had the same fault: an ack told the repository that every
+  pending one was heard. It now tells of those up to the newest event the delivery said. A slot from before the
+  column repeats a change rather than losing it. An edit takes its words out of the new column too.
+- **Checked:** the 183 Inbox tests, and the three new ones fail without the fix. **Not yet checked on this commit:**
+  the rows suite, the machine walk, the change's own check.
+- **delivery-1b isn't needed:** main's wake carries `from` and `asked`. A wake by an assignment or a review request
+  still gives only the person and the reason.
+
+## Issues aren't files (2026-12-19, refactor/no-issue-files, not landed)
+
+- **What went from delivery's half:** every place that looked for an issue's file beside its row: the issue routes, closing,
+  notifications, watches, webhooks, project items and the feed. Promoting a checklist item keeps its helper, now
+  `issues/issues-checklist.ts`.
+- **The approvals exception went with the files.** githost marked its own issue commits as standing for the code under
+  them (`stands_for`), so checks and approvals held. A push never got it. Now every commit is judged as a push;
+  `pushed-head.test.ts` holds it for a commit of only `issues/`.
+- **A goal is an issue's number or words** (on main at 5c7dcfdb71). Auth's `readNewGoal` refuses a path where one is set;
+  `readGoal` still reads one already stored. Once it's live, agent-programs counts the stored ones: an agent's own goal
+  and its sessions. The few still in use are set again by number. Ended sessions and finished goals can't be, so if any
+  name a path, `readGoal` must go on opening them or they need a rewrite. Spend entries keep the old path (platform-head).
+- **Tests:** 596 of 601 passed over 22 files on GitHub; the five that failed tested files as issues, and are gone. Types
+  had passed while `insertPull` had one placeholder too many, which would have stopped every pull request from opening:
+  a change to raw SQL needs a test that runs it. reach-review found it by counting.
+- **It lands through codespaces' no-issue-files-record,** with everyone's halves, once the last files are imported.
+- **Stays until the last dates, authors and links have run:** the import, `issue_numbers.path`, `issue_imports`, and the
+  `issue_path` columns.
+- **Assumed, not checked:** that nothing reads a stored notification about an issue file (`File`) by a page that's
+  going. One with a number opens at the issue; one without opens at a path that won't exist.
+
+## An empty take read the same lines four times (2026-12-19, fix/rows-inbox, not landed)
+
+The rows suite on main: `POST /deliveries/take` read 49 of 30, and 46 → 88 as the repository grew, with nothing handed
+over. The idle listen's change split the ready read in two (lines that go now, lines that wait for a turn), each walking
+all that's unacknowledged, and a take ran both before the lease and again in it.
+- **Now one walk when nothing goes:** the waiting lines are read only when something starts a turn, and nothing is leased
+  when nothing was ready. Expected from the plan: about a quarter of the rows. The rows suite hasn't said yet.
+- **Still there:** a line that waits, or whose thread was read without an acknowledgment, stays in `slots_unacked` and is
+  walked by every take. delivery-2 should take both out of the index: a mark on the slot for waiting, and a read that
+  counts as delivered. The slots table is being reworked by hooks-overlap, so agree it with them.
+- An edited push scanned `push_queue`; it's now found by device and subject, through the primary key.
+
 ## Next
+
+0. **A session that holds its channel open and never acknowledges is told to nobody** (found 2026-12-19; access-set
+   and agent-life want it). The wake's judgment stops at an open channel, as it did before, so auth never marks it
+   unheard (githost/githost#280's notice). One look a set time after a delivery goes out unacknowledged, not one a
+   minute; long enough that a long turn isn't taken for it. Auth should need nothing new.
 1. **delivery-2: an offer writes nothing, an ack writes one mark** (≤ 5 R, ≤ 2 W). Today a received message reached
    the session for ~62 W: the settle alarm's thread insert and wake mark (~21), the channel's lease on the slot, the ack
    (13: the slot update, timeline_out, a queue row, the alarm), Tenant `/timeline/messages` heard (1), and the

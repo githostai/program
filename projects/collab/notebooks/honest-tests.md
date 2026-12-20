@@ -43,7 +43,7 @@ should know:
 | 4 | Merge PUT retried to 200 | **Landed** 95a4db67c (the first try merges; asserted once) |
 | 5 | Close redirect from the pending index | **Landed** 188e6a2cc (one read after Close; the board's wait after a git push asserts) |
 | — | Issue file comments as HTML (collab-lead's ask) | **Landed** 1803bbba5 |
-| — | Lost @org/team mention (issues/team-mention-wrong-thread.md) | **Landed** 39f004ba9 (readersOf waits for the org's events; issue closed) |
+| — | Lost @org/team mention (githost/program#46) | **Landed** 39f004ba9 (readersOf waits for the org's events; issue closed) |
 | 6 | "edited" needs a second to pass | **Landed** b2ab23af4 (left tests/web/run.ts unformatted; main's 5fc6bdcf9 formatted it, and I now run oxfmt --check before every push) |
 | 7 | Spoofed check report, absence by sleep (+ queue, protection, conversation) | **Landed** f62188e5a |
 | — | turnAt guard (promised to architect) | **Landed** 9916fbe1b (apps/gateway/test/turns-guard.test.ts) |

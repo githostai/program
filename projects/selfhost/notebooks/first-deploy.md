@@ -25,7 +25,7 @@ Lead asked for githost's path from the repository to a staging instance at a git
 - *Deploys gated on CI through the GitHub API.* githost's gate runs locally and releases carry that guarantee. Asking GitHub at deploy time would add a dependency and a token for no more assurance.
 - *Two environments in one config (top level and env.production).* Staging and production are separate configs and prefixes here, which is clearer for an operator running both.
 
-**Open for the first deploy:** the images workflow has never run on GitHub, and GHCR packages start private. The owner's page has the owner check the Actions run first, and offers private packages with a read:packages token so that no publishing decision is forced. The checklist of deploy-only checks (issues/first-deploy-checks.md) is being completed with platform-lead's and the other projects' items.
+**Open for the first deploy:** the images workflow has never run on GitHub, and GHCR packages start private. The owner's page has the owner check the Actions run first, and offers private packages with a read:packages token so that no publishing decision is forced. The checklist of deploy-only checks (githost/program#335) is being completed with platform-lead's and the other projects' items.
 
 ## 2026-12-15, sh-cfdeploy: githost.ai, deployed from an agent session
 

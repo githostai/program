@@ -15,7 +15,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
 | Dec 18 | `8c4173debc` | wiki: edit a page and start one in the browser | 278 of 323 | `proposal/wiki-pages/2` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
-| Dec 17 | `e7f0cebcfb` | plugin: every delivered line says when it happened; what waited while nothing listened comes last, as missed | 103 of 123 | `platform/delivery-dates-1` | **to land**: delivery. Every delivered line says when it happened |
+| Dec 17 | `e7f0cebcfb` | plugin: every delivered line says when it happened; what waited while nothing listened comes last, as missed | 103 of 123 | `platform/delivery-dates-1` | **on main** (api-green, 6a296743a3). Every delivered line says when it happened |
 | Dec 17 | `0f478901f2` | web: the review form requests a review through requested_reviewers | 82 of 91 | `platform/decisions-out` and 1 more | **on main**: as 70648b66e1: the review form asks someone else through GitHub's review requests |
 | Dec 17 | `6cf7d8db69` | web: Standing's leftovers named by what each is | 74 of 1577 | `proposal/status-prose/2` | **on main**: as 153455fa84; Standing's leftovers are in apps/web/src/lib/spend, lib/statuses and their components |
 | Dec 17 | `def55cbaef` | rest: a commit's author and committer are GitHub's simple user, with the account's id | 23 of 45 | `platform/agent-containers-1` and 19 more | **on main** in `c90632e021` |
@@ -321,7 +321,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
-| Dec 17 | `2f77147c3f` | plugin test: a line built by hand has no time | 1 of 1 | `platform/delivery-dates-1` | **to land**: delivery. Every delivered line says when it happened |
+| Dec 17 | `2f77147c3f` | plugin test: a line built by hand has no time | 1 of 1 | `platform/delivery-dates-1` | **on main** (api-green, 6a296743a3). Every delivered line says when it happened |
 | Dec 15 | `99bd4e1ad1` | wip: the plugin stops a session at its budget | 28 of 289 | `proposal/back-budget/1` | **on main**: in a later form, plugins/githost/hooks/register.ts |
 | Dec 14 | `f656f03390` | githost's plugin: metering, one usage report a turn through report_usage | 6 of 275 | `notify/plugin-messages` | **on main**: `send` over MCP takes several recipients, and the plugin reports usage |
 

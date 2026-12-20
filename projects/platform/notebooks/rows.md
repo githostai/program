@@ -259,6 +259,76 @@ On githost main: the undeclared list at bf04e5771b, the round's writers unthrott
   flush at commit, outside any statement, is billed isn't documented; pack-upkeep forces it inside the step
   (`'merge'`), so the meter sees it.
 
+## The round grows the Project, and its reads stay flat (2026-12-19, midday)
+
+On githost main: readRows fixed at ff63dc5151, the growing Project at c80a142cb3.
+- **readRows filtered `since` after the trace's cap.** Miniflare's collector answers at most 10,000 rows
+  (MAX_QUERY_ROWS) and says nothing; readRows read every rows span oldest first and filtered in JS, so on a serve
+  past 10,000 everything newer came back empty and passed (home-feed found it). Now `start_ms >= ?` in the query
+  (bound `params`) and an answer at the cap throws. The rows round reads ~1,500 a measure, so nothing went unmeasured.
+- **The round's Project didn't grow,** so a view page read 7 rows and the growth check had nothing to see. Now each
+  step of history adds 12 drafts with Priority, Points and Due: 288 by the grown measure. Through GraphQL, six
+  mutations a document: MCP's own rate limit (-32029) stopped one-at-a-time adds, and 12 aliased mutations made 15
+  subrequests, past the 11 a request may.
+- **It caught three reads at once** (main before 9def121314 / 10a2182f56): a view's page 18 → 2,050 R (every open
+  item and its values), set_item's PATCH 30 → 335 (a join with every item ahead of it), the archived page 18 → 322
+  (every item, to find the archived). projects-api fixed all three the same afternoon; on 10a2182f56, 20/20: view page
+  5–7 R, PATCH 22–23, archived page 10, fresh or grown.
+- **The batch add of three:** 99 R / 26 W, against §4's 40 + 20 an item R and 8 + 8 an item W (100/32). One row of
+  room flakes, so held at 119/32 with design 100/32. Its 89 → 99 spans two code changes as well as the bigger Project;
+  projects-api is measuring per statement (the insert's new RETURNING is a suspect).
+- **Plans:** pack-upkeep's merge-sides sort (the keys a merge names) and two Tenant statements listed; workflows (≤ 4
+  rows) and a view move (≤ MAX_VIEWS) stay with why; the open-items scan left. 80 listed, 62 to sweep (floor-queue).
+- **FTS5 at pgsz 64000** (rule 1): wiki pages, 100 of 16 KiB a step, 4,053 → 1,027 rows; commits, a page of the longest
+  messages, 15,887 → 3,927. A typical short text is ~9 a row either way.
+- **No wake in the suite.** Its held measures are warm; the wake's cost is projects-api's cold − warm test and their
+  1,000 / 10,000 measure (4,000 rows in 8 ms; 40,000 in 281 ms). Agreed with architect: no test-only door.
+
+## Plans read, FTS5's own rows counted, Projects at their new cost (2026-12-19, morning)
+
+Landed on githost main at 5057035ca4 (plan check, FTS5 count, the list and ceilings).
+- **The meter reads each statement's plan** (`EXPLAIN QUERY PLAN`, the same bindings, the unpatched exec) the first
+  time its class runs it. It costs 0 R / 0 W in workerd (Miniflare 5 probe). lib query-plan.ts names `sort` (temp
+  b-tree for ORDER BY: billed about twice what it reads), `group` (GROUP BY or DISTINCT) and `scan` (`SCAN t`, bare,
+  not a subquery the plan builds, not a table whose key is `CHECK (id = 1)`). The suite fails on one missing from
+  tests/system/rows-plans.json, which only shrinks. Only what the round runs is seen.
+- **The first list: 78 statements.** 15 stay with a reason (a Domain's own one-row record by convention: project,
+  repo, tenant, inbox, Account; a `LIMIT 1` first row in key order). 63 to sweep: RepoDomain 16 sorts, 4 groups, 25
+  scans; Inbox 3 sorts, 2 scans; RunnerQueue 1 sort, 4 scans; Tenant 1 sort, 3 scans; Project 3 scans; Account 1
+  sort (`Ledger WHERE accountId = ? ORDER BY at, id`, which grows with the ledger). Six declared single-row tables
+  dropped out by themselves. Worth a look first: `SUM(state = 'open') … FROM issues` (reads every issue), the
+  `record_*` `DELETE … NOT IN` scans, `packs … ORDER BY seq`, reactions' `GROUP BY content`, and issue dependencies'
+  sorts. A bare `SCAN t USING INDEX` (a whole table in an index's order) isn't flagged yet.
+- **FTS5 writes rows no cursor counts.** Probe: 300 inserts into a table an FTS5 trigger copies from, cursors 600 W,
+  `total_changes()` +2,874, `f_data` +24 net. `optimize`: cursor 1 W, total_changes +75, `f_data` 26 → 12. So counting
+  the shadow tables' rows undercounts (in-place rewrites, merges). The meter now brackets a statement that writes a
+  table feeding an FTS5 index with `total_changes()`, adds what it changed beyond its own `changes()` to W, and shows it
+  as `rows.fts` (a trigger's own row counts twice: errs high). pack-upkeep's step: 15,887 changes for 250 commits of
+  16 KiB messages against 1,253 the cursors saw. Whether Cloudflare bills these isn't documented; rule 1 prices them.
+  In the round only two uses went over: wiki search's index step 14 W (8 FTS5) and packs/commits 55 W.
+- **Projects after the wake fill (76c8ca3299) and one-write batch add (48d8ff271e):** set item 61/4, archive and
+  restore 120/9 (was 184), add field 20/4 (was 94), save view 31/6, draft 31/6, batch of 3 89/23, PATCH view 22/6.
+  Archive and restore and add field now sit at §4's figures; save view and draft are a few rows over (held at 38 R
+  with `design`). Measured before 860fcebd16 (three sorts done in code), so slightly loose.
+
+## The other system suites hold their uses, a wake is held, and a batch is priced per item (2026-12-19)
+
+- **Nine more suites measure.** access-removed, agents, commit-removed, erased-words, git, kept-removed, mcp,
+  public-reads and rulesets end by holding every use their serve made to its ceiling (`holdSuiteRows`, rows.ts). They
+  reach many uses the round doesn't, on small repositories. The round stays the only check that rows don't grow with
+  history, and prints each declared route it never reached on the grown repository ("growth untested").
+- **The first run found 236 uses:** 218 with no ceiling and 18 over theirs. 216 of the undeclared now declare one, at
+  the lower of their MECHANISMS.md figure and the measurement plus a fifth. 41 of those cost more than their figure.
+  They and the 18 are in `tests/system/rows-over.json`, each held at what it cost plus a fifth: a list that only shrinks.
+- **A wake is held, not skipped.** Leaving out each object's first invocation hid work moved into a wake, and still let
+  migrations through, because an account's run in a later invocation (4,482 R). Now only an invocation that records a
+  migration is left out, and a first one gets its class's `wake` (5 R by default) besides its ceiling.
+- **A batch is held per item** (MECHANISMS.md rule 1). A ceiling's `each` is what one item may take, for `most` items at
+  most. The handler says how many it has (`countItems`): what its caller sent, its message carried, or the fixed-size
+  page it takes. Never the rows it found, or a growing handler would raise its own ceiling.
+- **A whole push** (one commit to a branch with an open pull request) is an action in rows-world.ts, with pack upkeep
+  priced apart (`apart`). Architect's ceiling is 24 W, with queued deliveries at 4 each on top.
+
 ## What an audited act writes, and who reads it (2026-12-18)
 
 Measured statement by statement in an Account object (workerd, `cursor.rowsWritten`, the lib's own functions and
@@ -288,10 +358,10 @@ still queued; with none queued it's 13, and 15 the first time an actor's name is
 3. The coalesced queue (floor-queue) takes one more row from the Account's write: 7 → 6.
 
 ## Not measured yet
+- `SCAN t USING INDEX` (a whole table in an index's order) as a fourth plan kind: agreed with platform-head, to add
+  once floor-queue's sweep of rows-plans.json (63 to sweep at 5057035ca4) is well along, so the list doesn't jump
+  while it's being worked.
 - How often the plugin reports usage (per turn: turns per hour isn't in the record), and how often a transcript is
   appended. Both are assumed above.
 - Whether the log's working/idle changes (31/h) map one to one onto githost's asleep/running.
 - The per-hour estimate's denominator: a measured per-agent active-hour sum from the working/idle events.
-- How many routes the other system suites reach. Their serves count already, so their traces can go through
-  `findCeilings`; that's the next way to widen what's measured.
-- The Projects whole-action ceilings after 6bfb701f7b: set before it, so most can come down to §4's figures.
