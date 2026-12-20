@@ -106,9 +106,11 @@ No row is done until it has been used on a running githost and the row says so.
   - On main and live: one line of retries for each home that's down, where each new item could start its own.
   - On main at 45f12e5a5b, not deployed yet: a repository reads the page of its 100 most recently pushed branches once
     each time it wakes, not on every push, commit and check. `POST /commits`, `git/receive/commit` and `merge/compute` no
-    longer grow with open branches. docs/api/overlaps.md says what a repository with more than 100 gets. After the deploy:
-    row-meter counts a commit through the API beside the 349 rows before, and a scratch repository's check is read.
-  - Next: `perf/repos-one-owner` (reviewed), then taking out the overlaps backfill.
+    longer grow with open branches. docs/api/overlaps.md says what a repository with more than 100 gets. Measured on
+    main beside many branches (one run): `POST /commits` reads 96 rows where it read 347, and writes 47.
+  - On main at e48f0e728, not deployed yet: `perf/repos-one-owner`, which drops the Tenant's four by-owner orders of
+    `repos` (directory/0013). A push is measured again once it's live.
+  - After the deploy: a pull request's overlaps check read on githost.ai. Next: taking out the overlaps backfill.
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
   and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
