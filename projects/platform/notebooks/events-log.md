@@ -414,3 +414,11 @@ PullAnswer, the merged reads (mergedPage, repoReviewsPage) and web's ReviewsPage
   too, unflagged only because the rows round never lists reviews. Its order is now labelsOf's, in memory.
 - `EXPLAIN QUERY PLAN` of both new statements: SEARCH only, no temp b-tree.
 - Checked: check.ts whole on the branch (api, repo, web, rest tests; types; lint), then a clean rebase.
+
+## 2026-12-19: GET /ready, the Inbox side, landed (githost main 4648d230b)
+
+Slots migration 0010 adds `ask`, `ask_at` and `ask_done`, plus a partial index `slots_ask (ask, repo_id, ask_at) WHERE ask IS NOT NULL`. `held` is left out of the index's WHERE so that setting it doesn't touch the entry. An ask is written only when it changes (`askChange`/`askSet`): naming a column in a SET rewrites its index entry even when the value is unchanged. The rule is `asks.ts askOf`. `ready-ops` returns unread account notices from threads as one "failed" group, then seeks each kind's repos through slots_ask, groups of 3, `more` per group and overall, and `?kinds=` filters. A reviewer's own review now ends their request (notify-record stateOf).
+
+- **Rows** (inbox-domain "what's ready"): 30 reviews plus 30 mentions read in 58 rows with 0 written (route budget 60/0). The plan is SEARCH on slots_ask with no temp b-tree. A review delivery writes 12 → 13, a mention 6 → 7, and a thread read 3 → 3 (8 read, was 7).
+- **Stored change:** `projects/platform/statements/slots-0010-fill.sql` (reviewed by architect). Sent to agent-programs to run after the deploy. Waiting on step 4's counts.
+- Next: rest `/user/ready` (three fixed calls: Inbox /ready, namesOf, ReadsClient.readable; it drops archived repos except invitation and key asks, and repos the caller can't read); then the wake and turn_end. Home is home-feed's (home-ready2). rows-over lines handed to me: views/deliver 130/34 (ceiling 40/12), views/receive 32/31, /feed/pull 1,006/70.
