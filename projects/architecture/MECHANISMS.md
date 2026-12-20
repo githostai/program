@@ -1173,7 +1173,7 @@ project/platform, measured on githost/githost's shape):
     no object out. What someone asked to have removed is
     the exception: it goes on time. The whole list is compared at every swap until every repository's first week is past; only
     then may a swap look up just the ids it dropped.
-    *(On githost main 8adae03631, not live yet. Rehearsed at GitHub on githost's own history: upgraded from the live code, cleaned up, then
+    *(Live on githost.ai, githost 448444405f3. The first check of every repository after a replaced pack found nothing lost, as before it; a rewrite is checked daily for its week, githost/program#487. Rehearsed at GitHub on githost's own history: upgraded from the live code, cleaned up, then
     recovered from a simulated loss by backup.md's steps, with none of 523 branches and pull requests missing.)*
   - **The log is folded once it passes a few thousand rows,** so a repository that's pushed to but never needs a rewrite
     doesn't grow one.
