@@ -55,6 +55,9 @@ before the copy. Nobody has chosen its commit yet.
 - gate-green has read the full run on the exact commit, the system tests (`pnpm test:system`) included.
 - Every migration since what's live is read, and its number checked. Known so far: session-limit/1, events/5, packs/23,
   and record-dropped/1 (when it lands).
+- architect has read restore-proof's 86946d9968 and the commit before it (a Project's restore in bounded steps). It
+  landed unread and writes stored data.
+- If #205's `subscribers_count` is in the commit, agent-programs counts the watches once more just before the upload.
 - A new backup image from the exact commit: backup.ts and what api exports have changed (#197).
 - With record-dropped/1 (#417): tell selfhost-lead and agent-programs when preparing starts. agent-programs counts five
   record tables in every repository as the backup starts and again as it ends, and saves the rows of repositories no
