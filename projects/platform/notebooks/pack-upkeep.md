@@ -830,3 +830,26 @@ cadc50170bf was 77 whole, 12 empty, 0 lost), then daily for a week through an is
 live-ops; kept bytes on githost/githost after a day and a week for architect. Then bound the
 whole-list check and measure again, and take out the older job shapes (packs-sql `older`,
 job-poll's `deadline`, reclaim.rs jobs without `visible`) once a deploy has been live a day.
+
+## Live (2026-12-19, evening)
+
+**githost.ai runs the clean-up since 448444405f3 settled at 4:27 PM Pacific,** after a backup by hand
+selfhost-lead read (`backups/20261220T000907Z-64f1f534d0e1`, restored with 64f1f534d0e if it has to be).
+The fold follows in a deploy of its own once the first replaced pack has been checked.
+
+What went in with it, after the landing at 8adae03631:
+- **Indexes for the roots check (51e74a1b603):** SQLite's plans showed three root tables read whole for
+  each id a fold asks about: the merge queue's head and group base, draft releases' target, and
+  removals under way. They're indexed now (merge-queue/3, releases/5, packs/22), and so is pack_jobs'
+  "a job under way", since pack_jobs keeps every job. The two reads left in rows-plans.json stop after
+  one row, or at their LIMIT in rowid order. floor-schema checked that no object on githost.ai had any
+  of the new numbers recorded under an older name.
+- **Merges capped at 64 packs** (4a6c60596dc), visible as well as hidden. So packs/swap's rows are 21
+  plus 3 for each pack retired, at most 64.
+- **packs/reclaim's rows per page of its sync:** a step takes at most SYNC_ROWS + FOLD_PAGE rows, so it
+  writes about 9,250 at most, within architect's 12,500. Tightened after the deploy to `most` 10, with
+  partial pages' cursors in the fixed part (f07ac507950, not yet deployed).
+
+**The week's checks** are githost/program#487: check-all.ts once a day, December 20 to 26, a comment each.
+live-ops watches the logs for the first `swap rewrite … swapped`, and agent-programs watches the
+repositories' reclaim state, and runs check-all.ts then.
