@@ -124,7 +124,7 @@ real Durable Object SQL. Queueing the message and deleting it aren't counted.
 - A head that moves away and back keeps its stored mergeability but loses its size, so "computed" must look at
   both. A test found it.
 
-## The walk when a base moves (built 2026-12-19; perf/base-walk, read by hooks-overlap, lands after the fold)
+## The walk when a base moves (on githost main at f72526e5d, 2026-12-20)
 
 The rules are MECHANISMS.md §5, "When a base moves". The engine's half, `base-moved`, is on main (0c30cb343d).
 
@@ -142,16 +142,28 @@ The rules are MECHANISMS.md §5, "When a base moves". The engine's half, `base-m
   one for an answer worked out while a folder was away.
 - **Auto-merge turned on during a walk** found no current check and waited for nothing. An attempt now asks for one.
 - **Left, and written in merge-walk.ts:** a rebase that replays an edit later undone; a team remade under its old name.
-- **Not measured yet:** rows per kept pull request (about 4 to 5 read by my count, against the design's 3), and how many
-  pull requests a typical push leaves alone.
+- **Measured** on the rows world's push to a base with 48 open pull requests, 3 of them on files it changes:
+  722 R and 79 W whole. Of that, 260 R is the walk's look at the 48 (about 5 R each, against the design's 3) and
+  148 R the 3 computes. Before the walk the same push was held at 3,900 R and 372 W, a compute for each of the 48.
+  The hold is now 870 R / 95 W (tests/system/rows-world.ts). An earlier figure of 287 R "before" was a short
+  window that missed the computes queued after the push; rows-actions.ts now waits like the hold.
+  A step looks at up to 100 open pull requests (`WALK_PAGE`), with one engine call per page.
+- **The fold dropped `merge_checks.base_oid`** (issue-commits' migration), so about 150 tests failed when the walk
+  was rebased onto it. It's added again in `check-base/0001`, an aspect that makes no table of its own, so a restore
+  that remakes merge's tables replays it. Put in merge-walk's own migration, the restore test caught it: an aspect
+  that makes a table isn't replayed.
+- **`merge_walks` isn't exported.** A restore starts one walk per base with no old tip, so every open pull request is
+  computed once. Read by floor-schema and codespaces; architect agreed.
 
 **Testing it.** Passing at the first try proved little, so each rule was taken out in turn to see whether a test failed.
 The second one tried had none. Two things cost time: `tsc -p apps/repo` leaves the tests out (`-p apps/repo/test`
 checks them), and switching branches under a running cargo build tests the wrong code.
 
 **A push loop must stop when its rebase does.** Mine went on after a conflict and pushed the first of two commits by itself.
+Later, a command chained after a stopped rebase amended main's merge commit with a conflict marker in it. The push
+was refused, but since then each rebase is a command of its own.
 
-## githost/githost#318, pull requests into a deleted base (built 2026-12-19; feat/318-base-deleted, lands after the walk)
+## githost/githost#318, pull requests into a deleted base (on githost main at 8b7d00496, 2026-12-20; issue closed)
 
 If the deleted branch was the head of a merged pull request, the ones into it move to that one's base. Otherwise
 they close. The timeline says why, and the people on it are told. `merge-base-gone.ts` does it, from the walk a
