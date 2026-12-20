@@ -479,17 +479,71 @@ try {
     for (let n = 1; n <= ISSUES.length; n++) if ((await api("GET", `/repos/rhea/harbor/issues/${String(n)}`)).assignees.some((x: any) => x.login === "rhea")) real.push(n);
     check("assignee:@me shows what's assigned to whoever is looking, and nothing else", mine.length > 0 && same([...mine].sort(), real), [mine, real]);
     // On a phone, a board the filter has left a card or two opens on a column holding one, not on an empty first.
+    // Their cards in Done, so the columns before it are empty under the filter.
+    const st = (await api("GET", main.rest + "/fields")).find((f: any) => f.name === "Status");
+    const doneId = st.options.find((o: any) => (o.name?.raw ?? o.name) === "Done").id;
+    for (const it of (await api("GET", main.rest + "/items?per_page=50")).filter((i: any) => real.includes(i.content?.number)))
+      await api("PATCH", `${main.rest}/items/${String(it.id)}`, { fields: [{ id: st.id, value: doneId }] });
     const plain = await newView(main.path, "board");
     const { ctx: small, page: sp } = await context(session, { width: 390, dark: true });
     await sp.goto(BASE + plain + "?filter=" + encodeURIComponent("assignee:@me")); await sp.waitForLoadState("load");
     const first = await sp.locator(".pj-cols").evaluate((box) => {
       const frame = box.getBoundingClientRect();
-      const slot = [...box.querySelectorAll<HTMLElement>(":scope > .pj-slot")].find((s) => { const r = s.getBoundingClientRect(); return r.right > frame.left + 8 && r.left < frame.right - 8; });
+      // The column most in view (a last column can't snap flush left: the one before it peeks in).
+      const seen = (s: HTMLElement) => { const r = s.getBoundingClientRect(); return Math.min(r.right, frame.right) - Math.max(r.left, frame.left); };
+      const slot = [...box.querySelectorAll<HTMLElement>(":scope > .pj-slot")].sort((a, b) => seen(b) - seen(a))[0];
       return { name: slot?.querySelector(".pj-col-name")?.textContent ?? null, cards: slot?.querySelectorAll(".pj-card").length ?? 0, firstEmpty: (box.querySelector(".pj-slot")?.querySelectorAll(".pj-card").length ?? 0) === 0 };
     });
     await picture(sp, "board-mine.phone-dark");
-    check("a filtered board on a phone opens on a column with a card", first.cards > 0, first);
+    check("a filtered board on a phone opens on a column with a card, past the empty ones", first.cards > 0 && first.firstEmpty && first.name === "Done", first);
     await small.close();
+    // A column hidden while it's empty is named without a count: a zero is never shown.
+    await page.goto(BASE + plain + "?filter=" + encodeURIComponent("assignee:@me")); await page.waitForLoadState("load");
+    await page.getByRole("button", { name: /Column “In Progress”/ }).click();
+    await page.getByRole("button", { name: "Hide from view" }).click(); await page.waitForLoadState("load");
+    const hiddenRows = (await page.locator(".hc li .hc-name").allInnerTexts()).map((t) => t.trim());
+    check("an empty hidden column is named without a count", hiddenRows.includes("In Progress"), hiddenRows);
+    await four("board-hidden-empty", new URL(page.url()).pathname + new URL(page.url()).search);
+  });
+
+  // The board's "+": every column of its field, shown or hidden from here, and a new one.
+  await section("addcol", async () => {
+    const board = await newView(main.path, "board");
+    const plus = page.getByRole("button", { name: "Add a column, or show a hidden one" });
+    await plus.click();
+    const menu = page.locator(".ac-menu");
+    const rows = async () => (await menu.locator(".menu-item[aria-pressed]").evaluateAll((bs) => bs.map((b) => [b.textContent?.trim(), b.getAttribute("aria-pressed")])));
+    check("the + lists every column of the field, each pressed while it's shown", same((await rows()).map((r) => r[0]), ["No Status", "Todo", "In Progress", "Done"]) && (await rows()).every((r) => r[1] === "true"), await rows());
+    await four("add-column-menu", board, session, async (p) => { await p.getByRole("button", { name: "Add a column, or show a hidden one" }).click(); });
+    await menu.getByRole("button", { name: "Todo" }).click(); await page.waitForLoadState("load");
+    const heads = async () => (await page.locator(".pj-cols > .pj-slot .pj-col-name").allInnerTexts()).map((t) => t.trim());
+    check("pressing a shown column hides it", !(await heads()).includes("Todo") && (await page.locator(".hc li").allInnerTexts()).some((t) => /Todo/.test(t)), await heads());
+    await plus.click();
+    check("and it's no longer pressed", (await rows()).find((r) => r[0] === "Todo")?.[1] === "false", await rows());
+    await menu.getByRole("button", { name: "Todo" }).click(); await page.waitForLoadState("load");
+    check("pressing it again shows it where it was", same(await heads(), ["No Status", "Todo", "In Progress", "Done"]), await heads());
+    // New column: an option of Status at its end, in every view.
+    await plus.click();
+    await menu.getByRole("button", { name: "New column" }).click();
+    const form = page.locator(".ac-form");
+    await form.getByLabel("Name").fill("Blocked");
+    await form.getByLabel("Red").check();
+    await form.getByLabel(/Description/).fill("Waiting on someone else");
+    await four("add-column-new", board, session, async (p) => { await p.getByRole("button", { name: "Add a column, or show a hidden one" }).click(); await p.locator(".ac-menu").getByRole("button", { name: "New column" }).click(); await p.locator(".ac-form").getByLabel("Name").fill("Blocked"); });
+    await form.getByRole("button", { name: "Add column" }).click(); await page.waitForLoadState("load");
+    check("New column adds it at the end of the board", (await heads()).at(-1) === "Blocked", [await heads(), await flash(page)]);
+    const status = (await api("GET", main.rest + "/fields")).find((f: any) => f.name === "Status");
+    const blocked = status.options.find((o: any) => (o.name?.raw ?? o.name) === "Blocked");
+    check("as an option of Status, with its color and description", blocked !== undefined && blocked.color === "RED" && /Waiting on someone else/.test(JSON.stringify(blocked.description)), blocked);
+    await four("add-column-added", board);
+    await plus.click(); await menu.getByRole("button", { name: "New column" }).click();
+    await form.getByLabel("Name").fill("blocked"); await form.getByRole("button", { name: "Add column" }).click(); await page.waitForLoadState("load");
+    check("a name it has already is refused, and nothing is added", (await heads()).filter((h) => /blocked/i.test(h)).length === 1 && (await flash(page)).some((t) => /already/.test(t)), [await heads(), await flash(page)]);
+    // Hide every column but one: the last can't be hidden.
+    for (const name of ["No Status", "Todo", "In Progress", "Done"]) { await plus.click(); await menu.getByRole("button", { name }).click(); await page.waitForLoadState("load"); }
+    await plus.click();
+    check("the last shown column can't be hidden", await menu.getByRole("button", { name: "Blocked" }).isDisabled(), await rows());
+    await page.keyboard.press("Escape");
   });
 
   // As real work looks: 150 items, names too long for their place, options nobody trimmed, half the dates missing.
@@ -827,13 +881,16 @@ try {
     await api("PUT", "/repos/rhea/tiles/contents/render/STATUS.md", { message: "Render, on its branch", branch: "project/render", sha: onBranch.sha, content: Buffer.from("# Render\n\nContours drawn on the branch, not yet on main.\n").toString("base64") });
     check("a status the folder's branch wrote last shows on its page", await says(/Contours drawn on the branch/), (await page.locator("main").innerText()).slice(0, 400));
     const named = await page.locator(".status-file", { hasText: "project/render" }).getAttribute("href").catch(() => null);
+    check("the tab's line says it's the branch's too", await (async () => { for (let i = 0; i < 20; i++) { await page.goto(BASE + tab); if ((await listed()).some((t) => /Contours drawn on the branch/.test(t) && /on project\/render/.test(t))) return true; await page.waitForTimeout(1000); } return false; })(), await listed());
+    await four("folders-on-branch", tab);
+    await page.goto(BASE + folder); await page.waitForLoadState("load");
     check("and the page says it's the branch's, linked to the file there", named !== null && /project(%2F|\/)render/.test(named), named);
     await four("folder-on-branch", folder);
     await page.waitForTimeout(1500);
     await change("render/STATUS.md", "# Render\n\nContours are on main now, for everyone.\n");
     check("once main's is newer, the page shows main's, a branch left behind or not", await says(/Contours are on main now/), (await page.locator("main").innerText()).slice(0, 400));
     check("and no longer names the branch", (await page.locator(".status-file", { hasText: "project/render" }).count()) === 0);
-    check("and the tab's line is the page's", await (async () => { for (let i = 0; i < 20; i++) { await page.goto(BASE + tab); if ((await listed()).some((t) => /Contours are on main now/.test(t))) return true; await page.waitForTimeout(1000); } return false; })(), await listed());
+    check("and the tab's line is the page's", await (async () => { for (let i = 0; i < 20; i++) { await page.goto(BASE + tab); if ((await listed()).some((t) => /Contours are on main now/.test(t) && !/on project\/render/.test(t))) return true; await page.waitForTimeout(1000); } return false; })(), await listed());
     await four("folder-on-main", folder);
 
     // Addresses from before: an ordinary "not found", never an error.

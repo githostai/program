@@ -1,6 +1,6 @@
 # views-work: status
 
-*Owner of a Project's views pages (`/orgs/:org/projects/:n/views/:v`, `/users/…`), under design-chief. Updated 2026-12-19, evening.*
+*Owner of a Project's views pages (`/orgs/:org/projects/:n/views/:v`, `/users/…`), under design-chief. Updated 2026-12-19, night.*
 
 **Goal:** the database Project page (an organization's and a person's) does everything GitHub Projects does, and then
 the file-backed repository board's web side can go. Mine: the table, board and roadmap, the view menu, group, sort,
@@ -53,10 +53,18 @@ chosen, and comes back to the roadmap.
 
 ## Under way
 
-- **Taking out boards drawn from issue files** (notebooks/removing-file-boards.md): done and typechecked, inside codespaces'
-  one branch for the whole removal, githost's `no-issue-files-record`. It goes to main when platform-head says the import is
-  complete. What's left for me is using that branch once in a browser: the folders, a folder's page, a Project's board,
-  and old addresses answering "not found".
+- **The last look against GitHub Projects**, signed in, an organization's Project and a person's, for anything
+  parity-record's rows don't cover. Gaps go to design-chief as found.
+
+Landed since the file boards went (codespaces' removal is on main):
+- A Project is no longer tied to a folder (2e7b05564f3, access-set's yes); projects-api dropped the stored column and table.
+- A folder's page and the Projects tab show the status written last, main's or `project/<name>`'s, naming the branch
+  when it's the branch's (79555a4c678, f36b41707b1). live-ops checks githost/program's nine folders after its next push to main.
+- A phone board opens on the first column holding a card (430357fd5b9).
+- `issueFilePath` and `lib/record-page.ts` are gone (ef6014cf2).
+- **Add column** (94133dc7b): the + after a board's last column lists the field's columns to show or hide in the
+  view, and New column adds an option with color and description. Walked: run 50569383246, 9 checks. Row sent to
+  parity-record (R12) and a sentence to whats-new.
 
 ## Decided, and why
 
@@ -71,26 +79,12 @@ chosen, and comes back to the roadmap.
 
 ## Next
 
-1. Every database Project row in my area works in parity-record's record-projects.md (P6–P16, P18, P22, P23);
-   P19 and P21 are partial for others' pieces. No rows left to send.
-2. **A folder's page shows the status written last** (fix/folder-status-newer, design-chief's first priority): the
-   page and the Projects tab showed `project/<name>`'s copy whenever that branch existed, so all nine folders in
-   githost/program showed a status from December 17. Now both show the newer of main's and the branch's, and the page
-   names and links the branch when it's the branch's. codespaces read the engine part; the folders walk is checking
-   it on GitHub. After the deploy, live-ops checks the nine. Edges that fall back to main's copy, written down rather
-   than fixed (codespaces): a status last written in a merge commit on the branch, and a branch's own write past
-   BRANCH_SCAN or MAX_COUNT.
-3. A phone board opens on the first column holding a card (fix/phone-board-opens-filled), walk in line on GitHub.
-4. Add column on a Project's board. It starts with choosing which existing options show.
-5. What's left of `lib/board-order.ts` and `issueFilePath`.
-
-Done: a Project is no longer tied to a folder (githost main 2e7b05564f3, access-set's yes). projects-api drops the
-stored `folder` column and `folder_projects` table once it's deployed.
+1. The last look (above). Every database Project row in my area works in parity-record's record-projects.md.
 
 ## Tools
 
 - `tools/projects-walk.ts`: the signed-in walk, in sections (roadmap, onedate, touch, table, board, people, mine, messy, blocked,
-  pick, addrepo, order, groups, folders, reader). It runs at `tests/system/projects-walk.ts` in a githost checkout, on GitHub's machines with
+  pick, addrepo, order, groups, folders, reader, addcol). It runs at `tests/system/projects-walk.ts` in a githost checkout, on GitHub's machines with
   `away.ts --ref`. githost allows 80 writes a minute, so it waits that out when it makes its items. The table
   section needs roadmap first (it makes the date fields). Once, the second row's Estimate wasn't kept under load on
   GitHub's machines and passed on a second run: if it comes back, look for a slow save replacing a row being typed in.
