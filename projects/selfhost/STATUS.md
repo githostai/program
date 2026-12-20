@@ -91,9 +91,9 @@ githost's and no real keys. Delete everything afterwards, and list it to show it
 through agent-programs, in one line; deploys are live-ops'.
 
 ## Where to look
-- notebooks/durability.md, sh-sysdog.md: the backup's design, export integrity and the way back.
-- The outside watch: folded into the githost/githost wiki, How-githost-ai-is-watched-from-outside, and Deploying-githost.
-- notebooks/first-deploy.md, container-deploy.md: deploys and what production showed.
-- notebooks/backup-proof.md: the backup's work under way. The restore's is on githost#300, and how it works on the
-  githost wiki, Backups-and-restores.
-- PLAN.md: the plan from before githost.ai was live; kept for its reasons.
+- How backups, restores, deploys and the outside watch work: the githost/githost wiki (Backups-and-restores,
+  Deploying-githost, How-githost-ai-is-watched-from-outside).
+- The work itself: githost/githost#172 (backups, restore and the watch), #300 (restore), #190 (Projects and statuses in
+  the backup), #197 (what a restore doesn't bring back yet), #195 (the watch).
+- The rest of this folder is being folded into those or deleted (sh-fold). This page goes too, once the second restore
+  proof is done.
